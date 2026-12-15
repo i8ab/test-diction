@@ -25,9 +25,12 @@ const state = {
 };
 
 function emit() {
+  // A fresh object each time: React bails out of a setState with the same
+  // reference, so handing out the live object meant the bar never re-rendered.
+  const snapshot = { ...state };
   for (const fn of listeners) {
     try {
-      fn(state);
+      fn(snapshot);
     } catch (_) {}
   }
 }
@@ -35,7 +38,7 @@ function emit() {
 export function subscribe(fn) {
   listeners.add(fn);
   try {
-    fn(state);
+    fn({ ...state });
   } catch (_) {}
   return () => listeners.delete(fn);
 }

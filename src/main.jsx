@@ -13,6 +13,19 @@ import "./styles/overrides.css";
 import "./styles/components/modals.css";
 import "./index.css"; /* LAST — wins over overrides for text/icon/number visibility */
 
+
+// The Arabic face (Amiri) is no longer preloaded on an English UI, so the first
+// Arabic paint — the gloss under a headword — could land in a fallback face and
+// look detached until the swap. Ask for it as soon as the app boots: it still
+// does not block the first render, but it is in place before a card paints.
+(function warmArabicFace() {
+  if (typeof document === "undefined" || !document.fonts || !document.fonts.load) return;
+  try {
+    document.fonts.load("400 16px Amiri").catch(() => {});
+    document.fonts.load("700 16px Amiri").catch(() => {});
+  } catch (_) {}
+})();
+
 // Keep focused inputs visible above the mobile keyboard
 (function setupKeyboardInset() {
   if (typeof window === "undefined" || !window.visualViewport) return;

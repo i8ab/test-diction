@@ -17,6 +17,14 @@ export default function AvatarWithFrame({
   className,
 }) {
   const [tick, setTick] = useState(0);
+  // A remote avatar (a Google profile URL) can be slow, blocked or expired. It
+  // used to paint nothing and leave the header looking like the account was
+  // gone, so a failed load falls back to the initials and stays there.
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => {
+    setImgFailed(false);
+  }, [avatarUrl]);
+  const showImage = Boolean(avatarUrl) && !imgFailed;
   const reactId = useId();
   const letterId = `avatar-letter-${reactId}`;
   const titleId = `avatar-title-${reactId}`;
@@ -42,8 +50,8 @@ export default function AvatarWithFrame({
       type="button"
       onClick={onClick}
       title={title}
-      aria-label={avatarUrl ? title : undefined}
-      aria-labelledby={avatarUrl ? undefined : `${letterId} ${titleId}`}
+      aria-label={showImage ? title : undefined}
+      aria-labelledby={showImage ? undefined : `${letterId} ${titleId}`}
       className={className}
       style={{
         position: "relative",
@@ -67,8 +75,8 @@ export default function AvatarWithFrame({
       }}
     >
       <span
-        id={avatarUrl ? undefined : letterId}
-        aria-hidden={avatarUrl ? "true" : undefined}
+        id={showImage ? undefined : letterId}
+        aria-hidden={showImage ? "true" : undefined}
         style={{
           width: "100%",
           height: "100%",
@@ -79,13 +87,20 @@ export default function AvatarWithFrame({
           justifyContent: "center",
         }}
       >
-        {avatarUrl ? (
-          <img src={avatarUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        {showImage ? (
+          <img
+            src={avatarUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
         ) : (
           letter
         )}
       </span>
-      {!avatarUrl && (
+      {!showImage && (
         <span
           id={titleId}
           style={{

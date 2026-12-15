@@ -101,6 +101,23 @@ async function resolveTargetCode(body) {
   return hit ? String(hit.code || "") : "";
 }
 
+
+/**
+ * Ids of the words that still exist. Progress keeps the ids of deleted words
+ * forever (nothing prunes them), and every screen that counts the raw list
+ * (study badges, achievements, the study coach) then disagrees with the screens
+ * that count real entries. Cached briefly: this runs on each progress save.
+ */
+let _liveEntryIds = { at: 0, ids: null };
+async function loadLiveEntryIds() {
+  const now = Date.now();
+  if (_liveEntryIds.ids && now - _liveEntryIds.at < 60 * 1000) return _liveEntryIds.ids;
+  const rows = await sbFetch("GET", "entries?select=data->>id");
+  const ids = new Set((rows || []).map((r) => String(r && r.id)).filter(Boolean));
+  _liveEntryIds = { at: now, ids };
+  return ids;
+}
+
 export default async function handler(req, res) {
   const rid = requestId(req);
   applyCors(req, res);
@@ -237,6 +254,20 @@ export default async function handler(req, res) {
       }
 
       if (scope === "accounts") {
+        // The account list is a directory of every user. It used to be served
+        // to anyone who asked: no session, no role check. Staff still get the
+        // list; anyone else gets only their own row.
+        const session = sessionFromRequest(req);
+        if (!session) {
+          return res.status(401).json({ error: "sign_in_required", requestId: rid });
+        }
+        const viewer = await loadOneAccount(session.sub);
+        const viewerIsStaff = Boolean(
+          viewer && (viewer.role === "admin" || viewer.role === "teacher")
+        );
+        if (!viewer) {
+          return res.status(401).json({ error: "sign_in_required", requestId: rid });
+        }
         const fields = (url.searchParams.get("fields") || "full").toLowerCase();
         const light = fields === "light" || fields === "list";
         let accounts = await cacheGet("tt:accounts");
@@ -254,8 +285,11 @@ export default async function handler(req, res) {
         if (inm && String(inm).trim() === etag) {
           return res.status(304).end();
         }
+        const visible = viewerIsStaff
+          ? out
+          : out.filter((a) => a && a.publicId === publicIdOf({ code: session.sub }));
         return res.status(200).json({
-          accounts: out,
+          accounts: visible,
           fields: light ? "light" : "full",
         });
       }
@@ -820,6 +854,19 @@ export default async function handler(req, res) {
             if (!prev) {
               return res.status(404).json(notFoundPayload("Account not found"));
             }
+            // Prune studied/favorites ids whose word is gone, once per save, so
+            // the stored progress cannot outlive the dictionary it describes.
+            try {
+              const liveIds = await loadLiveEntryIds();
+              if (Array.isArray(prev.studied) && prev.studied.length) {
+                const kept = prev.studied.filter((id) => liveIds.has(String(id)));
+                if (kept.length !== prev.studied.length) prev.studied = kept;
+              }
+              if (Array.isArray(prev.favorites) && prev.favorites.length) {
+                const kept = prev.favorites.filter((id) => liveIds.has(String(id)));
+                if (kept.length !== prev.favorites.length) prev.favorites = kept;
+              }
+            } catch (_) {}
             // Privilege fields must never be elevated via accountPatch from the client.
             // role / isAdmin / status changes go through the admin accounts scope only.
             const {
@@ -891,6 +938,13 @@ export default async function handler(req, res) {
             // (Redis, up to 15s) that predates this word's edit — that's how
             // a second meaning/type "only shows on the device that added it".
             await invalidateHotCaches();
+            auditPrivileged({
+              action: patched ? "word_edit" : "word_add",
+              actorCode: (body.__authz && body.__authz.actorCode) || body.actorCode,
+              targetCode: entryId,
+              requestId: rid,
+              meta: { device: String(req.headers["user-agent"] || "").slice(0, 120) },
+            });
             return res.status(200).json({
               ok: true,
               version: nextVersion,

@@ -36,7 +36,7 @@ import {
   PROGRESS_KEYS,
 } from "./storage";
 import { migrateAccounts } from "../utils/authUtils";
-import { sessionVerdict, SESSION_STALE } from "./sessionVerdict";
+import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -124,13 +124,20 @@ export async function runAppBoot(ctx, cancelledRef) {
         if (personalCode) {
           // طلبات متوازية: الحساب + الإعدادات العامة + كلمات القسم الحالي فقط
           let accountError = null;
+          let entriesFetchFailed = false;
           const [myAccount, bootstrap, sectionEntries] = await Promise.all([
             fetchMyAccount(personalCode).catch((e) => {
               accountError = e || new Error("account_fetch_failed");
               return null;
             }),
             fetchBootstrap().catch(() => ({})),
-            fetchEntriesOnly({ section: primarySection }).catch(() => []),
+            fetchEntriesOnly({ section: primarySection }).catch(() => {
+              // Never hand an empty array to the merge below: it reads as "this
+              // section is empty" and wipes the words off the screen. Keep what
+              // we already show (or the offline copy) until a retry succeeds.
+              entriesFetchFailed = true;
+              return null;
+            }),
           ]);
 
           // A 401 is the server saying this browser has no session, so the
@@ -171,6 +178,18 @@ export async function runAppBoot(ctx, cancelledRef) {
 
           // قائمة حسابات خفيفة للأدمن/المعلم — اللوجات عند فتح لوحة النشاط فقط
           let accounts = myAccount ? [myAccount] : [];
+          if (!myAccount && sessionVerdict(accountError) === SESSION_UNKNOWN) {
+            // A network blip or a 5xx is not a sign-out: keep the cached row so
+            // the name, avatar and progress stay on screen instead of looking
+            // like the account was wiped.
+            try {
+              const meta = loadOfflineMeta();
+              const cached = (meta && Array.isArray(meta.accounts) ? meta.accounts : []).filter(
+                (a) => a && String(a.code) === String(personalCode)
+              );
+              if (cached.length) accounts = cached;
+            } catch (_) {}
+          }
           let logs = [];
           if (isPrivileged) {
             const allAccounts = await fetchAccountsOnly({ fields: "light" }).catch(
@@ -197,7 +216,11 @@ export async function runAppBoot(ctx, cancelledRef) {
           }
 
           // ادمج مع كاش الأقسام الأخرى عشان ما تختفيش لحد ما تتجلب
-          const entries = mergeSectionEntries(offlineEntries, sectionEntries, primarySection);
+          const entries = entriesFetchFailed
+            ? (Array.isArray(entriesRef.current) && entriesRef.current.length
+                ? entriesRef.current
+                : (Array.isArray(offlineEntries) ? offlineEntries : []))
+            : mergeSectionEntries(offlineEntries, sectionEntries, primarySection);
           loadedSectionsRef.current.add(primarySection);
 
           rec = {

@@ -1398,9 +1398,11 @@ export function mergeOfflineProgress(serverAccounts, offlineRec) {
   }
   const pendingAt = getPendingCloudSyncAt();
   const offlineAt = Number(offlineRec.cachedAt) || 0;
-  // Trust offline when a sync was pending, or cache is recent (5 min) —
-  // covers "studied then reloaded before the cloud write finished".
-  const trustOffline = pendingAt > 0 || (Date.now() - offlineAt < 5 * 60 * 1000);
+  // Trust the offline copy only while a save is genuinely pending. A recent
+  // cache is not evidence of unsaved work: after a successful flush the server
+  // is newer, and merging the cache back resurrected marks the user had just
+  // removed (and kept deleted-then-unmarked words marked forever).
+  const trustOffline = pendingAt > 0;
   if (!trustOffline || !offlineAt) {
     return { accounts: serverAccounts, merged: false };
   }
@@ -1414,10 +1416,14 @@ export function mergeOfflineProgress(serverAccounts, offlineRec) {
     const off = byCode[srv.code] || byCode[String(srv.code)];
     if (!off) return srv;
     const patch = { ...srv };
-    // Always protect list progress from empty server snapshot
-    const studied = unionIdList(off.studied, srv.studied);
-    const favorites = unionIdList(off.favorites, srv.favorites);
-    const studiedAt = mergeStudiedAtMaps(off.studiedAt, srv.studiedAt);
+    // Pending work: the offline row is the user's latest intent, so it wins
+    // outright (a removed mark must not come back). Nothing pending: the
+    // server is authoritative and a local copy never overrides it.
+    const studied = trustOffline ? unionIdList(off.studied, []) : unionIdList([], srv.studied);
+    const favorites = trustOffline ? unionIdList(off.favorites, []) : unionIdList([], srv.favorites);
+    const studiedAt = trustOffline
+      ? mergeStudiedAtMaps(off.studiedAt, {})
+      : mergeStudiedAtMaps({}, srv.studiedAt);
     if (JSON.stringify(studied) !== JSON.stringify(srv.studied || [])) {
       patch.studied = studied;
       merged = true;

@@ -106,8 +106,23 @@ async function callJsonbin({ method = "GET", url = "/api/jsonbin", cookie = "", 
 }
 
 describe("GET /api/jsonbin account responses", () => {
-  it("never returns password hashes in the account list", async () => {
+  it("refuses the account list without a session", async () => {
     const res = await callJsonbin({ url: "/api/jsonbin?scope=accounts&fields=full" });
+    expect(res.statusCode).toBe(401);
+    expect(res.body.error).toBe("sign_in_required");
+  });
+
+  it("gives a non-staff caller only their own row", async () => {
+    const cookie = await sessionCookieFor(ALICE.code);
+    const res = await callJsonbin({ url: "/api/jsonbin?scope=accounts&fields=full", cookie });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.accounts).toHaveLength(1);
+    expect(res.body.accounts[0].username).toBe("alice");
+  });
+
+  it("never returns password hashes in the account list", async () => {
+    const cookie = await sessionCookieFor(ADMIN.code);
+    const res = await callJsonbin({ url: "/api/jsonbin?scope=accounts&fields=full", cookie });
     expect(res.statusCode).toBe(200);
     const raw = JSON.stringify(res.body);
     expect(raw).not.toContain(ALICE.passwordHash);
@@ -117,7 +132,8 @@ describe("GET /api/jsonbin account responses", () => {
   });
 
   it("never returns the account code, only the opaque publicId", async () => {
-    const res = await callJsonbin({ url: "/api/jsonbin?scope=accounts&fields=full" });
+    const cookie = await sessionCookieFor(ADMIN.code);
+    const res = await callJsonbin({ url: "/api/jsonbin?scope=accounts&fields=full", cookie });
     const alice = res.body.accounts.find((a) => a.username === "alice");
     expect(alice.code).toBeUndefined();
     expect(alice.publicId).toBeTruthy();

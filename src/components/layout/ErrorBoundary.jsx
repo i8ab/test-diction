@@ -3,6 +3,28 @@ import { Component } from "react";
 const RELOAD_KEY = "twoTongues.chunkReloadOnce";
 
 /** Stale Vite/JS chunk after a deploy — old shell asks for a hashed file that no longer exists. */
+
+/** Clear the stale shell (service worker + caches) and reload for real. */
+function hardReload() {
+  try {
+    if (typeof navigator !== "undefined" && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((r) => r.unregister()))
+        .catch(() => {});
+    }
+    if (typeof caches !== "undefined" && caches.keys) {
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .catch(() => {});
+    }
+  } catch (_) {}
+  try {
+    window.location.reload();
+  } catch (_) {}
+}
+
 function isChunkLoadError(error) {
   const msg = String((error && error.message) || error || "");
   return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk [\d]+ failed|ChunkLoadError|error loading dynamically imported module/i.test(
@@ -88,10 +110,12 @@ export default class ErrorBoundary extends Component {
           <div style={{ fontSize: 36 }}>🔄</div>
           <h1 style={{ fontSize: 17, margin: 0 }}>Updating…</h1>
           <p style={{ fontSize: 13.5, opacity: 0.7, maxWidth: 380, margin: 0 }}>
-            A new version of the app was deployed. Reloading to load the latest files…
+            A new version of the app was deployed and the newest files could not be
+            loaded. Reload to pick them up, or continue with the version already on
+            this device — nothing you saved is lost either way.
           </p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={hardReload}
             style={{
               marginTop: 8,
               padding: "8px 16px",
@@ -104,6 +128,20 @@ export default class ErrorBoundary extends Component {
             }}
           >
             Reload now
+          </button>
+          <button
+            onClick={this.handleReset}
+            style={{
+              padding: "8px 16px",
+              borderRadius: 8,
+              border: "1px solid rgba(230,233,238,0.35)",
+              background: "transparent",
+              color: "#e6e9ee",
+              cursor: "pointer",
+              fontWeight: 600,
+            }}
+          >
+            Continue with this version
           </button>
         </div>
       );

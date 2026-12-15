@@ -305,12 +305,41 @@ export function evaluateAchievements(account, extra = {}) {
  * Fire UI toast(s) for newly unlocked achievement ids.
  * Uses the same CustomEvent pattern as level-up (twotongues:levelup).
  */
-export function notifyAchievementUnlocks(ids) {
+export function notifyAchievementUnlocks(ids, accountCode) {
   if (!ids || !ids.length || typeof window === "undefined") return;
+  // Key the notification on the achievement id. A reload that re-evaluates the
+  // same thresholds (an account whose achievements list did not come back from
+  // the server, a second device) used to mint a brand new inbox item every
+  // time, so "30 words" and "50 words" kept reappearing.
+  let fresh = ids.map(String);
+  try {
+    if (accountCode) {
+      const key = "twoTongues.achNotified." + accountCode;
+      let seen = {};
+      try {
+        const raw = localStorage.getItem(key);
+        seen = raw ? JSON.parse(raw) || {} : {};
+      } catch (_) {
+        seen = {};
+      }
+      fresh = fresh.filter((id) => !seen[id]);
+      if (!fresh.length) return;
+      const now = Date.now();
+      for (const id of fresh) seen[id] = now;
+      const keys = Object.keys(seen);
+      if (keys.length > 200) {
+        keys.sort((a, b) => Number(seen[b]) - Number(seen[a]));
+        const keep = {};
+        for (const k of keys.slice(0, 200)) keep[k] = seen[k];
+        seen = keep;
+      }
+      localStorage.setItem(key, JSON.stringify(seen));
+    }
+  } catch (_) {}
   try {
     window.dispatchEvent(
       new CustomEvent("twotongues:achievement", {
-        detail: { ids: ids.map(String) },
+        detail: { ids: fresh },
       })
     );
   } catch (_) {}
@@ -325,7 +354,7 @@ export function unlockAchievements(account, extra = {}, opts = {}) {
   if (!account) return account;
   const newly = evaluateAchievements(account, extra);
   if (!newly.length) return account;
-  if (opts.notify !== false) notifyAchievementUnlocks(newly);
+  if (opts.notify !== false) notifyAchievementUnlocks(newly, account.code);
   return {
     ...account,
     achievements: [...new Set([...(account.achievements || []), ...newly])],

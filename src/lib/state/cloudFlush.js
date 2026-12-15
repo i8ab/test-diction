@@ -56,6 +56,21 @@ function progressPatchFromAccount(account) {
       any = true;
     }
   }
+  // Send the lists as a replace, not as an append. The server unions
+  // studied/favorites by default (progressMerge.js), which made removing a
+  // mark impossible: it came back on the next load. The version check on this
+  // request is what keeps a stale client from wiping real progress, so the
+  // replace is safe only together with that check.
+  if (Array.isArray(account.studied)) {
+    patch.studied = account.studied.map(String);
+    patch.studiedReplace = true;
+    any = true;
+  }
+  if (Array.isArray(account.favorites)) {
+    patch.favorites = account.favorites.map(String);
+    patch.favoritesReplace = true;
+    any = true;
+  }
   return any ? patch : null;
 }
 
@@ -64,6 +79,31 @@ function progressPatchFromAccount(account) {
 // first failure as "Couldn't save" told the user their data was lost when it
 // was not, so only a repeated failure is surfaced.
 let flushFailStreak = 0;
+
+/**
+ * The last failed flush, kept so a support question ("it said it could not
+ * save") has an answer: status, scope, request id and when. Never rendered on
+ * its own - the banner only shows for a real outage.
+ */
+let lastFlushError = null;
+export function getLastFlushError() {
+  return lastFlushError;
+}
+function recordFlushError(e, scope) {
+  const status = Number(e && e.status) || 0;
+  const requestId =
+    (e && e.requestId) ||
+    (e && e.payload && e.payload.requestId) ||
+    "";
+  lastFlushError = {
+    at: Date.now(),
+    status,
+    scope,
+    requestId: String(requestId || ""),
+    message: String((e && e.message) || e || ""),
+  };
+  return lastFlushError;
+}
 function reportFlushFailure(setSaveError, message) {
   flushFailStreak += 1;
   setSaveError(flushFailStreak >= 2 ? message : "");
@@ -173,12 +213,15 @@ export function flushPendingAccounts(ctx) {
               nextAccounts = nextAccounts.map((a) => {
                 if (!a || String(a.code) !== String(accountCode)) return a;
                 const remote = result.account;
-                const locStudied = Array.isArray(a.studied) ? a.studied : [];
-                const remStudied = Array.isArray(remote.studied) ? remote.studied : [];
-                const studied = [...new Set([...locStudied, ...remStudied].map(String))];
-                const locFav = Array.isArray(a.favorites) ? a.favorites : [];
-                const remFav = Array.isArray(remote.favorites) ? remote.favorites : [];
-                const favorites = [...new Set([...locFav, ...remFav].map(String))];
+                // The patch we just sent replaced these lists on the server, so
+                // the local list IS the confirmed state. Unioning the response
+                // back in is what made an un-marked word reappear.
+                const studied = Array.isArray(a.studied)
+                  ? a.studied.map(String)
+                  : (Array.isArray(remote.studied) ? remote.studied.map(String) : []);
+                const favorites = Array.isArray(a.favorites)
+                  ? a.favorites.map(String)
+                  : (Array.isArray(remote.favorites) ? remote.favorites.map(String) : []);
                 return {
                   ...a,
                   ...remote,
@@ -224,6 +267,11 @@ export function flushPendingAccounts(ctx) {
             curLogs = e.fresh.logs || curLogs;
             if (e.fresh.siteBanner !== undefined) curBanner = e.fresh.siteBanner || null;
             curVersion = e.fresh.version || 0;
+            // A conflict means our expectedVersion was stale. Force the next
+            // attempt to re-read it instead of trusting the 4s cache, or the
+            // retry loop keeps sending the same stale number and burns all
+            // ten attempts on 409s.
+            _lastVersionFetchAt = 0;
             if (e.fresh.entries) entriesRef.current = curEntries;
             accountsRef.current = curAccounts;
             logsRef.current = curLogs;
@@ -332,10 +380,18 @@ export function flushPendingAccounts(ctx) {
             if (ops.length) {
               pendingAccountOpsRef.current = [...ops, ...pendingAccountOpsRef.current];
             }
+            const failure = recordFlushError(e, "accounts");
+            // A rejected write (4xx) is not an outage: the queue keeps the work
+            // and retries, so do not tell the user their connection is down.
+            const isOutage = !failure.status || failure.status >= 500;
             reportFlushFailure(
               setSaveError,
-              "Couldn't save — check your connection and try again."
+              isOutage ? "Couldn't save — check your connection and try again." : ""
             );
+            try {
+              // eslint-disable-next-line no-console
+              console.warn("flush failed", failure);
+            } catch (_) {}
           }
           break;
         }

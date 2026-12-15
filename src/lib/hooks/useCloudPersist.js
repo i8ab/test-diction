@@ -148,10 +148,11 @@ export function useCloudPersist({
     // Durable record of the word change itself, so a word added or edited
     // offline survives a reload and lands when the network returns.
     try {
-      const base = entriesRef.current || [];
-      const optimistic = typeof entriesFn === "function" ? entriesFn(base) : entriesFn;
+      // Compare against the list as it was before this change. entriesRef has
+      // already been updated above, so reading it here gave an empty diff and
+      // the word was never recorded.
       if (Array.isArray(optimistic)) {
-        const { added, updated, removed } = diffEntries(base, optimistic);
+        const { added, updated, removed } = diffEntries(base || [], optimistic);
         if (added.length || updated.length || removed.length) {
           enqueueEntryOps({ upserts: [...added, ...updated], removes: removed });
           markPendingCloudSync();

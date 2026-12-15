@@ -92,24 +92,28 @@ export function peekSessionOpenTool() {
 
 // ——— In-progress quiz / exam session (questions + answers + timer) ———
 
+// An in-progress quiz lives in localStorage, not sessionStorage. sessionStorage
+// is per-tab and dies with it, so an Android back press, a reload or the system
+// reclaiming the tab threw away every answered question. The six-hour expiry
+// below is what keeps a stale quiz from reappearing days later.
 export function saveQuizSession(payload) {
   try {
     if (!payload) {
-      sessionStorage.removeItem(QUIZ_SESSION_KEY);
+      localStorage.removeItem(QUIZ_SESSION_KEY);
       return;
     }
-    sessionStorage.setItem(QUIZ_SESSION_KEY, JSON.stringify({ ...payload, savedAt: Date.now() }));
+    localStorage.setItem(QUIZ_SESSION_KEY, JSON.stringify({ ...payload, savedAt: Date.now() }));
   } catch (_) {}
 }
 
 export function loadQuizSession() {
   try {
-    const raw = sessionStorage.getItem(QUIZ_SESSION_KEY);
+    const raw = localStorage.getItem(QUIZ_SESSION_KEY);
     if (!raw) return null;
     const p = JSON.parse(raw);
     if (!p || !Array.isArray(p.questions) || !p.questions.length) return null;
     if (p.savedAt && Date.now() - p.savedAt > 6 * 60 * 60 * 1000) {
-      sessionStorage.removeItem(QUIZ_SESSION_KEY);
+      localStorage.removeItem(QUIZ_SESSION_KEY);
       return null;
     }
     return p;
@@ -120,7 +124,7 @@ export function loadQuizSession() {
 
 export function clearQuizSession() {
   try {
-    sessionStorage.removeItem(QUIZ_SESSION_KEY);
+    localStorage.removeItem(QUIZ_SESSION_KEY);
   } catch (_) {}
 }
 

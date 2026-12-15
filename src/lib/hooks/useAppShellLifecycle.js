@@ -170,11 +170,21 @@ export function useAppShellLifecycle() {
     let idleTimer = null;
     let lastActivity = Date.now();
 
+    // A closed dialog stays mounted, so ask whether an overlay is actually on
+    // screen rather than whether one exists in the tree.
+    const overlayOnScreen = () =>
+      [...document.querySelectorAll('[role="dialog"], [role="menu"], [role="region"][aria-label]')].some((el) => {
+        const cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return false;
+        const box = el.getBoundingClientRect();
+        return box.width > 0 && box.height > 0;
+      });
+
     const quietEnough = () => {
       if (document.visibilityState === "hidden") return true;
       const active = document.activeElement;
       if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return false;
-      if (document.querySelector('[role="dialog"], [role="menu"], [role="region"][aria-label]')) return false;
+      if (overlayOnScreen()) return false;
       return true;
     };
 

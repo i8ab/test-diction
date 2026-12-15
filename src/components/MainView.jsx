@@ -1597,6 +1597,7 @@ export default function MainView({
 
       <Suspense fallback={null}>
       <MainViewOverlays
+        onLogout={onLogout}
         cfg={cfg}
         section={section}
         sectionEntries={sectionEntries}

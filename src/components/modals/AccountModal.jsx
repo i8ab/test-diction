@@ -63,6 +63,7 @@ function compressImageFile(file) {
 function AccountModal({
   account,
   onClose,
+  onLogout,
   onSave,
   isAr,
   lang,
@@ -885,6 +886,32 @@ function AccountModal({
           <button type="submit" disabled={saving} className="touch-target" style={{ ...primaryBtnStyle, minHeight: 48, borderRadius: 12, background: "linear-gradient(135deg, var(--accent-1), var(--accent-2))" }}>
             {saving ? <LoaderIcon size={16} /> : <CheckIcon size={16} />} {T("Save changes", "حفظ التغييرات")}
           </button>
+          {typeof onLogout === "function" && (
+            <button
+              type="button"
+              className="touch-target"
+              onClick={() => {
+                // Leaving an account has to be possible from the account area,
+                // at phone width, without hunting through menus.
+                try { onClose(); } catch (_) {}
+                onLogout();
+              }}
+              style={{
+                marginTop: 12,
+                width: "100%",
+                minHeight: 48,
+                borderRadius: 12,
+                border: "1px solid rgba(255,59,48,0.45)",
+                background: "rgba(255,59,48,0.08)",
+                color: "#b3261e",
+                fontWeight: 700,
+                fontSize: 15,
+                cursor: "pointer",
+              }}
+            >
+              {T("Sign out", "تسجيل الخروج")}
+            </button>
+          )}
         </form>
         </div>
       </div>

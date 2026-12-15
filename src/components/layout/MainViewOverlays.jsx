@@ -162,7 +162,7 @@ export default function MainViewOverlays(p) {
     showProgressCompare, setShowProgressCompare,
     showTextExtract, setShowTextExtract,
     showAiPdfExtract, setShowAiPdfExtract,
-    showAccount, onCloseAccount, onUpdateOwnAccount,
+    showAccount, onCloseAccount, onUpdateOwnAccount, onLogout,
     onLinkGoogle, onUnlinkGoogle, googleLinkBusy,
     onLinkFacebook, onUnlinkFacebook, facebookLinkBusy,
     showAdmin, onCloseAdmin, onClearLogs, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onAdminResetPassword,
@@ -574,6 +574,7 @@ export default function MainViewOverlays(p) {
           <AccountModal
             account={accounts.find((a) => a.code === accountCode) || { name, code: accountCode, role: isAdmin ? "admin" : "user" }}
             onClose={onCloseAccount}
+            onLogout={onLogout}
             onSave={onUpdateOwnAccount}
             isAr={appIsAr}
             lang={appLang}

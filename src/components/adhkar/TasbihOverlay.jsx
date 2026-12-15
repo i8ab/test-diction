@@ -120,7 +120,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
             </span>
             <span style={{ fontSize: 13, color: "var(--muted)", marginTop: 8, fontWeight: 600 }}>
               {state.target > 0
-                ? tr(isAr, `of ${num(state.target, true)}`, `من ${num(state.target, true)}`)
+                ? tr(isAr, `of ${num(state.target, isAr)}`, `من ${num(state.target, isAr)}`)
                 : tr(isAr, "no target", "بلا هدف")}
             </span>
             {complete && (

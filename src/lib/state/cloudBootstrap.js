@@ -440,33 +440,10 @@ export async function runAppBoot(ctx, cancelledRef) {
         saveOfflineCache({ ...rec, accounts: accountsForUi });
         setIsOffline(false);
 
-        // prefetch هادئ لباقي الأقسام بعد ما الواجهة تشتغل (ما يعيقش الفتح)
-        const remaining = ["en-ar", "ar-ar", "academic"].filter(
-          (s) => !loadedSectionsRef.current.has(s)
-        );
-        if (remaining.length) {
-          const runPrefetch = () => {
-            remaining.forEach((sec, i) => {
-              setTimeout(async () => {
-                if (loadedSectionsRef.current.has(sec)) return;
-                try {
-                  const list = await fetchEntriesOnly({ section: sec });
-                  loadedSectionsRef.current.add(sec);
-                  setEntries((prev) => {
-                    const mergedList = mergeSectionEntries(prev, list, sec);
-                    entriesRef.current = mergedList;
-                    return mergedList;
-                  });
-                } catch (_) {}
-              }, 2500 + i * 1500); // متباعد عشان ما نضغطش الشبكة
-            });
-          };
-          if (typeof requestIdleCallback === "function") {
-            requestIdleCallback(runPrefetch, { timeout: 8000 });
-          } else {
-            setTimeout(runPrefetch, 4000);
-          }
-        }
+        // Other sections are fetched when the user switches to them
+        // (changeSection does that already, once per session). Prefetching all
+        // three at boot was two extra requests on every cold start, usually for
+        // sections with nothing in them.
 
         if (merged) {
           // Push merged progress to cloud in the background (version may race;

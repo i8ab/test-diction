@@ -47,7 +47,7 @@ async function refreshVersionIfStale(curVersion, commitRecordVersion) {
 }
 
 /** Build a progress-only patch for accountPatch (studied / favorites / SRS / xp). */
-function progressPatchFromAccount(account) {
+export function progressPatchFromAccount(account) {
   if (!account || typeof account !== "object") return null;
   const patch = {};
   let any = false;

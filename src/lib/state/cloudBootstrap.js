@@ -40,6 +40,7 @@ import { migrateAccounts } from "../utils/authUtils";
 import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict";
 import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } from "./dataStatus";
 import { diag } from "./diag";
+import { progressPatchFromAccount } from "./cloudFlush";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -280,10 +281,9 @@ export async function runAppBoot(ctx, cancelledRef) {
             selfCode &&
             mergedAccounts.find((a) => a && String(a.code) === String(selfCode));
           if (mine && selfCode) {
-            const patch = {};
-            for (const k of PROGRESS_KEYS) {
-              if (mine[k] !== undefined) patch[k] = mine[k];
-            }
+            // Same builder the flush uses: the lists go up as a replace, or the
+            // server unions them and a removal can never land.
+            const patch = progressPatchFromAccount(mine) || {};
             if (Object.keys(patch).length) {
               try {
                 let ver = rec.version || 0;
@@ -732,10 +732,7 @@ export async function resumePendingProgressPush(personalCode) {
     diag("resume.no-row", { selfCode: String(selfCode || "") });
     return { ok: false, reason: "no-row" };
   }
-  const patch = {};
-  for (const k of PROGRESS_KEYS) {
-    if (off[k] !== undefined) patch[k] = off[k];
-  }
+  const patch = progressPatchFromAccount(off) || {};
   if (!Object.keys(patch).length) return { ok: true, skipped: true };
   try {
     let ver = 0;

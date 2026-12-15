@@ -287,14 +287,20 @@ export default function ToolsMenu({
     : categories;
   const noMatches = Boolean(needle) && visibleCategories.length === 0;
 
+  // Menu entries that open a full-screen page rather than a modal.
+  const PAGE_ITEM_KEYS = new Set(["adhkar", "timer", "calendar", "todo", "goals", "schedule", "languageNotes"]);
+
   function handleItemClick(item) {
     if (item.disabled) return;
     // A full-screen page (the adhkar tab) owns the screen and the tool modals are
     // mounted by the words screen, so a tool picked while it is open drew
     // nothing. The page steps aside first.
     if (typeof onBeforeOpenTool === "function") onBeforeOpenTool();
-    // Stay open under the opened tool/modal (stacking: More=5000, tools/modals >= 6000).
+    // Stay open under a tool that opens as a modal, so a second one is one tap
+    // away. A full-screen page is different: it owns the screen, so a menu left
+    // open over it is just something covering the page the user asked for.
     if (typeof item.onClick === "function") item.onClick();
+    if (PAGE_ITEM_KEYS.has(item.key)) closeMenu();
   }
 
   // Always a full modal (all devices) so the whole list is reachable + scrollable

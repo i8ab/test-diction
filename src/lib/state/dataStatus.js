@@ -24,7 +24,19 @@ const state = {
   lastError: null,
 };
 
+let lastEmittedKey = "";
 function emit() {
+  // Skip no-op updates: a failing save emits on every retry, and each emit
+  // re-renders the strip, which is enough to keep a broken tab busy forever.
+  const key = JSON.stringify([
+    state.staleAccount,
+    state.staleEntries,
+    state.pending,
+    state.pendingLabel,
+    state.lastError ? [state.lastError.status, state.lastError.scope, state.lastError.kind] : null,
+  ]);
+  if (key === lastEmittedKey) return;
+  lastEmittedKey = key;
   // A fresh object each time: React bails out of a setState with the same
   // reference, so handing out the live object meant the bar never re-rendered.
   const snapshot = { ...state };

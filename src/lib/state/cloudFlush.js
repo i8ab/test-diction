@@ -427,6 +427,10 @@ export function flushPendingAccounts(ctx) {
               setSaveError,
               isOutage ? "Couldn't save — check your connection and try again." : ""
             );
+            // One attempt per pass. Retrying a dead network ten times in a row
+            // re-renders the app ten times for nothing and was enough to take
+            // the tab down; the backoff timer owns the retry cadence.
+            break;
             try {
               // eslint-disable-next-line no-console
               console.warn("flush failed", failure);

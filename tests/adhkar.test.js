@@ -22,6 +22,23 @@ import { findAdhkarChunkFile, injectAdhkarChunk, PLACEHOLDER } from "../scripts/
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ARABIC = /[\u0600-\u06FF]/;
 
+/** Every bracket must close the one that is open, in order. */
+function bracketFaults(text) {
+  const PAIR = { "(": ")", "[": "]", "{": "}", "﴿": "﴾", "«": "»" };
+  const CLOSE = Object.fromEntries(Object.entries(PAIR).map(([o, c]) => [c, o]));
+  const stack = [];
+  const faults = [];
+  for (const ch of text) {
+    if (PAIR[ch]) stack.push(ch);
+    else if (CLOSE[ch]) {
+      if (stack[stack.length - 1] !== CLOSE[ch]) faults.push(`unexpected ${ch}`);
+      else stack.pop();
+    }
+  }
+  for (const open of stack) faults.push(`unclosed ${open}`);
+  return faults;
+}
+
 /** Evaluate the three precache constants straight out of sw.js source. */
 function swValues(source) {
   const lines = source.match(/const ADHKAR_CHUNK_FILE = .*?;\nconst ADHKAR_CHUNK = .*?;\nconst EXTRA_PRECACHE = .*?;/s);
@@ -71,9 +88,10 @@ describe("adhkar data", () => {
       expect(/[ \t]+[،.:؛؟!]/.test(t), `${item.id}: space before punctuation`).toBe(false);
       expect(/\(\s|\s\)/.test(t), `${item.id}: space inside brackets`).toBe(false);
       expect(/^\s|\s$/.test(t), `${item.id}: edge whitespace`).toBe(false);
-      for (const [open, close] of [["(", ")"], ["[", "]"], ["﴿", "﴾"], ["«", "»"]]) {
-        expect(t.split(open).length - 1, `${item.id}: unbalanced ${open}`).toBe(t.split(close).length - 1);
-      }
+      // Pairing, not just counting: a stray ﴿ closed by ")" passes a count
+      // check but reads as a broken bracket, which is exactly the defect this
+      // guards.
+      expect(bracketFaults(t), `${item.id}: bracket pairing`).toEqual([]);
     }
   });
 

@@ -22,6 +22,14 @@ import { findAdhkarChunkFile, injectAdhkarChunk, PLACEHOLDER } from "../scripts/
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ARABIC = /[\u0600-\u06FF]/;
 
+/** Evaluate the three precache constants straight out of sw.js source. */
+function swValues(source) {
+  const lines = source.match(/const ADHKAR_CHUNK_FILE = .*?;\nconst ADHKAR_CHUNK = .*?;\nconst EXTRA_PRECACHE = .*?;/s);
+  if (!lines) throw new Error("precache constants not found in sw.js");
+  // eslint-disable-next-line no-new-func
+  return new Function(`${lines[0]}\nreturn { chunk: ADHKAR_CHUNK, extra: EXTRA_PRECACHE };`)();
+}
+
 describe("adhkar data", () => {
   const items = ADHKAR_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.id })));
 
@@ -96,5 +104,13 @@ describe("service worker precache wiring", () => {
     const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
     expect(sw).toContain(PLACEHOLDER);
     expect(sw).toContain("EXTRA_PRECACHE");
+    // No build ran: nothing is pre-cached, and install still succeeds.
+    expect(swValues(sw).extra).toEqual([]);
+  });
+
+  it("actually pre-caches the chunk once the build substitutes it", () => {
+    const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
+    const injected = injectAdhkarChunk(sw, "AdhkarPage-abc123.js").source;
+    expect(swValues(injected).extra).toEqual(["/assets/AdhkarPage-abc123.js"]);
   });
 });

@@ -44,8 +44,13 @@ const APP_SHELL = [
 // (see scripts/precache-adhkar.mjs) and install pre-caches it. The placeholder
 // is left alone when the chunk is missing, so a layout change can never break
 // install.
-const ADHKAR_CHUNK = "/assets/__ADHKAR_CHUNK__";
-const EXTRA_PRECACHE = ADHKAR_CHUNK.includes("__ADHKAR_CHUNK__") ? [] : [ADHKAR_CHUNK];
+// The build substitutes the file name below. Reading it through a separate
+// constant keeps the placeholder check meaningful after substitution (a check
+// written against the same placeholder would be rewritten too, and would then
+// always report "already filled in").
+const ADHKAR_CHUNK_FILE = "__ADHKAR_CHUNK__";
+const ADHKAR_CHUNK = ADHKAR_CHUNK_FILE.startsWith("__") ? "" : `/assets/${ADHKAR_CHUNK_FILE}`;
+const EXTRA_PRECACHE = ADHKAR_CHUNK ? [ADHKAR_CHUNK] : [];
 // Static images/icons change rarely — cache-first with background refresh.
 const STATIC_EXT = /\.(?:webp|png|jpg|jpeg|gif|svg|ico|woff2?)$/i;
 

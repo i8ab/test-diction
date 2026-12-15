@@ -3,6 +3,7 @@ import { tr } from "../../lib/config/i18n";
 import {
   normalizeExamConfig,
   examCountdownParts,
+  examPace,
   loadExamConfigCache,
   getActiveExam,
   getExamQueueInfo,
@@ -57,6 +58,24 @@ export default function ExamBanner({
     () => selectExamPool(entries, studiedIds, srsDueAt, srsBox, studiedAt, 500).length,
     [entries, studiedIds, srsDueAt, srsBox, studiedAt]
   );
+
+  // What the countdown actually asks of today: words still to learn spread over
+  // the days left, and how many were already learned today.
+  const pace = useMemo(() => {
+    const list = Array.isArray(entries) ? entries : [];
+    const studied = studiedIds instanceof Set ? studiedIds : new Set(studiedIds || []);
+    const toLearn = list.filter((e) => e && !studied.has(e.id)).length;
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const from = startOfDay.getTime();
+    const map = studiedAt || {};
+    let doneToday = 0;
+    for (const id of Object.keys(map)) {
+      const at = Number(map[id]) || 0;
+      if (at >= from) doneToday += 1;
+    }
+    return examPace({ toLearn, msLeft: parts.totalMs, doneToday });
+  }, [entries, studiedIds, studiedAt, parts.totalMs]);
 
   if (!cfg.enabled || !cfg.exams?.length) {
     if (isAdmin && typeof onOpenExamSettings === "function") {
@@ -205,6 +224,42 @@ export default function ExamBanner({
             `After this → ${nextUpcoming.labelAr || nextUpcoming.labelEn || nextUpcoming.date}`,
             `بعده → ${nextUpcoming.labelEn || nextUpcoming.labelAr || nextUpcoming.date}`
           )}
+        </div>
+      )}
+
+      {!parts.past && pace.perDay > 0 && (
+        <div
+          style={{
+            fontSize: 12.5,
+            marginTop: 8,
+            paddingTop: 8,
+            borderTop: "1px solid rgba(255,255,255,0.25)",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 6,
+            alignItems: "center",
+            opacity: 0.98,
+          }}
+        >
+          <span style={{ fontWeight: 700 }}>
+            {tr(
+              isAr,
+              `${pace.perDay} a day to finish`,
+              `${pace.perDay} في اليوم وتخلص`
+            )}
+          </span>
+          <span style={{ opacity: 0.9 }}>
+            {tr(
+              isAr,
+              `· ${pace.remaining} left, ${pace.daysLeft} ${pace.daysLeft === 1 ? "day" : "days"}`,
+              `· فاضل ${pace.remaining} كلمة و${pace.daysLeft} ${pace.daysLeft === 1 ? "يوم" : "أيام"}`
+            )}
+          </span>
+          <span style={{ opacity: 0.9, fontWeight: 600 }}>
+            {pace.doneToday > 0
+              ? tr(isAr, `· today ${pace.doneToday}`, `· النهاردة ${pace.doneToday}`)
+              : tr(isAr, "· none today yet", "· ولا كلمة النهاردة")}
+          </span>
         </div>
       )}
 

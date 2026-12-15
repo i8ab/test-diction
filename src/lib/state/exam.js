@@ -247,6 +247,27 @@ export function daysUntilExam(examIso, now = Date.now()) {
   return parts.totalDays;
 }
 
+/**
+ * How much work a day the exam countdown implies.
+ *
+ * The banner showed the time left and how many words were weak or due, and left
+ * the reader to do the division. This turns the two numbers into the one that
+ * decides what to do tonight: words still to learn, divided by the days left,
+ * rounded up so finishing is possible rather than almost possible.
+ */
+export function examPace({ toLearn = 0, msLeft = 0, doneToday = 0 } = {}) {
+  const remaining = Math.max(0, Math.round(Number(toLearn) || 0));
+  const daysLeft = Math.max(1, Math.ceil((Number(msLeft) || 0) / 86400000));
+  const perDay = remaining > 0 ? Math.ceil(remaining / daysLeft) : 0;
+  return {
+    remaining,
+    daysLeft,
+    perDay,
+    doneToday: Math.max(0, Math.round(Number(doneToday) || 0)),
+    onTrack: perDay === 0 || Math.max(0, Math.round(Number(doneToday) || 0)) >= perDay,
+  };
+}
+
 export function formatExamCountdown(days, isAr) {
   if (days == null) return "";
   if (days < 0) return isAr ? "الامتحان عدّى" : "Exam has passed";

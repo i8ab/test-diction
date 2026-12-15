@@ -233,14 +233,10 @@ export default function ToolsMenu({
           ? [{ key: "conversation", icon: <MessageIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Conversation", "محادثة"), match: "Conversation محادثة", onClick: onConversation }]
           : []),
         ...(typeof onTutorChat === "function"
-          // Both of these call an unofficial endpoint that no longer answers,
-          // so tapping them opened a screen that could only fail. Shown
-          // disabled and labelled rather than hidden, so the feature is not
-          // silently gone and the failure is not blamed on the connection.
-          ? [{ key: "tutorChat", icon: <HeartIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Study Coach · not working yet", "مساعد الدراسة · مش شغال حاليًا"), match: "Study Coach مساعد الدراسة", onClick: onTutorChat, disabled: true }]
+          ? [{ key: "tutorChat", icon: <HeartIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Study Coach", "مساعد الدراسة"), match: "Study Coach مساعد الدراسة", onClick: onTutorChat }]
           : []),
         ...(typeof onTextExtract === "function"
-          ? [{ key: "extract", icon: <ScanTextIcon size={18} />, tint: "#ff2d55", label: tr(isAr, "Extract from text · not working yet", "استخراج من نص · مش شغال حاليًا"), match: "Extract from text استخراج من نص", onClick: onTextExtract, disabled: true }]
+          ? [{ key: "extract", icon: <ScanTextIcon size={18} />, tint: "#ff2d55", label: tr(isAr, "Extract from text", "استخراج من نص"), match: "Extract from text استخراج من نص", onClick: onTextExtract }]
           : []),
         ...(typeof onToggleNightStudy === "function"
           ? [{

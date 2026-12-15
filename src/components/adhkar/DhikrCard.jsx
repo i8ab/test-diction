@@ -148,9 +148,7 @@ export default function DhikrCard({
             {complete ? <CheckIcon size={16} /> : <PlusIcon size={16} />}
             {complete ? tr(isAr, "Done", "تمّ") : tr(isAr, "Count", "سبّح")}
           </span>
-          {/* Always left-to-right so it reads "counted / target" in either language. */}
           <span
-            dir="ltr"
             style={{
               position: "relative",
               fontFamily: "var(--font-latin)",
@@ -160,7 +158,9 @@ export default function DhikrCard({
               whiteSpace: "nowrap",
             }}
           >
-            {num(done, isAr)} / {num(item.count, isAr)}
+            {isAr
+              ? `${num(done, true)} من ${num(item.count, true)}`
+              : `${num(done, isAr)} / ${num(item.count, isAr)}`}
           </span>
         </button>
 

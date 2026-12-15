@@ -136,13 +136,17 @@ export default function AdhkarPage({ isAr, onClose }) {
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
+      // A tab, not a modal. Announcing it as a dialog made the keyboard layer
+      // trap Tab inside it and put it on the same z-index as the tools, so a
+      // tool opened from the More menu rendered behind this page.
+      role="region"
       aria-label={tr(isAr, "Adhkar", "أذكار")}
       style={{
         position: "fixed",
         inset: 0,
-        zIndex: Z_INDEX.TOOL_FULL,
+        // Below the More menu (5000) and below every modal (8000): this is a
+        // page under the chrome, not an overlay above it.
+        zIndex: 5000,
         background: "var(--paper)",
         display: "flex",
         flexDirection: "column",

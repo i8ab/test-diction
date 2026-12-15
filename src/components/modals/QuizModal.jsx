@@ -3,7 +3,7 @@ import { useKeyboardAware, keyboardAwareBodyStyle } from "../../lib/utils/useKey
 import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS, labelStyle, inputStyle, errorStyle, primaryBtnStyle } from "../../lib/config/theme";
 import {
-  uid, quizRangeStart, selectQuizEntries, isTypingCorrect, buildQuiz, buildBaccalaureateQuiz,
+  uid, quizRangeStart, selectQuizEntries, isTypingCorrect, isOpenAnswerClose, buildQuiz, buildBaccalaureateQuiz,
   quizQuestionLabel, isSrsDue, quizResultCategory, QUIZ_RESULT_CATEGORIES, formatQuizDuration,
 } from "../../lib/utils/quizHelpers";
 import { SpeakButton, XIcon, CheckIcon, EyeIcon, QuizIcon } from "../common/Icons";
@@ -255,8 +255,11 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
       return next;
     });
     // Feed SRS only the first time this question is answered
-    // (sound already played above — App handler may also play; duplicate is fine)
-    if (wasEmpty && onRecordSrsAnswer) {
+    // (sound already played above — App handler may also play; duplicate is fine).
+    // A free-text answer is graded by a heuristic, so an unmatched one is not
+    // evidence the card was forgotten: it must never move the card's box.
+    const isOpen = q.type === "open_define" || q.mode === "open";
+    if (wasEmpty && onRecordSrsAnswer && (!isOpen || correct)) {
       onRecordSrsAnswer(q.entryId, correct);
     }
   }
@@ -816,10 +819,13 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                         if (!raw) return;
                         // For open_sentence we accept any non-empty use of the word (soft check)
                         let correct = false;
-                        correct = isTypingCorrect(raw, q.correct || q.correctAnswer || "");
-                        if (!correct && Array.isArray(q.acceptedAnswers)) {
-                          correct = q.acceptedAnswers.some((a) => isTypingCorrect(raw, a));
-                        }
+                        const accepted = Array.isArray(q.acceptedAnswers)
+                          ? q.acceptedAnswers
+                          : [q.correct || q.correctAnswer || ""];
+                        correct = accepted.some((a) => isTypingCorrect(raw, a));
+                        // A paraphrase that carries the meaning counts, even
+                        // when it is not the model answer word for word.
+                        if (!correct) correct = isOpenAnswerClose(raw, accepted);
                         saveAnswerAt(index, raw, correct);
                       }}
                       style={{ ...primaryBtnStyle, marginTop: 10, width: "100%" }}
@@ -837,6 +843,31 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       {currentAnswer?.correct
                         ? tr(isAr, "Nice work — that looks solid.", "تمام، إجابة كويسة.")
                         : tr(isAr, `Model answer: ${q.correctAnswer || q.correct || "—"}`, `الإجابة النموذجية: ${q.correctAnswer || q.correct || "—"}`)}
+                      {!currentAnswer?.correct && (q.type === "open_define" || q.mode === "open") && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            saveAnswerAt(index, currentAnswer?.selected || typedAnswer, true);
+                            if (typeof onRecordSrsAnswer === "function") {
+                              onRecordSrsAnswer(q.entryId, true);
+                            }
+                          }}
+                          style={{
+                            marginTop: 8,
+                            width: "100%",
+                            minHeight: 40,
+                            borderRadius: 10,
+                            border: "1px solid var(--success)",
+                            background: "transparent",
+                            color: "var(--success)",
+                            fontWeight: 700,
+                            fontSize: 13,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {tr(isAr, "My answer meant that — count it", "إجابتي كانت بنفس المعنى — احتسبها")}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

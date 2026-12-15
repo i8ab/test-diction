@@ -993,3 +993,38 @@ export function getCardState(entryId, srsCards, srsStats, srsDueAt) {
     dueAt: due != null ? Number(due) : Date.now(),
   };
 }
+
+/**
+ * Free-text answers are paraphrases, not copies. Containment matching calls a
+ * correct Arabic paraphrase wrong, so an open answer is graded on how much of
+ * the meaning it actually carries: a good share of the model answer's words, or
+ * an answer whose words are mostly the model answer's.
+ */
+const OPEN_STOP = new Set([
+  "من", "في", "على", "الي", "عن", "هو", "هي", "ان", "الذي", "التي", "مع", "او",
+  "the", "and", "that", "this", "with", "then", "of", "to", "is", "are", "be",
+  "it", "a", "an", "very", "something", "someone", "means", "meaning",
+]);
+
+function openTokens(s) {
+  return normalizeAnswer(s)
+    .split(" ")
+    .filter((t) => t && !OPEN_STOP.has(t));
+}
+
+export function isOpenAnswerClose(typed, accepted) {
+  const said = openTokens(typed);
+  if (!said.length) return false;
+  const list = Array.isArray(accepted) ? accepted : [accepted];
+  return list.some((c) => {
+    const model = openTokens(c);
+    if (!model.length) return false;
+    const saidSet = new Set(said);
+    const modelSet = new Set(model);
+    const hits = said.filter((t) => modelSet.has(t)).length;
+    if (model.length <= 2) return hits === model.length;
+    if (hits / model.length >= 0.6) return true;
+    const back = model.filter((t) => saidSet.has(t)).length / said.length;
+    return back >= 0.6;
+  });
+}

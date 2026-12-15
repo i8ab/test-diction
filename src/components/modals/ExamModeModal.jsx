@@ -169,7 +169,9 @@ export default function ExamModeModal({
       setRemainingMs(left);
     };
     tick();
-    const id = setInterval(tick, 250);
+    // The countdown is displayed in whole seconds, so four updates a second
+    // re-rendered the whole exam four times a second for no visible change.
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [stage]);
 

@@ -384,7 +384,9 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
   }
 
   function finishQuiz() {
-    if (!allAnswered) return;
+    // Skipping questions must never trap someone in the quiz. Unanswered
+    // questions simply count as not correct; the click handler asks first.
+    if (!questions || !questions.length) return;
     const finishedTime = Date.now();
     setFinishedAt(finishedTime);
     setStage("done");
@@ -1078,24 +1080,35 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           <CheckIcon size={16} /> {tr(isAr, "Finish & see results", "إنهاء وعرض النتيجة")}
                         </button>
                       )}
-                      {!allAnswered && index + 1 >= total && (
+                      {!allAnswered && (
                         <button
                           type="button"
-                          disabled
+                          onClick={() => {
+                            const left = total - answeredCount;
+                            const ask = tr(
+                              isAr,
+                              `Finish with ${left} unanswered? They will count as not correct.`,
+                              `تنهي و${left} سؤال بدون إجابة؟ هيتحسبوا غلط.`
+                            );
+                            try {
+                              if (typeof window !== "undefined" && window.confirm && !window.confirm(ask)) return;
+                            } catch (_) {}
+                            finishQuiz();
+                          }}
                           style={{
                             flex: 1,
                             padding: "13px 16px",
                             fontSize: 14,
-                            fontWeight: 600,
-                            color: "var(--muted)",
-                            background: "rgba(var(--border-rgb),0.1)",
-                            border: "1px solid rgba(var(--border-rgb),0.15)",
+                            fontWeight: 700,
+                            color: "var(--ink)",
+                            background: "rgba(var(--border-rgb),0.12)",
+                            border: "1px solid rgba(var(--border-rgb),0.25)",
                             borderRadius: 14,
-                            cursor: "default",
+                            cursor: "pointer",
                             minHeight: 50,
                           }}
                         >
-                          {tr(isAr, `Answer all questions first (${answeredCount}/${total})`, `جاوب على كل الأسئلة أولاً (${answeredCount}/${total})`)}
+                          {tr(isAr, `Finish (${answeredCount}/${total})`, `إنهاء (${answeredCount}/${total})`)}
                         </button>
                       )}
                     </>

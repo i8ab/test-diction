@@ -693,7 +693,11 @@ export const LATIN_FONTS = {
 export const ARABIC_FONTS = {
   amiri: {
     id: "amiri",
-    family: '"Amiri", "Times New Roman", serif',
+    // Arabic-capable families come before the Latin serif: the bundled Amiri
+    // subset has no ASCII closing paren, full stop or colon, and a Latin
+    // fallback draws them with the wrong shape (and mirrors the paren in
+    // right-to-left text), which reads as a mismatched bracket.
+    family: '"Amiri", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", "Times New Roman", serif',
     label: { en: "Amiri", ar: "أميري" },
   },
   system: {

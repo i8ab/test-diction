@@ -98,6 +98,9 @@ export default function WordListPanel({
 
   return (
     <div className="app-container app-main-row">
+      {/* With nothing to show the letter strip is dead weight: on a phone it
+          wrapped to four rows and pushed the "no results" card off screen. */}
+      {filtered.length > 0 && (
       <aside
         ref={railRef}
         className={"letter-rail" + (enableCircularRail ? " letter-rail--circular" : "")}
@@ -131,6 +134,7 @@ export default function WordListPanel({
           );
         })}
       </aside>
+      )}
 
       <div className="word-list-main">
         {!entriesLoaded ? (

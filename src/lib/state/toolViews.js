@@ -14,6 +14,7 @@ const KEYS = {
   languageNotes: "twoTongues.languageNotesView",
   schedule: "twoTongues.scheduleView",
   dayAchievements: "twoTongues.dayAchievementsView",
+  adhkar: "twoTongues.adhkarView",
 };
 
 /** session-only flag: timer UI was open when this tab refreshed */
@@ -103,4 +104,11 @@ export function loadDayAchievementsView() {
 }
 export function saveDayAchievementsView(open, bubble) {
   saveView(KEYS.dayAchievements, open, bubble);
+}
+
+export function loadAdhkarView() {
+  return loadView(KEYS.adhkar);
+}
+export function saveAdhkarView(open, bubble) {
+  saveView(KEYS.adhkar, open, bubble);
 }

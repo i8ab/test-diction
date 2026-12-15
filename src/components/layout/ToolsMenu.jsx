@@ -81,6 +81,7 @@ export default function ToolsMenu({
   onLanguageNotes = null,
   onDeleteAllWords = null,
   onSchedule = null,
+  onAdhkar = null,
 }) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState(null);
@@ -175,6 +176,14 @@ export default function ToolsMenu({
       id: "mindset",
       title: tr(isAr, "Mindset", "تحفيز ودعاء"),
       items: [
+        ...(typeof onAdhkar === "function"
+          ? [{
+              key: "adhkar",
+              icon: <DuaIcon size={18} />, tint: "#0f766e",
+              label: tr(isAr, "Adhkar", "أذكار"), match: "Adhkar أذكار",
+              onClick: onAdhkar,
+            }]
+          : []),
         ...(typeof onMotivationDua === "function"
           ? [{
               key: "motivationDua",

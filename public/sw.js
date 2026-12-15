@@ -39,6 +39,13 @@ const APP_SHELL = [
   "/index.html",
   "/manifest.json",
 ];
+// The Adhkar tab is a lazy chunk, but it must work offline even for someone
+// who has never opened it, so the build writes its hashed file name in here
+// (see scripts/precache-adhkar.mjs) and install pre-caches it. The placeholder
+// is left alone when the chunk is missing, so a layout change can never break
+// install.
+const ADHKAR_CHUNK = "/assets/__ADHKAR_CHUNK__";
+const EXTRA_PRECACHE = ADHKAR_CHUNK.includes("__ADHKAR_CHUNK__") ? [] : [ADHKAR_CHUNK];
 // Static images/icons change rarely — cache-first with background refresh.
 const STATIC_EXT = /\.(?:webp|png|jpg|jpeg|gif|svg|ico|woff2?)$/i;
 
@@ -48,6 +55,13 @@ self.addEventListener("install", (event) => {
       // If a shell asset 404s at install time, don't block activation —
       // the worker will just fetch it from the network on first request.
     })
+  );
+  // Extra chunks (Adhkar) are cached one by one so a single missing file can
+  // never fail the shell precache above.
+  event.waitUntil(
+    caches.open(CACHE_VERSION).then((cache) =>
+      Promise.all(EXTRA_PRECACHE.map((url) => cache.add(url).catch(() => {})))
+    )
   );
   // Do NOT call skipWaiting() here. Activation is controlled by the client
   // via the SKIP_WAITING message so we avoid double-reload races

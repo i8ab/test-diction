@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { tr } from "../../lib/config/i18n";
 import { computeStreak } from "../../lib/utils/quizHelpers";
-import { TimerPage, CalendarPage, TodoPage, GoalsPage, SchedulePage, LanguageNotesPage, DayAchievementsModal } from "../modals/lazyModals";
+import { TimerPage, CalendarPage, TodoPage, GoalsPage, SchedulePage, LanguageNotesPage, DayAchievementsModal, AdhkarPage } from "../modals/lazyModals";
 import { FlameIcon, CheckIcon } from "../common/Icons";
 
 /**
@@ -23,6 +23,7 @@ export default function ToolShell({
   showDayAchievements, dayAchievementsBubble, closeDayAchievements, setDayAchievementsBubble,
   showLanguageNotes, languageNotesBubble, closeLanguageNotes, setLanguageNotesBubble,
   showSchedule, scheduleBubble, closeSchedule, setScheduleBubble,
+  showAdhkar, closeAdhkar,
 }) {
   const paperFallback = (
     <div style={{ position: "fixed", inset: 0, zIndex: 6000, background: "var(--paper)" }} aria-hidden />
@@ -114,6 +115,12 @@ export default function ToolShell({
             onClose={closeLanguageNotes}
             onMinimize={() => setLanguageNotesBubble && setLanguageNotesBubble(true)}
           />
+        </Suspense>
+      )}
+
+{showAdhkar && (
+        <Suspense fallback={paperFallback}>
+          <AdhkarPage isAr={appIsAr} onClose={closeAdhkar} />
         </Suspense>
       )}
 

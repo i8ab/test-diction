@@ -14,6 +14,8 @@ import {
   saveScheduleView,
   loadDayAchievementsView,
   saveDayAchievementsView,
+  loadAdhkarView,
+  saveAdhkarView,
 } from "../state/toolViews";
 
 /**
@@ -82,6 +84,14 @@ export function useToolViews() {
       return false;
     }
   });
+  // Adhkar is a plain full-screen tab (no bubble), so only its open flag matters.
+  const [showAdhkar, setShowAdhkar] = useState(() => {
+    try {
+      return !!loadAdhkarView().open;
+    } catch (_) {
+      return false;
+    }
+  });
 
   useEffect(() => {
     saveTimerView(showTimer, timerBubble);
@@ -123,6 +133,10 @@ export function useToolViews() {
   useEffect(() => {
     saveDayAchievementsView(showDayAchievements, dayAchievementsBubble);
   }, [showDayAchievements, dayAchievementsBubble]);
+
+  useEffect(() => {
+    saveAdhkarView(showAdhkar, false);
+  }, [showAdhkar]);
 
   const openTimer = useCallback(() => {
     setTimerBubble(false);
@@ -194,6 +208,14 @@ export function useToolViews() {
     setDayAchievementsBubble(false);
   }, []);
 
+  const openAdhkar = useCallback(() => {
+    setShowAdhkar(true);
+  }, []);
+
+  const closeAdhkar = useCallback(() => {
+    setShowAdhkar(false);
+  }, []);
+
   /** True when a full-screen tool (not bubble) is covering the dictionary. */
   const toolFullscreen =
     (showTimer && !timerBubble) ||
@@ -202,7 +224,8 @@ export function useToolViews() {
     (showGoals && !goalsBubble) ||
     (showLanguageNotes && !languageNotesBubble) ||
     (showSchedule && !scheduleBubble) ||
-    (showDayAchievements && !dayAchievementsBubble);
+    (showDayAchievements && !dayAchievementsBubble) ||
+    showAdhkar;
 
   return {
     showTimer,
@@ -235,6 +258,10 @@ export function useToolViews() {
     setLanguageNotesBubble,
     openLanguageNotes,
     closeLanguageNotes,
+    showAdhkar,
+    setShowAdhkar,
+    openAdhkar,
+    closeAdhkar,
     showDayAchievements,
     setShowDayAchievements,
     dayAchievementsBubble,

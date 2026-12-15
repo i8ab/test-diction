@@ -1,0 +1,100 @@
+/**
+ * Adhkar guards.
+ *
+ * The Adhkar tab is only as good as its text, so these checks are about the
+ * data, not the pixels:
+ *   1. Every entry has a non-empty Arabic text, a positive count, a source
+ *      reference and the page it was verified against.
+ *   2. Ids are unique (the counters are keyed by id in localStorage).
+ *   3. The morning/evening section really covers both halves of the day.
+ *   4. The service worker gets the Adhkar chunk's hashed name, and stays
+ *      untouched when the chunk graph is missing.
+ *
+ * Synthetic data only: no build and no network.
+ */
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { ADHKAR_GROUPS, ADHKAR_BY_ID, ADHKAR_TOTAL } from "../src/lib/config/adhkar.js";
+import { findAdhkarChunkFile, injectAdhkarChunk, PLACEHOLDER } from "../scripts/precache-adhkar.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ARABIC = /[\u0600-\u06FF]/;
+
+describe("adhkar data", () => {
+  const items = ADHKAR_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.id })));
+
+  it("has the sections the tab promises", () => {
+    const ids = ADHKAR_GROUPS.map((g) => g.id);
+    for (const id of ["morningEvening", "waking", "sleep", "home", "mosque", "food", "travel", "distress"]) {
+      expect(ids).toContain(id);
+    }
+    expect(ADHKAR_TOTAL).toBe(items.length);
+  });
+
+  it("gives every entry real Arabic text and a positive count", () => {
+    for (const item of items) {
+      expect(item.ar.length, item.id).toBeGreaterThan(8);
+      expect(ARABIC.test(item.ar), item.id).toBe(true);
+      expect(Number.isInteger(item.count), item.id).toBe(true);
+      expect(item.count, item.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps a source line and a verified page for every entry", () => {
+    for (const item of items) {
+      expect(item.ref.length, item.id).toBeGreaterThan(3);
+      expect(item.src, item.id).toMatch(/^https:\/\/sunnah\.com\/hisn\/\d+$/);
+    }
+  });
+
+  it("uses unique ids", () => {
+    const ids = items.map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(Object.keys(ADHKAR_BY_ID).length).toBe(ids.length);
+  });
+
+  it("marks only one half of the day where the source does", () => {
+    const tagged = items.filter((i) => i.when);
+    for (const item of tagged) expect(["morning", "evening"]).toContain(item.when);
+    const me = ADHKAR_GROUPS.find((g) => g.id === "morningEvening");
+    const morning = me.items.filter((i) => !i.when || i.when === "morning").length;
+    const evening = me.items.filter((i) => !i.when || i.when === "evening").length;
+    expect(morning).toBeGreaterThan(10);
+    expect(evening).toBeGreaterThan(10);
+  });
+});
+
+describe("service worker precache wiring", () => {
+  const MANIFEST = {
+    "index.html": { file: "index.html", isEntry: true },
+    "src/components/adhkar/AdhkarPage.jsx": {
+      file: "assets/AdhkarPage-abc123.js",
+      isDynamicEntry: true,
+    },
+    "_MainView-def.js": { file: "assets/MainView-def.js", isDynamicEntry: true },
+  };
+
+  it("finds the Adhkar chunk by its emitted name", () => {
+    expect(findAdhkarChunkFile(MANIFEST)).toBe("AdhkarPage-abc123.js");
+    expect(findAdhkarChunkFile({})).toBeNull();
+    expect(findAdhkarChunkFile(null)).toBeNull();
+  });
+
+  it("substitutes the hashed name and reports when it cannot", () => {
+    const sw = `const ADHKAR_CHUNK = "/assets/${PLACEHOLDER}";`;
+    const { source, injected } = injectAdhkarChunk(sw, "AdhkarPage-abc123.js");
+    expect(injected).toBe(true);
+    expect(source).toContain("/assets/AdhkarPage-abc123.js");
+    expect(source).not.toContain(PLACEHOLDER);
+    expect(injectAdhkarChunk(sw, null).injected).toBe(false);
+    expect(injectAdhkarChunk("nothing here", "x.js").injected).toBe(false);
+  });
+
+  it("leaves the real sw.js safe to ship if the build step never runs", () => {
+    const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
+    expect(sw).toContain(PLACEHOLDER);
+    expect(sw).toContain("EXTRA_PRECACHE");
+  });
+});

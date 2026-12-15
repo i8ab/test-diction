@@ -54,6 +54,7 @@ export const QuickReviewModal = safeLazy(() => import("./QuickReviewModal"));
 export const GoalsPage = safeLazy(() => import("../goals/GoalsPage"));
 export const SchedulePage = safeLazy(() => import("../schedule/SchedulePage"));
 export const LanguageNotesPage = safeLazy(() => import("../notes/LanguageNotesPage"));
+export const AdhkarPage = safeLazy(() => import("../adhkar/AdhkarPage"));
 export const InfoGuideModal = safeLazy(() => import("./InfoGuideModal"));
 export const DictationModal = safeLazy(() => import("./DictationModal"));
 export const AchievementsModal = safeLazy(() => import("./AchievementsModal"));
@@ -158,6 +159,7 @@ export function preloadAllTools() {
   preload("calendar", () => import("../calendar/CalendarPage"));
   preload("todo", () => import("../todo/TodoPage"));
   preload("goals", () => import("../goals/GoalsPage"));
+  preload("adhkar", () => import("../adhkar/AdhkarPage"));
   preload("achievements", () => import("./AchievementsModal"));
   preload("dashboard", () => import("../dashboard/DashboardPage"));
   preload("wordLists", () => import("./WordListsModal"));
@@ -206,6 +208,7 @@ const TOOL_IMPORTERS = {
   compare: () => import("./ProgressCompareModal"),
   timer: () => import("../timer/TimerPage"),
   languageNotes: () => import("../notes/LanguageNotesPage"),
+  adhkar: () => import("../adhkar/AdhkarPage"),
   calendar: () => import("../calendar/CalendarPage"),
   todo: () => import("../todo/TodoPage"),
   dayAch: () => import("./DayAchievementsModal"),

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { tr } from "../../lib/config/i18n";
 
 const NAV_STORAGE_KEY = "twoTongues.mobileNavTabs";
-const MAX_NAV_TABS = 5;
+const MAX_NAV_TABS = 6;
 
 /** Inline icons kept small so the catalog can grow without new asset files. */
 function Ico({ d, children }) {
@@ -77,6 +77,14 @@ export const ALL_NAV_ITEMS = [
       <path d="M3 10h18M8 2v4M16 2v4M8 14h3M14 14h2M8 18h8" />
     </svg>
   )},
+  { key: "adhkar", labelEn: "Adhkar", labelAr: "أذكار", group: "tools", icon: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M12 2.6a2.4 2.4 0 0 0-2.4 2.4v.5a2.4 2.4 0 0 0 4.8 0V5A2.4 2.4 0 0 0 12 2.6z" />
+      <path d="M12 8.4a2.3 2.3 0 0 0-2.3 2.3 2.3 2.3 0 0 0 4.6 0A2.3 2.3 0 0 0 12 8.4z" />
+      <path d="M12 14.2a2.2 2.2 0 0 0-2.2 2.2 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0-2.2-2.2z" />
+      <path d="M12 19.4a1.6 1.6 0 0 0-1.6 1.6 1.6 1.6 0 0 0 3.2 0 1.6 1.6 0 0 0-1.6-1.6z" />
+    </svg>
+  )},
   { key: "todo", labelEn: "To-do", labelAr: "مهام", group: "tools", icon: (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <path d="M9 11l3 3L22 4" />
@@ -141,18 +149,37 @@ const GROUP_LABELS = {
   progress: { en: "Progress", ar: "تقدّم" },
 };
 
-const DEFAULT_TAB_KEYS = ["words", "quiz", "goals", "todo", "account"];
+const DEFAULT_TAB_KEYS = ["words", "quiz", "goals", "todo", "account", "adhkar"];
+
+/**
+ * The Adhkar tab was requested as a permanent tab-bar item, so a bar saved
+ * before it existed gets it appended once (never replacing what the user put
+ * there, and never more than the bar can hold). Runs once per device; after
+ * that the user's own choices win, including removing it again.
+ */
+const ADHKAR_SEED_KEY = "twoTongues.mobileNavSeededAdhkar";
+
+function seedAdhkarTab(keys) {
+  try {
+    if (localStorage.getItem(ADHKAR_SEED_KEY) === "1") return keys;
+    localStorage.setItem(ADHKAR_SEED_KEY, "1");
+  } catch (_) {
+    return keys;
+  }
+  if (keys.includes("adhkar") || keys.length >= MAX_NAV_TABS) return keys;
+  return [...keys, "adhkar"];
+}
 
 export function loadNavTabKeys() {
   try {
     const raw = localStorage.getItem(NAV_STORAGE_KEY);
-    if (!raw) return [...DEFAULT_TAB_KEYS];
+    if (!raw) return seedAdhkarTab([...DEFAULT_TAB_KEYS]);
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.length) return [...DEFAULT_TAB_KEYS];
+    if (!Array.isArray(parsed) || !parsed.length) return seedAdhkarTab([...DEFAULT_TAB_KEYS]);
     const valid = parsed
       .filter((k) => ALL_NAV_ITEMS.some((i) => i.key === k))
       .slice(0, MAX_NAV_TABS);
-    return valid.length ? valid : [...DEFAULT_TAB_KEYS];
+    return valid.length ? seedAdhkarTab(valid) : seedAdhkarTab([...DEFAULT_TAB_KEYS]);
   } catch (_) {
     return [...DEFAULT_TAB_KEYS];
   }

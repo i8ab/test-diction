@@ -293,6 +293,7 @@ export default function MainView({
     showGoals, setShowGoals, goalsBubble, setGoalsBubble, openGoals, closeGoals,
     showLanguageNotes, setShowLanguageNotes, languageNotesBubble, setLanguageNotesBubble, openLanguageNotes, closeLanguageNotes,
     showSchedule, setShowSchedule, scheduleBubble, setScheduleBubble, openSchedule, closeSchedule,
+    showAdhkar, setShowAdhkar, openAdhkar, closeAdhkar,
     toolFullscreen,
   } = useToolViews();
   const [nightStudy, setNightStudy] = useState(() => {
@@ -343,6 +344,7 @@ export default function MainView({
   useHistoryBackClose(showSchedule, closeSchedule);
   useHistoryBackClose(showLanguageNotes, closeLanguageNotes);
   useHistoryBackClose(showTodo, closeTodo);
+  useHistoryBackClose(showAdhkar, closeAdhkar);
   useHistoryBackClose(showInfoGuide, () => setShowInfoGuide(false));
   useHistoryBackClose(showWeaknessReview, () => setShowWeaknessReview(false));
   useHistoryBackClose(showListeningLoop, () => setShowListeningLoop(false));
@@ -387,6 +389,7 @@ export default function MainView({
       [showDashboard, "dashboard"],
       [showWordLists, "wordLists"],
       [showChallenges, "challenges"],
+      [showAdhkar, "adhkar"],
     ];
     for (const [open, key] of pairs) {
       if (!open && mobileNavTab === key) {
@@ -398,7 +401,7 @@ export default function MainView({
     showQuiz, showGoals, showTodo, showAccount, showAdd,
     showFlashcards, showDictation, showExamMode, showSmartCards,
     showTimer, showCalendar, showSchedule, showStats, showLeaderboard,
-    showDashboard, showWordLists, showChallenges,
+    showDashboard, showWordLists, showChallenges, showAdhkar,
   ]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     function onToolsClosed() {
@@ -921,6 +924,7 @@ export default function MainView({
               onCalendar={openCalendar}
               onSchedule={openSchedule}
               onTodo={openTodo}
+              onAdhkar={openAdhkar}
               onDayAchievements={openDayAchievements}
               onGoals={openGoals}
               onQuickReview={() => setShowQuickReview(true)}
@@ -1882,6 +1886,8 @@ export default function MainView({
       scheduleBubble={scheduleBubble}
       closeSchedule={closeSchedule}
       setScheduleBubble={setScheduleBubble}
+      showAdhkar={showAdhkar}
+      closeAdhkar={closeAdhkar}
       openLanguageNotes={openLanguageNotes}
       languageNotesBubble={languageNotesBubble}
       setLanguageNotesBubble={setLanguageNotesBubble}
@@ -1924,6 +1930,7 @@ export default function MainView({
         calendar: () => openCalendar(),
         schedule: () => openSchedule(),
         todo: () => { setTodoBubble(false); setShowTodo(true); },
+        adhkar: () => openAdhkar(),
         goals: () => { setGoalsBubble(false); setShowGoals(true); },
         stats: () => setShowStats(true),
         leaderboard: () => setShowLeaderboard(true),
@@ -1946,6 +1953,7 @@ export default function MainView({
         quiz: showQuiz,
         goals: showGoals,
         todo: showTodo,
+        adhkar: showAdhkar,
         account: showAccount,
         add: showAdd,
         flashcards: showFlashcards,

@@ -1,0 +1,23 @@
+/* Adhkar tab — only what inline styles cannot express. */
+
+/* Section chips scroll sideways on a phone without showing a scrollbar. */
+.adhkar-chips {
+  -webkit-overflow-scrolling: touch;
+}
+.adhkar-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tapping a dhikr counter should never select the Arabic text. */
+.adhkar-scroll button {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adhkar-scroll *,
+  .adhkar-chips * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

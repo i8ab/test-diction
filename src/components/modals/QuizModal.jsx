@@ -468,7 +468,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
           <div style={{ marginTop: 14 }}>
             <p style={{ fontFamily: "'Source Sans 3', sans-serif", color: "var(--muted-strong)", fontSize: 14, margin: "0 0 14px" }}>
               {tr(isAr,
-                "Customize which words to be tested on. Questions are multiple choice — choose the correct meaning.",
+                "Customize which words to be tested on. Each question asks for the meaning, first as multiple choice and then by writing it in your own words.",
                 "خصص الكلمات اللي عايز تختبر فيها. الأسئلة اختيار من متعدد — اختار المعنى الصحيح.")}
             </p>
 

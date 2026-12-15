@@ -78,6 +78,17 @@ export default class ErrorBoundary extends Component {
 
     if (tryAutoReloadForChunkError(error)) {
       this.setState({ autoReloading: true });
+    } else if (isChunkLoadError(error)) {
+      // The one automatic reload already happened this session, so the screen
+      // would sit on "Updating..." forever. Guarantee it terminates.
+      try {
+        window.clearTimeout(this._stuckTimer);
+        this._stuckTimer = window.setTimeout(() => {
+          try {
+            hardReload();
+          } catch (_) {}
+        }, 8000);
+      } catch (_) {}
     }
   }
 

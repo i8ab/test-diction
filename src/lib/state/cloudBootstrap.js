@@ -37,6 +37,7 @@ import {
 } from "./storage";
 import { migrateAccounts } from "../utils/authUtils";
 import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict";
+import { noteFetchFailure, noteFetchSuccess } from "./dataStatus";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -214,6 +215,11 @@ export async function runAppBoot(ctx, cancelledRef) {
               accounts = myAccount ? [myAccount] : accounts;
             }
           }
+
+          if (entriesFetchFailed) noteFetchFailure("entries");
+          else noteFetchSuccess("entries");
+          if (myAccount) noteFetchSuccess("account");
+          else if (sessionVerdict(accountError) === SESSION_UNKNOWN) noteFetchFailure("account");
 
           // ادمج مع كاش الأقسام الأخرى عشان ما تختفيش لحد ما تتجلب
           const entries = entriesFetchFailed

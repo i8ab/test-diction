@@ -19,6 +19,8 @@ export default function WordListPanel({
   filtered,
   query,
   studyFilter,
+  filtersActive,
+  onClearFilters,
   onOpenAdd,
   flatSorted,
   visibleCount,
@@ -152,7 +154,9 @@ export default function WordListPanel({
           </div>
         ) : filtered.length === 0 ? (
           <EmptyState
-            hasQuery={!!query.trim() || studyFilter !== "all"}
+            hasQuery={!!query.trim()}
+            hasFilters={studyFilter !== "all" || !!filtersActive}
+            onClearFilters={onClearFilters}
             onAdd={onOpenAdd}
             accent={cfg.accent}
             isAr={appIsAr}

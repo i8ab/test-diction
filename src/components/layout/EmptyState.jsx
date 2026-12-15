@@ -6,7 +6,7 @@ import { PlusIcon } from "../common/Icons";
  * Polished empty dictionary / no-results state.
  * Calm focused aesthetic with soft dashed card + primary CTA.
  */
-export default function EmptyState({ hasQuery, onAdd, accent, isAr }) {
+export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd, accent, isAr }) {
   return (
     <div
       className="empty-state-card"
@@ -48,16 +48,43 @@ export default function EmptyState({ hasQuery, onAdd, accent, isAr }) {
       >
         {hasQuery
           ? tr(isAr, "No entries match your search", "لا توجد نتائج مطابقة لبحثك")
-          : tr(isAr, "This dictionary is empty", "هذا القاموس فارغ")}
+          : hasFilters
+            ? tr(isAr, "No words match these filters", "لا توجد كلمات مطابقة لهذه الفلاتر")
+            : tr(isAr, "This dictionary is empty", "هذا القاموس فارغ")}
       </p>
 
       <p style={{ fontSize: 14, margin: "0 0 20px", lineHeight: 1.5, opacity: 0.9 }}>
         {hasQuery
           ? tr(isAr, "Try a different word.", "جرّب كلمة أخرى.")
-          : tr(isAr, "Be the first to add a word.", "كن أول من يضيف كلمة.")}
+          : hasFilters
+            ? tr(isAr, "Your words are still here. Clear the filters to see them.", "كلماتك موجودة. امسح الفلاتر لعرضها.")
+            : tr(isAr, "Be the first to add a word.", "كن أول من يضيف كلمة.")}
       </p>
 
-      {!hasQuery && (
+      {!hasQuery && hasFilters && typeof onClearFilters === "function" ? (
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="lift-hover empty-state-cta"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "11px 18px",
+            fontSize: 14,
+            fontWeight: 700,
+            color: "var(--on-accent, #fff)",
+            background: accent || "var(--accent-1)",
+            border: "1px solid color-mix(in srgb, var(--accent-1) 65%, black)",
+            borderRadius: "11px 13px 10px 12px",
+            cursor: "pointer",
+            fontFamily: "var(--font-latin)",
+          }}
+        >
+          {tr(isAr, "Clear filters", "امسح الفلاتر")}
+        </button>
+      ) : null}
+      {!hasQuery && !hasFilters && (
         <button
           type="button"
           onClick={onAdd}

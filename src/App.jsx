@@ -434,9 +434,17 @@ export default function DictionaryApp() {
     // beforeunload, which disables the back/forward cache in most browsers.
     window.addEventListener("pagehide", snap);
     document.addEventListener("visibilitychange", onVis);
+    // The status bar's Retry button asks for the same pass, without a reload.
+    const onRetry = () => {
+      try {
+        softSync();
+      } catch (_) {}
+    };
+    window.addEventListener("twoTongues:retrySync", onRetry);
     return () => {
       window.removeEventListener("pagehide", snap);
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("twoTongues:retrySync", onRetry);
     };
   }, []);
 
@@ -1476,7 +1484,19 @@ export default function DictionaryApp() {
         // Network blip: do not treat a failed myAccount fetch as "account gone"
         // (that was logging people out on softSync and blocking multi-device sync).
         if (!myAccount && !(isPrivileged && Array.isArray(accountsList) && accountsList.length)) {
+          // Say it out loud instead of leaving the user to guess whether the
+          // screen is current.
+          noteFetchFailure("account");
+          if (refreshedSections.some((list) => !Array.isArray(list))) {
+            noteFetchFailure("entries");
+          }
           return;
+        }
+        noteFetchSuccess("account");
+        if (refreshedSections.every((list) => Array.isArray(list))) {
+          noteFetchSuccess("entries");
+        } else {
+          noteFetchFailure("entries");
         }
 
         // بناء قائمة حسابات مناسبة للصلاحية

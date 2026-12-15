@@ -42,6 +42,7 @@ import ReminderBanner from "./layout/ReminderBanner";
 import BackupReminderBanner from "./layout/BackupReminderBanner";
 import ExamBanner from "./layout/ExamBanner";
 import SiteBanner from "./layout/SiteBanner";
+import DataStatusBar from "./layout/DataStatusBar";
 import WordListPanel from "./layout/WordListPanel";
 import EntryFiltersBar from "./layout/EntryFiltersBar";
 import InboxBell from "./layout/InboxBell";
@@ -1298,6 +1299,14 @@ export default function MainView({
             })()}
           </div>
         )}
+        <DataStatusBar
+          isAr={appIsAr}
+          onRetry={() => {
+            try {
+              window.dispatchEvent(new CustomEvent("twoTongues:retrySync"));
+            } catch (_) {}
+          }}
+        />
         <div className="exam-banner-slot" style={{ marginBottom: 14 }}>
             <ExamBanner
               examConfig={examConfig}
@@ -1508,6 +1517,14 @@ export default function MainView({
           isAr={isAr}
           studyFilter={studyFilter}
           setStudyFilter={setStudyFilter}
+          filtersActive={
+            posFilter !== "all" || dateFilter !== "all" || studyFilter !== "all"
+          }
+          onClearFilters={() => {
+            setPosFilter("all");
+            setDateFilter("all");
+            setStudyFilter("all");
+          }}
           posFilter={posFilter}
           setPosFilter={setPosFilter}
           dateFilter={dateFilter}

@@ -251,7 +251,22 @@ export async function saveQuizResult({ result, accountCode, persistAccounts }) {
     await persistAccounts((curAccounts) =>
       curAccounts.map((a) => {
         if (a.code !== accountCode) return a;
-        const nextHistory = [...(a.quizHistory || []), result].slice(-50);
+        const history = a.quizHistory || [];
+        // One finished quiz must land once. A second save of the same session
+        // (a double finish, a retry after a failed flush) used to append a
+        // second row, which counted as a second quiz and minted a second
+        // achievement - "1 quiz" and "2 quizzes" for a single quiz.
+        const resultId = String((result && (result.id || result.sessionId)) || "");
+        const resultAt = Number(result && result.at) || 0;
+        const duplicate = history.some((h) => {
+          if (!h) return false;
+          const hid = String(h.id || h.sessionId || "");
+          if (resultId && hid && hid === resultId) return true;
+          const hat = Number(h.at) || 0;
+          return Boolean(resultAt && hat && Math.abs(hat - resultAt) < 5000);
+        });
+        if (duplicate) return a;
+        const nextHistory = [...history, result].slice(-50);
         const next = { ...a, quizHistory: nextHistory };
         return applyProgressAchievements(next, accountCode);
       })

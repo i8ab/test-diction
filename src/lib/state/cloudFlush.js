@@ -24,6 +24,7 @@ import { capLogs } from "./logs";
 import { attachXpToAccounts } from "./xp";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
+import { notePendingSave, noteSaveError, clearSaveError } from "./dataStatus";
 
 /** Skip extra version RTT when we fetched very recently (409 path still corrects). */
 let _lastVersionFetchAt = 0;
@@ -136,6 +137,8 @@ export function flushPendingAccounts(ctx) {
     while (pendingAccountOpsRef.current.length > 0) {
       const ops = pendingAccountOpsRef.current.slice();
       pendingAccountOpsRef.current = [];
+      // Visible from the moment the user acts until the server confirms.
+      notePendingSave(1, "your changes");
 
       let curEntries = entriesRef.current;
       let curAccounts = accountsRef.current;
@@ -256,6 +259,8 @@ export function flushPendingAccounts(ctx) {
           saveOfflineCache({ entries: curEntries, accounts: nextAccounts, logs: nextLogs, siteBanner: curBanner });
           clearPendingCloudSync();
           clearFlushFailure();
+          clearSaveError();
+          notePendingSave(-1);
           setSaveError("");
           break;
         } catch (e) {
@@ -381,6 +386,8 @@ export function flushPendingAccounts(ctx) {
               pendingAccountOpsRef.current = [...ops, ...pendingAccountOpsRef.current];
             }
             const failure = recordFlushError(e, "accounts");
+            notePendingSave(-1);
+            noteSaveError(failure);
             // A rejected write (4xx) is not an outage: the queue keeps the work
             // and retries, so do not tell the user their connection is down.
             const isOutage = !failure.status || failure.status >= 500;

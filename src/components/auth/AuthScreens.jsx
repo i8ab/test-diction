@@ -319,7 +319,7 @@ function AuthScreens({
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 }}>
               <button
                 type="button"
-                onClick={() => { setAuthError(""); setShowRoleModal(true); }}
+                onClick={() => { setAuthError(""); goToStage("login"); }}
                 className="btn-shine touch-target"
                 style={{ ...primaryBtnStyle, width: "auto", marginTop: 0, padding: "14px 32px", minHeight: 48 }}
               >

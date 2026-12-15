@@ -1,0 +1,83 @@
+/**
+ * One place that knows whether what is on screen is current.
+ *
+ * Two things were invisible to the user before this:
+ *   - a load that fell back to the saved copy (the screen looked normal)
+ *   - a write that had not reached the server yet (it looked already saved)
+ *
+ * Both now publish here, and DataStatusBar renders them. Nothing here talks to
+ * the network; it only records what the load and save paths already know.
+ */
+
+const listeners = new Set();
+
+const state = {
+  // A fresh server read for both the account and the dictionary has not
+  // happened since the last failure.
+  staleAccount: false,
+  staleEntries: false,
+  staleAt: 0,
+  // Writes waiting for the server to confirm.
+  pending: 0,
+  pendingLabel: "",
+  // The last failed write, with enough detail to tell a conflict from an outage.
+  lastError: null,
+};
+
+function emit() {
+  for (const fn of listeners) {
+    try {
+      fn(state);
+    } catch (_) {}
+  }
+}
+
+export function subscribe(fn) {
+  listeners.add(fn);
+  try {
+    fn(state);
+  } catch (_) {}
+  return () => listeners.delete(fn);
+}
+
+export function getDataStatus() {
+  return state;
+}
+
+/** A load path could not reach the server and is showing the saved copy. */
+export function noteFetchFailure(kind, detail) {
+  const key = kind === "account" ? "staleAccount" : "staleEntries";
+  state[key] = true;
+  state.staleAt = Date.now();
+  if (detail) state.lastError = { ...(detail || {}), kind, at: Date.now() };
+  emit();
+}
+
+/** A load path got a fresh answer; that half of the screen is current again. */
+export function noteFetchSuccess(kind) {
+  const key = kind === "account" ? "staleAccount" : "staleEntries";
+  if (!state[key]) return;
+  state[key] = false;
+  if (!state.staleAccount && !state.staleEntries) state.staleAt = 0;
+  emit();
+}
+
+/** A write is queued (delta > 0) or has been confirmed (delta < 0). */
+export function notePendingSave(delta, label) {
+  state.pending = Math.max(0, state.pending + delta);
+  if (delta > 0 && label) state.pendingLabel = label;
+  if (state.pending === 0) state.pendingLabel = "";
+  emit();
+}
+
+/** A write failed. Kept until the next success so the bar can say what failed. */
+export function noteSaveError(detail) {
+  state.lastError = detail ? { ...detail, at: Date.now() } : null;
+  emit();
+}
+
+export function clearSaveError() {
+  if (!state.lastError) return;
+  state.lastError = null;
+  emit();
+}

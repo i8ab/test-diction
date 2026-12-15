@@ -64,3 +64,43 @@ describe("offline cache merge on boot", () => {
     expect(merged).toBe(true);
   });
 });
+
+describe("quiz history", () => {
+  it("records a finished quiz once even if it is saved twice", async () => {
+    const { saveQuizResult } = await import("../src/lib/state/entryProgress.js");
+    let account = { code: "c1", quizHistory: [] };
+    const persist = (fn) => {
+      account = fn([account])[0];
+    };
+    const result = { id: "q1", at: 1000, score: 1, total: 1 };
+    await saveQuizResult({ result, accountCode: "c1", persistAccounts: persist });
+    await saveQuizResult({ result, accountCode: "c1", persistAccounts: persist });
+    expect(account.quizHistory.length).toBe(1);
+  });
+});
+
+describe("data status", () => {
+  it("reports stale until the failing half recovers, and pending saves drain", async () => {
+    const m = await import("../src/lib/state/dataStatus.js");
+    const seen = [];
+    const stop = m.subscribe((s) => seen.push({ ...s }));
+    m.noteFetchFailure("entries");
+    expect(m.getDataStatus().staleEntries).toBe(true);
+    m.noteFetchSuccess("entries");
+    expect(m.getDataStatus().staleEntries).toBe(false);
+    m.noteFetchFailure("account");
+    expect(m.getDataStatus().staleAccount).toBe(true);
+    m.noteFetchSuccess("account");
+    expect(m.getDataStatus().staleAccount).toBe(false);
+    m.notePendingSave(1, "your changes");
+    expect(m.getDataStatus().pending).toBe(1);
+    m.notePendingSave(-1);
+    expect(m.getDataStatus().pending).toBe(0);
+    m.noteSaveError({ status: 500, scope: "accounts" });
+    expect(m.getDataStatus().lastError.status).toBe(500);
+    m.clearSaveError();
+    expect(m.getDataStatus().lastError).toBe(null);
+    expect(seen.length).toBeGreaterThan(4);
+    stop();
+  });
+});

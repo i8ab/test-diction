@@ -238,39 +238,22 @@ export default function WordListPanel({
                         }}
                       >
                         <span
+                          className="letter-divider-chip"
                           style={{
+                            "--letter-accent": cfg.accent,
                             fontFamily:
                               section === "ar-ar"
                                 ? "'Amiri', serif"
                                 : "'Fraunces', serif",
-                            fontSize: 15,
-                            fontWeight: 700,
-                            color: cfg.accent,
-                            lineHeight: 1,
-                            minWidth: 22,
-                            textAlign: "center",
                           }}
                         >
                           {letterKey}
                         </span>
-                        <div
-                          style={{
-                            flex: 1,
-                            height: 1,
-                            background: `linear-gradient(${
-                              cfg.dir === "rtl" ? "270deg" : "90deg"
-                            }, ${cfg.accent}55, rgba(var(--border-rgb),0.12) 70%)`,
-                          }}
-                        />
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: "var(--muted)",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {letterCount}
+                        <div className="letter-divider-line" />
+                        <span className="letter-divider-count">
+                          {letterCount === 1
+                            ? tr(isAr, "1 word", "كلمة واحدة")
+                            : tr(isAr, `${letterCount} words`, `${letterCount} كلمة`)}
                         </span>
                       </div>
                     )}

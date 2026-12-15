@@ -10,6 +10,9 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: "es2020",
+    // Chunk graph for the post-build first-screen preload hint
+    // (scripts/preload-route-chunk.mjs reads it, then removes it from dist).
+    manifest: true,
     cssCodeSplit: true,
     sourcemap: false,
     minify: "esbuild",

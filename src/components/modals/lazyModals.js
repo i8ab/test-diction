@@ -78,6 +78,17 @@ export const MotivationalQuoteModal = safeLazy(() => import("./MotivationalQuote
 export const StudyDuaModal = safeLazy(() => import("./StudyDuaModal"));
 export const MotivationDuaModal = safeLazy(() => import("./MotivationDuaModal"));
 
+/**
+ * Header panels (gear menu): settings, appearance, notifications, admin banner.
+ * These live behind the header gear, so they are split out of the MainView
+ * chunk that every signed-in load downloads — a first-time visitor never opens
+ * them, and each one is only fetched when the panel is actually opened.
+ */
+export const SettingsModal = safeLazy(() => import("../layout/SettingsModal"));
+export const AppearanceModal = safeLazy(() => import("../layout/AppearanceModal"));
+export const NotificationsModal = safeLazy(() => import("../layout/NotificationsModal"));
+export const SiteBannerAdminModal = safeLazy(() => import("../layout/SiteBannerAdminModal"));
+
 /** Fire-and-forget chunk preloads so the next open feels instant. */
 const _preloaded = new Set();
 
@@ -114,6 +125,16 @@ export function preloadSettingsHeavy() {
   preloadAccountModal();
   preloadInfoGuideModal();
   preloadExamSettingsModal();
+  preloadSettingsModal();
+  preload("appearance", () => import("../layout/AppearanceModal"));
+  preload("notifications", () => import("../layout/NotificationsModal"));
+}
+/** Warm only the panel the gear opens (hover/focus intent, before the click). */
+export function preloadSettingsModal() {
+  preload("settings", () => import("../layout/SettingsModal"));
+}
+export function preloadSiteBannerAdminModal() {
+  preload("siteBannerAdmin", () => import("../layout/SiteBannerAdminModal"));
 }
 
 /** Most-used study tools — preload so first click opens immediately. */

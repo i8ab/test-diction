@@ -1,13 +1,21 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { tr } from "../../lib/config/i18n";
-import SiteBannerAdminModal from "./SiteBannerAdminModal";
-import NotificationsModal from "./NotificationsModal";
-import SettingsModal from "./SettingsModal";
-import AppearanceModal from "./AppearanceModal";
-import { preloadSettingsHeavy } from "../modals/lazyModals";
+// The four panel modals below are only mounted after the gear is used, so they
+// load as their own chunks instead of riding in the MainView chunk that every
+// signed-in visit pays for. Same lazy-with-retry wrapper as the study modals.
+import {
+  AppearanceModal,
+  NotificationsModal,
+  SettingsModal,
+  SiteBannerAdminModal,
+  preloadSettingsHeavy,
+  preloadSettingsModal,
+  preloadSiteBannerAdminModal,
+} from "../modals/lazyModals";
 import { DeviceModeModal, LangModal, AccentModal } from "./PreferenceModals";
 
 import { SettingsIcon } from "../common/Icons";
+import ModalChunkFallback from "../common/ModalChunkFallback";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 import {
   loadPresetId,
@@ -178,7 +186,14 @@ export default function HeaderMenu({
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <button
-        onClick={() => { setSettingsOpen(true); try { preloadSettingsHeavy(); } catch (_) {} }}
+        onClick={() => {
+          setSettingsOpen(true);
+          try { preloadSettingsHeavy(); } catch (_) {}
+          if (isAdmin) { try { preloadSiteBannerAdminModal(); } catch (_) {} }
+        }}
+        onPointerEnter={() => { try { preloadSettingsModal(); } catch (_) {} }}
+        onFocus={() => { try { preloadSettingsModal(); } catch (_) {} }}
+        onTouchStart={() => { try { preloadSettingsModal(); } catch (_) {} }}
         title={T("Settings", "الإعدادات")}
         aria-label={T("Settings", "الإعدادات")}
         aria-expanded={settingsOpen}
@@ -202,6 +217,8 @@ export default function HeaderMenu({
         <SettingsIcon size={17} />
       </button>
 
+      {settingsOpen && (
+        <Suspense fallback={<ModalChunkFallback label={T("Opening settings…", "جاري فتح الإعدادات…")} />}>
       <SettingsModal
         open={settingsOpen}
         onClose={closeSettings}
@@ -245,6 +262,8 @@ export default function HeaderMenu({
         onLinkAccount={onLinkAccount}
         myAccountCode={myAccountCode}
       />
+        </Suspense>
+      )}
 
       <DeviceModeModal
         open={deviceModalOpen}
@@ -268,6 +287,8 @@ export default function HeaderMenu({
         appLang={appLang}
       />
 
+      {notifOpen && (
+        <Suspense fallback={<ModalChunkFallback label={T("Opening notifications…", "جاري فتح الإشعارات…")} />}>
       <NotificationsModal
         open={notifOpen}
         onClose={closeNotifModal}
@@ -290,7 +311,11 @@ export default function HeaderMenu({
         isAdmin={isAdmin}
         myAccountCode={myAccountCode}
       />
+        </Suspense>
+      )}
 
+      {bannerOpen && (
+        <Suspense fallback={<ModalChunkFallback label={T("Opening banner editor…", "جاري فتح محرر الشريط…")} />}>
       <SiteBannerAdminModal
         open={bannerOpen}
         onClose={closeBannerModal}
@@ -299,10 +324,14 @@ export default function HeaderMenu({
         isAr={isAr}
         appLang={appLang}
       />
+        </Suspense>
+      )}
 
       {/* Language settings — dedicated modal */}
       {/* Accent / dialect — dedicated modal */}
       {/* Appearance — theme + color scheme */}
+      {appearanceModalOpen && (
+        <Suspense fallback={<ModalChunkFallback label={T("Opening appearance…", "جاري فتح المظهر…")} />}>
       <AppearanceModal
         open={appearanceModalOpen}
         onClose={() => setAppearanceModalOpen(false)}
@@ -356,6 +385,8 @@ export default function HeaderMenu({
         examVisual={examVisual}
         onChangeExamVisual={onChangeExamVisual}
       />
+        </Suspense>
+      )}
 
     </div>
   );

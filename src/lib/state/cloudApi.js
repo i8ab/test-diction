@@ -8,9 +8,12 @@
    project settings, then deploy; everyone reads/writes the same data
    through this proxy.
    ========================================================================= */
-// Auth is username + password only. No JWT / server session tokens.
-// Writes go through /api/jsonbin; the Supabase key never ships to the browser.
-// actorCode is sent on writes so the server can enforce ownership from DB roles.
+// Auth is username + password at /api/session, which mints an HttpOnly,
+// HMAC-signed session cookie; there is no token in browser storage and no
+// account code in the client. Writes go through /api/jsonbin, which derives
+// the actor from that cookie itself (api/jsonbin.js sets body.actorCode from
+// the verified session), so the browser never sends an identity claim. The
+// Supabase key never ships to the browser.
 
 
 function writeHeaders() {
@@ -164,6 +167,16 @@ function scopedSet(key, data) {
   _scopedCache.set(key, { at: Date.now(), data });
 }
 
+/**
+ * Cache entry meaning "the server answered 401 for this browser".
+ *
+ * It has to be a distinct value, not `null`: `scopedGet` also returns null for
+ * a cache miss, so storing null made "confirmed no session" indistinguishable
+ * from "nothing cached yet", and the next call returned a plain null instead of
+ * reporting the session as stale.
+ */
+const NO_SESSION = { __noSession: true };
+
 /** In-flight GET dedupe — concurrent identical reads share one network call. */
 const _inflight = new Map();
 function inflight(key, fn) {
@@ -227,11 +240,13 @@ export async function fetchMyAccount(code, { fresh = false } = {}) {
   const cacheKey = "account:self";
   if (!fresh) {
     const cached = scopedGet(cacheKey);
+    // A cached 401 is still a 401: report it as stale, do not hand back null.
+    if (cached === NO_SESSION) throw new NoSessionError();
     if (cached !== null && cached !== undefined) return cached;
   }
   const res = await fetch(`/api/jsonbin?scope=account&_t=${Date.now()}`, NO_STORE);
   if (res.status === 401) {
-    scopedSet(cacheKey, null);
+    scopedSet(cacheKey, NO_SESSION);
     throw new NoSessionError();
   }
   if (!res.ok) throw new Error("fetchMyAccount failed");

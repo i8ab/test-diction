@@ -3,10 +3,10 @@
   "private": true,
   "version": "1.1.6",
   "type": "module",
-  "description": "Bacaloria Community \u2014 all bandwidth optimizations applied (images + self-hosted fonts + SW)",
+  "description": "Bacaloria Community — all bandwidth optimizations applied (images + self-hosted fonts + SW)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/asyncify-css.mjs",
+    "build": "vite build && node scripts/asyncify-css.mjs && node scripts/preload-route-chunk.mjs",
     "preview": "vite preview",
     "analyze": "vite build --mode production",
     "test": "vitest run",

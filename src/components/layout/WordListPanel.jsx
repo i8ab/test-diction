@@ -123,6 +123,13 @@ export default function WordListPanel({
               }}
               disabled={!hasWords}
               className={"letter-rail-btn" + (hasWords ? " has-words" : " no-words")}
+              // A screen reader only ever heard "A", "B", "C" from this rail.
+              // Say what the button does, and why a letter cannot be used.
+              aria-label={
+                hasWords
+                  ? tr(isAr, `Jump to words starting with ${l}`, `انتقل إلى الكلمات اللي تبدأ بحرف ${l}`)
+                  : tr(isAr, `No words start with ${l}`, `مفيش كلمات تبدأ بحرف ${l}`)
+              }
               title={
                 hasWords
                   ? undefined

@@ -50,9 +50,13 @@ describe("adhkar data", () => {
     }
   });
 
-  it("keeps a source line and a verified page for every entry", () => {
+  it("keeps an Arabic source line and a verified page for every entry", () => {
     for (const item of items) {
-      expect(item.ref.length, item.id).toBeGreaterThan(3);
+      // Shown under every dhikr in both interface languages, so it must be Arabic.
+      expect(item.refAr.length, item.id).toBeGreaterThan(5);
+      expect(ARABIC.test(item.refAr), item.id).toBe(true);
+      // The published English reference is kept for provenance.
+      expect(item.refEn.length, item.id).toBeGreaterThan(3);
       expect(item.src, item.id).toMatch(/^https:\/\/sunnah\.com\/hisn\/\d+$/);
     }
   });

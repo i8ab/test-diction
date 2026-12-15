@@ -52,7 +52,8 @@ export default function DhikrCard({
         type="button"
         onClick={onToggleExpanded}
         aria-expanded={expanded}
-        dir="auto"
+        dir="rtl"
+        lang="ar"
         title={tr(isAr, "Tap for the full reference", "اضغط للمرجع كامل")}
         style={{
           display: expanded ? "block" : "-webkit-box",
@@ -61,17 +62,19 @@ export default function DhikrCard({
           padding: 0,
           border: "none",
           background: "transparent",
-          textAlign: "start",
+          textAlign: "right",
           cursor: "pointer",
           color: "var(--muted)",
           fontSize: 11.5,
-          lineHeight: 1.55,
+          lineHeight: 1.6,
+          fontFamily: "var(--font-arabic)",
           ...(expanded
             ? {}
             : { overflow: "hidden", textOverflow: "ellipsis", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }),
         }}
       >
-        {item.ref || tr(isAr, "see reference", "انظر المرجع")}
+        <span style={{ fontWeight: 700 }}>{tr(isAr, "Source", "المصدر")}: </span>
+        {item.refAr || "حصن المسلم"}
       </button>
 
       <div

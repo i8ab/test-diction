@@ -87,6 +87,15 @@ let flushFailStreak = 0;
  * its own - the banner only shows for a real outage.
  */
 let lastFlushError = null;
+
+/**
+ * A failed batch re-queues its ops, and the optimistic setAccounts at the top
+ * of the next batch re-triggers the save effect. With the network down that
+ * becomes a tight loop and the renderer eventually dies. Back off instead.
+ */
+const FLUSH_BACKOFF_MS = 4000;
+let _flushRetryTimer = null;
+let _lastFlushFailedAt = 0;
 export function getLastFlushError() {
   return lastFlushError;
 }
@@ -134,6 +143,17 @@ export function flushPendingAccounts(ctx) {
   } = ctx;
 
   return enqueueSave(async () => {
+    if (Date.now() - _lastFlushFailedAt < FLUSH_BACKOFF_MS) {
+      if (!_flushRetryTimer) {
+        _flushRetryTimer = setTimeout(() => {
+          _flushRetryTimer = null;
+          try {
+            flushPendingAccounts(ctx);
+          } catch (_) {}
+        }, FLUSH_BACKOFF_MS);
+      }
+      return;
+    }
     while (pendingAccountOpsRef.current.length > 0) {
       const ops = pendingAccountOpsRef.current.slice();
       pendingAccountOpsRef.current = [];
@@ -386,6 +406,7 @@ export function flushPendingAccounts(ctx) {
               pendingAccountOpsRef.current = [...ops, ...pendingAccountOpsRef.current];
             }
             const failure = recordFlushError(e, "accounts");
+            _lastFlushFailedAt = Date.now();
             notePendingSave(-1);
             noteSaveError(failure);
             // A rejected write (4xx) is not an outage: the queue keeps the work

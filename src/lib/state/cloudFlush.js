@@ -154,7 +154,8 @@ export function flushPendingAccounts(ctx) {
       }
       return;
     }
-    while (pendingAccountOpsRef.current.length > 0) {
+    let passes = 0;
+    while (pendingAccountOpsRef.current.length > 0 && passes++ < 5) {
       const ops = pendingAccountOpsRef.current.slice();
       pendingAccountOpsRef.current = [];
       // Visible from the moment the user acts until the server confirms.
@@ -439,6 +440,10 @@ export function flushPendingAccounts(ctx) {
           break;
         }
       }
+      // A pass that ends with the queue still full means the write failed and the
+      // ops were put back for the next attempt. Stop here: the backoff timer owns
+      // the retry cadence, and a tight retry loop is what took the tab down.
+      if (pendingAccountOpsRef.current.length > 0) break;
     }
   });
 }
@@ -466,7 +471,8 @@ export function flushPendingEntries(ctx) {
   } = ctx;
 
   return enqueueSave(async () => {
-    while (pendingEntryOpsRef.current.length > 0) {
+    let passes = 0;
+    while (pendingEntryOpsRef.current.length > 0 && passes++ < 5) {
       const ops = pendingEntryOpsRef.current.slice();
       pendingEntryOpsRef.current = [];
 
@@ -633,6 +639,10 @@ export function flushPendingEntries(ctx) {
           break;
         }
       }
+      // A pass that ends with the queue still full means the write failed and the
+      // ops were put back for the next attempt. Stop here: the backoff timer owns
+      // the retry cadence, and a tight retry loop is what took the tab down.
+      if (pendingEntryOpsRef.current.length > 0) break;
     }
   });
 }

@@ -1420,11 +1420,19 @@ export default function DictionaryApp() {
   // people on refresh and when the OS briefly hid the tab. We only sync
   // data + adopt the cloud sessionId. Logout happens solely via Sign out,
   // or if the account itself is gone / pending / rejected.
+  const syncGateRef = useRef({ busy: false, lastAt: 0 });
+
   useEffect(() => {
     if (authStage !== "in" || !accountCode) return;
+    // The gate lives inside softSync (below), not here: returning early from
+    // this effect would leave the interval and listeners unregistered.
     let cancelled = false;
 
     async function softSync() {
+      if (syncGateRef.current.busy) return;
+      if (Date.now() - syncGateRef.current.lastAt < 3000) return;
+      syncGateRef.current.busy = true;
+      syncGateRef.current.lastAt = Date.now();
       try {
         if (typeof document !== "undefined" && document.hidden) return;
         // 1) فحص الإصدار أولاً — لو مفيش تغيير نوفر الباندويث بالكامل
@@ -1666,6 +1674,8 @@ export default function DictionaryApp() {
         } catch (_) {}
       } catch (_) {
         // Offline — stay signed in.
+      } finally {
+        syncGateRef.current.busy = false;
       }
     }
 

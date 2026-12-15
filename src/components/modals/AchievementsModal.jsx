@@ -22,7 +22,6 @@ export default function AchievementsModal({
   timerMinutesTotal = 0,
   dictationRounds = 0,
 }) {
-  const unlocked = useMemo(() => new Set(unlockedIds || []), [unlockedIds]);
   const [openSection, setOpenSection] = useState(null);
 
   const stats = useMemo(
@@ -36,6 +35,21 @@ export default function AchievementsModal({
       }),
     [account, studiedCount, streak, srsBox, timerMinutesTotal, dictationRounds]
   );
+
+  // Stored ids are kept forever, so a study badge earned against words that
+  // were deleted later would keep the level high with nothing behind it. A
+  // study badge only counts while the account still has the words for it.
+  const unlocked = useMemo(() => {
+    const set = new Set(unlockedIds || []);
+    const study = ACHIEVEMENT_SECTIONS.find((s) => s.id === "study");
+    const live = Number(stats.studied) || 0;
+    if (study) {
+      for (const lv of study.levels) {
+        if (lv.threshold > live) set.delete(lv.id);
+      }
+    }
+    return set;
+  }, [unlockedIds, stats]);
 
   useEffect(() => {
     function onKey(e) {

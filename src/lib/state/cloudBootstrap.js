@@ -41,6 +41,7 @@ import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict
 import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } from "./dataStatus";
 import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
+import { latestOpsByCode, opsForCode, opToPatch, clearOps } from "./opQueue";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -281,9 +282,11 @@ export async function runAppBoot(ctx, cancelledRef) {
             selfCode &&
             mergedAccounts.find((a) => a && String(a.code) === String(selfCode));
           if (mine && selfCode) {
-            // Same builder the flush uses: the lists go up as a replace, or the
-            // server unions them and a removal can never land.
-            const patch = progressPatchFromAccount(mine) || {};
+            // The queued operation is the source of truth for what to send: it
+            // carries the user's latest intent and it goes up as a replace, so
+            // a removal lands and an older snapshot can never win.
+            const queued = latestOpsByCode().get(String(selfCode));
+            const patch = (queued && opToPatch(queued)) || progressPatchFromAccount(mine) || {};
             if (Object.keys(patch).length) {
               try {
                 let ver = rec.version || 0;
@@ -295,6 +298,7 @@ export async function runAppBoot(ctx, cancelledRef) {
                 commitRecordVersion(result.version);
                 rec = { ...rec, version: result.version };
                 clearPendingCloudSync();
+                try { clearOps(opsForCode(selfCode).map((o) => o.id)); } catch (_) {}
                 diag("boot.push.ok", { keys: Object.keys(patch) });
                 notePendingSave(-1);
               } catch (e) {
@@ -732,8 +736,11 @@ export async function resumePendingProgressPush(personalCode) {
     diag("resume.no-row", { selfCode: String(selfCode || "") });
     return { ok: false, reason: "no-row" };
   }
-  const patch = progressPatchFromAccount(off) || {};
-  if (!Object.keys(patch).length) return { ok: true, skipped: true };
+  // Drain the queue, never the snapshot: a snapshot can be older than the
+  // newest local change, and pushing it reverted the user's own mark.
+  const queued = latestOpsByCode().get(String(selfCode));
+  const patch = (queued && opToPatch(queued)) || null;
+  if (!patch) return { ok: true, skipped: true };
   try {
     let ver = 0;
     try {
@@ -741,8 +748,14 @@ export async function resumePendingProgressPush(personalCode) {
       if (typeof latest === "number") ver = latest;
     } catch (_) {}
     await patchAccountFields(selfCode, patch, ver);
-    clearPendingCloudSync();
-    diag("resume.push.ok", { keys: Object.keys(patch) });
+    try { clearOps(opsForCode(selfCode).map((o) => o.id)); } catch (_) {}
+    const remaining = latestOpsByCode().size;
+    if (!remaining) clearPendingCloudSync();
+    diag("resume.push.ok", { keys: Object.keys(patch), remaining });
+    try {
+      const { notePendingSave } = await import("./dataStatus");
+      notePendingSave(-1);
+    } catch (_) {}
     return { ok: true };
   } catch (e) {
     const status = (e && e.status) || 0;

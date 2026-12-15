@@ -1,0 +1,89 @@
+/**
+ * The durable write queue.
+ *
+ * Every progress change is written here as its own record before it goes to the
+ * server: an id, a monotonic sequence and a timestamp, plus the intent for that
+ * account. The queue survives a reload, a crash and a dead connection, is
+ * drained in sequence order, and the newest record for an account wins - which
+ * is why a resume can no longer push an old snapshot over a newer change.
+ *
+ * Only progress fields live here (studied / favourites / studiedAt). Word
+ * add/edit still uses the in-memory entry queue and is not covered yet.
+ */
+const KEY = "twoTongues.opQueue.v1";
+const MAX = 50;
+
+function readRaw() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeRaw(list) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX)));
+  } catch (_) {}
+}
+
+/** Record a progress change as its own queued operation. */
+export function enqueueProgressOp(code, account) {
+  if (!code || !account || typeof account !== "object") return null;
+  const list = readRaw();
+  const seq = list.length ? Number(list[list.length - 1].seq || 0) + 1 : 1;
+  const op = {
+    id: `op-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    seq,
+    at: Date.now(),
+    code: String(code),
+  };
+  if (Array.isArray(account.studied)) op.studied = account.studied.map(String);
+  if (Array.isArray(account.favorites)) op.favorites = account.favorites.map(String);
+  if (account.studiedAt && typeof account.studiedAt === "object") op.studiedAt = account.studiedAt;
+  if (op.studied === undefined && op.favorites === undefined) return null;
+  list.push(op);
+  writeRaw(list);
+  return op;
+}
+
+export function readOps() {
+  return readRaw();
+}
+
+export function opsForCode(code) {
+  return readRaw().filter((o) => String(o.code) === String(code));
+}
+
+/** The newest queued operation per account: the state the server should end in. */
+export function latestOpsByCode() {
+  const map = new Map();
+  for (const op of readRaw()) {
+    const cur = map.get(String(op.code));
+    if (!cur || Number(op.seq) > Number(cur.seq)) map.set(String(op.code), op);
+  }
+  return map;
+}
+
+export function clearOps(ids) {
+  const drop = new Set((ids || []).map(String));
+  if (!drop.size) return;
+  writeRaw(readRaw().filter((o) => !drop.has(String(o.id))));
+}
+
+/** Turn a queued operation into the accountPatch the server accepts. */
+export function opToPatch(op) {
+  if (!op || typeof op !== "object") return null;
+  const patch = {};
+  if (Array.isArray(op.studied)) {
+    patch.studied = op.studied.map(String);
+    patch.studiedReplace = true;
+  }
+  if (Array.isArray(op.favorites)) {
+    patch.favorites = op.favorites.map(String);
+    patch.favoritesReplace = true;
+  }
+  if (op.studiedAt && typeof op.studiedAt === "object") patch.studiedAt = op.studiedAt;
+  return Object.keys(patch).length ? patch : null;
+}

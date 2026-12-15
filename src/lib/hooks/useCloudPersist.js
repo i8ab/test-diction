@@ -5,6 +5,7 @@ import {
   markPendingCloudSync,
 } from "../state/storage";
 import { flushPendingAccounts as flushAccountsCloud, flushPendingEntries as flushEntriesCloud } from "../state/cloudFlush";
+import { enqueueProgressOp } from "../state/opQueue";
 import { MAX_SAVE_RETRIES as MAX_SAVE_RETRIES_CONST } from "../state/cloudQueue";
 import { capLogs, makeLogEntry } from "../state/logs";
 import { normalizeExamConfig } from "../state/exam";
@@ -172,6 +173,16 @@ export function useCloudPersist({
         }
       }
       snapshotLocalNow();
+      // Durable record first: this is what survives a reload or a crash, and
+      // what the background resume drains. The in-memory op below is only the
+      // fast path for the current tab.
+      try {
+        const mine = optimistic.find((a) => a && String(a.code) === String(accountCode));
+        if (mine) {
+          enqueueProgressOp(accountCode, mine);
+          markPendingCloudSync();
+        }
+      } catch (_) {}
       pendingAccountOpsRef.current.push({ fn: accountsFn, logFn: logEntryFn || null });
     };
     // Chain local applies so rapid toggles compose correctly, then flush

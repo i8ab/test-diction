@@ -290,11 +290,14 @@ html[data-device="mobile"] .app-main-row {
   transform: none !important;
 }
 
+/* In Arabic the card's headword sits at the left edge of the card, and a
+   left-hand FAB covered the first letters of it ("abandon" read as "andon").
+   The button keeps to the right in both directions, where nothing is drawn. */
 html[dir="rtl"] .mobile-fab-add,
 html[data-device="mobile"][dir="rtl"] .mobile-fab-add,
 [dir="rtl"] .mobile-fab-add {
-  right: auto !important;
-  left: 14px !important;
+  right: 14px !important;
+  left: auto !important;
 }
 
 .mobile-fab-add:active {

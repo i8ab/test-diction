@@ -40,7 +40,9 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="application-name" content="Bacaloria" />
 <!-- Critical fonts only on preload; other weights share files / load on demand -->
-<link rel="preload" href="/fonts/amiri-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The Arabic face is ~77 KB and is only useful once Arabic text renders. The
+     inline script below injects its preload when the UI language is Arabic, so
+     an English-first visitor does not download it before the app is usable. -->
 <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Splash screen portrait is the LCP element on first load. SplashScreen.jsx
      renders a <picture> whose <source> picks the .webp file in every browser
@@ -78,6 +80,15 @@ try{
   }
   document.documentElement.setAttribute('lang',lang);
   document.documentElement.setAttribute('dir',lang==='ar'?'rtl':'ltr');
+  // Arabic UI: start the Arabic face early, it is the body text. English UI:
+  // skip it here; the @font-face rule still fetches it the moment Arabic text
+  // actually renders (dictionary results, translations), with font-display swap.
+  if(lang==='ar'){
+    var f=document.createElement('link');
+    f.rel='preload';f.as='font';f.type='font/woff2';f.crossOrigin='';
+    f.href='/fonts/amiri-arabic-400-normal.woff2';
+    document.head.appendChild(f);
+  }
 }catch(e){}
 </script>
 </head>

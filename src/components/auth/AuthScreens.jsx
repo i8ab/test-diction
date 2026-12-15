@@ -323,14 +323,6 @@ function AuthScreens({
             <p style={{ fontFamily: "'Source Sans 3', sans-serif", fontSize: "clamp(14px, 2vw, 17px)", color: "var(--muted-strong)", margin: "0 auto 26px", maxWidth: 520, lineHeight: 1.6 }}>
               {atr("A shared bilingual dictionary with pronunciation, quick quizzes and progress tracking — built for you and your study group.", "قاموس مشترك ثنائي اللغة فيه نطق واختبارات سريعة ومتابعة للتقدّم — مصمَّم لك ولمجموعتك.")}
             </p>
-            <div style={{ maxWidth: 640, margin: "0 auto 24px" }}>
-              <DevicePicker
-                mode={deviceMode}
-                onSelect={(id) => typeof onChangeDeviceMode === "function" && onChangeDeviceMode(id)}
-                isAr={appIsAr}
-              />
-            </div>
-
             {/* زر تسجيل الدخول الموحد — يفتح نافذة اختيار الدور */}
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 }}>
               <button
@@ -352,6 +344,17 @@ function AuthScreens({
             </div>
 
             {/* نافذة منبثقة لاختيار الدور (طالب أو معلّم) */}
+            {/* The layout chooser follows the actions in the DOM so that on a
+                phone the control a student came for is the first one on the
+                screen, and the reading and tab order match what they see.
+                Every device option stays available; nothing is hidden. */}
+            <div style={{ maxWidth: 640, margin: "28px auto 0" }}>
+              <DevicePicker
+                mode={deviceMode}
+                onSelect={(id) => typeof onChangeDeviceMode === "function" && onChangeDeviceMode(id)}
+                isAr={appIsAr}
+              />
+            </div>
             {showRoleModal && typeof document !== "undefined" && createPortal(
               <div
                 role="dialog"

@@ -1510,10 +1510,6 @@ html[data-device="desktop"] .fab-glow--goals {
 
 /* Mobile bottom navigation bar */
 .mobile-bottom-nav {
-  /* Above the full-screen tool pages (adhkar, timer, calendar, to-do, goals),
-     which sit on 6000. At 80 the nav disappeared behind them and the only way
-     out of a page was its own close button. Still below the modals at 8000. */
-  z-index: 6100;
   position: fixed;
   left: 0;
   right: 0;

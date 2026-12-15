@@ -66,6 +66,36 @@ export function srsLevelFromStats(stats) {
   return streak >= 3 || (total >= 12 && ratio >= 0.95) ? 5 : 4;
 }
 
+/**
+ * The level a word is shown at, from the scheduler's own view of it.
+ *
+ * There are two things called "level" in this app: the SM-2 card
+ * (account.srsCards[id], which decides when a word comes back) and the plain
+ * accuracy counter (account.srsStats[id], which srsLevelFromStats turns into a
+ * 0-5 level). Only the card knows about lapses, ease and intervals, so once a
+ * word has a card its level comes from the card's interval. Words that have
+ * never been through the scheduler keep the accuracy level, which is all an
+ * old account has.
+ */
+export function srsCardLevel(card) {
+  if (!card) return null;
+  const interval = Number(card.interval) || 0;
+  if (interval <= 0) return 0;
+  if (interval < 1) return 1;
+  if (interval < 3) return 2;
+  if (interval < 7) return 3;
+  if (interval < 21) return 4;
+  return 5;
+}
+
+/** Level for one word: the card's when there is one, accuracy otherwise. */
+export function entryLevel(entryId, srsCards, srsStats) {
+  const card = srsCards && srsCards[entryId];
+  const fromCard = srsCardLevel(card);
+  if (fromCard != null) return fromCard;
+  return srsLevelFromStats(srsStats && srsStats[entryId]);
+}
+
 export function isSrsDue(entryId, srsDueAt, studiedAt = null) {
   if (!srsDueAt || srsDueAt[entryId] == null) {
     // Never scheduled: treat as due only if never studied, or studied long enough ago

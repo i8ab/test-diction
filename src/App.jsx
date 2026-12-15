@@ -55,7 +55,7 @@ import {
   saveQuizResult,
   setWordPriority,
 } from "./lib/state/entryProgress";
-import { srsLevelFromStats, computeStreak } from "./lib/utils/quizHelpers";
+import { srsLevelFromStats, computeStreak, entryLevel } from "./lib/utils/quizHelpers";
 import { unlockAchievements } from "./lib/state/achievements";
 import { grantDailyOpen, loadXp, hydrateXpFromCloud, attachXpToAccounts } from "./lib/state/xp";
 import { loadExamConfigCache, saveExamConfigCache, normalizeExamConfig, defaultExamConfig } from "./lib/state/exam";
@@ -591,6 +591,11 @@ export default function DictionaryApp() {
     return (acct && acct.srsStats) || {};
   }, [accounts, accountCode]);
 
+  const srsCards = useMemo(() => {
+    const acct = accounts.find((a) => a.code === accountCode);
+    return (acct && acct.srsCards) || {};
+  }, [accounts, accountCode]);
+
   const [priorityTick, setPriorityTick] = useState(0);
   const wordPriorities = useMemo(() => {
     if (accountCode === "guest") {
@@ -608,9 +613,15 @@ export default function DictionaryApp() {
   // quiz "due" filter) don't each recompute it themselves.
   const srsBox = useMemo(() => {
     const out = {};
-    for (const id of Object.keys(srsStats)) out[id] = srsLevelFromStats(srsStats[id]);
+    for (const id of Object.keys(srsStats)) out[id] = entryLevel(id, srsCards, srsStats);
+    // A word can have a card without having been counted yet (a card is
+    // written by the same answer that writes the count, so this only matters
+    // for records that arrived mid-write), and its level still has to show.
+    for (const id of Object.keys(srsCards)) {
+      if (!(id in out)) out[id] = entryLevel(id, srsCards, srsStats);
+    }
     return out;
-  }, [srsStats]);
+  }, [srsStats, srsCards]);
 
   const srsDueAt = useMemo(() => {
     const acct = accounts.find((a) => a.code === accountCode);

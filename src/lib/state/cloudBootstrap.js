@@ -785,13 +785,32 @@ export async function resumePendingEntryWrites() {
     if (typeof latest === "number") ver = latest;
   } catch (_) {}
   const done = [];
+  // A 409 here just means another write landed first (the progress push at
+  // boot is the usual one). Re-read the version and try again instead of
+  // dropping the record.
+  const withVersionRetry = async (fn) => {
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await fn(ver);
+      } catch (e) {
+        if (!(e instanceof SaveConflictError)) throw e;
+        lastErr = e;
+        try {
+          const fresh = await fetchVersionOnly({ fresh: true });
+          if (typeof fresh === "number") ver = fresh;
+        } catch (_) {}
+      }
+    }
+    throw lastErr;
+  };
   for (const op of ops) {
     try {
       for (const e of op.upserts || []) {
-        ver = await patchEntry(e, ver);
+        ver = await withVersionRetry((v) => patchEntry(e, v));
       }
       for (const id of op.removes || []) {
-        ver = await deleteEntryRemote(id, ver);
+        ver = await withVersionRetry((v) => deleteEntryRemote(id, v));
       }
       done.push(op.id);
     } catch (e) {

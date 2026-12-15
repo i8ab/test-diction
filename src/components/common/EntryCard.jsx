@@ -694,4 +694,23 @@ function EntryCard({
   );
 }
 
-export default memo(EntryCard);
+/**
+ * Card props include handlers that the list rebuilds on every render, so the
+ * default shallow memo saw a new prop every time and re-rendered every card in
+ * the list on each keystroke, filter or toggle. Handlers are skipped here: they
+ * act on the entry the card was built from, and every prop that decides what
+ * the card shows is still compared by value.
+ */
+function sameCardProps(prev, next) {
+  for (const key of Object.keys(next)) {
+    if (typeof next[key] === "function") continue;
+    if (prev[key] !== next[key]) return false;
+  }
+  for (const key of Object.keys(prev)) {
+    if (key in next) continue;
+    if (typeof prev[key] !== "function") return false;
+  }
+  return true;
+}
+
+export default memo(EntryCard, sameCardProps);

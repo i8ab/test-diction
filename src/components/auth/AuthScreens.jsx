@@ -95,7 +95,7 @@ function SocialButtons({ atr, handleSocialLogin, busy, setBusy }) {
     }
   }
   return (
-    <div style={{ margin: "18px 0 6px" }}>
+    <div className="lamp-social" style={{ margin: "18px 0 6px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "4px 0 14px" }}>
         <div style={{ flex: 1, height: 1, background: "rgba(var(--border-rgb),0.16)" }} />
         <span style={{ fontFamily: "var(--font-latin)", fontSize: 11.5, color: "var(--muted)", letterSpacing: "0.04em" }}>
@@ -150,10 +150,7 @@ function AuthScreens({
   const [lampOn, setLampOn] = useState(false);
   /** Secure login visual phases: idle | credentials | security | auth | done */
   const [loginAuthPhase, setLoginAuthPhase] = useState("idle");
-  const [cordPull, setCordPull] = useState(0); // px dragged down
-  const [showCordFallback, setShowCordFallback] = useState(false);
-  const lampIdleTimerRef = useRef(null);
-  const cordDragRef = useRef({ active: false, startY: 0, pulled: false });
+  const loginUserRef = useRef(null);
 
   // Align fixed body under-layer with auth paper so overscroll matches the screen
   useEffect(() => {
@@ -169,34 +166,27 @@ function AuthScreens({
     }
   }, []);
 
-  // After 80s idle with lamp still off, show a simple tap fallback
-  // A failed sign-in has to be readable. If the server refuses with a message
-  // (wrong password, account needs a reset), keep the lamp lit so the form and
-  // the error stay on screen instead of dropping the person back to the landing
-  // page with no explanation.
+  // The form is on screen from the start, so the lamp is atmosphere, not a gate:
+  // it lights when the form takes focus and stays lit while a sign-in is in
+  // flight. A failed sign-in has to be readable too — keep the lamp lit so the
+  // form and the error stay on screen instead of dropping the person back to the
+  // landing page with no explanation.
   useEffect(() => {
     if (authError) setLampOn(true);
   }, [authError]);
 
   useEffect(() => {
-    if (lampOn) {
-      setShowCordFallback(false);
-      if (lampIdleTimerRef.current) {
-        clearTimeout(lampIdleTimerRef.current);
-        lampIdleTimerRef.current = null;
-      }
-      return undefined;
-    }
-    if (lampIdleTimerRef.current) clearTimeout(lampIdleTimerRef.current);
-    // Someone who does not discover the cord gesture needs a plain way in.
-    // 80 seconds was long enough that most people had already given up.
-    lampIdleTimerRef.current = setTimeout(() => {
-      setShowCordFallback(true);
-    }, 5000);
-    return () => {
-      if (lampIdleTimerRef.current) clearTimeout(lampIdleTimerRef.current);
-    };
-  }, [lampOn]);
+    if (loginAuthPhase !== "idle") setLampOn(true);
+  }, [loginAuthPhase]);
+
+  // Keyboard focus lands in the username field as soon as the login screen shows.
+  useEffect(() => {
+    if (authStage !== "login") return undefined;
+    const t = setTimeout(() => {
+      try { loginUserRef.current?.focus(); } catch (_) {}
+    }, 60);
+    return () => clearTimeout(t);
+  }, [authStage]);
 
   const [showSignupPw, setShowSignupPw] = useState(false);
   const [showSignupPw2, setShowSignupPw2] = useState(false);
@@ -1237,74 +1227,29 @@ function AuthScreens({
               )}
             </p>
           )}
-          {/* Lamp toggle — lights up the login form (responsive) */}
-          <div className={"lamp-login-root" + (lampOn ? " is-lit" : "")} aria-hidden="false">
+          {/* Lamp scene — atmosphere, not a gate. The form below is usable the
+              moment the screen loads; the lamp lights when the form takes focus
+              and stays lit while a sign-in is in flight. */}
+          <div
+            className={"lamp-login-root" + (lampOn ? " is-lit" : "")}
+            onFocusCapture={() => setLampOn(true)}
+          >
             <span className="lamp-particles" aria-hidden="true">
               {Array.from({ length: 14 }).map((_, i) => (
                 <i key={i} className={"lamp-dot lamp-dot--" + (i + 1)} />
               ))}
             </span>
-            <span className="lamp-login-hint">{atr("Pull the cord to open login", "اسحب الحبل لفتح الدخول")}</span>
-            <div
-              className={"lamp-btn" + (lampOn ? " is-on" : "")}
-              role="img"
-              aria-label={lampOn
-                ? atr("Lamp is on — pull cord to turn off", "اللمبة شغالة — اسحب الحبل للإطفاء")
-                : atr("Lamp is off — pull cord to show login", "اللمبة مطفأة — اسحب الحبل لإظهار الدخول")}
-            >
+            <div className={"lamp-btn" + (lampOn ? " is-on" : "")} aria-hidden="true">
               <span className="lamp-beam" />
               <span className="lamp-pole" />
               <span className="lamp-base" />
               <span className="lamp-glow-disc" />
               <span className="lamp-shade" />
-              <span
-                className={"lamp-pull" + (cordPull > 0 ? " is-dragging" : "")}
-                style={{
-                  height: 36 + cordPull,
-                  transition: cordDragRef.current.active ? "none" : "height 0.35s cubic-bezier(0.22,1,0.36,1)",
-                }}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
-                  cordDragRef.current = { active: true, startY: e.clientY, pulled: false };
-                }}
-                onPointerMove={(e) => {
-                  if (!cordDragRef.current.active) return;
-                  // Lower threshold on coarse pointers (touch)
-                  const dy = Math.max(0, Math.min(64, e.clientY - cordDragRef.current.startY));
-                  setCordPull(dy);
-                  const need = (e.pointerType === "touch" || e.pointerType === "pen") ? 24 : 32;
-                  if (dy >= need) cordDragRef.current.pulled = true;
-                }}
-                onPointerUp={(e) => {
-                  if (!cordDragRef.current.active) return;
-                  const need = (e.pointerType === "touch" || e.pointerType === "pen") ? 24 : 32;
-                  const didPull = cordDragRef.current.pulled || cordPull >= need;
-                  cordDragRef.current = { active: false, startY: 0, pulled: false };
-                  setCordPull(0);
-                  if (didPull) setLampOn((on) => !on);
-                }}
-                onPointerCancel={() => {
-                  cordDragRef.current = { active: false, startY: 0, pulled: false };
-                  setCordPull(0);
-                }}
-              >
+              <span className="lamp-pull">
                 <span className="lamp-pull-knob" />
               </span>
             </div>
-            {/* Touch / tablet: big tap target — same toggle as a successful cord pull */}
-            {showCordFallback && !lampOn && (
-            <button
-              type="button"
-              className="lamp-touch-bar is-fallback"
-              onClick={() => setLampOn(true)}
-              aria-label={atr("Turn lamp on to sign in", "تشغيل اللمبة لتسجيل الدخول")}
-            >
-              {atr("Having trouble? Tap here to open login", "مش شغال؟ اضغط هنا لفتح الدخول")}
-            </button>
-            )}
-            <div className={"lamp-form-wrap " + (lampOn ? "is-visible" : "is-hidden")}>
+            <div className="lamp-form-wrap">
             <div className="lamp-form-card lamp-form-secure">
             <div className="lamp-secure-left">
             <h3>{atr("Welcome Back", "مرحبًا بعودتك")}</h3>
@@ -1327,7 +1272,7 @@ function AuthScreens({
             }}>
             <div className="auth-field-1">
               <label style={labelStyle} htmlFor="login-username"><UserIcon size={13} style={{ marginInlineEnd: 5, verticalAlign: -2 }} />{atr("Username", "اسم المستخدم")}</label>
-              <input id="login-username" value={usernameInput} onChange={(e) => setUsernameInput(e.target.value.replace(/\s/g, "").toLowerCase())} placeholder={atr("Your username", "اسم المستخدم")} style={{ ...authInputStyle, fontFamily: "ui-monospace, monospace" }} autoCapitalize="off" autoCorrect="off" autoComplete="username" spellCheck={false} dir="ltr" />
+              <input id="login-username" ref={loginUserRef} autoFocus value={usernameInput} onChange={(e) => setUsernameInput(e.target.value.replace(/\s/g, "").toLowerCase())} placeholder={atr("Your username", "اسم المستخدم")} style={{ ...authInputStyle, fontFamily: "ui-monospace, monospace" }} autoCapitalize="off" autoCorrect="off" autoComplete="username" spellCheck={false} dir="ltr" />
             </div>
             <div
               className="auth-field-2"
@@ -1407,7 +1352,7 @@ function AuthScreens({
               </ul>
             </div>
           <SocialButtons atr={atr} handleSocialLogin={handleSocialLogin} busy={socialBusy} setBusy={setSocialBusy} />
-          <p className="auth-field-3" style={{ fontFamily: "'Source Sans 3', sans-serif", fontSize: 13, color: "var(--muted-strong)", textAlign: "center", marginTop: 18 }}>
+          <p className="auth-field-3 lamp-signup-link" style={{ fontFamily: "'Source Sans 3', sans-serif", fontSize: 13, color: "var(--muted-strong)", textAlign: "center", marginTop: 18 }}>
             {atr("Don't have an account?", "ليس لديك حساب؟")}{" "}
             <a href="#" onClick={(e) => { e.preventDefault(); setSignupError(""); goToStage("signup"); }} className="link-underline" style={{ color: BRASS, fontWeight: 600, textDecoration: "none" }}>
               {atr("Request one", "اطلب حسابًا")}

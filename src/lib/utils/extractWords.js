@@ -30,6 +30,30 @@ export function normalizeWord(word) {
 }
 
 /**
+ * Function words that carry no vocabulary to learn. Without this, pasting a
+ * paragraph reports "the", "was" and "in" as missing words and buries the ones
+ * that matter.
+ */
+const STOPWORDS = new Set(
+  [
+    // English
+    "a", "an", "the", "and", "or", "but", "if", "of", "to", "in", "on", "at", "by", "for", "with",
+    "from", "about", "into", "over", "after", "before", "between", "under", "above", "is", "am",
+    "are", "was", "were", "be", "been", "being", "do", "does", "did", "have", "has", "had", "will",
+    "would", "can", "could", "should", "may", "might", "must", "shall", "not", "no", "yes", "this",
+    "that", "these", "those", "there", "here", "it", "its", "he", "she", "they", "them", "his",
+    "her", "their", "you", "your", "we", "our", "i", "me", "my", "as", "so", "than", "then", "too",
+    "very", "just", "also", "all", "any", "some", "each", "every", "both", "more", "most", "such",
+    "who", "whom", "which", "what", "when", "where", "why", "how", "up", "down", "out", "off", "again",
+    // Arabic
+    "في", "من", "على", "إلى", "الى", "عن", "مع", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "الذين",
+    "كان", "كانت", "يكون", "هو", "هي", "هم", "نحن", "أنا", "انا", "أنت", "انت", "لكن", "لكن", "أو",
+    "او", "ثم", "قد", "كل", "بعض", "غير", "بين", "بعد", "قبل", "عند", "حتى", "إذا", "اذا", "كما",
+    "لم", "لن", "لا", "ما", "إن", "ان", "أن", "أي", "اي", "و", "ب", "ل", "ف",
+  ].map(normalizeWord)
+);
+
+/**
  * Lookup forms for a word. Arabic writes the definite article on the front of
  * the word ("المدرسة" for "مدرسة"), and a dictionary stores one of the two, so
  * both forms are indexed and both are tried when matching.
@@ -75,6 +99,7 @@ export function extractWords(text, entries, section) {
   const missing = [];
   const seen = new Set();
   for (const token of tokens) {
+    if (STOPWORDS.has(normalizeWord(token))) continue;
     const forms = lookupForms(token);
     const key = forms[0];
     if (!key || seen.has(key)) continue;

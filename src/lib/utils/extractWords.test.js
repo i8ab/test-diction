@@ -41,7 +41,13 @@ describe("extractWords", () => {
   it("matches Arabic words regardless of diacritics or alef form", () => {
     const r = extractWords("ذهبت إلى المدرسة مع أمل", entries, "ar-ar");
     expect(r.inDictionary).toEqual(["مدرسة", "أمل"]);
-    expect(r.missing).toEqual(["ذهبت", "إلى", "مع"]);
+    // "إلى" and "مع" are function words and are dropped, not reported missing.
+    expect(r.missing).toEqual(["ذهبت"]);
+  });
+  it("drops English function words from both groups", () => {
+    const r = extractWords("the brave student was in a dragon", entries, "en-ar");
+    expect(r.inDictionary).toEqual(["brave"]);
+    expect(r.missing).toEqual(["student", "dragon"]);
   });
   it("returns empty groups for empty text", () => {
     const r = extractWords("", entries, "en-ar");

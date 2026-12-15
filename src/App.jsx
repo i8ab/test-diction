@@ -1706,14 +1706,21 @@ export default function DictionaryApp() {
     const tick = async () => {
       if (stopped) return;
       try {
+        const { resumePendingProgressPush, resumePendingEntryWrites } = await import(
+          "./lib/state/cloudBootstrap"
+        );
+        let pushed = false;
         if (getPendingCloudSyncAt() > 0) {
-          const { resumePendingProgressPush } = await import("./lib/state/cloudBootstrap");
           const res = await resumePendingProgressPush(accountCode);
-          if (res && res.ok && !res.skipped) {
-            try {
-              window.dispatchEvent(new CustomEvent("twoTongues:retrySync"));
-            } catch (_) {}
-          }
+          if (res && res.ok && !res.skipped) pushed = true;
+        }
+        // Words added or edited offline are held as their own records.
+        const words = await resumePendingEntryWrites();
+        if (words && words.drained) pushed = true;
+        if (pushed) {
+          try {
+            window.dispatchEvent(new CustomEvent("twoTongues:retrySync"));
+          } catch (_) {}
         }
       } catch (_) {}
       if (!stopped) timer = setTimeout(tick, 30000);

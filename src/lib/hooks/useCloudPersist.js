@@ -5,7 +5,8 @@ import {
   markPendingCloudSync,
 } from "../state/storage";
 import { flushPendingAccounts as flushAccountsCloud, flushPendingEntries as flushEntriesCloud } from "../state/cloudFlush";
-import { enqueueProgressOp } from "../state/opQueue";
+import { enqueueProgressOp, enqueueEntryOps } from "../state/opQueue";
+import { diffEntries } from "../state/partialSave";
 import { MAX_SAVE_RETRIES as MAX_SAVE_RETRIES_CONST } from "../state/cloudQueue";
 import { capLogs, makeLogEntry } from "../state/logs";
 import { normalizeExamConfig } from "../state/exam";
@@ -144,6 +145,19 @@ export function useCloudPersist({
       }
     }
     snapshotLocalNow();
+    // Durable record of the word change itself, so a word added or edited
+    // offline survives a reload and lands when the network returns.
+    try {
+      const base = entriesRef.current || [];
+      const optimistic = typeof entriesFn === "function" ? entriesFn(base) : entriesFn;
+      if (Array.isArray(optimistic)) {
+        const { added, updated, removed } = diffEntries(base, optimistic);
+        if (added.length || updated.length || removed.length) {
+          enqueueEntryOps({ upserts: [...added, ...updated], removes: removed });
+          markPendingCloudSync();
+        }
+      }
+    } catch (_) {}
     pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null });
     // UI already updated — flush in background so add/edit feels instant.
     flushPendingEntries().catch((e) => {

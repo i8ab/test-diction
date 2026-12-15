@@ -23,6 +23,7 @@ import {
 import { capLogs } from "./logs";
 import { attachXpToAccounts } from "./xp";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
+import { opsForCode, clearOps } from "./opQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
 import { notePendingSave, noteSaveError, clearSaveError } from "./dataStatus";
 
@@ -158,6 +159,12 @@ export function flushPendingAccounts(ctx) {
     while (pendingAccountOpsRef.current.length > 0 && passes++ < 5) {
       const ops = pendingAccountOpsRef.current.slice();
       pendingAccountOpsRef.current = [];
+      // The durable records this pass is responsible for. Anything queued while
+      // the pass is in flight belongs to the next one, so capture by id now.
+      let queuedIds = [];
+      try {
+        queuedIds = opsForCode(accountCode).map((o) => o.id);
+      } catch (_) {}
       // Visible from the moment the user acts until the server confirms.
       notePendingSave(1, "your changes");
 
@@ -279,6 +286,8 @@ export function flushPendingAccounts(ctx) {
           }
           saveOfflineCache({ entries: curEntries, accounts: nextAccounts, logs: nextLogs, siteBanner: curBanner });
           clearPendingCloudSync();
+          // The server has this work: drop the durable records it covers.
+          try { clearOps(queuedIds); } catch (_) {}
           clearFlushFailure();
           clearSaveError();
           notePendingSave(-1);

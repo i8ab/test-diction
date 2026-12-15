@@ -13,6 +13,8 @@ import {
   patchAccountFields,
   fetchVersionOnly,
   SaveConflictError,
+  patchEntry,
+  deleteEntryRemote,
 } from "./cloudApi";
 import {
   loadOfflineCache,
@@ -41,7 +43,7 @@ import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict
 import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } from "./dataStatus";
 import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
-import { latestOpsByCode, opsForCode, opToPatch, clearOps } from "./opQueue";
+import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps } from "./opQueue";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -762,4 +764,43 @@ export async function resumePendingProgressPush(personalCode) {
     diag("resume.push.fail", { status, keys: Object.keys(patch) });
     return { ok: false, status };
   }
+}
+
+/**
+ * Drain queued word writes: a word added, edited or deleted while the network
+ * was down goes up here, one entry at a time, oldest record first. Confirmed
+ * records are dropped; a record that fails stays with everything after it.
+ */
+export async function resumePendingEntryWrites() {
+  const ops = entryOps();
+  if (!ops.length) return { ok: true, skipped: true };
+  let ver = 0;
+  try {
+    const latest = await fetchVersionOnly({ fresh: true });
+    if (typeof latest === "number") ver = latest;
+  } catch (_) {}
+  const done = [];
+  for (const op of ops) {
+    try {
+      for (const e of op.upserts || []) {
+        ver = await patchEntry(e, ver);
+      }
+      for (const id of op.removes || []) {
+        ver = await deleteEntryRemote(id, ver);
+      }
+      done.push(op.id);
+    } catch (e) {
+      diag("resume.entry.fail", { status: (e && e.status) || 0 });
+      break;
+    }
+  }
+  if (done.length) {
+    try {
+      clearEntryOps(done);
+    } catch (_) {}
+  }
+  const left = entryOps().length;
+  if (!left && !latestOpsByCode().size) clearPendingCloudSync();
+  diag("resume.entry.ok", { drained: done.length, left });
+  return { ok: true, drained: done.length, left };
 }

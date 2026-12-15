@@ -87,3 +87,33 @@ export function opToPatch(op) {
   if (op.studiedAt && typeof op.studiedAt === "object") patch.studiedAt = op.studiedAt;
   return Object.keys(patch).length ? patch : null;
 }
+
+// ---------------------------------------------------------------------------
+// Word writes (add / edit / delete). Same idea as progress: a persisted record
+// per change, drained in order, so a word added offline survives a reload and
+// lands when the network returns. Entries are patched one by one, which is
+// idempotent, so re-draining an unconfirmed record is safe.
+// ---------------------------------------------------------------------------
+
+export function enqueueEntryOps({ upserts, removes }) {
+  const up = Array.isArray(upserts) ? upserts.filter((e) => e && e.id != null) : [];
+  const rm = Array.isArray(removes) ? removes.filter((id) => id != null).map(String) : [];
+  if (!up.length && !rm.length) return null;
+  const list = readRaw();
+  const seq = list.length ? Number(list[list.length - 1].seq || 0) + 1 : 1;
+  const op = { id: `eop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, kind: "entry", seq, at: Date.now() };
+  if (up.length) op.upserts = up;
+  if (rm.length) op.removes = rm;
+  list.push(op);
+  writeRaw(list);
+  return op;
+}
+
+/** Queued word writes, oldest first. */
+export function entryOps() {
+  return readRaw().filter((o) => o && o.kind === "entry");
+}
+
+export function clearEntryOps(ids) {
+  clearOps(ids);
+}

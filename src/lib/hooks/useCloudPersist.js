@@ -13,6 +13,7 @@ import { normalizeExamConfig } from "../state/exam";
 import { normalizeAcademicUnits, saveAcademicUnitsCache } from "../state/academicUnits";
 import { saveExamConfigCache } from "../state/exam";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
+import { diag } from "../state/diag";
 
 /**
  * Cloud persist / flush helpers extracted from App.jsx.
@@ -102,7 +103,10 @@ export function useCloudPersist({
   function snapshotLocalNow() {
     try {
       markPendingCloudSync();
-    } catch (_) {}
+    } catch (e) {
+      // A flag that fails to set is how a study toggle gets lost on reload.
+      diag("pending-flag-failed", { msg: String((e && e.message) || e).slice(0, 80) });
+    }
     if (offlineSnapTimerRef.current) {
       try { clearTimeout(offlineSnapTimerRef.current); } catch (_) {}
     }
@@ -118,7 +122,9 @@ export function useCloudPersist({
           academicUnits: academicUnitsRef.current,
           version: recordVersionRef.current,
         });
-      } catch (_) {}
+      } catch (e) {
+        diag("offline-snapshot-failed", { msg: String((e && e.message) || e).slice(0, 80) });
+      }
     }, 280);
   }
 
@@ -158,7 +164,11 @@ export function useCloudPersist({
           markPendingCloudSync();
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      // Queueing the durable op is what survives a reload; a silent failure
+      // here means the edit only exists in this tab.
+      diag("entry-op-queue-failed", { msg: String((e && e.message) || e).slice(0, 80) });
+    }
     pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null });
     // UI already updated — flush in background so add/edit feels instant.
     flushPendingEntries().catch((e) => {
@@ -197,7 +207,9 @@ export function useCloudPersist({
           enqueueProgressOp(accountCode, mine);
           markPendingCloudSync();
         }
-      } catch (_) {}
+      } catch (e) {
+        diag("progress-op-queue-failed", { msg: String((e && e.message) || e).slice(0, 80) });
+      }
       pendingAccountOpsRef.current.push({ fn: accountsFn, logFn: logEntryFn || null });
     };
     // Chain local applies so rapid toggles compose correctly, then flush

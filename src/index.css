@@ -3824,12 +3824,3 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   white-space: nowrap;
   flex-shrink: 0;
 }
-
-/* The app shell's main column is the containing block for every modal, and it
-   collapses to zero height whenever the visible content is a fixed tool page
-   (the adhkar tab, the timer, the calendar). Every modal opened from there then
-   laid out at 0x0 and was invisible. Give the column a floor so a fixed page
-   cannot take the modals' containing block with it. */
-#app-main {
-  min-height: 100dvh;
-}

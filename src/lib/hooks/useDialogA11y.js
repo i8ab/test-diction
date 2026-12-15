@@ -68,6 +68,25 @@ function closeButtonOf(dialog) {
   );
 }
 
+/**
+ * What pressing Escape should activate. A close button when the dialog has
+ * one; otherwise its backdrop, which is what a pointer user clicks to dismiss
+ * it. Conversation, Levels & XP, You vs past you and Extract from text have no
+ * close button at all, so without this they could not be dismissed from the
+ * keyboard and piled up on top of each other.
+ */
+function dismissTargetOf(dialog) {
+  const close = closeButtonOf(dialog);
+  if (close) return close;
+  let node = dialog.parentElement;
+  for (let depth = 0; node && depth < 4; depth += 1) {
+    const cls = String(node.className || "");
+    if (/backdrop|overlay/i.test(cls)) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
 export function useDialogA11y() {
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
@@ -82,10 +101,10 @@ export function useDialogA11y() {
       const top = dialogs[dialogs.length - 1];
 
       if (event.key === "Escape") {
-        const close = closeButtonOf(top);
-        if (close) {
+        const target = dismissTargetOf(top);
+        if (target) {
           event.stopPropagation();
-          close.click();
+          target.click();
         }
         return;
       }

@@ -61,6 +61,22 @@ describe("adhkar data", () => {
     }
   });
 
+  it("keeps the presentation clean without touching the words", () => {
+    for (const item of items) {
+      const t = item.ar;
+      // The published edition prints dhikr with tatweel (ــ) to space the
+      // letters; it is elongation, not wording, so it is stripped for display.
+      expect(t.includes("\u0640"), `${item.id}: tatweel`).toBe(false);
+      expect(/[ \t]{2,}/.test(t), `${item.id}: double space`).toBe(false);
+      expect(/[ \t]+[،.:؛؟!]/.test(t), `${item.id}: space before punctuation`).toBe(false);
+      expect(/\(\s|\s\)/.test(t), `${item.id}: space inside brackets`).toBe(false);
+      expect(/^\s|\s$/.test(t), `${item.id}: edge whitespace`).toBe(false);
+      for (const [open, close] of [["(", ")"], ["[", "]"], ["﴿", "﴾"], ["«", "»"]]) {
+        expect(t.split(open).length - 1, `${item.id}: unbalanced ${open}`).toBe(t.split(close).length - 1);
+      }
+    }
+  });
+
   it("uses unique ids", () => {
     const ids = items.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);

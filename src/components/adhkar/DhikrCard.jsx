@@ -148,9 +148,13 @@ export default function DhikrCard({
             {complete ? <CheckIcon size={16} /> : <PlusIcon size={16} />}
             {complete ? tr(isAr, "Done", "تمّ") : tr(isAr, "Count", "سبّح")}
           </span>
+          {/* Isolated LTR run: "counted / target" cannot be reordered by the
+              surrounding right-to-left text. */}
           <span
+            dir="ltr"
             style={{
               position: "relative",
+              unicodeBidi: "isolate",
               fontFamily: "var(--font-latin)",
               fontSize: 14,
               fontWeight: 800,
@@ -158,9 +162,7 @@ export default function DhikrCard({
               whiteSpace: "nowrap",
             }}
           >
-            {isAr
-              ? `${num(done, true)} من ${num(item.count, true)}`
-              : `${num(done, isAr)} / ${num(item.count, isAr)}`}
+            {num(done, isAr)} / {num(item.count, isAr)}
           </span>
         </button>
 

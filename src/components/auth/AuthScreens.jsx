@@ -188,9 +188,11 @@ function AuthScreens({
       return undefined;
     }
     if (lampIdleTimerRef.current) clearTimeout(lampIdleTimerRef.current);
+    // Someone who does not discover the cord gesture needs a plain way in.
+    // 80 seconds was long enough that most people had already given up.
     lampIdleTimerRef.current = setTimeout(() => {
       setShowCordFallback(true);
-    }, 80000);
+    }, 5000);
     return () => {
       if (lampIdleTimerRef.current) clearTimeout(lampIdleTimerRef.current);
     };

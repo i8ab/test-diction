@@ -99,13 +99,49 @@ export function useAppPreferences() {
   }, [appLang]);
 
   // --- Device layout mode ---
-  const [deviceMode, setDeviceModeState] = useState(() => loadDeviceMode());
+  // The saved choice wins, except for one case that cannot be right: a stored
+  // "desktop" opened on a phone-width viewport, where desktop-only floating
+  // buttons would be drawn over the phone layout.
+  const [deviceMode, setDeviceModeState] = useState(() => {
+    const saved = loadDeviceMode();
+    if (!saved) return guessDeviceMode();
+    if (saved === "desktop" && guessDeviceMode() === "mobile") return "mobile";
+    return saved;
+  });
 
   const setDeviceMode = useCallback((mode) => {
     if (mode !== "mobile" && mode !== "tablet" && mode !== "desktop") return;
     setDeviceModeState(mode);
     saveDeviceMode(mode);
     applyDeviceModeToDom(mode);
+  }, []);
+
+  // Recompute the layout when the window crosses a breakpoint. Without this the
+  // mode stayed whatever it was at mount, so a window resized from phone width
+  // back to desktop kept the phone chrome (bottom tab bar, phone cards).
+  useEffect(() => {
+    let last = guessDeviceMode();
+    let raf = 0;
+    const onResize = () => {
+      if (raf) return;
+      const schedule = typeof window.requestAnimationFrame === "function"
+        ? window.requestAnimationFrame
+        : (fn) => setTimeout(fn, 60);
+      raf = schedule(() => {
+        raf = 0;
+        const next = guessDeviceMode();
+        if (next === last) return;
+        last = next;
+        setDeviceModeState(next);
+        applyDeviceModeToDom(next);
+      });
+    };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+    };
   }, []);
 
   // --- Theme (light / dark / system) ---

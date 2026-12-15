@@ -10,6 +10,7 @@ import { categoryFieldRules, categoryLabel } from "../../lib/state/wordCategorie
 import { PairListEditor } from "../common/PairList";
 import { PlusIcon, XIcon, CheckIcon, LoaderIcon, WandIcon } from "../common/Icons";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
+import { detectDir, detectFont } from "../../lib/utils/searchUtils";
 
 function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findExisting, category = null }) {
   const isAr = cfg.dir === "rtl";
@@ -435,10 +436,10 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
                       value={s.definition}
                       onChange={(e) => setSenses((list) => list.map((row, idx) => idx === i ? { ...row, definition: e.target.value } : row))}
                       placeholder={tr(isAr, `Definition for this meaning (optional)`, `تعريف لهذا المعنى (اختياري)`)}
-                      dir="rtl"
+                      dir={detectDir(s.definition)}
                       rows={2}
                       className="addm-input addm-textarea"
-                      style={{ margin: 0, fontFamily: "'Amiri', serif" }}
+                      style={{ margin: 0, fontFamily: detectFont(s.definition) }}
                     />
                     {(s.examples && s.examples.length ? s.examples : [""]).map((ex, ei) => (
                       <div key={ei} className="addm-row" style={{ margin: 0 }}>
@@ -504,9 +505,9 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
                   value={definition}
                   onChange={(e) => setDefinition(e.target.value)}
                   placeholder={tr(isAr, "Extra explanation or note", "شرح إضافي أو مثال")}
-                  dir="rtl"
+                  dir={detectDir(definition)}
                   rows={3}
-                  style={{ fontFamily: "'Amiri', serif" }}
+                  style={{ fontFamily: detectFont(definition) }}
                 />
                 </>
                 )}

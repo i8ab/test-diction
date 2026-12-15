@@ -192,7 +192,13 @@ export function achievementById(id) {
 }
 
 export function buildAchievementStats(account, extra = {}) {
-  const studied = (account && account.studied ? account.studied : []).length;
+  // `studied` may be supplied by the caller: the live count of studied words
+  // that still exist. account.studied can hold ids of deleted words, and
+  // counting those made this screen disagree with every other one.
+  const studied =
+    extra.studied !== undefined && extra.studied !== null
+      ? Number(extra.studied) || 0
+      : (account && account.studied ? account.studied : []).length;
   const quizzes = (account && account.quizHistory ? account.quizHistory : []).length;
   const perfectQuizzes = (account && account.quizHistory ? account.quizHistory : []).filter(
     (q) => q && q.total >= 5 && q.correct === q.total

@@ -255,9 +255,17 @@ export default function WordListPanel({
                       isStudiedEntry={studiedIds.has(e.id)}
                       isMarkedForExport={!!exportMarkedIds && exportMarkedIds.has(e.id)}
                       onToggleExportMark={onToggleExportMark}
-                      addedByLabel={accountNameByCode[e.addedBy] || e.addedBy}
+                      addedByLabel={
+                        e.addedBy
+                          ? accountNameByCode[e.addedBy] ||
+                            tr(appIsAr, "a former member", "عضو سابق")
+                          : tr(appIsAr, "an unknown member", "عضو غير معروف")
+                      }
                       editedByLabel={
-                        accountNameByCode[e.editedBy] || e.editedBy
+                        e.editedBy
+                          ? accountNameByCode[e.editedBy] ||
+                            tr(appIsAr, "a former member", "عضو سابق")
+                          : ""
                       }
                     />
                   </div>

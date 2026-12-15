@@ -16,6 +16,7 @@ export default function AchievementsModal({
   isAr,
   onClose,
   account = null,
+  studiedCount = null,
   streak = 0,
   srsBox = {},
   timerMinutesTotal = 0,
@@ -27,12 +28,13 @@ export default function AchievementsModal({
   const stats = useMemo(
     () =>
       buildAchievementStats(account, {
+        studied: studiedCount,
         streak,
         srsBox,
         timerMinutesTotal,
         dictationRounds,
       }),
-    [account, streak, srsBox, timerMinutesTotal, dictationRounds]
+    [account, studiedCount, streak, srsBox, timerMinutesTotal, dictationRounds]
   );
 
   useEffect(() => {

@@ -539,10 +539,22 @@ export default function DictionaryApp() {
 
   // Guest mode removed intentionally — sign-in required.
 
+  // Studied ids, restricted to words that still exist. account.studied can
+  // keep ids of words that were deleted later, and every screen that counted
+  // the raw list (Study Coach, weekly report, "you vs past you", achievements)
+  // then disagreed with the screens that count real entries (stats, dashboard,
+  // calendar). One derived set keeps them all honest. Until the dictionary has
+  // finished loading we keep the raw list so a partial load cannot undercount.
   const studiedIds = useMemo(() => {
     const acct = accounts.find((a) => a.code === accountCode);
-    return new Set((acct && acct.studied) || []);
-  }, [accounts, accountCode]);
+    const raw = new Set((acct && acct.studied) || []);
+    if (!raw.size || !entriesLoaded || !entries.length) return raw;
+    const alive = new Set();
+    for (const e of entries) {
+      if (e && raw.has(e.id)) alive.add(e.id);
+    }
+    return alive;
+  }, [accounts, accountCode, entries, entriesLoaded]);
 
   const favoriteIds = useMemo(() => {
     const acct = accounts.find((a) => a.code === accountCode);

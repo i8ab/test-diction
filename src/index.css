@@ -1419,7 +1419,9 @@ html[data-device="mobile"] .letter-rail {
   top: auto !important;
   z-index: 1 !important;
   flex-direction: row !important;
-  flex-wrap: nowrap !important;
+  /* Wrap instead of scrolling sideways: on a phone the single row ran past
+     the right edge and cut the last letters mid-glyph. */
+  flex-wrap: wrap !important;
   justify-content: flex-start !important;
   align-items: center !important;
   align-self: stretch !important;
@@ -1428,10 +1430,8 @@ html[data-device="mobile"] .letter-rail {
   border: 1px solid rgba(var(--border-rgb), 0.12) !important;
   border-radius: 14px !important;
   background: var(--card, #ffffff) !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-x: contain !important;
+  overflow: hidden !important;
+  max-width: 100% !important;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.04),
     0 4px 14px -4px rgba(0, 0, 0, 0.08) !important;

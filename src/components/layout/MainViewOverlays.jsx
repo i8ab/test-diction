@@ -767,6 +767,7 @@ export default function MainViewOverlays(p) {
           isAr={appIsAr}
           onClose={() => setShowAchievements(false)}
           account={accounts.find((a) => a.code === accountCode) || null}
+          studiedCount={studiedIds ? studiedIds.size : 0}
           streak={computeStreak(studiedAt)}
           srsBox={srsBox}
           timerMinutesTotal={(() => {

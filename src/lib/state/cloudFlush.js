@@ -407,6 +407,17 @@ export function flushPendingAccounts(ctx) {
             }
             const failure = recordFlushError(e, "accounts");
             _lastFlushFailedAt = Date.now();
+            // A 404 means the server does not know this account at all. Retrying
+            // it ten times is what hid a silent data-loss bug; stop and say so.
+            if (failure.status === 404) {
+              pendingAccountOpsRef.current = [];
+              notePendingSave(-1);
+              noteSaveError(failure);
+              setSaveError(
+                "This change could not be saved: the server does not recognise the account. Sign out and back in."
+              );
+              break;
+            }
             notePendingSave(-1);
             noteSaveError(failure);
             // A rejected write (4xx) is not an outage: the queue keeps the work

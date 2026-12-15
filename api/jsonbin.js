@@ -91,7 +91,20 @@ async function resolveCodeList(ids) {
 
 async function resolveTargetCode(body) {
   const direct = String((body && body.code) || "").trim();
-  if (direct) return direct;
+  if (direct) {
+    // The browser does not hold the account code (it is the write credential).
+    // It holds the publicId and sends that in `code`, which used to be returned
+    // as-is: every accountPatch then looked up a row that does not exist and
+    // answered 404, so studied/favourites/XP writes silently never landed.
+    const directRow = await loadOneAccount(direct);
+    if (directRow) return direct;
+    const rows = await loadAccountsDataOnly();
+    const byPublicId = (Array.isArray(rows) ? rows : []).find(
+      (a) => a && publicIdOf(a) === direct
+    );
+    if (byPublicId) return String(byPublicId.code || "");
+    return direct;
+  }
   const wanted = String((body && body.publicId) || "").trim();
   if (!wanted) return "";
   const rows = await loadAccountsDataOnly();

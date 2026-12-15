@@ -206,7 +206,7 @@ function EntryCard({
     const list = senses.length ? senses : (entry.meaning ? [{ id: "main", pos: entry.pos || "", meaning: entry.meaning }] : []);
     if (!list.length) return null;
     return (
-      <span dir="rtl" lang="ar" style={{ fontFamily: cfg.meaningFont, fontSize: touchy ? 17 : 16, lineHeight: 1.9, unicodeBidi: "isolate", display: "inline-block", paddingBlock: 1 }}>
+      <span dir="rtl" lang="ar" style={{ fontFamily: cfg.meaningFont, fontSize: touchy ? 20 : 18, lineHeight: 1.55, unicodeBidi: "isolate", display: "inline-block", paddingBlock: 2 }}>
         {list.map((s, i) => (
           <span key={s.id || i}>
             {i > 0 ? <span style={{ color: "var(--muted)", fontWeight: 500, margin: "0 6px", opacity: 0.75 }}>|</span> : null}

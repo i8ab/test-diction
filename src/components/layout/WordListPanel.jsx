@@ -1,4 +1,4 @@
-import { useRef, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import { tr } from "../../lib/config/i18n";
 import { firstLetterKey } from "../../lib/utils/searchUtils";
 import { LoaderIcon } from "../common/Icons";
@@ -98,6 +98,14 @@ export default function WordListPanel({
     return () => cancelAnimationFrame(id);
   }, [enableCircularRail, section, baseLetters.length]);
 
+  // On a phone the letter strip wrapped to four rows and pushed the first word
+  // most of a screen down. It starts folded to a single bar there, and open on
+  // the wider layouts where it costs nothing.
+  const [railOpen, setRailOpen] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return window.innerWidth > 700;
+  });
+
   return (
     <div className="app-container app-main-row">
       {/* With nothing to show the letter strip is dead weight: on a phone it
@@ -105,12 +113,29 @@ export default function WordListPanel({
       {filtered.length > 0 && (
       <aside
         ref={railRef}
-        className={"letter-rail" + (enableCircularRail ? " letter-rail--circular" : "")}
+        className={
+          "letter-rail" +
+          (enableCircularRail ? " letter-rail--circular" : "") +
+          (railOpen ? "" : " letter-rail--collapsed")
+        }
         aria-label="Alphabet"
         data-section={section}
         style={{ "--letter-accent": cfg.accent }}
         onScroll={enableCircularRail ? handleRailScroll : undefined}
       >
+        <button
+          type="button"
+          className="letter-rail-toggle"
+          onClick={() => setRailOpen((v) => !v)}
+          aria-expanded={railOpen}
+        >
+          {railOpen
+            ? tr(isAr, "Hide A–Z", "إخفاء الحروف")
+            : tr(isAr, "Jump to a letter", "انتقل لحرف")}
+          <span aria-hidden="true" className="letter-rail-toggle-caret">
+            {railOpen ? "▴" : "▾"}
+          </span>
+        </button>
         {railLetters.map((l, i) => {
           const hasWords = availableLetters.has(l);
           const key = enableCircularRail ? `${l}-${i}` : l;

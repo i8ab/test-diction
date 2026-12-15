@@ -3746,3 +3746,48 @@ html[data-skin="contrast"] .app-stats-progress {
     min-width: 44px;
   }
 }
+
+/* ---------- Letter rail fold (phone) ----------
+   The rail wraps to several rows on a narrow screen so no letter is cut, which
+   also pushed the first word card most of a screen down. It starts folded to a
+   single bar there; the toggle opens it. Wider layouts show the rail as before
+   and never see the toggle. */
+.letter-rail-toggle {
+  display: none;
+}
+@media (max-width: 700px) {
+  .letter-rail-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--muted-strong, #6b7280);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    justify-content: flex-start;
+  }
+  .letter-rail-toggle-caret {
+    margin-inline-start: auto;
+    font-size: 11px;
+    opacity: 0.75;
+  }
+  .letter-rail--collapsed {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  .letter-rail--collapsed .letter-rail-btn {
+    display: none !important;
+  }
+}
+html[data-device="mobile"] .letter-rail-toggle {
+  display: inline-flex;
+}
+html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
+  display: none !important;
+}

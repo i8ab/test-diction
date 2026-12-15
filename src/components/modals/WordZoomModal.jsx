@@ -662,6 +662,13 @@ export default function WordZoomModal({
               gap: 0,
               marginTop: 20,
               paddingTop: 12,
+              // Pinned to the bottom of the scrolling body: on a long card the
+              // Study / More row used to sit past the viewport edge, so the
+              // dialog's primary actions were clipped.
+              position: "sticky",
+              bottom: 0,
+              zIndex: 2,
+              background: CARD,
               borderTop: "1px solid rgba(var(--border-rgb),0.12)",
               width: "100%",
             }}

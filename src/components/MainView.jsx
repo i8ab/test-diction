@@ -1508,10 +1508,14 @@ export default function MainView({
             </button>
           </div>
         )}
-        <div className="mobile-banners-stack">
+        {/* A search that matches nothing hides the nudges, so the "no results"
+            card is what the user sees instead of pushing it below the fold. */}
+        {!(query.trim() && filtered.length === 0) && (
+          <div className="mobile-banners-stack">
             <ReminderBanner studiedAt={studiedAt} isAr={appIsAr} cfg={cfg} remindersOn={remindersOn} reminderTitle={reminderTitle} reminderMessage={reminderMessage} onOpenQuiz={() => { setQuizDueOnly(true); setShowQuiz(true); }} />
             {isAdmin && <BackupReminderBanner isAr={appIsAr} cfg={cfg} onOpenBackup={onOpenAdmin} />}
           </div>
+        )}
         <div className="app-stats-bar" style={{ marginTop: 12, border: "1px solid rgba(var(--border-rgb),0.12)", borderRadius: 10, padding: "12px 14px" }}>
           <div dir={isAr ? "rtl" : "ltr"} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: INK }}>

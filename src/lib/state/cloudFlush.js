@@ -59,6 +59,19 @@ function progressPatchFromAccount(account) {
   return any ? patch : null;
 }
 
+// A background flush can lose a race at load (session still settling, a
+// transient network blip) and succeed on the next attempt. Reporting the
+// first failure as "Couldn't save" told the user their data was lost when it
+// was not, so only a repeated failure is surfaced.
+let flushFailStreak = 0;
+function reportFlushFailure(setSaveError, message) {
+  flushFailStreak += 1;
+  setSaveError(flushFailStreak >= 2 ? message : "");
+}
+function clearFlushFailure() {
+  flushFailStreak = 0;
+}
+
 export function flushPendingAccounts(ctx) {
   const {
     enqueueSave,
@@ -199,6 +212,7 @@ export function flushPendingAccounts(ctx) {
           }
           saveOfflineCache({ entries: curEntries, accounts: nextAccounts, logs: nextLogs, siteBanner: curBanner });
           clearPendingCloudSync();
+          clearFlushFailure();
           setSaveError("");
           break;
         } catch (e) {
@@ -318,7 +332,10 @@ export function flushPendingAccounts(ctx) {
             if (ops.length) {
               pendingAccountOpsRef.current = [...ops, ...pendingAccountOpsRef.current];
             }
-            setSaveError("Couldn't save — check your connection and try again.");
+            reportFlushFailure(
+              setSaveError,
+              "Couldn't save — check your connection and try again."
+            );
           }
           break;
         }
@@ -437,6 +454,7 @@ export function flushPendingEntries(ctx) {
             academicUnits: curUnits,
           });
           clearPendingCloudSync();
+          clearFlushFailure();
           setSaveError("");
           break;
         } catch (e) {
@@ -508,7 +526,10 @@ export function flushPendingEntries(ctx) {
           } else if (String(e && e.message) === "unauthorized") {
             setSaveError("Session expired — sign out and sign in again.");
           } else {
-            setSaveError("Couldn't save — check your connection and try again.");
+            reportFlushFailure(
+              setSaveError,
+              "Couldn't save — check your connection and try again."
+            );
           }
           break;
         }

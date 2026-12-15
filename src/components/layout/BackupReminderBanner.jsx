@@ -14,17 +14,23 @@ import { daysSinceLastBackup } from "../../lib/utils/backupUtils";
    ReminderBanner.
    ========================================================================= */
 const BACKUP_REMINDER_DAYS = 7;
-const DISMISS_KEY = "twoTongues.backupReminderDismissedOn";
+// Snooze is kept for a full reminder period, not just the rest of the day:
+// dismissing it used to bring the same banner back on the next load and it
+// read as a nag that never clears.
+const DISMISS_KEY = "twoTongues.backupReminderSnoozedAt";
 
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+function recentlySnoozed() {
+  try {
+    const t = Number(localStorage.getItem(DISMISS_KEY) || 0);
+    if (!t || !Number.isFinite(t)) return false;
+    return Date.now() - t < BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
+  } catch (_) {
+    return false;
+  }
 }
 
 export default function BackupReminderBanner({ isAr, cfg, onOpenBackup }) {
-  const [dismissed, setDismissed] = useState(() => {
-    try { return localStorage.getItem(DISMISS_KEY) === todayKey(); } catch (e) { return false; }
-  });
+  const [dismissed, setDismissed] = useState(recentlySnoozed);
 
   const days = useMemo(() => daysSinceLastBackup(), []); // null = never backed up on this device
 
@@ -33,7 +39,7 @@ export default function BackupReminderBanner({ isAr, cfg, onOpenBackup }) {
 
   function dismiss() {
     setDismissed(true);
-    try { localStorage.setItem(DISMISS_KEY, todayKey()); } catch (e) {}
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
   }
 
   const message = days === null

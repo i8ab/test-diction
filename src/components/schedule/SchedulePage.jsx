@@ -52,6 +52,7 @@ import {
   dateForWeekday,
   findFreeGaps,
   getNowAndNext,
+  isBlockActiveNow,
   copyDayToDays,
   clearTemporaryBlocks,
   scheduleStreak,
@@ -487,12 +488,7 @@ export default function SchedulePage({
   }
 
   function isActiveNow(b) {
-    if (selectedDay !== today || !hasTime(b)) return false;
-    let s = timeToMinutes(b.start);
-    let e = timeToMinutes(b.end);
-    if (e === s) return false;
-    if (e < s) e += 24 * 60;
-    return nowMins >= s && nowMins < e;
+    return isBlockActiveNow(b, nowMins, selectedDay === today);
   }
 
 

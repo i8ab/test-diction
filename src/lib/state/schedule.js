@@ -824,6 +824,16 @@ export function findFreeGaps(schedule, d = new Date(), minGap = 20) {
   return gaps;
 }
 
+/** Is this block running right now (minutes since midnight) on the selected day? */
+export function isBlockActiveNow(b, nowMins, isToday) {
+  if (!isToday || !hasTime(b)) return false;
+  let s = timeToMinutes(b.start);
+  let e = timeToMinutes(b.end);
+  if (e === s) return false;
+  if (e < s) e += 24 * 60;
+  return nowMins >= s && nowMins < e;
+}
+
 /** Current or next block for "now" on a given date (defaults today). */
 export function getNowAndNext(schedule, d = new Date()) {
   const now = new Date();

@@ -924,8 +924,12 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       style={{
                         textAlign: "start",
                         fontFamily: q.optionFont,
-                        fontSize: 15.5,
-                        padding: "14px 14px",
+                        // 15.5px at this colour measured 3.3:1 against the card;
+                        // answer text is the thing being read, so it is bigger and
+                        // it uses the full ink colour, which clears 4.5:1.
+                        fontSize: 17,
+                        lineHeight: 1.45,
+                        padding: "15px 14px",
                         background: bg,
                         border: `1.5px solid ${border}`,
                         color,

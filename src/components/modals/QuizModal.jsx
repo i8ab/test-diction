@@ -1020,6 +1020,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 {/* Actions */}
                 <div style={{ display: "flex", gap: 10 }}>
                   {!isAnswered ? (
+                    <>
                     <button
                       type="button"
                       onClick={skipQuestion}
@@ -1043,6 +1044,38 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                     >
                       {tr(isAr, "Skip", "تخطي")} ▶
                     </button>
+                    {!allAnswered && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const left = total - answeredCount;
+                          const ask = tr(
+                            isAr,
+                            `Finish with ${left} unanswered? They will count as not correct.`,
+                            `تنهي و${left} سؤال بدون إجابة؟ هيتحسبوا غلط.`
+                          );
+                          try {
+                            if (typeof window !== "undefined" && window.confirm && !window.confirm(ask)) return;
+                          } catch (_) {}
+                          finishQuiz();
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: "13px 16px",
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: "var(--ink)",
+                          background: "rgba(var(--border-rgb),0.12)",
+                          border: "1px solid rgba(var(--border-rgb),0.25)",
+                          borderRadius: 14,
+                          cursor: "pointer",
+                          minHeight: 50,
+                        }}
+                      >
+                        {tr(isAr, `Finish (${answeredCount}/${total})`, `إنهاء (${answeredCount}/${total})`)}
+                      </button>
+                    )}
+                    </>
                   ) : (
                     <>
                       {index + 1 < total && (

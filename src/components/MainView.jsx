@@ -912,6 +912,7 @@ export default function MainView({
               />
               <ToolsMenu
               accent={cfg.accent}
+              onBeforeOpenTool={showAdhkar ? closeAdhkar : undefined}
               onLeaderboard={() => setShowLeaderboard(true)}
               onStats={() => setShowStats(true)}
               onWeeklyReport={() => setShowWeeklyReport(true)}

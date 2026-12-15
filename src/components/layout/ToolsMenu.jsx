@@ -40,6 +40,7 @@ function useIsCompact() {
 }
 
 export default function ToolsMenu({
+  onBeforeOpenTool,
   accent,
   onLeaderboard,
   onStats,
@@ -288,6 +289,10 @@ export default function ToolsMenu({
 
   function handleItemClick(item) {
     if (item.disabled) return;
+    // A full-screen page (the adhkar tab) owns the screen and the tool modals are
+    // mounted by the words screen, so a tool picked while it is open drew
+    // nothing. The page steps aside first.
+    if (typeof onBeforeOpenTool === "function") onBeforeOpenTool();
     // Stay open under the opened tool/modal (stacking: More=5000, tools/modals >= 6000).
     if (typeof item.onClick === "function") item.onClick();
   }

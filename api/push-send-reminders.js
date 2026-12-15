@@ -172,14 +172,15 @@ async function setLastSlot(code, slot) {
 
 export default async function handler(req, res) {
   // Vercel Cron sends Authorization: Bearer $CRON_SECRET automatically when
-  // CRON_SECRET is set. Also accept the platform's x-vercel-cron marker so a
-  // misconfigured/missing Bearer header doesn't silently kill the daily job.
-  if (process.env.CRON_SECRET) {
-    const auth = req.headers.authorization || "";
-    const isVercelCron = req.headers["x-vercel-cron"] === "1";
-    if (auth !== `Bearer ${process.env.CRON_SECRET}` && !isVercelCron) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
+  // CRON_SECRET is set. Without it this endpoint stays shut: an unauthenticated
+  // job that fans out push notifications is worse than a job that does not run.
+  const cronSecret = process.env.CRON_SECRET || "";
+  if (!cronSecret) {
+    return res.status(503).json({ error: "CRON_SECRET is not configured." });
+  }
+  const auth = req.headers.authorization || "";
+  if (auth !== `Bearer ${cronSecret}`) {
+    return res.status(401).json({ error: "Unauthorized" });
   }
 
   let logsCleared = false;

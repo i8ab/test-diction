@@ -1,0 +1,42 @@
+name: CI
+
+# The unit/handler suite is the safety net for the auth and permission rules,
+# so it runs on every push and pull request instead of being remembered by
+# hand. Nothing here touches a real database, Google project or deployment:
+# the tests are pure or use synthetic fixtures.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install (exact lockfile)
+        run: npm ci
+
+      - name: Unit and handler tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Large-file report (advisory)
+        run: npm run lint:structure

@@ -1,9 +1,10 @@
 /**
  * خزنة الحسابات المحفوظة على الجهاز — لتبديل سريع بدون تسجيل خروج كامل.
- * - الجلسة الفعلية = personal code (كما كان).
- * - الخزنة تحفظ بيانات الحسابات بعد تسجيل دخول ناجح.
+ * - الجلسة الفعلية = كوكي الجلسة على السيرفر (HttpOnly).
+ * - الخزنة تحفظ بيانات الحساب + deviceToken يسمح بالرجوع للحساب بدون كلمة مرور.
+ * - `code` هنا معرّف عام (publicId) مش كود الحساب الحقيقي.
  * - تعدد الحسابات مسموح للأدمن فقط.
- * - لا نخزّن كلمة المرور نصاً صريحاً؛ نعتمد على code كرمز جلسة للجهاز.
+ * - لا نخزّن كلمة المرور أبداً.
  */
 
 const VAULT_KEY = "twoTongues.accountVault.v1";
@@ -32,6 +33,7 @@ export function loadAccountVault() {
         role: a.role === "admin" ? "admin" : "user",
         avatar: typeof a.avatar === "string" ? a.avatar.slice(0, 400000) : "",
         gender: a.gender === "male" || a.gender === "female" ? a.gender : "",
+        deviceToken: typeof a.deviceToken === "string" ? a.deviceToken : "",
         savedAt: typeof a.savedAt === "number" ? a.savedAt : Date.now(),
       }));
   } catch (_) {
@@ -75,6 +77,7 @@ export function upsertVaultAccount(account, opts = {}) {
     role: account.role === "admin" ? "admin" : "user",
     avatar: typeof account.avatar === "string" ? account.avatar.slice(0, 400000) : "",
     gender: account.gender === "male" || account.gender === "female" ? account.gender : "",
+    ...(opts.deviceToken ? { deviceToken: String(opts.deviceToken) } : {}),
     savedAt: Date.now(),
   };
 
@@ -93,6 +96,12 @@ export function upsertVaultAccount(account, opts = {}) {
 
   persistVault(list);
   return list;
+}
+
+/** Device token saved for an account id, or "" when this device must sign in again. */
+export function getVaultDeviceToken(code) {
+  const entry = loadAccountVault().find((a) => a.code === code);
+  return entry && typeof entry.deviceToken === "string" ? entry.deviceToken : "";
 }
 
 /** إزالة حساب من الخزنة */

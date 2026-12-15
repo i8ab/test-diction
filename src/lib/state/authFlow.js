@@ -40,21 +40,22 @@ const MAX_SIGNUP_RETRIES = 8;
  * @param {object} rec - at least { accounts, version }
  * @param {{ current: boolean }} migrationDoneRef
  */
+import {
+  loginWithServer,
+  logoutServer,
+  signupWithServer,
+  linkWithServer,
+} from "./sessionClient.js";
+import { withLocalAccountId } from "./cloudApi.js";
+
 export async function ensureMigratedAccounts(rec, migrationDoneRef) {
-  const { accounts: migrated, changed } = migrateAccounts(rec.accounts || []);
-  if (!changed || (migrationDoneRef && migrationDoneRef.current)) {
-    return { ...rec, accounts: migrated };
-  }
+  // Accounts are no longer migrated from the browser. The server owns account
+  // codes and password hashes, and the list the client receives is sanitized
+  // (no `code`, no `passwordHash`), so a client-side migration here would mint
+  // fresh codes for rows it cannot see and duplicate every account. The old
+  // `migrateAccounts` helper is kept only for reading already-migrated data.
   if (migrationDoneRef) migrationDoneRef.current = true;
-  try {
-    const newVersion = await saveAccountsOnly(
-      { accounts: migrated },
-      rec.version || 0
-    );
-    return { ...rec, accounts: migrated, version: newVersion };
-  } catch (_) {
-    return { ...rec, accounts: migrated };
-  }
+  return { ...rec, accounts: rec.accounts || [] };
 }
 
 /**
@@ -95,6 +96,7 @@ export async function performSignup(p) {
     setSiteBanner,
     setExamConfig,
     goToStage,
+    setMustSetPassword = null,
     socialDraft = null,
     setSocialDraft = null,
   } = p;
@@ -135,169 +137,74 @@ export async function performSignup(p) {
   let bacSpecialty = signupBacSpecialty || "";
 
   setSignupSaving(true);
-  const code = generatePersonalCode();
-  let passwordHash = "";
-  if (!isSocialSignup) {
-    try {
-      passwordHash = await hashPassword(signupPassword, code);
-    } catch (_) {
-      setSignupSaving(false);
-      setSignupError("Couldn't create the account — check your connection and try again.");
-      return;
-    }
-  }
-
-  const roleLabel = isTeacherSignup ? "teacher" : "user";
-  const newAccount = {
-    name: trimmedName,
-    username: uCheck.username,
-    ...(passwordHash ? { passwordHash } : {}),
-    code,
-    role: roleLabel,
-    status: "pending",
-    createdAt: Date.now(),
-    ...(signupAvatar ? { avatar: signupAvatar } : {}),
-    gender: signupGender,
-    ...(signupBirthDate ? { birthDate: signupBirthDate } : {}),
-    ...(isTeacherSignup
-      ? {}
-      : {
-          bacTrack: signupBacTrack,
-          bacGrade: signupBacGrade,
-          ...(bacSpecialty ? { bacSpecialty } : {}),
-        }),
-    ...(isSocialSignup
-      ? {
-          authProvider: socialDraft.provider,
-          socialId: socialDraft.providerId,
-          email: socialDraft.email || "",
-          ...(socialDraft.picture && !signupAvatar ? { avatar: socialDraft.picture } : {}),
-        }
-      : {}),
-  };
-
   try {
-    let lastErr = null;
-    // Accounts + version only — do not load the full dictionary for signup.
-    let rec = await ensureMigratedAccounts(await fetchAccountsBundle({ fresh: true }));
-    for (let attempt = 0; attempt <= MAX_SIGNUP_RETRIES; attempt++) {
-      try {
-        const clash = (rec.accounts || []).some(
-          (a) => normalizeUsername(a.username) === uCheck.username
-        );
-        if (clash) {
-          setSignupError("That username is already taken. Pick another.");
-          setAccounts(rec.accounts);
-          commitRecordVersion(rec.version);
-          return;
-        }
-        const withoutSelf = (rec.accounts || []).filter((a) => a.code !== code);
-        const nextAccounts = [...withoutSelf, newAccount];
-        const nextLogs = capLogs([
-          ...(rec.logs || []),
-          makeLogEntry(
-            "account_add",
-            `${trimmedName} (@${uCheck.username}) requested a ${roleLabel} account`,
-            trimmedName,
-            code
-          ),
-        ]);
-        // كتابة جزئية: الحسابات فقط — لا نعيد إرسال القاموس عند التسجيل
-        const newVersion = await saveAccountsOnly(
-          { accounts: nextAccounts },
-          rec.version
-        );
-        setAccounts(nextAccounts);
-        setLogs(nextLogs);
-        commitRecordVersion(newVersion);
-        setSignupPassword("");
-        setSignupPassword2("");
-        setSignupAvatar("");
-        setSignupGender("");
-        if (typeof setSignupBirthDate === "function") setSignupBirthDate("");
-        if (typeof setSignupBacTrack === "function") setSignupBacTrack("");
-        if (typeof setSignupBacGrade === "function") setSignupBacGrade("");
-        if (typeof setSignupBacSpecialty === "function") setSignupBacSpecialty("");
-        if (typeof setSignupRole === "function") setSignupRole("user");
-        if (typeof setSocialDraft === "function") setSocialDraft(null);
-        goToStage("pendingShown");
+    // The server creates the account: it mints the code, hashes the password and
+    // stores the row as pending. The browser cannot choose a role, a status or
+    // a code, and it never writes the account table.
+    const result = await signupWithServer({
+      username: uCheck.username,
+      password: isSocialSignup ? "" : signupPassword,
+      name: trimmedName,
+      role: signupRole === "teacher" ? "teacher" : "student",
+      ...(signupAvatar ? { avatar: signupAvatar } : {}),
+      ...(signupGender ? { gender: signupGender } : {}),
+      ...(signupBirthDate ? { birthDate: signupBirthDate } : {}),
+      ...(signupBacTrack ? { bacTrack: signupBacTrack } : {}),
+      ...(signupBacGrade ? { bacGrade: signupBacGrade } : {}),
+      ...(bacSpecialty ? { bacSpecialty } : {}),
+      // The identity assertion was signed by our verifier after it checked the
+      // Google token. The provider id in the draft is only a display copy.
+      ...(isSocialSignup && socialDraft.identityAssertion
+        ? { identityAssertion: socialDraft.identityAssertion }
+        : {}),
+    });
+
+    if (!result.ok) {
+      if (result.error === "username_taken") {
+        setSignupError("That username is already taken. Pick another.");
         return;
-      } catch (err) {
-        lastErr = err;
-        if (err instanceof SaveConflictError && attempt < MAX_SIGNUP_RETRIES) {
-          if (err.fresh && typeof err.fresh.version === "number") {
-            rec = await ensureMigratedAccounts({
-              accounts: err.fresh.accounts || [],
-              version: err.fresh.version,
-              entries: [],
-              logs: err.fresh.logs || [],
-            });
-          } else {
-            rec = await ensureMigratedAccounts(await fetchAccountsBundle({ fresh: true }));
-          }
-          await new Promise((r) => setTimeout(r, 40 + attempt * 30));
-          continue;
-        }
-        throw err;
       }
-    }
-    if (lastErr) throw lastErr;
-  } catch (err) {
-    if (err instanceof SaveConflictError) {
-      try {
-        const rec = await ensureMigratedAccounts(await fetchAccountsBundle({ fresh: true }));
-        const clash = (rec.accounts || []).some(
-          (a) => normalizeUsername(a.username) === uCheck.username
-        );
-        if (clash) {
-          setSignupError("That username is already taken. Pick another.");
-          return;
-        }
-        const withoutSelf = (rec.accounts || []).filter((a) => a.code !== code);
-        const nextAccounts = [...withoutSelf, newAccount];
-        const nextLogs = capLogs([
-          ...(rec.logs || []),
-          makeLogEntry(
-            "account_add",
-            `${trimmedName} (@${uCheck.username}) requested a ${roleLabel} account`,
-            trimmedName,
-            code
-          ),
-        ]);
-        // كتابة جزئية: الحسابات فقط — لا نعيد إرسال القاموس عند التسجيل
-        const newVersion = await saveAccountsOnly(
-          { accounts: nextAccounts },
-          rec.version
-        );
-        setAccounts(nextAccounts);
-        setLogs(nextLogs);
-        commitRecordVersion(newVersion);
-        setSignupPassword("");
-        setSignupPassword2("");
-        setSignupAvatar("");
-        setSignupGender("");
-        if (typeof setSignupBirthDate === "function") setSignupBirthDate("");
-        if (typeof setSignupBacTrack === "function") setSignupBacTrack("");
-        if (typeof setSignupBacGrade === "function") setSignupBacGrade("");
-        if (typeof setSignupBacSpecialty === "function") setSignupBacSpecialty("");
-        if (typeof setSignupRole === "function") setSignupRole("user");
-        if (typeof setSocialDraft === "function") setSocialDraft(null);
-        goToStage("pendingShown");
-        return;
-      } catch (_) {
+      if (result.error === "weak_password") {
         setSignupError(
           appIsAr
-            ? "تعذّر إنشاء الحساب حالياً — حاول مرة أخرى بعد لحظات."
-            : "Couldn't create the account right now — please try again in a moment."
+            ? "كلمة المرور قصيرة — ٨ أحرف على الأقل."
+            : "Password is too short — use at least 8 characters."
         );
+        return;
       }
-    } else {
+      if (result.status === 429) {
+        setSignupError(
+          appIsAr
+            ? "محاولات كتير — جرّب تاني بعد شوية."
+            : "Too many signups from this connection. Try again later."
+        );
+        return;
+      }
       setSignupError(
         appIsAr
           ? "تعذّر إنشاء الحساب — تحقق من الاتصال وحاول مرة أخرى."
           : "Couldn't create the account — check your connection and try again."
       );
+      return;
     }
+
+    setSignupPassword("");
+    setSignupPassword2("");
+    setSignupAvatar("");
+    setSignupGender("");
+    if (typeof setSignupBirthDate === "function") setSignupBirthDate("");
+    if (typeof setSignupBacTrack === "function") setSignupBacTrack("");
+    if (typeof setSignupBacGrade === "function") setSignupBacGrade("");
+    if (typeof setSignupBacSpecialty === "function") setSignupBacSpecialty("");
+    if (typeof setSignupRole === "function") setSignupRole("user");
+    if (typeof setSocialDraft === "function") setSocialDraft(null);
+    goToStage("pendingShown");
+  } catch (_) {
+    setSignupError(
+      appIsAr
+        ? "تعذّر إنشاء الحساب — تحقق من الاتصال وحاول مرة أخرى."
+        : "Couldn't create the account — check your connection and try again."
+    );
   } finally {
     setSignupSaving(false);
   }
@@ -342,6 +249,7 @@ function grantSession(account, ctx) {
   } catch (_) {}
   const nextVault = upsertVaultAccount(account, {
     allowMulti: account.role === "admin" || account.role === "teacher" || linking || linkMode,
+    deviceToken: ctx.deviceToken || "",
   });
   setVaultAccounts(nextVault);
   try {
@@ -461,171 +369,96 @@ export async function performLogin(p) {
 
   setLoggingIn(true);
 
-  let curAccounts = accounts;
-  let account = null;
-  try {
-    // Scoped parallel fetch — accounts for auth, bootstrap for banner/exam.
-    // Entries stay from boot/offline unless a fresh list is available.
-    const [accBundle, boot, entriesFresh, logsFresh] = await Promise.all([
-      ensureMigratedAccounts(await fetchAccountsBundle({ fresh: true })),
-      fetchBootstrap({ fresh: true }).catch(() => null),
-      fetchEntriesOnly({ fresh: true }).catch(() => null),
-      fetchLogsOnly({ fresh: true }).catch(() => null),
-    ]);
-    curAccounts = accBundle.accounts || [];
-    if (pendingRemoveCodesRef.current.size) {
-      const drop = pendingRemoveCodesRef.current;
-      curAccounts = curAccounts.filter((a) => a && a.code && !drop.has(String(a.code)));
-    }
-    setAccounts(curAccounts);
-    accountsRef.current = curAccounts;
-    if (Array.isArray(entriesFresh) && entriesFresh.length) setEntries(entriesFresh);
-    if (Array.isArray(logsFresh)) setLogs(logsFresh);
-    if (boot) {
-      if (boot.siteBanner !== undefined) setSiteBanner(boot.siteBanner || null);
-      if (boot.examConfig !== undefined) setExamConfig(normalizeExamConfig(boot.examConfig));
-    }
-    commitRecordVersion(accBundle.version);
-    account = curAccounts.find((a) => normalizeUsername(a.username) === uCheck.username);
-  } catch (_) {
-    curAccounts = accountsRef.current.length ? accountsRef.current : accounts;
-    account = curAccounts.find((a) => normalizeUsername(a.username) === uCheck.username);
-  }
-  if (!account) {
-    setLoggingIn(false);
-    setAuthError(appIsAr ? "اسم المستخدم ده مش موجود." : "That username doesn't match any account.");
-    return;
-  }
-  if (account.status === "pending") {
-    setLoggingIn(false);
-    setAuthError(
-      appIsAr
-        ? "حسابك لسه مستني موافقة المسؤول. لو اتقبلت حاول تاني بعد لحظات."
-        : "Your account is still waiting for admin approval. If you were just approved, try again in a moment."
-    );
-    return;
-  }
-  if (account.status === "rejected") {
-    setLoggingIn(false);
-    setAuthError(
-      appIsAr
-        ? "تم رفض طلب حسابك. تواصل مع المسؤول."
-        : "Your account request was declined. Contact an admin."
-    );
-    return;
-  }
-  if (account.status === "blocked") {
-    setLoggingIn(false);
-    setAuthError(
-      appIsAr
-        ? "تم حظر حسابك من دخول الموقع. تواصل مع المسؤول."
-        : "Your account is blocked from accessing the site. Contact an admin."
-    );
-    return;
-  }
+  // Sign-in is decided by the server. There is deliberately no fallback to the
+  // old "download every account and compare hashes in the browser" path: if the
+  // session endpoint is unavailable we stop and ask the user to retry, because a
+  // silent fallback would quietly restore the weaker model.
+  const serverLogin = await loginWithServer({
+    username: uCheck.username,
+    password: passwordInput,
+  });
 
-  let passwordOk = false;
-  let shouldUpgradeHash = false;
-  try {
-    if (account.passwordHash) {
-      const result = await verifyPasswordDetailed(passwordInput, account.code, account.passwordHash);
-      passwordOk = result.ok;
-      shouldUpgradeHash = !!(result.ok && result.needsUpgrade);
-    }
-    if (!passwordOk) {
-      const typed = passwordInput.trim();
-      if (typed && typed === String(account.code)) {
-        passwordOk = true;
-        shouldUpgradeHash = true;
-      }
-    }
-    if (passwordOk && shouldUpgradeHash) {
-      const newHash = await hashPassword(passwordInput, account.code);
-      curAccounts = curAccounts.map((a) =>
-        a.code === account.code ? { ...a, passwordHash: newHash } : a
+  if (!serverLogin.ok) {
+    setLoggingIn(false);
+    if (serverLogin.unavailable) {
+      setAuthError(
+        appIsAr
+          ? "تعذّر التحقق من تسجيل الدخول الآن. حاول تاني بعد لحظات."
+          : "Couldn't reach the sign-in service. Please try again in a moment."
       );
-      account = curAccounts.find((a) => a.code === account.code) || account;
+      return;
     }
-  } catch (_) {
-    setLoggingIn(false);
-    setAuthError("Couldn't verify the password — try again.");
-    return;
-  }
-  if (!passwordOk) {
-    setLoggingIn(false);
-    setAuthError("Wrong password.");
-    return;
-  }
-
-  if (shouldUpgradeHash) {
-    const accountCodeToUpgrade = account.code;
-    const upgradedAccounts = curAccounts;
-    (async () => {
-      try {
-        const upgraded = upgradedAccounts.find((a) => a.code === accountCodeToUpgrade);
-        // كتابة جزئية: تحديث هاش كلمة المرور للحساب فقط
-        if (upgraded) {
-          const newVersion = await patchAccountFields(
-            accountCodeToUpgrade,
-            {
-              passwordHash: upgraded.passwordHash,
-              passwordSalt: upgraded.passwordSalt,
-              passwordAlgo: upgraded.passwordAlgo,
-            },
-            recordVersionRef.current
-          );
-          commitRecordVersion(newVersion);
-        }
-      } catch (_) {
-        // Upgrade is best-effort; the plaintext-code fallback keeps working either way.
-      }
-    })();
-  }
-
-  // If user arrived from Facebook/Google "I already have an account", bind social now
-  let sessionAccount = account;
-  if (
-    socialDraft &&
-    socialDraft.provider &&
-    socialDraft.providerId &&
-    account
-  ) {
-    const provider = socialDraft.provider;
-    const providerId = String(socialDraft.providerId);
-    const email = socialDraft.email
-      ? String(socialDraft.email).trim().toLowerCase()
-      : "";
-    // Only bind if this identity is free or already this account
-    const clash = curAccounts.find(
-      (a) =>
-        a &&
-        a.code !== account.code &&
-        a.authProvider === provider &&
-        String(a.socialId) === providerId
-    );
-    if (!clash) {
-      sessionAccount = {
-        ...account,
-        authProvider: provider,
-        socialId: providerId,
-        ...(email ? { email } : {}),
-        ...(socialDraft.picture && !account.avatar
-          ? { avatar: socialDraft.picture }
-          : {}),
-      };
-      curAccounts = curAccounts.map((a) =>
-        a && a.code === account.code ? sessionAccount : a
+    // A recovery refusal is a 403 too, so it has to be checked before the
+    // generic blocked message or the person never sees the instruction.
+    if (serverLogin.recoveryRequired) {
+      setAuthError(
+        appIsAr
+          ? "الحساب ده محتاج تعيين كلمة مرور. اطلب من المسؤول إعادة التعيين، أو ادخل بحساب جوجل لو مربوط."
+          : "This account needs a password reset. Ask an admin, or sign in with Google if it is linked."
       );
-      setAccounts(curAccounts);
-      try {
-        await persistAccounts(
-          () => curAccounts,
-          null
-        );
-      } catch (_) {}
-      if (typeof setSocialDraft === "function") setSocialDraft(null);
+      return;
     }
+    if (serverLogin.status === 403) {
+      setAuthError(
+        appIsAr
+          ? "الحساب ده مش متاح للدخول دلوقتي. كلّم المسؤول."
+          : "This account can't sign in right now. Contact the admin."
+      );
+      return;
+    }
+    if (serverLogin.status === 429) {
+      setAuthError(
+        appIsAr
+          ? "محاولات كتير. استنى دقيقة وجرّب تاني."
+          : "Too many attempts. Wait a minute and try again."
+      );
+      return;
+    }
+    setAuthError(
+      appIsAr ? "اسم المستخدم أو كلمة المرور غلط." : "Wrong username or password."
+    );
+    return;
   }
+
+  // Signed in: adopt the profile the server returned. The browser never sees
+  // the account code or a password hash, only an opaque public id.
+  const me = withLocalAccountId(serverLogin.account || null);
+  if (!me) {
+    setLoggingIn(false);
+    setAuthError(
+      appIsAr ? "تعذّر تحميل الحساب. حاول تاني." : "Couldn't load your account. Try again."
+    );
+    return;
+  }
+  const ownCode = me.code;
+  const mergedAccount = { ...me, code: ownCode };
+  const nextAccounts = (accountsRef.current || accounts || []).filter(
+    (a) => a && a.code !== ownCode
+  );
+  setAccounts(ownCode ? [...nextAccounts, mergedAccount] : nextAccounts);
+  accountsRef.current = ownCode ? [...nextAccounts, mergedAccount] : nextAccounts;
+
+  grantSession(mergedAccount, {
+    deviceToken: serverLogin.deviceToken || "",
+    curAccounts: nextAccounts,
+    linkMode,
+    setName,
+    setIsAdmin,
+    setIsTeacher,
+    setAccountCode,
+    setVaultAccounts,
+    setLinkMode,
+    setMainAccountCodeState,
+    setPasswordInput,
+    setLoggingIn,
+    goToStage,
+    persistAccounts,
+    recordVersionRef,
+    commitRecordVersion,
+    setAccounts,
+  });
+
+  return;
 
   grantSession(sessionAccount, {
     curAccounts,
@@ -712,6 +545,35 @@ export async function performSocialLogin(p) {
 
   const email = String(profile.email).trim().toLowerCase();
 
+  // The verify endpoint already matched this Google identity to an account and
+  // opened a server session for it. Adopt that instead of scanning the account
+  // list: the browser no longer has any way to authorize itself.
+  if (p.account) {
+    const me = withLocalAccountId(p.account);
+    const nextAccounts = [me];
+    setAccounts(nextAccounts);
+    grantSession(me, {
+      deviceToken: p.deviceToken || "",
+      curAccounts: nextAccounts,
+      linkMode,
+      setName,
+      setIsAdmin,
+      setIsTeacher,
+      setAccountCode,
+      setVaultAccounts,
+      setLinkMode,
+      setMainAccountCodeState,
+      setPasswordInput: null,
+      setLoggingIn,
+      goToStage,
+      persistAccounts,
+      recordVersionRef: { current: 0 },
+      commitRecordVersion,
+      setAccounts,
+    });
+    return;
+  }
+
   let rec;
   try {
     const [accBundle, boot, entriesFresh, logsFresh] = await Promise.all([
@@ -767,6 +629,19 @@ export async function performSocialLogin(p) {
     }
     return false;
   });
+
+  if (existing && !p.account) {
+    // Matched locally but the server did not open a session for it. That means
+    // the identity is not actually bound on the server; do not pretend we are
+    // signed in.
+    setLoggingIn(false);
+    setAuthError(
+      appIsAr
+        ? "تعذّر تسجيل الدخول بحساب جوجل ده. جرّب اسم المستخدم وكلمة المرور."
+        : "Couldn't sign in with this Google account. Use your username and password."
+    );
+    return;
+  }
 
   if (existing) {
     if (existing.status === "pending") {
@@ -834,6 +709,9 @@ export async function performSocialLogin(p) {
       email,
       name: displayName,
       picture: profile.picture || "",
+      // Signed by the server after it verified the Google token; the signup
+      // request binds the identity from this, not from the fields above.
+      identityAssertion: profile.identityAssertion || "",
     });
   }
   if (typeof p.setSignupError === "function") {
@@ -986,17 +864,28 @@ export async function linkSocialToCurrentAccount(p) {
   };
 
   try {
-    await persistAccounts(
-      (cur) =>
-        (cur || []).map((a) => (a.code === accountCode ? { ...a, ...updated } : a)),
-      () =>
-        makeLogEntry(
-          `account_link_${provider}`,
-          `${updated.name || updated.username} linked ${label} (${email || providerId})`,
-          updated.name || updated.username,
-          accountCode
-        )
-    );
+    // The server re-verifies the Google token and writes the binding itself, so
+    // the identity is never taken from what this page claims.
+    const linked = await linkWithServer({
+      provider,
+      credential: profile.credential || "",
+    });
+    if (!linked.ok) {
+      return {
+        ok: false,
+        error:
+          linked.error === "identity_in_use"
+            ? appIsAr
+              ? `حساب ${label} ده مربوط بحساب تاني في الموقع.`
+              : `This ${label} account is already linked to a different user.`
+            : appIsAr
+            ? "تعذّر حفظ الربط. حاول مرة أخرى."
+            : "Couldn't save the link. Try again.",
+      };
+    }
+    if (typeof setAccounts === "function" && Array.isArray(accounts)) {
+      setAccounts(accounts.map((a) => (a.code === accountCode ? { ...a, ...updated } : a)));
+    }
     if (typeof setAccounts === "function") {
       // persistAccounts already updates state optimistically
     }
@@ -1047,8 +936,10 @@ export async function unlinkSocialFromCurrentAccount(p) {
     };
   }
 
-  // Prevent lock-out: must have a password to sign in without social
-  if (!current.passwordHash) {
+  // Prevent lock-out: must have a password to sign in without social.
+  // The hash itself never reaches the browser; `hasPassword` says whether one
+  // exists.
+  if (!current.hasPassword && !current.passwordHash) {
     return {
       ok: false,
       error: appIsAr

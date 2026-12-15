@@ -1029,6 +1029,8 @@ export default function DictionaryApp() {
       await performSocialLogin({
         provider,
         profile,
+        account: (profile && profile.account) || null,
+        deviceToken: (profile && profile.deviceToken) || "",
         appIsAr,
         ensureMigratedAccounts,
         commitRecordVersion,
@@ -1648,6 +1650,7 @@ export default function DictionaryApp() {
   async function handleUpdateOwnAccount({
     name: newName,
     password: newPassword,
+    currentPassword,
     avatar: nextAvatar,
     gender: nextGender,
     birthDate: nextBirthDate,
@@ -1660,6 +1663,7 @@ export default function DictionaryApp() {
       const result = await updateOwnAccount({
         newName,
         newPassword,
+        currentPassword,
         nextAvatar,
         nextGender,
         nextBirthDate,
@@ -1728,13 +1732,21 @@ export default function DictionaryApp() {
       newName,
       role,
       username,
-      name,
-      accountCode,
-      accounts,
-      persistAccounts,
       appIsAr,
       showToast,
     });
+  }
+
+  async function handleAdminResetPassword(account) {
+    const { adminResetPasswordWithServer } = await import("./lib/state/sessionClient");
+    if (!account || !account.publicId) {
+      return { error: appIsAr ? "الحساب غير معروف." : "Unknown account." };
+    }
+    const result = await adminResetPasswordWithServer({ publicId: account.publicId });
+    if (!result.ok) {
+      return { error: appIsAr ? "تعذّر إعادة التعيين." : "Reset failed." };
+    }
+    return { ok: true, temporaryPassword: result.temporaryPassword };
   }
 
   async function handleAdminEditAccount(targetCode, updates) {
@@ -1842,6 +1854,7 @@ export default function DictionaryApp() {
       showAdmin={showAdmin} onOpenAdmin={openAdminModal} onCloseAdmin={closeAdminModal}
       onAdminAddAccount={handleAdminAddAccount} onAdminEditAccount={handleAdminEditAccount} onAdminDeleteAccount={handleAdminDeleteAccount}
       onApproveRequest={handleApproveRequest} onRejectRequest={handleRejectRequest}
+      onAdminResetPassword={handleAdminResetPassword}
       toast={toast} showToast={showToast}
       theme={theme} onToggleTheme={toggleTheme} onChangeTheme={setTheme}
       accentTheme={accentTheme} onChangeAccent={setAccentTheme}

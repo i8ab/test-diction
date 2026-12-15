@@ -69,12 +69,15 @@ try{
   var r=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',r);
   document.documentElement.setAttribute('data-theme-pref',t);
-  // Early dir/lang reduces FOUC for Arabic-first users.
+  // Early dir/lang reduces FOUC for Arabic-first users, and keeps the document
+  // language matching the active UI locale for screen readers and translation
+  // prompts — including English users, who used to inherit lang="ar" here.
   var lang=localStorage.getItem('twoTongues.appLang');
-  if(lang==='ar'||(!lang&&(navigator.language||'').toLowerCase().startsWith('ar'))){
-    document.documentElement.setAttribute('lang','ar');
-    document.documentElement.setAttribute('dir','rtl');
+  if(lang!=='en'&&lang!=='ar'){
+    lang=(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en';
   }
+  document.documentElement.setAttribute('lang',lang);
+  document.documentElement.setAttribute('dir',lang==='ar'?'rtl':'ltr');
 }catch(e){}
 </script>
 </head>

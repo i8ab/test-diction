@@ -80,7 +80,7 @@ export default function MainView({
   examConfig, onPersistExamConfig,
   academicUnits = [], activeUnitId = null, onChangeActiveUnitId, onPersistAcademicUnits,
   unitStructure = null, onPersistUnitStructure, onRefreshUnitStructure,
-  showAdmin, onOpenAdmin, onCloseAdmin, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onApproveRequest, onRejectRequest,
+  showAdmin, onOpenAdmin, onCloseAdmin, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onAdminResetPassword, onApproveRequest, onRejectRequest,
   toast, showToast, theme, onToggleTheme, onChangeTheme, accentTheme, onChangeAccent,
   skin = "classic", onChangeSkin = null,
   latinFont = "source-sans", onChangeLatinFont = null,
@@ -1717,6 +1717,7 @@ export default function MainView({
         onAdminAddAccount={onAdminAddAccount}
         onAdminEditAccount={onAdminEditAccount}
         onAdminDeleteAccount={onAdminDeleteAccount}
+        onAdminResetPassword={onAdminResetPassword}
         showDictation={showDictation}
         setShowDictation={setShowDictation}
         onDictationRoundFinished={onDictationRoundFinished}

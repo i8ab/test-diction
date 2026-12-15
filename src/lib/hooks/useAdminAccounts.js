@@ -16,14 +16,16 @@ export function useAdminAccounts({ enabled = true } = {}) {
   const [error, setError] = useState(null);
   const [loadedOnce, setLoadedOnce] = useState(false);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ fresh = false } = {}) => {
     if (!enabled) return null;
     setLoading(true);
     setError(null);
     try {
+      // `fresh` skips the client-side account cache, so a list refetched right
+      // after a write shows the new row instead of the pre-write snapshot.
       const [accs, lgs] = await Promise.all([
-        fetchAccountsOnly().catch(() => []),
-        fetchLogsOnly().catch(() => []),
+        fetchAccountsOnly({ fresh }).catch(() => []),
+        fetchLogsOnly({ fresh }).catch(() => []),
       ]);
       setAccounts(Array.isArray(accs) ? accs : []);
       setLogs(Array.isArray(lgs) ? lgs : []);

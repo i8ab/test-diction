@@ -22,9 +22,22 @@ describe("shuffleArray", () => {
 });
 
 describe("dateKey", () => {
-  it("returns YYYY-MM-DD style string", () => {
-    const key = dateKey(Date.UTC(2024, 0, 15));
-    expect(key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  // Stored day keys use the app's historical format: year, zero-based month and
+  // day, un-padded (e.g. "2024-0-15"). Writers and readers both use this
+  // function, so keys stay consistent and existing streaks keep matching.
+  // Changing the format would orphan every stored key, so the contract is
+  // pinned here rather than "fixed".
+  it("produces the same key shape the app stores", () => {
+    const key = dateKey(new Date(2024, 0, 15).getTime());
+    expect(key).toMatch(/^\d{4}-\d{1,2}-\d{1,2}$/);
+  });
+  it("is stable for the same day", () => {
+    const a = dateKey(new Date(2024, 5, 16, 1).getTime());
+    const b = dateKey(new Date(2024, 5, 16, 22).getTime());
+    expect(a).toBe(b);
+  });
+  it("differs between adjacent days", () => {
+    expect(dateKey(new Date(2024, 5, 16).getTime())).not.toBe(dateKey(new Date(2024, 5, 17).getTime()));
   });
 });
 
@@ -65,14 +78,30 @@ describe("normalizeAnswer / isTypingCorrect", () => {
 });
 
 describe("correctToQuality / applySm2", () => {
-  it("maps boolean to SM-2 quality", () => {
-    expect(correctToQuality(true)).toBeGreaterThanOrEqual(3);
-    expect(correctToQuality(false)).toBeLessThan(3);
+  // The app uses a 0-3 quality scale (0 again, 1 hard, 2 good, 3 easy) and
+  // applySm2 returns { card, dueAt, boxLevel }. These tests previously encoded
+  // an older 0-5 SM-2 contract that the implementation never had.
+  it("maps boolean to the 0-3 quality scale", () => {
+    expect(correctToQuality(true)).toBe(2);
+    expect(correctToQuality(false)).toBe(0);
+    expect(correctToQuality(true)).toBeLessThanOrEqual(3);
   });
-  it("applies SM-2 and keeps ease above minimum", () => {
-    const prev = { ease: SRS_DEFAULT_EASE, interval: 1, repetitions: 1 };
-    const next = applySm2(prev, 4, {});
-    expect(next.ease).toBeGreaterThanOrEqual(SRS_MIN_EASE);
-    expect(next.interval).toBeGreaterThan(0);
+
+  it("applies SM-2 and keeps ease at or above the minimum", () => {
+    const prev = { ease: SRS_DEFAULT_EASE, interval: 1, reps: 1, lapses: 0 };
+    const next = applySm2(prev, 2, {});
+    expect(next.card.ease).toBeGreaterThanOrEqual(SRS_MIN_EASE);
+    expect(next.card.interval).toBeGreaterThan(0);
+    expect(next.card.reps).toBe(prev.reps + 1);
+    expect(next.dueAt).toBeGreaterThan(Date.now());
+    expect(next.boxLevel).toBeGreaterThanOrEqual(0);
+  });
+
+  it("resets to learning on a lapse", () => {
+    const prev = { ease: 2.5, interval: 12, reps: 4, lapses: 0 };
+    const next = applySm2(prev, 0, {});
+    expect(next.card.reps).toBe(0);
+    expect(next.card.lapses).toBe(prev.lapses + 1);
+    expect(next.boxLevel).toBe(0);
   });
 });

@@ -165,7 +165,7 @@ export default function MainViewOverlays(p) {
     showAccount, onCloseAccount, onUpdateOwnAccount,
     onLinkGoogle, onUnlinkGoogle, googleLinkBusy,
     onLinkFacebook, onUnlinkFacebook, facebookLinkBusy,
-    showAdmin, onCloseAdmin, onClearLogs, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount,
+    showAdmin, onCloseAdmin, onClearLogs, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onAdminResetPassword,
     showDictation, setShowDictation, onDictationRoundFinished,
     showAchievements, setShowAchievements,
     showRandomWord, setShowRandomWord,
@@ -597,6 +597,7 @@ export default function MainViewOverlays(p) {
               onAdd={onAdminAddAccount}
               onEdit={onAdminEditAccount}
               onDelete={onAdminDeleteAccount}
+              onResetPassword={onAdminResetPassword}
               isAr={appIsAr}
               onOpenAiPdf={() => setShowAiPdfExtract(true)}
             />

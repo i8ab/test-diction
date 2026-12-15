@@ -10,7 +10,7 @@ import { downloadFullBackup } from "../../lib/utils/backupUtils";
 import { useAdminAccounts } from "../../lib/hooks/useAdminAccounts";
 import {
   XIcon, CheckIcon, LoaderIcon, PlusIcon, EditIcon, TrashIcon, LinkIcon,
-  BookIcon, ChevronIcon, CopyIcon, DownloadIcon, UsersIcon, SettingsIcon,
+  BookIcon, ChevronIcon, CopyIcon, DownloadIcon, UsersIcon, SettingsIcon, KeyIcon,
 } from "../common/Icons";
 import { GenderBadge } from "../common/GenderUI";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
@@ -66,6 +66,7 @@ function AdminModal({
   onAdd,
   onEdit,
   onDelete,
+  onResetPassword,
   isAr,
   onOpenAiPdf,
 }) {
@@ -81,6 +82,8 @@ function AdminModal({
   const [saving, setSaving] = useState(false);
   const [newAccountName, setNewAccountName] = useState("");
   const [newAccountCode, setNewAccountCode] = useState("");
+  const [newAccountUsername, setNewAccountUsername] = useState("");
+  const [resetTarget, setResetTarget] = useState(null);
   const [deletingCode, setDeletingCode] = useState(null);
   const [codeCopied, setCodeCopied] = useState(false);
   const [logFilter, setLogFilter] = useState("all");
@@ -94,6 +97,7 @@ function AdminModal({
     logs: fetchedLogs,
     loading: loadingData,
     error: fetchError,
+    refresh: refreshAccounts,
     setAccounts,
     setLogs,
   } = useAdminAccounts({ enabled: true });
@@ -179,8 +183,12 @@ function AdminModal({
       return;
     }
     setNewAccountName(formName.trim());
-    setNewAccountCode(result.code);
+    setNewAccountUsername(result.username || formUsername);
+    setNewAccountCode(result.temporaryPassword || "");
     setMode("added");
+    // The panel's list is a snapshot from when it opened; refetch so the account
+    // just created is already there when the admin closes the confirmation.
+    refreshAccounts?.({ fresh: true }).catch(() => {});
   }
 
   async function submitEdit(e) {
@@ -556,6 +564,39 @@ function AdminModal({
                           }}
                         >
                           <EditIcon size={14} />
+                        </button>
+                        <button
+                          onClick={async () => {
+                            setResetTarget({ account: a, busy: true });
+                            let result;
+                            try {
+                              result = await onResetPassword?.(a);
+                            } catch (_) {
+                              result = { error: isAr ? "تعذّر إعادة التعيين." : "Reset failed." };
+                            }
+                            setResetTarget(
+                              result && result.ok
+                                ? { account: a, password: result.temporaryPassword, busy: false }
+                                : { account: a, error: result?.error || "Reset failed.", busy: false }
+                            );
+                          }}
+                          title={tr(isAr, "Reset password", "إعادة تعيين كلمة المرور")}
+                          aria-label={tr(isAr, `Reset password for ${a.name}`, `إعادة تعيين كلمة المرور لـ ${a.name}`)}
+                          style={{
+                            border: "none",
+                            background: CARD,
+                            color: "var(--icon-muted)",
+                            borderRadius: 10,
+                            width: 36,
+                            height: 36,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+                          }}
+                        >
+                          <KeyIcon size={14} />
                         </button>
                         <button
                           disabled={deletingCode === a.code}
@@ -997,13 +1038,61 @@ function AdminModal({
             </form>
           )}
 
+          {resetTarget && (
+            <div style={{ marginTop: 8 }}>
+              <p style={{ color: "var(--muted-strong)", fontSize: 14, margin: "0 0 12px", lineHeight: 1.5 }}>
+                {resetTarget.busy
+                  ? tr(isAr, "Resetting…", "جاري إعادة التعيين…")
+                  : resetTarget.error
+                  ? resetTarget.error
+                  : tr(
+                      isAr,
+                      `New temporary password for ${resetTarget.account?.name || ""}. It is shown once; every session that account had is now signed out.`,
+                      `كلمة مرور مؤقتة جديدة لـ ${resetTarget.account?.name || ""}. تظهر مرة واحدة، وكل الجلسات القديمة للحساب ده اتقفلت.`
+                    )}
+              </p>
+              {resetTarget.password && (
+                <div
+                  onClick={() => copyText(resetTarget.password, setCodeCopied)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") copyText(resetTarget.password, setCodeCopied);
+                  }}
+                  style={{
+                    textAlign: "center",
+                    padding: "18px 12px",
+                    background: codeCopied ? "var(--success-bg)" : "var(--input-bg)",
+                    border: `1px dashed ${codeCopied ? "var(--success)" : "rgba(var(--border-rgb),0.3)"}`,
+                    borderRadius: 16,
+                    marginBottom: 12,
+                    cursor: "pointer",
+                    userSelect: "none",
+                    fontFamily: "monospace",
+                    fontSize: 18,
+                    wordBreak: "break-all",
+                    color: INK,
+                  }}
+                >
+                  {resetTarget.password}
+                </div>
+              )}
+              <button
+                onClick={() => setResetTarget(null)}
+                style={{ ...primaryBtnStyle, borderRadius: 12 }}
+              >
+                {tr(isAr, "Done", "تم")}
+              </button>
+            </div>
+          )}
+
           {mode === "added" && (
             <div>
               <p style={{ color: "var(--muted-strong)", fontSize: 14, margin: "0 0 14px", lineHeight: 1.5 }}>
                 {tr(
                   isAr,
-                  `“${newAccountName}” is ready. Temporary password is the code below — they should change it after first sign-in.`,
-                  `«${newAccountName}» جاهز. كلمة المرور المؤقتة هي الرمز تحت — يفضّل يغيّرها بعد أول دخول.`
+                  `“${newAccountName}” is ready. Username: ${newAccountUsername || ""}. Give them this temporary password — it is shown once. They can change it from My account after signing in.`,
+                  `«${newAccountName}» جاهز. اسم المستخدم: ${newAccountUsername || ""}. سلّمه كلمة المرور المؤقتة دي — تظهر مرة واحدة، ويقدر يغيّرها من حسابي بعد الدخول.`
                 )}
               </p>
               <div

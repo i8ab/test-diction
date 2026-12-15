@@ -4,6 +4,7 @@ import "./timer.css";
 import { tr } from "../../lib/config/i18n";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon, ClockIcon } from "../common/Icons";
+import { nextPomodoroStep } from "./timerLogic";
 import HowItWorksButton from "../common/HowItWorksButton";
 import NumberStepper from "../common/NumberStepper";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
@@ -205,29 +206,22 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
           setTimeout(() => setDoneFlash(false), 2500);
           broadcastState({ running: false, remainingMs: 0, display: "00:00" });
 
-          // Pomodoro: never auto-start next section — wait for user confirm
+          // Pomodoro: never auto-start next section, wait for user confirm.
+          // The sequencing itself is pure and tested (timerLogic.js).
           if (prefs.mode === "pomodoro") {
-            const phase = pomoPhaseRef.current;
-            const cycle = pomoCycleRef.current;
-            const totalCycles = Math.max(1, prefsRef.current.pomoCycles || 4);
-            if (phase === "work") {
-              if (cycle >= totalCycles) {
-                setPomoAwaiting("done");
-              } else {
-                setPomoTip(pickPomoHealthTip("break"));
-                setPomoAwaiting("break");
-              }
-            } else {
-              const next = cycle + 1;
-              if (next > totalCycles) {
-                setPomoAwaiting("done");
-              } else {
-                pomoCycleRef.current = next;
-                setPomoCycle(next);
-                setPomoTip(pickPomoHealthTip("work"));
-                setPomoAwaiting("work");
-              }
+            const step = nextPomodoroStep({
+              phase: pomoPhaseRef.current,
+              cycle: pomoCycleRef.current,
+              totalCycles: prefsRef.current.pomoCycles,
+            });
+            if (step.awaiting === "break") {
+              setPomoTip(pickPomoHealthTip("break"));
+            } else if (step.awaiting === "work") {
+              pomoCycleRef.current = step.cycle;
+              setPomoCycle(step.cycle);
+              setPomoTip(pickPomoHealthTip("work"));
             }
+            setPomoAwaiting(step.awaiting);
           }
           return;
         }

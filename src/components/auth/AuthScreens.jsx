@@ -170,6 +170,14 @@ function AuthScreens({
   }, []);
 
   // After 80s idle with lamp still off, show a simple tap fallback
+  // A failed sign-in has to be readable. If the server refuses with a message
+  // (wrong password, account needs a reset), keep the lamp lit so the form and
+  // the error stay on screen instead of dropping the person back to the landing
+  // page with no explanation.
+  useEffect(() => {
+    if (authError) setLampOn(true);
+  }, [authError]);
+
   useEffect(() => {
     if (lampOn) {
       setShowCordFallback(false);

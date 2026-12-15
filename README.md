@@ -18,7 +18,14 @@ npm run build    # production build → dist/
 npm run preview  # preview production build
 npm test         # unit tests (Vitest)
 npm run test:watch
+npm run lint:structure   # report source files over 400 lines vs. a recorded baseline
 ```
+
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test` and `npm run build` on every push and pull request, so the auth and permission tests run on every change instead of being remembered by hand. Nothing in CI touches a real database or a deployment.
+
+### On-device speech model
+
+Pronunciation practice uses the device's own speech engine first. When that answer is weak it falls back to an in-browser Whisper model (`Xenova/whisper-tiny`), which is a one-time download of about 43 MB, cached by the browser afterwards. The UI asks before that download starts and shows real progress while it runs. It used to start silently behind a "Getting ready…" label, which is expensive on mobile data. Declining only affects the current page session: practice keeps working on the device engine.
 
 ### Deploy on Vercel
 
@@ -41,6 +48,7 @@ Push the repo as-is. Vercel detects Vite and turns `api/*.js` into serverless fu
 ## Project structure
 
 ```
+├── .github/workflows/ci.yml # npm ci + tests + build on every push/PR
 ├── api/                    # Vercel serverless functions
 │   ├── jsonbin.js          # Supabase proxy (entries, accounts, settings)
 │   ├── cambridge-audio.js  # Pronunciation audio proxy

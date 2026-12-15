@@ -76,7 +76,9 @@ export function useAppPreferences() {
     setAppLangState(lang);
     saveAppLang(lang);
     try {
-      document.documentElement.lang = lang;
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dir = lang === "ar" ? "rtl" : "ltr";
     } catch (_) {}
   }, []);
 
@@ -85,10 +87,14 @@ export function useAppPreferences() {
     setAppLang(appLang === "ar" ? "en" : "ar");
   }, [appLang, setAppLang]);
 
-  // Keep <html lang> in sync (dir is handled by dirOverride effect)
+  // Keep the document language AND direction in sync with the active locale.
+  // A stale dir="rtl" after switching to English left every html[dir="rtl"]
+  // rule applied (mobile FAB side, card accents) until a reload.
   useEffect(() => {
     try {
-      document.documentElement.lang = appLang;
+      const root = document.documentElement;
+      root.lang = appLang;
+      root.dir = appLang === "ar" ? "rtl" : "ltr";
     } catch (_) {}
   }, [appLang]);
 

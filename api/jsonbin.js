@@ -28,6 +28,18 @@ import {
   normalizeActorCode,
 } from "../lib/jsonbinHttp.js";
 import { auditPrivileged } from "../lib/apiAudit.js";
+import {
+  sessionFromRequest,
+  sessionMatchesAccount,
+  sameOriginOk,
+} from "../lib/session.js";
+import {
+  sanitizeAccount,
+  sanitizeAccounts,
+  sanitizeAccountForClient,
+  sanitizeAccountsForClient,
+  publicIdOf,
+} from "../lib/accountSanitize.js";
 import { mergeLearningProgress, mergeAccountProgressRow } from "../lib/progressMerge.js";
 import {
   pickBanner,
@@ -57,6 +69,37 @@ import {
   saveFullRecord,
   buildConflictPayload
 } from "../lib/jsonbinDb.js";
+
+/**
+ * Resolve the account a privileged single-account write targets.
+ *
+ * The browser only ever holds a `publicId` (an HMAC of the account code), so
+ * that is the supported identifier. A server-side caller that already holds
+ * the real code can still pass `code` directly.
+ */
+async function resolveCodeList(ids) {
+  const rows = await loadAccountsDataOnly();
+  const byPublicId = new Map();
+  for (const a of Array.isArray(rows) ? rows : []) {
+    const pid = a ? publicIdOf(a) : "";
+    if (pid && a && a.code) byPublicId.set(pid, String(a.code));
+  }
+  return (ids || [])
+    .map((id) => byPublicId.get(String(id)) || String(id))
+    .filter(Boolean);
+}
+
+async function resolveTargetCode(body) {
+  const direct = String((body && body.code) || "").trim();
+  if (direct) return direct;
+  const wanted = String((body && body.publicId) || "").trim();
+  if (!wanted) return "";
+  const rows = await loadAccountsDataOnly();
+  const hit = (Array.isArray(rows) ? rows : []).find(
+    (a) => a && publicIdOf(a) === wanted
+  );
+  return hit ? String(hit.code || "") : "";
+}
 
 export default async function handler(req, res) {
   const rid = requestId(req);
@@ -163,8 +206,17 @@ export default async function handler(req, res) {
         // Always fresh from DB — studied/favorites must not be CDN/browser-cached
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         res.setHeader("Pragma", "no-cache");
+        const session = sessionFromRequest(req);
+        if (!session) {
+          return res.status(401).json({ error: "sign_in_required", requestId: rid });
+        }
+        if (session.sub !== code) {
+          return res.status(403).json({ error: "forbidden", requestId: rid });
+        }
         const account = await loadOneAccount(code);
-        return res.status(200).json({ account: account || null });
+        return res.status(200).json({
+          account: sanitizeAccount(account, { includePrivateProgress: true }),
+        });
       }
 
       if (scope === "accounts") {
@@ -175,7 +227,9 @@ export default async function handler(req, res) {
           accounts = await loadAccountsDataOnly();
           await cacheSet("tt:accounts", accounts, 12);
         }
-        const out = light ? mapAccountsLight(accounts) : accounts;
+        // Never return the account code or the password hash. `publicId` is the
+        // only account identifier that leaves the server.
+        const out = sanitizeAccounts(accounts, { includePrivateProgress: false });
         const ver = await cacheGet("tt:version");
         const etag = `W/"a${light ? "L" : "F"}${ver != null ? ver : accounts.length}"`;
         res.setHeader("ETag", etag);
@@ -471,13 +525,23 @@ export default async function handler(req, res) {
       }
 
       // افتراضي: السجل الكامل (للتوافق العكسي فقط — تجنّبه في المسار العادي)
+      if (!sessionFromRequest(req)) {
+        return res.status(401).json({ error: "sign_in_required", requestId: rid });
+      }
       res.setHeader("X-Deprecated-Scope", "full");
       res.setHeader(
         "Warning",
         '299 - "scope=full is expensive; use scoped endpoints (entries, accounts, bootstrap, version)"'
       );
       const record = await loadRecord();
-      return res.status(200).json(record);
+      // The legacy full read is the widest response in the app, so it gets the
+      // same treatment as every other account payload: no codes, no hashes.
+      return res.status(200).json({
+        ...record,
+        accounts: sanitizeAccounts(record.accounts, {
+          includePrivateProgress: true,
+        }),
+      });
     }
 
     if (req.method === "PUT") {
@@ -528,17 +592,60 @@ export default async function handler(req, res) {
         });
       }
 
-      // Normalize actorCode (reject weird shapes; empty stays empty for signup)
-      if (body.actorCode != null || body.actor_code != null) {
-        const normalized = normalizeActorCode(body.actorCode || body.actor_code);
-        if ((body.actorCode || body.actor_code) && !normalized) {
-          return res.status(400).json({
-            ...badRequestPayload("Invalid actorCode format.", "invalid_actor"),
-            requestId: rid,
-          });
-        }
-        body.actorCode = normalized;
-        delete body.actor_code;
+      // Cross-site writes are refused even before the session check: the
+      // cookie is SameSite=Lax, and this is the second lock.
+      const origin = sameOriginOk(req);
+      if (!origin.ok) {
+        return res.status(403).json({
+          ok: false,
+          error: "bad_origin",
+          reason: origin.reason,
+          requestId: rid,
+        });
+      }
+
+      // Actor identity comes from the signed session cookie, never from the body.
+      // There is no anonymous write path: new accounts are created by
+      // /api/signup, which does its own validation and rate limiting.
+      const session = sessionFromRequest(req);
+      if (!session) {
+        return res.status(401).json({
+          ok: false,
+          error: "sign_in_required",
+          message: "Sign in again to continue.",
+          requestId: rid,
+        });
+      }
+      if (session.pwd === "code") {
+        // The sign-in only matched because the password equalled the account
+        // code. That session exists to set a real password and nothing else.
+        return res.status(403).json({
+          ok: false,
+          error: "password_setup_required",
+          message: "Set a password before continuing.",
+          requestId: rid,
+        });
+      }
+      delete body.actor_code;
+      body.actorCode = session.sub;
+      body.actorPublicId = publicIdOf({ code: session.sub });
+
+      // Account writes address rows by publicId. Resolve it once, before the
+      // authorization check, so the ownership test compares real codes.
+      if (
+        body.scope === "accountPatch" ||
+        body.scope === "accountStatus" ||
+        body.scope === "accountDelete"
+      ) {
+        const resolved = await resolveTargetCode(body);
+        if (resolved) body.code = resolved;
+        delete body.publicId;
+      }
+      if (Array.isArray(body.approveAccountCodes)) {
+        body.approveAccountCodes = await resolveCodeList(body.approveAccountCodes);
+      }
+      if (Array.isArray(body.removeAccountCodes)) {
+        body.removeAccountCodes = await resolveCodeList(body.removeAccountCodes);
       }
 
       // Ownership / role checks (actor loaded from DB — never trust body.role)
@@ -550,6 +657,17 @@ export default async function handler(req, res) {
           requestId: rid,
         });
       }
+      // A password reset or a suspension since this token was minted makes it
+      // dead, even though the signature still checks out.
+      if (!sessionMatchesAccount(session, authz.actor)) {
+        return res.status(401).json({
+          ok: false,
+          error: "session_revoked",
+          message: "Sign in again to continue.",
+          requestId: rid,
+        });
+      }
+
       // Stash for handlers that need actor context
       body.__authz = authz;
 
@@ -592,13 +710,13 @@ export default async function handler(req, res) {
 
           // ——— Fast path: change only one account's status (accept / reject / block) ———
           if (scoped === "accountStatus") {
-            const code = String(body.code || "").trim();
+            const code = await resolveTargetCode(body);
             const newStatus = String(body.status || "").trim();
             const allowed = new Set(["active", "blocked", "pending"]);
             if (!code || !allowed.has(newStatus)) {
               return res.status(400).json(
                 badRequestPayload(
-                  "accountStatus requires code and status (active|blocked|pending)"
+                  "accountStatus requires publicId (or code) and status (active|blocked|pending)"
                 )
               );
             }
@@ -611,10 +729,16 @@ export default async function handler(req, res) {
                 ok: true,
                 version: curVersion,
                 scope: "accountStatus",
-                account: prev,
+                account: sanitizeAccount(prev),
               });
             }
             const merged = { ...prev, status: newStatus };
+            if (newStatus === "blocked") {
+              // A suspended account loses every live session and device token.
+              const epoch = Number(prev.sessionEpoch);
+              merged.sessionEpoch = (Number.isFinite(epoch) && epoch > 0 ? epoch : 0) + 1;
+              merged.blockedAt = new Date().toISOString();
+            }
             await bumpVersion(nextVersion);
             await upsertAccountRow(merged);
             auditPrivileged({
@@ -628,18 +752,19 @@ export default async function handler(req, res) {
               ok: true,
               version: nextVersion,
               scope: "accountStatus",
-              account: merged,
+              account: sanitizeAccount(merged),
             });
           }
 
           // ——— Fast path: delete one account (reject / remove) ———
           if (scoped === "accountDelete") {
-            const code = String(body.code || "").trim();
+            const code = await resolveTargetCode(body);
             if (!code) {
               return res.status(400).json(
-                badRequestPayload("accountDelete requires code")
+                badRequestPayload("accountDelete requires publicId (or code)")
               );
             }
+            const deletedPublicId = publicIdOf({ code });
             await bumpVersion(nextVersion);
             try {
               await sbFetch(
@@ -659,18 +784,18 @@ export default async function handler(req, res) {
               ok: true,
               version: nextVersion,
               scope: "accountDelete",
-              code,
+              publicId: deletedPublicId,
             });
           }
 
           if (scoped === "accountPatch") {
-            const code = String(body.code || "").trim();
+            const code = await resolveTargetCode(body);
             const patch =
               body.patch && typeof body.patch === "object" ? body.patch : null;
             if (!code || !patch || !Object.keys(patch).length) {
               return res.status(400).json(
                 badRequestPayload(
-                  "accountPatch requires code and a non-empty patch object"
+                  "accountPatch requires publicId (or code) and a non-empty patch object"
                 )
               );
             }
@@ -715,7 +840,7 @@ export default async function handler(req, res) {
               ok: true,
               version: nextVersion,
               scope: "accountPatch",
-              account: merged,
+              account: sanitizeAccount(merged),
             });
           }
 
@@ -886,8 +1011,28 @@ export default async function handler(req, res) {
               // Never let bulk accounts PUT shrink learning progress
               return mergeAccountProgressRow(prev, merged);
             };
-            let nextAccounts = Array.isArray(body.accounts) ? body.accounts : [];
+            // Incoming rows carry publicId, never the real code. Map them back
+            // before merging, or a write would create a duplicate row keyed by
+            // the opaque id.
+            const pidToCode = new Map();
+            for (const a of currentAccounts) {
+              const pid = a ? publicIdOf(a) : "";
+              if (pid && a && a.code) pidToCode.set(pid, String(a.code));
+            }
+            let nextAccounts = (Array.isArray(body.accounts) ? body.accounts : [])
+              .map((a) => {
+                if (!a || typeof a !== "object") return null;
+                const { publicId: pid, ...rest } = a;
+                const code = pid ? pidToCode.get(String(pid)) : "";
+                return code ? { ...rest, code } : null;
+              })
+              .filter(Boolean);
             if (authzInfo.publicAccounts) {
+              // A signed-in user may only write their own row, through the
+              // field whitelist below.
+              nextAccounts = nextAccounts.filter(
+                (a) => a.code === authzInfo.actorCode
+              );
               nextAccounts = sanitizePublicAccountsMerge(
                 nextAccounts,
                 currentAccounts,
@@ -1077,7 +1222,21 @@ export default async function handler(req, res) {
           }
           return mergeAccountProgressRow(prev, merged);
         };
-        let nextAccounts = Array.isArray(body.accounts) ? body.accounts : [];
+        // Same rule on the legacy full-record path: incoming rows are keyed by
+        // publicId, so map them to real codes before merging.
+        const fullPidToCode = new Map();
+        for (const a of current.accounts || []) {
+          const pid = a ? publicIdOf(a) : "";
+          if (pid && a && a.code) fullPidToCode.set(pid, String(a.code));
+        }
+        let nextAccounts = (Array.isArray(body.accounts) ? body.accounts : [])
+          .map((a) => {
+            if (!a || typeof a !== "object") return null;
+            const { publicId: pid, ...rest } = a;
+            const code = pid ? fullPidToCode.get(String(pid)) : "";
+            return code ? { ...rest, code } : null;
+          })
+          .filter(Boolean);
         if (Array.isArray(current.accounts) && current.accounts.length) {
           const byCode = new Map();
           for (const a of current.accounts) {

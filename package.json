@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.1.6",
   "type": "module",
-  "description": "Bacaloria Community — all bandwidth optimizations applied (images + self-hosted fonts + SW)",
+  "description": "Bacaloria Community \u2014 all bandwidth optimizations applied (images + self-hosted fonts + SW)",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/asyncify-css.mjs",
@@ -12,20 +12,21 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint:structure": "echo 'Check large files and dead code manually'"
+    "lint:structure": "node scripts/check-large-files.mjs",
+    "e2e": "node scripts/dev/e2e-smoke.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.5.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "web-push": "^3.6.7",
-    "@huggingface/transformers": "^3.5.1"
+    "web-push": "^3.6.7"
   },
-  "optionalDependencies": {},
   "overrides": {
     "sharp": "^0.35.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "puppeteer-core": "^26.1.0",
     "vite": "^5.4.11",
     "vitest": "^2.1.8"
   }

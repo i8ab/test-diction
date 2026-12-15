@@ -8,13 +8,16 @@ import {
   clearAccountVault,
   getMainAccountCode,
   setMainAccountCode,
+  getVaultDeviceToken,
+  upsertVaultAccount,
 } from "./accountVault";
+import { logoutServer, resumeWithDeviceToken } from "./sessionClient.js";
 import {
   clearPersonalCode,
   savePersonalCode,
 } from "./storage";
 
-export function switchToVaultAccount({
+export async function switchToVaultAccount({
   code,
   accountCode,
   isAdmin,
@@ -31,6 +34,29 @@ export function switchToVaultAccount({
   const vault = loadAccountVault();
   const entry = vault.find((a) => a.code === code);
   if (!entry) return { ok: false, error: "Account not saved on this device." };
+
+  // Switching accounts now means asking the server for a session for that
+  // account, using the device token issued when it last signed in here. The
+  // browser no longer holds anything that could authorize a switch by itself.
+  const token = getVaultDeviceToken(entry.code);
+  if (!token) {
+    return { ok: false, error: "Sign in to this account again." };
+  }
+  let resumed = null;
+  try {
+    resumed = await resumeWithDeviceToken(token);
+  } catch (_) {
+    resumed = { ok: false, error: "network" };
+  }
+  if (!resumed || !resumed.ok) {
+    return { ok: false, error: "Could not switch account. Sign in again." };
+  }
+  if (resumed.deviceToken) {
+    upsertVaultAccount(
+      { ...entry, ...(resumed.account || {}), code: entry.code },
+      { allowMulti: true, deviceToken: resumed.deviceToken }
+    );
+  }
 
   setAccountCode(entry.code);
   setName(entry.name || "");
@@ -159,6 +185,12 @@ export function performLogout({
   goToStage,
 }) {
   const clearVault = !!opts.clearVault;
+  // End the server session too, so the HttpOnly cookie cannot keep granting
+  // access after the app has signed out locally. Best effort: local sign-out
+  // must never be blocked by a network failure.
+  try {
+    void logoutServer();
+  } catch (_) {}
   if (accountCode && !isAdmin) {
     logEvent("sign_out", `${name} signed out`, name, accountCode);
   }

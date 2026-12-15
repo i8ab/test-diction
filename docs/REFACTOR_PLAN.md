@@ -11,6 +11,16 @@
 | `lib/jsonbinDb.js` | Supabase I/O, version, upsert, save full/entries |
 | `lib/jsonbinAuthz.js` | Ownership rules (`actorCode`, staff vs public) |
 
+## Done in this pass
+
+| Item | What changed |
+|------|--------------|
+| Structure guard | `scripts/check-large-files.mjs` backs the "don't grow the big files" rule with a measurement: every source file over 400 lines is listed against `scripts/large-files.baseline.json`, and growth past 50 net lines is flagged. Advisory by default (`--strict` to gate). |
+| CI | `.github/workflows/ci.yml` runs `npm ci`, `npm test` and `npm run build` on every push and pull request. |
+| Speech model consent | The on-device Whisper download (~43 MB) now asks first and shows real progress, in `src/components/common/SpeechModelPrompt.jsx`. Declining keeps practice on the device speech engine for the session. |
+| Locale on the document | `<html lang>` and `dir` follow the active UI language. Before, an English user inherited `lang="ar"`, and switching Arabic → English left `dir="rtl"` applied to every `html[dir="rtl"]` rule until a reload. |
+| Tests | `tests/speechModel.test.js` covers the download-progress aggregation and the session decline flag. |
+
 ## Still remaining (client)
 
 ### Phase A (finish)

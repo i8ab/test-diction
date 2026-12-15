@@ -43,6 +43,13 @@ export default defineConfig({
   },
   preview: {
     port: 4173,
+    // Local end-to-end runs point the built client at the synthetic API host.
+    // Set API_PROXY=http://127.0.0.1:8799 to use it; unset for a plain preview.
+    proxy: process.env.API_PROXY
+      // changeOrigin is off on purpose: the API checks that Origin and Host
+      // agree, so rewriting Host would look like a cross-site request.
+      ? { "/api": { target: process.env.API_PROXY, changeOrigin: false } }
+      : undefined,
   },
   // Ensure public/sw.js is copied as-is (not hashed) so registration stays /sw.js
   publicDir: "public",

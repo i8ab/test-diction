@@ -414,9 +414,94 @@ async function recognizeWithWebSpeech(lang, { onStart, timeoutMs = 7000, hintWor
 
 // --- Whisper (optional fallback) ---
 
+// Xenova/whisper-tiny at dtype "q8" pulls three files: encoder_model_quantized
+// (10.1 MB), decoder_model_merged_quantized (30.7 MB) and tokenizer.json
+// (2.5 MB). That is about 43 MB, downloaded once and then served from the
+// browser cache. The UI asks before the first download instead of spending it
+// silently, because on mobile data this is somebody's data allowance.
+export const WHISPER_MODEL_MB = 43;
+
 let _whisperPipe = null;
 let _whisperLoading = null;
 let _whisperFailed = false;
+let _whisperDeclined = false;
+
+/** True once the on-device model is loaded for this page session. */
+export function isWhisperReady() {
+  return !!_whisperPipe;
+}
+
+/** True when this browser has a built-in speech engine, so Whisper is only a fallback. */
+export function hasWebSpeech() {
+  return !!webSpeechCtor();
+}
+
+/** Remember that the user said "not now". Asked once per page session, not per word. */
+export function declineWhisperModel() {
+  _whisperDeclined = true;
+}
+
+export function isWhisperDeclined() {
+  return _whisperDeclined;
+}
+
+/** True when a previous attempt to load the model failed. Don't offer it again. */
+export function isWhisperUnavailable() {
+  return _whisperFailed;
+}
+
+/**
+ * Best-effort read of the browser's connection hints (Network Information API).
+ * Used only to warn before a one-time ~43 MB download, never to block it.
+ * Safari and Firefox do not implement this, so `known: false` is normal.
+ */
+export function connectionProfile() {
+  const unknown = { known: false, metered: false, saveData: false, effectiveType: "" };
+  if (typeof navigator === "undefined") return unknown;
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!conn) return unknown;
+  const effectiveType = String(conn.effectiveType || "");
+  const saveData = conn.saveData === true;
+  const metered =
+    saveData || effectiveType === "slow-2g" || effectiveType === "2g" || effectiveType === "3g";
+  return { known: true, metered, saveData, effectiveType };
+}
+
+/**
+ * Aggregate transformers.js progress events into one percentage.
+ *
+ * The library reports progress per file and never says up front how many
+ * files it will fetch, so a per-file percentage jumps around. We know the
+ * model's total size, so sum the bytes seen (taking the highest reading per
+ * file, since events repeat) and divide by that total. The result never
+ * reaches 100: the last stretch is model init, not download.
+ *
+ * @param {number} [totalMb]
+ * @returns {(evt: any) => {percent: number, loadedMb: number, totalMb: number} | null}
+ */
+export function createDownloadProgress(totalMb = WHISPER_MODEL_MB) {
+  const perFile = new Map();
+  const totalBytes = Math.max(1, (Number(totalMb) || WHISPER_MODEL_MB) * 1024 * 1024);
+  return function onEvent(evt) {
+    if (!evt || typeof evt !== "object") return null;
+    const file = evt.file || evt.name || "";
+    if (!file) return null;
+    if (evt.status === "progress" || evt.status === "done") {
+      const seen = Number(evt.status === "done" ? evt.total : evt.loaded) || 0;
+      if (seen > (perFile.get(file) || 0)) perFile.set(file, seen);
+    } else {
+      return null;
+    }
+    let loaded = 0;
+    for (const bytes of perFile.values()) loaded += bytes;
+    const percent = Math.max(0, Math.min(99, Math.round((loaded / totalBytes) * 100)));
+    return {
+      percent,
+      loadedMb: Math.round((loaded / (1024 * 1024)) * 10) / 10,
+      totalMb: Math.round((totalBytes / (1024 * 1024)) * 10) / 10,
+    };
+  };
+}
 
 function whisperLangFrom(lang) {
   const s = String(lang || "").toLowerCase();
@@ -649,6 +734,7 @@ export async function recognizeSpeech(lang, {
   onProgress,
   durationMs = 2800,
   hintWord = "",
+  allowWhisper = true,
 } = {}) {
   if (!getSpeechRecognitionCtor()) {
     throw new Error("Speech recognition not supported");
@@ -678,6 +764,10 @@ export async function recognizeSpeech(lang, {
   // fallback that was never going to "win" (its heuristic score of 50
   // could never clear the 80 threshold below).
   if (!hint) return webText;
+
+  // The user declined the on-device model for this session (mobile data,
+  // storage, or simply not now) — the device engine's answer is what we have.
+  if (allowWhisper === false || isWhisperDeclined()) return webText;
 
   const webScore = webText ? similarityScore(hint, webText) : 0;
 

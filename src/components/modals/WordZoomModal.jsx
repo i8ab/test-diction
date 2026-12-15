@@ -4,7 +4,8 @@ import { INK, CARD, BRASS } from "../../lib/config/theme";
 import { cambridgeUrl, shareWordCard } from "../../lib/utils/wordCard";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
 import { getEntrySenses, posLabel } from "../../lib/utils/wordTypes";
-import { getSpeechRecognitionCtor, scorePronunciation, AR_DIALECTS, loadArDialect, saveArDialect, loadEnAccent, enAccentLang, startVoiceRecording } from "../../lib/utils/speech";
+import { getSpeechRecognitionCtor, scorePronunciation, AR_DIALECTS, loadArDialect, saveArDialect, loadEnAccent, enAccentLang, startVoiceRecording, isWhisperReady, isWhisperDeclined, isWhisperUnavailable, declineWhisperModel, hasWebSpeech, connectionProfile, createDownloadProgress, WHISPER_MODEL_MB } from "../../lib/utils/speech";
+import SpeechModelPrompt from "../common/SpeechModelPrompt";
 import { LoaderIcon, ShareIcon, SpeakButton, XIcon, MicIcon, EyeIcon, EyeOffIcon, StarIcon, FlameIcon, EditIcon, TrashIcon, MoreIcon } from "../common/Icons";
 import { PairListDisplay } from "../common/PairList";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
@@ -70,6 +71,14 @@ export default function WordZoomModal({
   const [micLevel, setMicLevel] = useState(0);
   const [pronResult, setPronResult] = useState(null);
   const [pronError, setPronError] = useState("");
+  // On-device speech model: ask before the one-time download, then show real
+  // progress. "offer" → nothing downloaded yet; "downloading" → bytes arriving.
+  const [modelGate, setModelGate] = useState(null); // null | offer | downloading
+  const [download, setDownload] = useState({ percent: 0, loadedMb: 0, totalMb: WHISPER_MODEL_MB });
+  const downloadTracker = useRef(null);
+  const conn = useMemo(() => connectionProfile(), []);
+  // Without a built-in speech engine the model is not optional.
+  const modelRequired = useMemo(() => !hasWebSpeech(), []);
   const [arDialect, setArDialect] = useState(loadArDialect);
   const enAccent = loadEnAccent();
   const [recState, setRecState] = useState("idle"); // idle | recording | ready
@@ -111,19 +120,22 @@ export default function WordZoomModal({
     }
   }
 
-  async function handlePracticePronunciation() {
-    if (micState !== "idle") return;
+  async function runPractice() {
     setMicState("preparing");
     setPronError("");
     setPronResult(null);
     setMicLevel(0);
+    if (!downloadTracker.current) downloadTracker.current = createDownloadProgress(WHISPER_MODEL_MB);
     try {
       const lang = cfg.wordDir === "rtl" ? arDialect : enAccentLang(enAccent);
       const result = await scorePronunciation(
         entry.word,
         lang,
         () => setMicState("listening"),
-        undefined,
+        (evt) => {
+          const next = downloadTracker.current(evt);
+          if (next) setDownload(next);
+        },
         (lvl) => setMicLevel(lvl)
       );
       if (result && result.empty) {
@@ -147,7 +159,42 @@ export default function WordZoomModal({
     } finally {
       setMicLevel(0);
       setMicState("idle");
+      setModelGate(null);
     }
+  }
+
+  async function handlePracticePronunciation() {
+    if (micState !== "idle") return;
+    // First attempt on this device: say what the model costs before spending it.
+    if (!isWhisperReady() && !isWhisperDeclined() && !isWhisperUnavailable()) {
+      if (!modelGate) setModelGate("offer");
+      return;
+    }
+    await runPractice();
+  }
+
+  async function handleDownloadModel() {
+    if (micState !== "idle") return;
+    setDownload({ percent: 0, loadedMb: 0, totalMb: WHISPER_MODEL_MB });
+    setModelGate("downloading");
+    await runPractice();
+  }
+
+  function handleSkipModel() {
+    setModelGate(null);
+    if (modelRequired) {
+      setPronError(
+        tr(
+          isAr,
+          "Practice needs the speech model on this browser. Start the download whenever you're ready.",
+          "تمرين النطق محتاج نموذج النطق على المتصفح ده. ابدأ التحميل وقت ما تحب."
+        )
+      );
+      return;
+    }
+    // Asked once per session, not once per word.
+    declineWhisperModel();
+    runPractice();
   }
 
   useEffect(() => {
@@ -336,9 +383,26 @@ export default function WordZoomModal({
               {micState === "listening"
                 ? tr(isAr, "Listening — speak now…", "بسمع — اتكلم دلوقتي…")
                 : micState === "preparing"
-                ? tr(isAr, "Getting ready…", "بتجهز…")
+                ? modelGate === "downloading"
+                  ? tr(isAr, `Downloading ${download.percent}%…`, `بيحمّل ${download.percent}%…`)
+                  : tr(isAr, "Getting ready…", "بتجهز…")
                 : tr(isAr, "Practice pronunciation", "تمرين النطق")}
             </button>
+            {!!modelGate && (
+              <SpeechModelPrompt
+                isAr={isAr}
+                accent={cfg.accent}
+                phase={modelGate}
+                percent={download.percent}
+                loadedMb={download.loadedMb}
+                totalMb={download.totalMb}
+                metered={conn.metered}
+                saveData={conn.saveData}
+                required={modelRequired}
+                onAccept={handleDownloadModel}
+                onSkip={handleSkipModel}
+              />
+            )}
             {micState === "listening" && (
               <div aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 3, height: 18, marginTop: 8 }}>
                 {[0.6, 1, 0.8, 1, 0.7].map((mult, i) => (

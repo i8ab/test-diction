@@ -12,6 +12,11 @@ import {
 import { generatePersonalCode } from "./storage";
 import { makeLogEntry } from "./logs";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
+import {
+  setPasswordWithServer,
+  adminCreateAccountWithServer,
+  adminResetPasswordWithServer,
+} from "./sessionClient.js";
 
 /**
  * Current user updates their own profile.
@@ -21,6 +26,7 @@ import { apiErrorMessage } from "../utils/apiErrorMessage";
 export async function updateOwnAccount({
   newName,
   newPassword,
+  currentPassword = "",
   nextAvatar,
   nextGender,
   nextBirthDate,
@@ -77,10 +83,22 @@ export async function updateOwnAccount({
         : "";
     if (v !== (current.bacSpecialty || "")) patch.bacSpecialty = v;
   }
+  // The password is never hashed in the browser any more: the server owns the
+  // verifier and applies its own policy.
   if (newPassword) {
     const pCheck = validatePassword(newPassword);
     if (!pCheck.ok) return { error: pCheck.error };
-    patch.passwordHash = await hashPassword(pCheck.password, accountCode);
+    const pw = await setPasswordWithServer({
+      currentPassword: currentPassword || "",
+      newPassword: pCheck.password,
+    });
+    if (!pw.ok) {
+      return {
+        error: appIsAr
+          ? "تعذّر حفظ كلمة المرور — حاول مرة أخرى."
+          : "Couldn't save the password — try again.",
+      };
+    }
   }
 
   if (!Object.keys(patch).length) {
@@ -134,9 +152,6 @@ export async function adminAddAccount({
   role,
   username,
   name,
-  accountCode,
-  accounts,
-  persistAccounts,
   appIsAr = false,
   showToast,
 }) {
@@ -144,39 +159,34 @@ export async function adminAddAccount({
   if (!trimmed) return { error: "Enter a name." };
   const uCheck = validateUsername(username || "");
   if (!uCheck.ok) return { error: uCheck.error };
-  if (accounts.some((a) => normalizeUsername(a.username) === uCheck.username)) {
-    return { error: "That username is already taken." };
-  }
-  const code = generatePersonalCode();
-  const nextRole = role === "admin" ? "admin" : role === "teacher" ? "teacher" : "user";
-  const roleLabel = nextRole === "admin" ? "Admin" : nextRole === "teacher" ? "Teacher" : "User";
-  const passwordHash = await hashPassword(code, code);
-  const nextAccounts = [
-    ...accounts,
-    {
-      name: trimmed,
-      username: uCheck.username,
-      passwordHash,
-      code,
-      role: nextRole,
-      status: "active",
-      createdAt: Date.now(),
-    },
-  ];
-  const logEntry = makeLogEntry(
-    "account_add",
-    `${name} added account "${trimmed}" (@${uCheck.username}, ${roleLabel})`,
-    name,
-    accountCode
-  );
-  try {
-    await persistAccounts(nextAccounts, logEntry);
-  } catch (err) {
-    const msg = apiErrorMessage(err, appIsAr);
+
+  const nextRole = role === "admin" ? "admin" : role === "teacher" ? "teacher" : "student";
+  // The server creates the row with a scrypt password and returns a one-time
+  // temporary password. The account code never leaves the server and is not a
+  // login credential any more.
+  const created = await adminCreateAccountWithServer({
+    username: uCheck.username,
+    name: trimmed,
+    role: nextRole,
+  });
+  if (!created.ok) {
+    const msg =
+      created.error === "username_taken"
+        ? "That username is already taken."
+        : appIsAr
+        ? "تعذّر إنشاء الحساب — حاول مرة أخرى."
+        : "Couldn't create the account — try again.";
     if (typeof showToast === "function") showToast(msg);
     return { error: msg };
   }
-  return { ok: true, code, username: uCheck.username };
+  if (typeof showToast === "function") {
+    showToast(appIsAr ? "تم إنشاء الحساب." : "Account created.");
+  }
+  return {
+    ok: true,
+    username: created.username,
+    temporaryPassword: created.temporaryPassword,
+  };
 }
 
 /** Admin edits name / role / username / blocked status. */

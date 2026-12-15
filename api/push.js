@@ -16,6 +16,11 @@ import { redisConfigured, redisCommand } from "../lib/redis.js";
 import { sendPush, vapidConfigured } from "../lib/webpush.js";
 import { beginApi, handleOptions } from "../lib/apiBootstrap.js";
 import {
+  sessionFromRequest,
+  sessionMatchesAccount,
+  sameOriginOk,
+} from "../lib/session.js";
+import {
   PREFS_PREFIX,
   CODES_SET_KEY,
   loadSubs,
@@ -58,7 +63,11 @@ function parseBody(req) {
   return body && typeof body === "object" ? body : null;
 }
 
-function getCode(body, query) {
+function getCode(body, query, req) {
+  // A signed session wins over anything in the request. Handlers pass `req`, so
+  // the only code they can ever act on is the caller's own.
+  const session = req ? sessionFromRequest(req) : null;
+  if (session && session.kind === "session" && session.sub) return session.sub;
   if (body && typeof body.code === "string" && body.code.trim()) {
     return body.code.trim();
   }
@@ -127,6 +136,38 @@ async function loadPrefs(code) {
 }
 
 /** Accounts only — avoids pulling the full dictionary just to verify admin. */
+/**
+ * Is the caller an admin? Decided from the signed session cookie and the stored
+ * account row — never from a code in the request body, which anyone who ever
+ * saw the code could replay.
+ * @returns {Promise<{ok: boolean, status?: number, error?: string}>}
+ */
+async function requireAdminSession(req) {
+  const session = sessionFromRequest(req);
+  if (!session || session.kind !== "session") {
+    return { ok: false, status: 401, error: "Sign in required." };
+  }
+  if (session.pwd === "code") {
+    return { ok: false, status: 403, error: "Set a password before using admin tools." };
+  }
+  try {
+    const accounts = await fetchAccountsDirect();
+    const me = accounts.find((a) => a && a.code === session.sub);
+    if (!me || !sessionMatchesAccount(session, me)) {
+      return { ok: false, status: 401, error: "Sign in again." };
+    }
+    if (String(me.role || "").toLowerCase() !== "admin") {
+      return { ok: false, status: 403, error: "Not authorized — admin account required." };
+    }
+    if (String(me.status || "").toLowerCase() === "blocked") {
+      return { ok: false, status: 403, error: "Not authorized — admin account required." };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, status: 502, error: String((e && e.message) || e) };
+  }
+}
+
 async function fetchAccountsDirect() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const key =
@@ -155,7 +196,7 @@ async function handleSubscribe(req, res) {
   try {
     // GET: fetch synced prefs
     if (req.method === "GET") {
-      const code = getCode(null, req.query);
+      const code = getCode(null, req.query, req);
       if (!code) return res.status(400).json({ error: "Missing code." });
       const prefs = await loadPrefs(code);
       const subs = await loadSubs(code);
@@ -167,25 +208,17 @@ async function handleSubscribe(req, res) {
     }
 
     if (req.method === "POST") {
+      const origin = sameOriginOk(req);
+      if (!origin.ok) {
+        return res.status(403).json({ error: "bad_origin" });
+      }
       const body = parseBody(req) || {};
 
       // Admin: clear schedule slots for EVERY subscribed account
       if (body.resetSlotsAll) {
-        const adminCode = typeof body.adminCode === "string" ? body.adminCode.trim() : "";
-        if (!adminCode) {
-          return res.status(400).json({ error: "Missing adminCode." });
-        }
-        try {
-          const accounts = await fetchAccountsDirect();
-          const admin = accounts.find((a) => a.code === adminCode && a.role === "admin");
-          if (!admin) {
-            return res.status(403).json({ error: "Not authorized — admin account required." });
-          }
-        } catch (e) {
-          return res.status(502).json({
-            error: "Could not verify admin.",
-            message: String((e && e.message) || e),
-          });
+        const gate = await requireAdminSession(req);
+        if (!gate.ok) {
+          return res.status(gate.status || 403).json({ error: gate.error });
         }
 
         const codes = (await redisCommand("SMEMBERS", CODES_SET_KEY)) || [];
@@ -312,14 +345,14 @@ async function handleInbox(req, res) {
 
   try {
     if (req.method === "GET") {
-      const code = getCode(null, req.query);
+      const code = getCode(null, req.query, req);
       if (!code) return res.status(400).json({ error: "Missing code." });
       const items = await loadInbox(code);
       return res.status(200).json({ ok: true, items });
     }
 
     const body = parseBody(req);
-    const code = getCode(body, req.query);
+    const code = getCode(body, req.query, req);
     if (!code) return res.status(400).json({ error: "Missing code." });
 
     if (req.method === "POST") {
@@ -379,6 +412,15 @@ async function handleBroadcast(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  // Authorization first: a caller who is not an admin should not learn whether
+  // this deployment has Redis or VAPID configured.
+  {
+    const gate = await requireAdminSession(req);
+    if (!gate.ok) {
+      return res.status(gate.status || 403).json({ error: gate.error });
+    }
+  }
+
   if (!redisConfigured()) {
     return res.status(501).json({ error: "Redis not configured." });
   }
@@ -387,23 +429,14 @@ async function handleBroadcast(req, res) {
   }
 
   const body = parseBody(req) || {};
-  const adminCode = typeof body.adminCode === "string" ? body.adminCode.trim() : "";
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
   const notifBody = typeof body.body === "string" ? body.body.trim().slice(0, 300) : "";
 
-  if (!adminCode) {
-    return res.status(400).json({ error: "Missing adminCode." });
-  }
   if (!title && !notifBody) {
     return res.status(400).json({ error: "Provide a title or body." });
   }
 
   try {
-    const accounts = await fetchAccountsDirect();
-    const admin = accounts.find((a) => a.code === adminCode && a.role === "admin");
-    if (!admin) {
-      return res.status(403).json({ error: "Not authorized — admin account required." });
-    }
 
     const codes = (await redisCommand("SMEMBERS", CODES_SET_KEY)) || [];
     if (!codes.length) {
@@ -501,7 +534,8 @@ async function handleTest(req, res) {
   }
 
   const body = parseBody(req) || {};
-  const code = typeof body.code === "string" ? body.code.trim() : "";
+  // Own account only: the session decides whose subscriptions this can touch.
+  const code = getCode(body, req.query, req);
   if (!code) {
     return res.status(400).json({ error: "Missing code." });
   }
@@ -608,7 +642,7 @@ async function handleDayAchNotifyDue(req, res) {
   }
 
   const body = parseBody(req) || {};
-  const code = getCode(body, req.query);
+  const code = getCode(body, req.query, req);
   if (!code) return res.status(400).json({ error: "Missing code." });
 
   const DAY_ACH_PREFIX = "twoTongues:dayAchDue:";
@@ -698,6 +732,16 @@ export default async function handler(req, res) {
   res.setHeader("X-Request-Id", rid);
 
   const action = getAction(req);
+
+  // Per-account push routes act on one account's data, so they need that
+  // account's session. The cron routes keep their bearer secret instead.
+  const SESSION_ACTIONS = new Set(["subscribe", "inbox", "test", "dayach", "dayachschedule"]);
+  if (SESSION_ACTIONS.has(action)) {
+    const session = sessionFromRequest(req);
+    if (!session || session.kind !== "session") {
+      return res.status(401).json({ error: "Sign in required." });
+    }
+  }
 
   switch (action) {
     case "subscribe":

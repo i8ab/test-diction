@@ -12,20 +12,9 @@
 // Writes go through /api/jsonbin; the Supabase key never ships to the browser.
 // actorCode is sent on writes so the server can enforce ownership from DB roles.
 
-import { loadPersonalCode } from "./storage";
 
 function writeHeaders() {
   return { "Content-Type": "application/json" };
-}
-
-/** Current signed-in account code (empty when logged out / during signup). */
-function actorFields() {
-  try {
-    const code = loadPersonalCode();
-    return code ? { actorCode: code } : {};
-  } catch (_) {
-    return {};
-  }
 }
 
 /** Throw a clear Error for non-OK write responses (403/429/4xx/5xx). */
@@ -68,10 +57,28 @@ function invalidateRecordCache() {
   } catch (_) {}
 }
 
+/**
+ * The server no longer sends the account code. Every account arrives with an
+ * opaque `publicId`; the client keeps its existing `code` field name so the
+ * whole UI (vault, leaderboard, admin lists) keeps working, but the value is
+ * now that opaque id. Nothing in the browser can be turned back into a
+ * credential.
+ */
+export function withLocalAccountId(account) {
+  if (!account || typeof account !== "object") return account;
+  const id = String(account.publicId || account.code || "");
+  if (!id) return account;
+  return { ...account, code: id, publicId: id };
+}
+
+function normalizeAccountRows(rows) {
+  return (Array.isArray(rows) ? rows : []).map(withLocalAccountId);
+}
+
 function normalizeRecord(data) {
   return {
     entries: data.entries || [],
-    accounts: data.accounts || [],
+    accounts: normalizeAccountRows(data.accounts),
     logs: data.logs || [],
     siteBanner: data.siteBanner || null,
     examConfig: data.examConfig || null,
@@ -191,21 +198,27 @@ export async function fetchBootstrap({ fresh = false } = {}) {
   });
 }
 
-/** حساب واحد فقط حسب الكود */
+/**
+ * The signed-in account, resolved from the session cookie.
+ *
+ * The code argument is kept for call-site compatibility but is never sent:
+ * asking the server for an arbitrary `code` was exactly the cross-account read
+ * this endpoint now refuses.
+ */
 export async function fetchMyAccount(code, { fresh = false } = {}) {
-  if (!code) return null;
-  const cacheKey = `account:${code}`;
+  const cacheKey = "account:self";
   if (!fresh) {
     const cached = scopedGet(cacheKey);
     if (cached !== null && cached !== undefined) return cached;
   }
-  const res = await fetch(
-    `/api/jsonbin?scope=account&code=${encodeURIComponent(code)}&_t=${Date.now()}`,
-    NO_STORE
-  );
+  const res = await fetch(`/api/jsonbin?scope=account&_t=${Date.now()}`, NO_STORE);
+  if (res.status === 401) {
+    scopedSet(cacheKey, null);
+    return null;
+  }
   if (!res.ok) throw new Error("fetchMyAccount failed");
   const data = await res.json();
-  const account = data.account || null;
+  const account = withLocalAccountId(data.account || null);
   scopedSet(cacheKey, account);
   return account;
 }
@@ -232,7 +245,7 @@ export async function fetchAccountsOnly({ fresh = false, fields = "light" } = {}
     const res = await fetch(`/api/jsonbin?${params}`, NO_STORE);
     if (!res.ok) throw new Error("fetchAccountsOnly failed");
     const data = await res.json();
-    const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+    const accounts = normalizeAccountRows(data.accounts);
     scopedSet(cacheKey, accounts);
     return accounts;
   });
@@ -406,7 +419,7 @@ export async function saveRecord(record, expectedVersion) {
   const res = await fetch("/api/jsonbin", {
     method: "PUT",
     headers: writeHeaders(),
-    body: JSON.stringify({ ...record, ...actorFields(), expectedVersion }),
+    body: JSON.stringify({ ...record, expectedVersion }),
   });
   if (res.status === 409) {
     invalidateRecordCache();
@@ -444,7 +457,8 @@ export async function saveAccountsOnly(
     removeAccountCodes,
     approveAccountCodes,
   },
-  expectedVersion
+  expectedVersion,
+  { signup = false } = {}
 ) {
   const fp = accountsPutFingerprint(accounts, removeAccountCodes, approveAccountCodes);
   if (fp && fp === _lastAccountsPutFp) {
@@ -457,9 +471,9 @@ export async function saveAccountsOnly(
     body: JSON.stringify({
       scope: "accounts",
       accounts: accounts || [],
+      ...(signup ? { signup: true } : {}),
       ...(removeAccountCodes?.length ? { removeAccountCodes } : {}),
       ...(approveAccountCodes?.length ? { approveAccountCodes } : {}),
-      ...actorFields(),
       expectedVersion,
     }),
   });
@@ -518,7 +532,7 @@ async function putScoped(body, expectedVersion) {
   const res = await fetch("/api/jsonbin", {
     method: "PUT",
     headers: writeHeaders(),
-    body: JSON.stringify({ ...body, ...actorFields(), expectedVersion }),
+    body: JSON.stringify({ ...body, expectedVersion }),
   });
   if (res.status === 409) {
     invalidateRecordCache();
@@ -547,10 +561,11 @@ export async function patchAccountFields(code, patch, expectedVersion) {
     { scope: "accountPatch", code, patch: patch || {} },
     expectedVersion
   );
-  // Keep single-account cache aligned so refresh/boot does not flash old profile
-  if (data && data.account && code) {
+  // Keep the signed-in account cache aligned so refresh/boot does not flash
+  // an old profile.
+  if (data && data.account) {
     try {
-      scopedSet(`account:${code}`, data.account);
+      scopedSet("account:self", data.account);
     } catch (_) {}
   }
   return {

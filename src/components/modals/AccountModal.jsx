@@ -87,6 +87,9 @@ function AccountModal({
   const [changePassword, setChangePassword] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [password2, setPassword2] = useState("");
+  // The server verifies the current password before replacing it, so a stolen
+  // cookie alone cannot take the account over.
+  const [currentPassword, setCurrentPassword] = useState("");
   const [showPw, setShowPw] = useState(true);
   const [showPw2, setShowPw2] = useState(true);
   const [error, setError] = useState("");
@@ -145,13 +148,18 @@ function AccountModal({
         setSaving(false);
         return;
       }
-      if (passwordInput.length < 6) {
-        setError(T("Password must be at least 6 characters.", "كلمة المرور ٦ أحرف على الأقل."));
+      if (passwordInput.length < 8) {
+        setError(T("Password must be at least 8 characters.", "كلمة المرور ٨ أحرف على الأقل."));
         setSaving(false);
         return;
       }
       if (passwordInput !== password2) {
         setError(T("Passwords do not match.", "كلمتا المرور غير متطابقتين."));
+        setSaving(false);
+        return;
+      }
+      if (hasPassword && !currentPassword) {
+        setError(T("Enter your current password.", "أدخل كلمة المرور الحالية."));
         setSaving(false);
         return;
       }
@@ -195,6 +203,7 @@ function AccountModal({
     const result = await onSave({
       name: nameInput,
       password: changePassword && passwordInput ? passwordInput : undefined,
+      currentPassword: changePassword && passwordInput ? currentPassword : undefined,
       avatar: avatar || "",
       gender: gender || "",
       birthDate: bCheck.birthDate,
@@ -215,7 +224,7 @@ function AccountModal({
   }
 
   const pwInputStyle = { ...inputStyle, paddingInlineEnd: 44, borderRadius: 12 };
-  const hasPassword = !!(account && account.passwordHash);
+  const hasPassword = !!(account && (account.hasPassword || account.passwordHash));
   const initials = (() => {
     const n = String(nameInput || account.name || "?").trim();
     const parts = n.split(/\s+/).filter(Boolean);
@@ -816,6 +825,7 @@ function AccountModal({
                 if (changePassword) {
                   setPasswordInput("");
                   setPassword2("");
+                  setCurrentPassword("");
                 }
               }}
               style={{
@@ -841,9 +851,22 @@ function AccountModal({
 
           {changePassword && (
             <div style={{ marginTop: 14, padding: "14px 12px 10px", borderRadius: 14, border: "1px solid rgba(var(--accent-rgb, 25,167,206), 0.25)", background: "color-mix(in srgb, var(--accent-1) 6%, var(--input-bg))" }}>
+              {hasPassword && (
+                <>
+                  <label style={labelStyle} htmlFor="account-current-password">{T("Current password", "كلمة المرور الحالية")}</label>
+                  <input
+                    id="account-current-password"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    style={pwInputStyle}
+                    autoComplete="current-password"
+                  />
+                </>
+              )}
               <label style={labelStyle} htmlFor="account-password">{T("New password", "كلمة المرور الجديدة")}</label>
               <div style={{ position: "relative" }}>
-                <input id="account-password" type={showPw ? "text" : "password"} value={passwordInput} onChange={(e) => setPasswordInput(e.target.value)} placeholder={T("At least 6 characters", "٦ أحرف على الأقل")} style={pwInputStyle} autoComplete="new-password" />
+                <input id="account-password" type={showPw ? "text" : "password"} value={passwordInput} onChange={(e) => setPasswordInput(e.target.value)} placeholder={T("At least 8 characters", "٨ أحرف على الأقل")} style={pwInputStyle} autoComplete="new-password" />
                 <button type="button" onClick={() => setShowPw((v) => !v)} style={{ position: "absolute", insetInlineEnd: 8, top: "50%", transform: "translateY(-50%)", border: "none", background: "none", cursor: "pointer", color: "var(--icon-muted)", padding: 6, display: "flex" }}>
                   {showPw ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
                 </button>

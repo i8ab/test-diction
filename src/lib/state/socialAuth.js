@@ -65,11 +65,24 @@ export function signInWithGoogle() {
                   reject(new Error(data.error || "Google sign-in failed."));
                   return;
                 }
-                resolve({
+                const profile = (data && data.profile) || {
                   providerId: data.providerId,
                   email: data.email,
                   name: data.name,
                   picture: data.picture,
+                };
+                // When the server matched this identity to an account it also
+                // opened a session and handed back the profile to adopt.
+                resolve({
+                  ...profile,
+                  // Kept so a later link request can hand the server the same
+                  // token to re-verify; the identity itself is never trusted
+                  // from this object.
+                  credential: response.credential,
+                  identityAssertion: (data && data.identityAssertion) || "",
+                  account: (data && data.account) || null,
+                  deviceToken: (data && data.deviceToken) || "",
+                  needsSignup: Boolean(data && data.needsSignup),
                 });
               } catch (_) {
                 reject(new Error("Couldn't verify Google sign-in — check your connection."));

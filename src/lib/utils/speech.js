@@ -47,8 +47,39 @@ function stopAllSpeech() {
   } catch (_) {}
 }
 
+/**
+ * Pronunciation audio is cached once it has been played, so a word already heard
+ * still speaks with no connection. Cache-first, then network, then store.
+ */
+const AUDIO_CACHE = "tt-audio-v1";
+
+async function readCachedAudio(url) {
+  try {
+    if (typeof caches === "undefined") return null;
+    const cache = await caches.open(AUDIO_CACHE);
+    const hit = await cache.match(url);
+    if (!hit) return null;
+    const blob = await hit.blob();
+    return blob && blob.size >= 500 ? blob : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function storeAudio(url, blob) {
+  try {
+    if (typeof caches === "undefined") return;
+    const cache = await caches.open(AUDIO_CACHE);
+    await cache.put(url, new Response(blob, { headers: { "content-type": blob.type || "audio/mpeg" } }));
+  } catch (_) {}
+}
+
 /** Fetch + play one Cambridge MP3 URL. Returns true if playback started. */
 async function playCambridgeUrl(url) {
+  const cachedBlob = await readCachedAudio(url);
+  if (cachedBlob) {
+    return playBlob(cachedBlob);
+  }
   const res = await fetch(url, { credentials: "same-origin" });
   if (!res.ok) return false;
   const ctype = (res.headers.get("content-type") || "").toLowerCase();
@@ -60,6 +91,12 @@ async function playCambridgeUrl(url) {
   }
   const blob = await res.blob();
   if (!blob || blob.size < 500) return false;
+  storeAudio(url, blob);
+  return playBlob(blob);
+}
+
+/** Play an audio blob and resolve when it starts. */
+async function playBlob(blob) {
   const objectUrl = URL.createObjectURL(blob);
   const audio = new Audio(objectUrl);
   _currentAudio = audio;

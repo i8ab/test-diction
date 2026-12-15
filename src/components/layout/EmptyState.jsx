@@ -6,7 +6,11 @@ import { PlusIcon } from "../common/Icons";
  * Polished empty dictionary / no-results state.
  * Calm focused aesthetic with soft dashed card + primary CTA.
  */
-export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd, accent, isAr }) {
+export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd, accent, isAr, section }) {
+  // Baccalaureate and Arabic–Arabic are waiting on curriculum content. An empty
+  // list there is the intended state, not a fault, so it says so instead of
+  // inviting the reader to "be the first to add a word".
+  const keptEmpty = (section === "academic" || section === "ar-ar") && !hasQuery && !hasFilters;
   return (
     <div
       className="empty-state-card"
@@ -50,7 +54,9 @@ export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd
           ? tr(isAr, "No entries match your search", "لا توجد نتائج مطابقة لبحثك")
           : hasFilters
             ? tr(isAr, "No words match these filters", "لا توجد كلمات مطابقة لهذه الفلاتر")
-            : tr(isAr, "This dictionary is empty", "هذا القاموس فارغ")}
+            : keptEmpty
+              ? tr(isAr, "Kept empty on purpose", "فاضية بقصد")
+              : tr(isAr, "This dictionary is empty", "هذا القاموس فارغ")}
       </p>
 
       <p style={{ fontSize: 14, margin: "0 0 20px", lineHeight: 1.5, opacity: 0.9 }}>
@@ -58,7 +64,13 @@ export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd
           ? tr(isAr, "Try a different word.", "جرّب كلمة أخرى.")
           : hasFilters
             ? tr(isAr, "Your words are still here. Clear the filters to see them.", "كلماتك موجودة. امسح الفلاتر لعرضها.")
-            : tr(isAr, "Be the first to add a word.", "كن أول من يضيف كلمة.")}
+            : keptEmpty
+              ? tr(
+                  isAr,
+                  "This section stays empty until the curriculum content is decided. Nothing is broken. You can still add words here yourself.",
+                  "القسم ده هيفضل فاضي لحد ما محتوى المنهج يتحدد. مفيش حاجة بايظة. وتقدر تضيف كلمات هنا بنفسك."
+                )
+              : tr(isAr, "Be the first to add a word.", "كن أول من يضيف كلمة.")}
       </p>
 
       {!hasQuery && hasFilters && typeof onClearFilters === "function" ? (

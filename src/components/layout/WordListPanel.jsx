@@ -186,6 +186,7 @@ export default function WordListPanel({
           </div>
         ) : filtered.length === 0 ? (
           <EmptyState
+            section={section}
             hasQuery={!!query.trim()}
             hasFilters={studyFilter !== "all" || !!filtersActive}
             onClearFilters={onClearFilters}

@@ -152,4 +152,83 @@ export function useAppShellLifecycle() {
       );
     };
   }, []);
+  // A deploy that lands while the app is open leaves the running page asking
+  // for chunk files that no longer exist on the server. The first lazy tool
+  // opened after that fails to load, and the page snaps to "Updating..." and
+  // reloads. To the person holding the phone that is the app refreshing
+  // itself at random, usually right after they tap something new.
+  //
+  // So when the new worker reports that a build landed, take the reload once
+  // at a moment the user is not in the middle of anything: while the app is
+  // backgrounded, or after a couple of seconds with no tapping, typing or
+  // scrolling and no dialog or full-screen page open. The swap then happens
+  // between actions instead of interrupting one.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    let armed = false;
+    let done = false;
+    let idleTimer = null;
+    let lastActivity = Date.now();
+
+    const quietEnough = () => {
+      if (document.visibilityState === "hidden") return true;
+      const active = document.activeElement;
+      if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return false;
+      if (document.querySelector('[role="dialog"], [role="menu"], [role="region"][aria-label]')) return false;
+      return true;
+    };
+
+    const go = () => {
+      if (!armed || done) return;
+      if (!quietEnough()) {
+        idleTimer = window.setTimeout(go, 3000);
+        return;
+      }
+      done = true;
+      try {
+        if (isRefreshInFlight()) return;
+        beginRefreshLock();
+      } catch (_) {}
+      try {
+        window.location.reload();
+      } catch (_) {}
+    };
+
+    const schedule = () => {
+      if (!armed || done) return;
+      window.clearTimeout(idleTimer);
+      if (document.visibilityState === "hidden") {
+        go();
+        return;
+      }
+      const idleFor = Date.now() - lastActivity;
+      idleTimer = window.setTimeout(go, Math.max(1200, 2500 - idleFor));
+    };
+
+    const onActivity = () => {
+      lastActivity = Date.now();
+      schedule();
+    };
+    const onUpdateReady = () => {
+      armed = true;
+      schedule();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") go();
+      else schedule();
+    };
+
+    window.addEventListener("tt-update-ready", onUpdateReady);
+    document.addEventListener("visibilitychange", onVisibility);
+    const ACTIVITY = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+    for (const ev of ACTIVITY) window.addEventListener(ev, onActivity, { passive: true });
+
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("tt-update-ready", onUpdateReady);
+      document.removeEventListener("visibilitychange", onVisibility);
+      for (const ev of ACTIVITY) window.removeEventListener(ev, onActivity);
+    };
+  }, []);
+
 }

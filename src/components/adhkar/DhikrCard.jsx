@@ -1,6 +1,6 @@
 import { tr } from "../../lib/config/i18n";
 import { INK } from "../../lib/config/theme";
-import { CheckIcon } from "../common/Icons";
+import { CheckIcon, PlusIcon } from "../common/Icons";
 import { num, countBadge } from "./adhkarUi";
 
 /**
@@ -48,107 +48,117 @@ export default function DhikrCard({
         {item.ar}
       </p>
 
+      <button
+        type="button"
+        onClick={onToggleExpanded}
+        aria-expanded={expanded}
+        dir="auto"
+        title={tr(isAr, "Tap for the full reference", "اضغط للمرجع كامل")}
+        style={{
+          display: expanded ? "block" : "-webkit-box",
+          width: "100%",
+          margin: "8px 0 0",
+          padding: 0,
+          border: "none",
+          background: "transparent",
+          textAlign: "start",
+          cursor: "pointer",
+          color: "var(--muted)",
+          fontSize: 11.5,
+          lineHeight: 1.55,
+          ...(expanded
+            ? {}
+            : { overflow: "hidden", textOverflow: "ellipsis", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }),
+        }}
+      >
+        {item.ref || tr(isAr, "see reference", "انظر المرجع")}
+      </button>
+
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
           marginTop: 12,
           paddingTop: 10,
           borderTop: "1px dashed rgba(var(--border-rgb),0.14)",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
         }}
       >
         <button
           type="button"
           onClick={onCount}
           disabled={complete}
-          aria-label={tr(isAr, "Count this dhikr", "عُدّ هذا الذكر")}
+          aria-label={tr(
+            isAr,
+            complete ? "Counted" : `Count this dhikr, ${item.count} in total`,
+            complete ? "تمّ العدد" : `عُدّ هذا الذكر، العدد ${num(item.count, true)}`
+          )}
           style={{
-            flex: "0 0 auto",
-            width: 46,
-            height: 46,
-            borderRadius: "50%",
+            position: "relative",
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            padding: "11px 14px",
+            borderRadius: 12,
             cursor: complete ? "default" : "pointer",
-            border: "none",
-            padding: 0,
-            background: `conic-gradient(var(--accent-1) ${pct}%, rgba(var(--border-rgb),0.16) ${pct}%)`,
+            overflow: "hidden",
+            background: complete
+              ? "color-mix(in srgb, var(--success, #30d158) 14%, var(--card))"
+              : "color-mix(in srgb, var(--accent-1) 8%, var(--card))",
+            border: complete
+              ? "1px solid color-mix(in srgb, var(--success, #30d158) 42%, transparent)"
+              : "1px solid color-mix(in srgb, var(--accent-1) 34%, transparent)",
             WebkitTapHighlightColor: "transparent",
             touchAction: "manipulation",
           }}
         >
+          {/* progress fill, from the reading start edge */}
+          <span
+            aria-hidden
+            style={{
+              position: "absolute",
+              insetInlineStart: 0,
+              top: 0,
+              bottom: 0,
+              width: `${pct}%`,
+              background: complete
+                ? "color-mix(in srgb, var(--success, #30d158) 22%, transparent)"
+                : "color-mix(in srgb, var(--accent-1) 16%, transparent)",
+              transition: "width 0.25s ease",
+            }}
+          />
           <span
             style={{
-              display: "flex",
+              position: "relative",
+              display: "inline-flex",
               alignItems: "center",
-              justifyContent: "center",
-              width: "calc(100% - 8px)",
-              height: "calc(100% - 8px)",
-              margin: 4,
-              borderRadius: "50%",
-              background: complete
-                ? "color-mix(in srgb, var(--success, #30d158) 16%, var(--card))"
-                : "var(--card)",
+              gap: 6,
               fontSize: 13,
               fontWeight: 800,
-              color: complete ? "var(--success, #30d158)" : INK,
-              fontFamily: "var(--font-latin)",
+              color: complete ? "var(--success, #30d158)" : "var(--accent-1)",
             }}
           >
-            {complete ? <CheckIcon size={18} /> : num(done, isAr)}
+            {complete ? <CheckIcon size={16} /> : <PlusIcon size={16} />}
+            {complete ? tr(isAr, "Done", "تمّ") : tr(isAr, "Count", "سبّح")}
+          </span>
+          <span
+            style={{
+              position: "relative",
+              fontFamily: "var(--font-latin)",
+              fontSize: 14,
+              fontWeight: 800,
+              color: INK,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {num(done, isAr)} / {num(item.count, isAr)}
           </span>
         </button>
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted-strong)" }}>
-            {countBadge(item, isAr, tr)}
-            {done > 0 && !complete && (
-              <span style={{ fontWeight: 500, color: "var(--muted)" }}>
-                {" · "}
-                {num(done, isAr)}/{num(item.count, isAr)}
-              </span>
-            )}
-            {complete && (
-              <span style={{ fontWeight: 700, color: "var(--success, #30d158)" }}>
-                {" · "}
-                {tr(isAr, "done", "تمّ")}
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={onToggleExpanded}
-            aria-expanded={expanded}
-            dir="auto"
-            title={tr(isAr, "Tap for the full reference", "اضغط للمرجع كامل")}
-            style={{
-              display: "block",
-              width: "100%",
-              marginTop: 3,
-              padding: 0,
-              border: "none",
-              background: "transparent",
-              textAlign: "start",
-              cursor: "pointer",
-              color: "var(--muted)",
-              fontSize: 11.5,
-              lineHeight: 1.55,
-              ...(expanded
-                ? {}
-                : {
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                  }),
-            }}
-          >
-            {item.ref || tr(isAr, "see reference", "انظر المرجع")}
-          </button>
-        </div>
-
-        {(done > 0 || complete) && (
+        {done > 0 && (
           <button
             type="button"
             onClick={onReset}
@@ -158,12 +168,11 @@ export default function DhikrCard({
               border: "1px solid rgba(var(--border-rgb),0.18)",
               background: "transparent",
               color: "var(--muted-strong)",
-              borderRadius: 999,
-              padding: "6px 10px",
-              fontSize: 11,
+              borderRadius: 12,
+              padding: "10px 12px",
+              fontSize: 11.5,
               fontWeight: 700,
               cursor: "pointer",
-              alignSelf: "flex-start",
             }}
           >
             {tr(isAr, "Reset", "تصفير")}

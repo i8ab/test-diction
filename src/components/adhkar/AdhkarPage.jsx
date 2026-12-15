@@ -198,17 +198,15 @@ export default function AdhkarPage({ isAr, onClose }) {
               color: "var(--accent-1)",
             }}
           >
-            <span
-              aria-hidden
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: "50%",
-                background: tasbih.count > 0 ? "var(--accent-1)" : "rgba(var(--border-rgb),0.4)",
-                display: "inline-block",
-              }}
-            />
-            {num(tasbih.count, isAr)}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="4.5" r="1.7" />
+              <circle cx="12" cy="10" r="1.9" />
+              <circle cx="12" cy="15.6" r="1.9" />
+              <circle cx="12" cy="20.6" r="1.5" />
+            </svg>
+            <span style={{ fontFamily: "var(--font-latin)", fontSize: 13 }}>
+              {tasbih.count > 0 ? num(tasbih.count, isAr) : tr(isAr, "Tasbih", "سبحة")}
+            </span>
           </button>
 
           <button
@@ -228,11 +226,10 @@ export default function AdhkarPage({ isAr, onClose }) {
           aria-label={tr(isAr, "Adhkar sections", "أقسام الأذكار")}
           style={{
             display: "flex",
-            gap: 8,
-            overflowX: "auto",
+            flexWrap: "wrap",
+            gap: 7,
             marginTop: 10,
             paddingBottom: 2,
-            scrollbarWidth: "none",
           }}
         >
           {ADHKAR_GROUPS.map((g, i) => {
@@ -250,9 +247,9 @@ export default function AdhkarPage({ isAr, onClose }) {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 5,
-                  padding: "8px 12px",
+                  padding: "7px 11px",
                   borderRadius: 999,
-                  fontSize: 12.5,
+                  fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
                   whiteSpace: "nowrap",

@@ -51,47 +51,15 @@ self.addEventListener("install", (event) => {
   // (controllerchange → reload → lock cleared → second controllerchange).
 });
 
-/**
- * Old build files used to pile up inside the one cache bucket: CACHE_VERSION is
- * bumped by hand, so between bumps every deploy added new hashed chunks and
- * never removed the previous ones. Keep only the assets the current index.html
- * actually references.
- */
-async function pruneOldAssets() {
-  try {
-    const cache = await caches.open(CACHE_VERSION);
-    const res = await fetch("/index.html", { cache: "no-store" });
-    if (!res || !res.ok) return;
-    const html = await res.text();
-    const live = new Set(
-      (html.match(/\/assets\/[A-Za-z0-9._-]+/g) || []).map((u) => u)
-    );
-    if (!live.size) return;
-    const requests = await cache.keys();
-    await Promise.all(
-      requests.map((req) => {
-        const url = new URL(req.url);
-        if (url.origin !== self.location.origin) return null;
-        if (!url.pathname.startsWith("/assets/")) return null;
-        if (live.has(url.pathname)) return null;
-        return cache.delete(req);
-      })
-    );
-  } catch (_) {}
-}
-
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
-            .map((k) => caches.delete(k))
-        )
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
+          .map((k) => caches.delete(k))
       )
-      .then(() => pruneOldAssets())
+    )
   );
   self.clients.claim();
 });

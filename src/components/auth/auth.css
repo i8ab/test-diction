@@ -85,14 +85,12 @@
 .lamp-login-root {
   position: relative;
   width: 100%;
-  min-height: min(62dvh, 520px);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
-  gap: clamp(8px, 3vw, 36px);
-  padding: 28px 16px 24px;
+  gap: 4px;
+  padding: 16px 14px 18px;
   background:
     radial-gradient(ellipse at 22% 48%, #1f1a12 0%, transparent 55%),
     radial-gradient(ellipse at 80% 40%, #121018 0%, transparent 50%),
@@ -101,18 +99,6 @@
   overflow: hidden;
   isolation: isolate;
 }
-.lamp-login-hint {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.32);
-  pointer-events: none;
-  margin-bottom: 4px;
-}
-
 /* Floor lamp — shade connected to pole to base; cord under shade, behind stem */
 .lamp-btn {
   position: relative;
@@ -120,18 +106,16 @@
   height: 280px;
   border: none;
   background: transparent;
-  cursor: grab;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
   padding: 0;
   z-index: 2;
-  grid-column: 1;
-  grid-row: 2;
-  touch-action: none;
+  justify-self: center;
+  align-self: center;
+  pointer-events: none;
   user-select: none;
   overflow: visible;
 }
-.lamp-btn:active { cursor: grabbing; }
 
 /* Soft light cone — originates from under the shade rim so it reads as light FROM the shade */
 .lamp-beam {
@@ -231,9 +215,8 @@
   left: calc(50% + 9px);
   width: 28px;
   height: 36px;
-  z-index: 1; /* behind shade (4) and stem (2) visually; still receives events via padding */
-  touch-action: none;
-  cursor: grab;
+  z-index: 1; /* behind shade (4) and stem (2) visually */
+  cursor: default;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -322,53 +305,12 @@
     0 4px 18px 2px rgba(255, 180, 70, 0.2);
 }
 
-/* Mobile-friendly alternate control under lamp */
-.lamp-touch-bar {
-  display: none;
-  width: min(100%, 280px);
-  margin: 8px auto 0;
-  padding: 14px 16px;
-  border-radius: 999px;
-  border: 1.5px dashed rgba(255,255,255,0.22);
-  background: rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.7);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-align: center;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-  z-index: 3;
-}
-.lamp-touch-bar:active {
-  background: rgba(255, 220, 100, 0.12);
-  border-color: rgba(255, 210, 90, 0.45);
-}
-
 .lamp-form-wrap {
-  grid-column: 2;
-  grid-row: 2;
   width: 100%;
   max-width: min(560px, 100%);
   justify-self: stretch;
   align-self: center;
   z-index: 3;
-}
-.lamp-form-wrap.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(16px) scale(0.97);
-  filter: brightness(0.55);
-  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22,1,0.36,1), filter 0.35s;
-}
-.lamp-form-wrap.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
-  filter: none;
-  animation: lampFormIn 0.45s cubic-bezier(0.22,1,0.36,1) both;
 }
 .lamp-form-card {
   background: rgba(18, 16, 22, 0.92);
@@ -416,28 +358,16 @@
   font-weight: 700;
 }
 
-/* Touch bar: hidden by default; shown only via .is-fallback after long idle */
-.lamp-touch-bar {
-  display: none;
-}
-.lamp-touch-bar.is-fallback {
-  display: block;
-}
-
 /* Tablet & mid screens: KEEP horizontal — use the space */
 @media (max-width: 1100px) and (min-width: 641px) {
   .lamp-login-root {
     grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    min-height: min(58dvh, 520px);
     gap: clamp(16px, 3vw, 32px);
-    padding: 28px 20px 24px;
+    padding: 24px 20px 26px;
   }
   .lamp-btn {
     width: 150px;
     height: 250px;
-    grid-column: 1;
-    grid-row: 2;
     justify-self: center;
   }
   .lamp-shade { width: 100px; height: 52px; }
@@ -446,8 +376,6 @@
   .lamp-pole { top: 62px; height: 155px; }
   .lamp-pull { top: 64px; left: calc(50% + 10px); }
   .lamp-form-wrap {
-    grid-column: 2;
-    grid-row: 2;
     max-width: none;
     width: 100%;
     justify-self: stretch;
@@ -468,9 +396,8 @@
 @media (min-width: 1101px) {
   .lamp-login-root {
     grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
-    min-height: min(70dvh, 580px);
-    padding: 36px 36px 32px;
-    gap: 48px;
+    padding: 28px 32px 30px;
+    gap: 40px;
   }
   .lamp-btn {
     width: 180px;
@@ -496,18 +423,18 @@
 @media (max-width: 640px) {
   .lamp-login-root {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    min-height: auto;
-    gap: 10px;
-    padding: 20px 12px 16px;
+    gap: 0;
+    padding: 14px 12px 16px;
     border-radius: 16px;
   }
+  /* Compact lamp so the form starts well above the fold on a phone */
   .lamp-btn {
-    grid-column: 1;
-    grid-row: 2;
     width: 120px;
     height: 200px;
     justify-self: center;
+    margin-bottom: -104px;
+    transform: scale(0.48);
+    transform-origin: top center;
   }
   /* Shade sits higher proportionally; light originates from its underside */
   .lamp-shade {
@@ -544,15 +471,7 @@
     height: 16px;
   }
   .lamp-form-wrap {
-    grid-column: 1;
-    grid-row: 3;
     max-width: 100%;
-  }
-  .lamp-form-wrap.is-hidden {
-    transform: translateY(12px) scale(0.97);
-  }
-  .lamp-form-wrap.is-visible {
-    animation: fadeInUp 0.4s cubic-bezier(0.22,1,0.36,1) both;
   }
   .lamp-form-card {
     padding: 16px 14px 14px;
@@ -563,20 +482,6 @@
   }
   .lamp-secure-right {
     display: none;
-  }
-  .lamp-touch-bar.is-fallback {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
-    margin-top: 170px;
-    width: min(100%, 260px);
-    padding: 16px 14px;
-    font-size: 14px;
-    justify-self: center;
-  }
-  .lamp-login-hint {
-    font-size: 10px;
-    letter-spacing: 0.08em;
   }
 }
 
@@ -841,17 +746,25 @@
   cursor: default;
 }
 
-/* Form reveal when lit — soft slide from the dark */
-.lamp-form-wrap.is-visible {
-  animation: lampFormInV2 0.55s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+/* Keep the lamp card's fields on the dark glass: the shared .auth-card rules
+   paint input[type="password"] with the light input colour, which reads as a
+   hole in the panel now that the form is always on screen. */
+.lamp-form-card input[type="password"] {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f5f0e8 !important;
 }
-@keyframes lampFormInV2 {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+
+/* Social row and the sign-up link sit under the whole card, not in the status column */
+.lamp-form-card.lamp-form-secure > .lamp-social,
+.lamp-form-card.lamp-form-secure > .lamp-signup-link {
+  grid-column: 1 / -1;
+}
+
+/* Secondary text inside the dark lamp card needs the light palette */
+.lamp-form-card .lamp-signup-link {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+.lamp-form-card .lamp-social span {
+  color: rgba(255, 255, 255, 0.42) !important;
 }

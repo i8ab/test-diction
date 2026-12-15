@@ -332,17 +332,19 @@ export async function fetchEntriesOnly({
   }
   const inflightKey = `entries:${sec || "all"}:${light ? "L" : "F"}:${limit}:${after || ""}:${fresh ? 1 : 0}`;
   return inflight(inflightKey, async () => {
-    const params = new URLSearchParams({
-      scope: "entries",
-      _t: String(Date.now()),
-    });
+    // No cache-buster and no no-store here: the entries endpoint is served
+    // with `public, max-age=10, stale-while-revalidate=30`, and appending a
+    // fresh `_t` to every request threw that away, so every cold start
+    // re-downloaded the whole dictionary. An explicit fresh read still
+    // bypasses the cache, which is what a user-triggered refresh wants.
+    const params = new URLSearchParams({ scope: "entries" });
     if (sec) params.set("section", sec);
     if (light) params.set("fields", "light");
     if (usePage) {
       params.set("limit", String(Math.min(Number(limit) || 40, 200)));
       if (after) params.set("after", String(after));
     }
-    const res = await fetch(`/api/jsonbin?${params}`, NO_STORE);
+    const res = await fetch(`/api/jsonbin?${params}`, fresh ? NO_STORE : undefined);
     if (!res.ok) throw new Error("fetchEntriesOnly failed");
     const data = await res.json();
     const entries = Array.isArray(data.entries) ? data.entries : [];

@@ -73,18 +73,25 @@ self.addEventListener("install", (event) => {
   // (controllerchange → reload → lock cleared → second controllerchange).
 });
 
+// Deleting the previous build's cache here was what made the app reload itself
+// after every deploy. A page that is still running the old build asks for its
+// own hashed chunks when a tool is opened; with the old cache gone those
+// requests 404 and the chunk loader reloads the page - so "any new screen"
+// refreshed, which on a phone looks broken. Old caches are pruned later, on the
+// next navigation, once a page is actually running the current build.
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
-          .map((k) => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil(self.clients.claim());
 });
+
+function pruneOldCaches() {
+  return caches.keys().then((keys) =>
+    Promise.all(
+      keys
+        .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
+        .map((k) => caches.delete(k))
+    )
+  ).catch(() => {});
+}
 
 
 self.addEventListener("message", (event) => {
@@ -122,7 +129,9 @@ self.addEventListener("fetch", (event) => {
           .then((res) => {
             if (res && res.ok) {
               const clone = res.clone();
-              caches.open(CACHE_VERSION).then((cache) => cache.put("/index.html", clone));
+              caches.open(CACHE_VERSION)
+                .then((cache) => cache.put("/index.html", clone))
+                .then(pruneOldCaches);
             }
             return res;
           })
@@ -138,7 +147,9 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put("/index.html", clone));
+            caches.open(CACHE_VERSION)
+              .then((cache) => cache.put("/index.html", clone))
+              .then(pruneOldCaches);
           }
           return res;
         })

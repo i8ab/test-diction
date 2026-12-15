@@ -903,6 +903,7 @@ export default function MainView({
               onFlashcards={() => setShowFlashcards(true)}
               onTimer={openTimer}
               onLanguageNotes={openLanguageNotes}
+              onDeleteAllWords={(isAdmin || isTeacher) ? handleDeleteAllWords : null}
               onCalendar={openCalendar}
               onSchedule={openSchedule}
               onTodo={openTodo}
@@ -1063,26 +1064,6 @@ export default function MainView({
                   </>
                 )}
               </>
-            )}
-            {(isAdmin || isTeacher) && (
-              <button
-                type="button"
-                onClick={handleDeleteAllWords}
-                title={tr(appIsAr, "Delete all words in this unit (admin/teacher only)", "حذف كل كلمات هذه الوحدة (للمشرف/المعلّم فقط)")}
-                style={{
-                  marginInlineStart: "auto",
-                  padding: "7px 12px",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  borderRadius: 999,
-                  border: "1px solid rgba(220,50,50,0.35)",
-                  background: "var(--danger-bg, rgba(220,50,50,0.12))",
-                  color: "var(--danger, #ff6b6b)",
-                  cursor: "pointer",
-                }}
-              >
-                {tr(appIsAr, "Delete all words", "حذف كل الكلمات")}
-              </button>
             )}
           </div>
         )}
@@ -1315,27 +1296,6 @@ export default function MainView({
                 </div>
               );
             })()}
-          </div>
-        )}
-        {!isAcademic && (isAdmin || isTeacher) && (
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-            <button
-              type="button"
-              onClick={handleDeleteAllWords}
-              title={tr(appIsAr, "Delete all words in this section (admin/teacher only)", "حذف كل كلمات هذا القسم (للمشرف/المعلّم فقط)")}
-              style={{
-                padding: "7px 12px",
-                fontSize: 12,
-                fontWeight: 700,
-                borderRadius: 999,
-                border: "1px solid rgba(220,50,50,0.35)",
-                background: "var(--danger-bg, rgba(220,50,50,0.12))",
-                color: "var(--danger, #ff6b6b)",
-                cursor: "pointer",
-              }}
-            >
-              {tr(appIsAr, "Delete all words", "حذف كل الكلمات")}
-            </button>
           </div>
         )}
         <div className="exam-banner-slot" style={{ marginBottom: 14 }}>

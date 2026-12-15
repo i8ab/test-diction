@@ -490,7 +490,8 @@ export default function SchedulePage({
     if (selectedDay !== today || !hasTime(b)) return false;
     let s = timeToMinutes(b.start);
     let e = timeToMinutes(b.end);
-    if (e <= s) return nowMins >= s || nowMins < e;
+    if (e === s) return false;
+    if (e < s) e += 24 * 60;
     return nowMins >= s && nowMins < e;
   }
 

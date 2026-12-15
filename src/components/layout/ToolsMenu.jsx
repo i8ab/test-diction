@@ -10,6 +10,7 @@ import {
   QuranIcon, DuaIcon, HeartIcon, TargetIcon, MedalIcon, ListChecksIcon,
   MessageIcon, FileTextIcon, ShuffleIcon, PenLineIcon, SparklesIcon,
   GaugeIcon, LibraryIcon, SwordsIcon, ScanTextIcon, HistoryIcon, ReportIcon,
+  TrashIcon,
 } from "../common/Icons";
 import { preloadToolByKey } from "../modals/lazyModals";
 
@@ -78,6 +79,7 @@ export default function ToolsMenu({
   onToggleNightStudy = null,
   onMotivationDua = null,
   onLanguageNotes = null,
+  onDeleteAllWords = null,
   onSchedule = null,
 }) {
   const [open, setOpen] = useState(false);
@@ -243,6 +245,15 @@ export default function ToolsMenu({
         { key: "import", icon: importing ? <LoaderIcon size={18} /> : <UploadIcon size={18} />, tint: "#34c759", label: tr(isAr, "Import CSV", "استيراد CSV"), onClick: onImport, disabled: importing },
       ],
     },
+    ...(typeof onDeleteAllWords === "function"
+      ? [{
+          id: "manage",
+          title: tr(isAr, "Manage", "إدارة"),
+          items: [
+            { key: "deleteAll", icon: <TrashIcon size={18} />, tint: "#ff3b30", label: tr(isAr, "Delete all words", "حذف كل الكلمات"), onClick: onDeleteAllWords },
+          ],
+        }]
+      : []),
   ].filter((cat) => cat.items.length > 0);
 
   function handleItemClick(item) {

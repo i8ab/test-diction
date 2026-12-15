@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { tr } from "../../lib/config/i18n";
+import { isRefreshInFlight } from "../../lib/app/refreshLock";
 
 /** True when running as installed PWA (standalone / fullscreen / minimal-ui). */
 export function useIsPwaStandalone() {
@@ -39,13 +40,9 @@ export default function PwaSyncButton({ isAr = false }) {
   const onSync = useCallback(async () => {
     if (busy) return;
     // Single-flight: if another refresh is already in progress, ignore.
-    try {
-      const raw = sessionStorage.getItem("twoTongues.refreshInFlight");
-      if (raw) {
-        const ts = Number(raw);
-        if (Number.isFinite(ts) && Date.now() - ts < 20000) return;
-      }
-    } catch (_) {}
+    // One cooldown, one number: ask the lock module instead of hard-coding a
+    // second, longer one here.
+    if (isRefreshInFlight()) return;
     setBusy(true);
     try {
       // Prefer the global hard-refresh helper if App registered it

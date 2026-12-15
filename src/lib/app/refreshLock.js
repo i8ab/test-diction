@@ -1,6 +1,9 @@
 /** Single-flight refresh lock (survives navigation via sessionStorage). */
 const REFRESH_LOCK_KEY = "twoTongues.refreshInFlight";
-const REFRESH_LOCK_TTL_MS = 20000;
+// How long a refresh is considered "still in flight". This is the cooldown a
+// person feels when they tap refresh again: it only needs to cover the gap
+// between starting the reload and the page going away, so keep it short.
+export const REFRESH_LOCK_TTL_MS = 5000;
 
 export function isRefreshInFlight() {
   try {

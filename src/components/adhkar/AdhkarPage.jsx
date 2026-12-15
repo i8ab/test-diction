@@ -144,9 +144,10 @@ export default function AdhkarPage({ isAr, onClose }) {
       style={{
         position: "fixed",
         inset: 0,
-        // Below the More menu (5000) and below every modal (8000): this is a
-        // page under the chrome, not an overlay above it.
-        zIndex: 5000,
+        // Above the app chrome and below the modals, like the other full-screen
+        // tool pages. Dropping it below the chrome hid the bottom nav, which is
+        // the only way out of the tab other than its own close button.
+        zIndex: Z_INDEX.TOOL_FULL,
         background: "var(--paper)",
         display: "flex",
         flexDirection: "column",

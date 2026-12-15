@@ -710,3 +710,46 @@ export async function runAppBoot(ctx, cancelledRef) {
       }
 
 }
+
+/**
+ * Resume a progress write the device is still holding.
+ *
+ * The offline copy plus the pending marker are the durable record: the user's
+ * intent survives a reload, a crash or a dead connection. This pushes it again
+ * until the server accepts it, so a change made while the network was down
+ * lands on its own instead of waiting for the user to notice and retry.
+ */
+export async function resumePendingProgressPush(personalCode) {
+  if (!(getPendingCloudSyncAt() > 0)) return { ok: true, skipped: true };
+  let offline = null;
+  try {
+    offline = loadOfflineMeta() || loadOfflineCache();
+  } catch (_) {}
+  if (!offline || !Array.isArray(offline.accounts)) return { ok: false, reason: "no-offline" };
+  const selfCode = personalCode || loadPersonalCode();
+  const off = offline.accounts.find((a) => a && String(a.code) === String(selfCode));
+  if (!off) {
+    diag("resume.no-row", { selfCode: String(selfCode || "") });
+    return { ok: false, reason: "no-row" };
+  }
+  const patch = {};
+  for (const k of PROGRESS_KEYS) {
+    if (off[k] !== undefined) patch[k] = off[k];
+  }
+  if (!Object.keys(patch).length) return { ok: true, skipped: true };
+  try {
+    let ver = 0;
+    try {
+      const latest = await fetchVersionOnly({ fresh: true });
+      if (typeof latest === "number") ver = latest;
+    } catch (_) {}
+    await patchAccountFields(selfCode, patch, ver);
+    clearPendingCloudSync();
+    diag("resume.push.ok", { keys: Object.keys(patch) });
+    return { ok: true };
+  } catch (e) {
+    const status = (e && e.status) || 0;
+    diag("resume.push.fail", { status, keys: Object.keys(patch) });
+    return { ok: false, status };
+  }
+}

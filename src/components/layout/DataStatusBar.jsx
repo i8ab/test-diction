@@ -18,11 +18,15 @@ export default function DataStatusBar({ isAr, onRetry }) {
 
   useEffect(() => subscribe(setState), []);
 
+  const [dismissed, setDismissed] = useState(false);
   const stale = state.staleAccount || state.staleEntries;
   const failed = state.lastError;
-  const pending = state.pending > 0;
 
-  if (!stale && !failed && !pending) return null;
+  // A save that is still on its way is not the user's problem: the app keeps
+  // retrying in the background. Only a state that has actually gone wrong is
+  // worth a line on screen, and even that can be put away.
+  if (!stale && !failed) return null;
+  if (dismissed) return null;
 
   let tone = "info";
   let text = "";
@@ -42,14 +46,6 @@ export default function DataStatusBar({ isAr, onRetry }) {
       isAr,
       `Your last change did not reach the server${scope}: ${why}. It is still here and will be retried.`,
       `آخر تغيير ما وصلش للسيرفر${scope}: ${why}. التغيير محفوظ هنا وهنحاول تاني.`
-    );
-  } else if (pending) {
-    tone = "info";
-    const what = state.pendingLabel ? ` ${state.pendingLabel}` : "";
-    text = tr(
-      isAr,
-      `Saving${what}…`,
-      `جارٍ الحفظ${what}…`
     );
   }
 
@@ -98,6 +94,24 @@ export default function DataStatusBar({ isAr, onRetry }) {
           {tr(isAr, "Retry", "إعادة المحاولة")}
         </button>
       )}
+      <button
+        type="button"
+        aria-label={tr(isAr, "Dismiss", "إغلاق")}
+        onClick={() => setDismissed(true)}
+        style={{
+          flexShrink: 0,
+          padding: "2px 8px",
+          borderRadius: 8,
+          border: "none",
+          background: "transparent",
+          color: palette.fg,
+          fontSize: 16,
+          lineHeight: 1,
+          cursor: "pointer",
+        }}
+      >
+        ×
+      </button>
     </div>
   );
 }

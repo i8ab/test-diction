@@ -1695,6 +1695,42 @@ export default function DictionaryApp() {
     };
   }, [authStage, accountCode]);
 
+  // Background resume for a change this device is still holding. The offline
+  // copy plus the pending marker are the durable record, so a mark made while
+  // the connection was down lands on its own when the network comes back. The
+  // user is not told about any of it: this is the app finishing its own job.
+  useEffect(() => {
+    if (authStage !== "in" || !accountCode) return;
+    let stopped = false;
+    let timer = null;
+    const tick = async () => {
+      if (stopped) return;
+      try {
+        if (getPendingCloudSyncAt() > 0) {
+          const { resumePendingProgressPush } = await import("./lib/state/cloudBootstrap");
+          const res = await resumePendingProgressPush(accountCode);
+          if (res && res.ok && !res.skipped) {
+            try {
+              window.dispatchEvent(new CustomEvent("twoTongues:retrySync"));
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      if (!stopped) timer = setTimeout(tick, 30000);
+    };
+    timer = setTimeout(tick, 2000);
+    const onOnline = () => {
+      if (timer) clearTimeout(timer);
+      tick();
+    };
+    window.addEventListener("online", onOnline);
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [authStage, accountCode]);
+
   async function handleUpdateOwnAccount({
     name: newName,
     password: newPassword,

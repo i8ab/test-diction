@@ -18,20 +18,24 @@ function reloadOnceForStaleChunk() {
   window.location.reload();
 }
 
+const CHUNK_ERROR = /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|error loading dynamically imported module/i;
+
 function safeLazy(importer) {
   return lazy(() =>
-    importer().catch((err) => {
+    importer().catch(async (err) => {
       const msg = String((err && err.message) || err || "");
-      if (
-        /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|error loading dynamically imported module/i.test(
-          msg
-        )
-      ) {
+      if (!CHUNK_ERROR.test(msg)) throw err;
+      // A dropped connection and a chunk that no longer exists look the same
+      // from here, and the first is far more common on a phone. Try the same
+      // import once more before reaching for a page reload.
+      try {
+        return await importer();
+      } catch (second) {
+        const msg2 = String((second && second.message) || second || "");
+        if (!CHUNK_ERROR.test(msg2)) throw second;
         reloadOnceForStaleChunk();
-        // Keep the promise pending while the page reloads
         return new Promise(() => {});
       }
-      throw err;
     })
   );
 }

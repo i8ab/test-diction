@@ -130,16 +130,15 @@ export function useAppShellLifecycle() {
       })
       .catch(() => {});
     const onControllerChange = () => {
-      // Not a real update — this is the initial activation on a page that
-      // had no SW controlling it yet. Nothing to refresh.
+      // A new worker taking over used to reload the page on the spot. Every
+      // deploy therefore pulled the app out from under whoever was using it -
+      // mid-quiz, mid-dialog, mid-sentence. The new worker is now left in
+      // control for the next navigation, and the existing "update" affordance
+      // is what tells the user a new build is ready.
       if (!hadControllerBeforeRegister) return;
-      if (isRefreshInFlight()) return;
-      beginRefreshLock();
       try {
-        window.location.reload();
-      } catch (_) {
-        endRefreshLock();
-      }
+        window.dispatchEvent(new CustomEvent("tt-update-ready"));
+      } catch (_) {}
     };
     navigator.serviceWorker.addEventListener(
       "controllerchange",

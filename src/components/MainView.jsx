@@ -352,6 +352,27 @@ export default function MainView({
   useHistoryBackClose(showWeeklyReport, () => setShowWeeklyReport(false));
   useHistoryBackClose(showTutorChat, () => setShowTutorChat(false));
 
+  // The tool modals live in the words screen's overlay layer, which is not
+  // mounted while the adhkar tab is showing. Opening a tool from the More menu
+  // there set the state and nothing appeared, so the tab steps aside first.
+  useEffect(() => {
+    if (!showAdhkar) return;
+    const anyToolOpen =
+      showQuiz || showExamMode || showStats || showLeaderboard || showWeeklyReport ||
+      showAchievements || showSmartCards || showConversation || showTutorChat ||
+      showLevels || showProgressCompare || showTextExtract || showQuickReview ||
+      showWeaknessReview || showListeningLoop || showSentencePractice || showDictation ||
+      showRandomWord || showMotivationDua || showDashboard || showWordLists ||
+      showChallenges || showFlashcards || showExportPdf;
+    if (anyToolOpen) closeAdhkar();
+  }, [
+    showAdhkar, closeAdhkar, showQuiz, showExamMode, showStats, showLeaderboard,
+    showWeeklyReport, showAchievements, showSmartCards, showConversation, showTutorChat,
+    showLevels, showProgressCompare, showTextExtract, showQuickReview, showWeaknessReview,
+    showListeningLoop, showSentencePractice, showDictation, showRandomWord, showMotivationDua,
+    showDashboard, showWordLists, showChallenges, showFlashcards, showExportPdf,
+  ]);
+
   // Welcome onboarding: once per account, or forced via sessionStorage for testing
   useEffect(() => {
     if (!accountCode || accountCode === "guest") return;

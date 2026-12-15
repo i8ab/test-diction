@@ -1,3 +1,4 @@
+import { noteFetchFailure, noteFetchSuccess } from "./dataStatus";
 /* =========================================================================
    SHARED CLOUD STORAGE — via /api/jsonbin (Vercel serverless proxy → Supabase)
    -------------------------------------------------------------------------
@@ -244,15 +245,27 @@ export async function fetchMyAccount(code, { fresh = false } = {}) {
     if (cached === NO_SESSION) throw new NoSessionError();
     if (cached !== null && cached !== undefined) return cached;
   }
-  const res = await fetch(`/api/jsonbin?scope=account&_t=${Date.now()}`, NO_STORE);
+  let res;
+  try {
+    res = await fetch(`/api/jsonbin?scope=account&_t=${Date.now()}`, NO_STORE);
+  } catch (e) {
+    // Recorded at the fetch, not by each caller: a failed read is exactly what
+    // "showing your saved copy" means, and not every caller was reporting it.
+    noteFetchFailure("account");
+    throw e;
+  }
   if (res.status === 401) {
     scopedSet(cacheKey, NO_SESSION);
     throw new NoSessionError();
   }
-  if (!res.ok) throw new Error("fetchMyAccount failed");
+  if (!res.ok) {
+    noteFetchFailure("account");
+    throw new Error("fetchMyAccount failed");
+  }
   const data = await res.json();
   const account = withLocalAccountId(data.account || null);
   scopedSet(cacheKey, account);
+  noteFetchSuccess("account");
   return account;
 }
 

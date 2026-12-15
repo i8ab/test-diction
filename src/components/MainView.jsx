@@ -162,7 +162,12 @@ export default function MainView({
     [unitStructure]
   );
   const {
-    isAr,
+    // The hook's `isAr` means "the current section is the Arabic-to-Arabic
+    // one", which is not the same thing as the interface language. It was
+    // shadowing the UI language for every string on this screen, so Arabic
+    // mode rendered English. Keep the section value under its own name and use
+    // the interface language for the UI.
+    isAr: sectionIsAr,
     isAcademic,
     resolvedUnitId,
     sectionEntries,
@@ -177,6 +182,8 @@ export default function MainView({
     lessonId: activeLessonId,
     categoryId: activeCategoryId,
   });
+  const isAr = typeof appIsAr === "boolean" ? appIsAr : sectionIsAr;
+
   const studiedCount = useMemo(
     () => (sectionEntries || []).filter((e) => studiedIds && typeof studiedIds.has === "function" && studiedIds.has(e.id)).length,
     [sectionEntries, studiedIds]

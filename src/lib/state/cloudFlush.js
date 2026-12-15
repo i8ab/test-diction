@@ -23,7 +23,7 @@ import {
 import { capLogs } from "./logs";
 import { attachXpToAccounts } from "./xp";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
-import { opsForCode, clearOps } from "./opQueue";
+import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
 import { notePendingSave, noteSaveError, clearSaveError } from "./dataStatus";
 
@@ -484,6 +484,11 @@ export function flushPendingEntries(ctx) {
     while (pendingEntryOpsRef.current.length > 0 && passes++ < 5) {
       const ops = pendingEntryOpsRef.current.slice();
       pendingEntryOpsRef.current = [];
+      // Durable word records this pass is responsible for.
+      let queuedEntryIds = [];
+      try {
+        queuedEntryIds = entryOps().map((o) => o.id);
+      } catch (_) {}
 
       let curEntries = entriesRef.current;
       let curAccounts = accountsRef.current;
@@ -556,6 +561,8 @@ export function flushPendingEntries(ctx) {
           // changeCount === 0: nothing to push
 
           commitRecordVersion(newVersion);
+          // The server has these words: drop the durable records covering them.
+          try { clearEntryOps(queuedEntryIds); } catch (_) {}
           if (lastSyncedEntriesRef) {
             lastSyncedEntriesRef.current = nextEntries;
           }

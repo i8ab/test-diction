@@ -3,6 +3,8 @@
 // /api/cambridge-audio, with browser speechSynthesis as fallback.
 // STT uses @huggingface/transformers Whisper-tiny — no Web Speech API.
 
+import { probeWhisperCache, whisperModelGate } from "./speechCache";
+
 const EN_ACCENT_KEY = "twoTongues.enAccent";
 
 export const EN_ACCENTS = [
@@ -425,10 +427,61 @@ let _whisperPipe = null;
 let _whisperLoading = null;
 let _whisperFailed = false;
 let _whisperDeclined = false;
+// What the browser kept of the model, and whether a load left it there.
+let _whisperCache = null;
+let _whisperCacheProbed = false;
+let _whisperCacheKept = null; // null = not known yet, false = load finished but nothing cached
 
 /** True once the on-device model is loaded for this page session. */
 export function isWhisperReady() {
   return !!_whisperPipe;
+}
+
+/**
+ * What is on the device right now. Read once per page session, because the
+ * bucket only changes when this page downloads or drops the model.
+ *
+ * @param {{refresh?: boolean}} [options]
+ */
+export async function whisperModelStatus(options = {}) {
+  if (_whisperCacheProbed && !options.refresh) return _whisperCache;
+  _whisperCache = await probeWhisperCache();
+  _whisperCacheProbed = true;
+  return _whisperCache;
+}
+
+/**
+ * Start practice, or ask before a download?
+ *
+ * A refresh used to wipe the in-memory pipeline and nothing else, so the app
+ * asked for the same "one-time" download on every visit even though the bytes
+ * were still in Cache Storage. The cache is the source of truth for that
+ * question; consent still comes first whenever real bytes are needed.
+ *
+ * @returns {Promise<{action: "run"|"ask", reason: string, cachedMb: number, missingMb: number}>}
+ */
+export async function whisperPracticeGate() {
+  const cache = await whisperModelStatus();
+  return whisperModelGate({
+    ready: isWhisperReady(),
+    declined: isWhisperDeclined(),
+    unavailable: isWhisperUnavailable(),
+    cache,
+  });
+}
+
+/**
+ * False when a load succeeded but the browser kept nothing (quota, a private
+ * window, cache writes refused). Then "cached afterwards" is not true on this
+ * device and the prompt should say so instead of promising it.
+ */
+export function isWhisperCacheKept() {
+  return _whisperCacheKept !== false;
+}
+
+/** Let an explicit Download tap retry after a failed load (transient network, bad saved copy). */
+export function resetWhisperFailure() {
+  _whisperFailed = false;
 }
 
 /** True when this browser has a built-in speech engine, so Whisper is only a fallback. */
@@ -531,6 +584,14 @@ export async function loadWhisperPipeline(onProgress) {
       }
     );
     _whisperPipe = pipe;
+    // Record whether this load left the files on the device. If the bucket is
+    // still empty the browser refused or could not keep them (quota, private
+    // window), so the next visit really will download again and the copy has
+    // to say that instead of promising a one-time download.
+    try {
+      const after = await whisperModelStatus({ refresh: true });
+      _whisperCacheKept = !!(after && after.complete);
+    } catch (_) {}
     return pipe;
   })();
 
@@ -539,6 +600,11 @@ export async function loadWhisperPipeline(onProgress) {
   } catch (err) {
     _whisperLoading = null;
     _whisperFailed = true;
+    // Re-read the bucket: a complete-but-unreadable saved copy is a different
+    // situation from no copy at all, and the prompt words them differently.
+    try {
+      await whisperModelStatus({ refresh: true });
+    } catch (_) {}
     throw err;
   }
 }

@@ -205,6 +205,24 @@ export async function fetchBootstrap({ fresh = false } = {}) {
  * asking the server for an arbitrary `code` was exactly the cross-account read
  * this endpoint now refuses.
  */
+/**
+ * The server answered 401 for this browser: there is no session behind it.
+ *
+ * This is deliberately an error rather than `null`, because "no account came
+ * back" and "the server says you are not signed in" used to be the same value,
+ * and the boot path then filled the gap from the offline cache and presented a
+ * signed-in shell with no session behind it. Callers that only want a profile
+ * can keep `.catch(() => null)`; the boot path inspects this one.
+ */
+export class NoSessionError extends Error {
+  constructor() {
+    super("no_session");
+    this.name = "NoSessionError";
+    this.code = "no_session";
+    this.status = 401;
+  }
+}
+
 export async function fetchMyAccount(code, { fresh = false } = {}) {
   const cacheKey = "account:self";
   if (!fresh) {
@@ -214,7 +232,7 @@ export async function fetchMyAccount(code, { fresh = false } = {}) {
   const res = await fetch(`/api/jsonbin?scope=account&_t=${Date.now()}`, NO_STORE);
   if (res.status === 401) {
     scopedSet(cacheKey, null);
-    return null;
+    throw new NoSessionError();
   }
   if (!res.ok) throw new Error("fetchMyAccount failed");
   const data = await res.json();

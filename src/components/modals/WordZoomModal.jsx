@@ -4,7 +4,7 @@ import { INK, CARD, BRASS } from "../../lib/config/theme";
 import { cambridgeUrl, shareWordCard } from "../../lib/utils/wordCard";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
 import { getEntrySenses, posLabel } from "../../lib/utils/wordTypes";
-import { getSpeechRecognitionCtor, scorePronunciation, AR_DIALECTS, loadArDialect, saveArDialect, loadEnAccent, enAccentLang, startVoiceRecording, isWhisperReady, isWhisperDeclined, isWhisperUnavailable, declineWhisperModel, hasWebSpeech, connectionProfile, createDownloadProgress, WHISPER_MODEL_MB } from "../../lib/utils/speech";
+import { getSpeechRecognitionCtor, scorePronunciation, AR_DIALECTS, loadArDialect, saveArDialect, loadEnAccent, enAccentLang, startVoiceRecording, declineWhisperModel, hasWebSpeech, connectionProfile, createDownloadProgress, WHISPER_MODEL_MB, whisperPracticeGate, isWhisperCacheKept, resetWhisperFailure } from "../../lib/utils/speech";
 import SpeechModelPrompt from "../common/SpeechModelPrompt";
 import { LoaderIcon, ShareIcon, SpeakButton, XIcon, MicIcon, EyeIcon, EyeOffIcon, StarIcon, FlameIcon, EditIcon, TrashIcon, MoreIcon } from "../common/Icons";
 import { PairListDisplay } from "../common/PairList";
@@ -74,6 +74,10 @@ export default function WordZoomModal({
   // On-device speech model: ask before the one-time download, then show real
   // progress. "offer" → nothing downloaded yet; "downloading" → bytes arriving.
   const [modelGate, setModelGate] = useState(null); // null | offer | downloading
+  // Why the prompt is showing, and what is already on the device. Filled from
+  // the cache probe so the copy never claims a download that already happened.
+  const [gateInfo, setGateInfo] = useState(null);
+  const practiceBusy = useRef(false);
   const [download, setDownload] = useState({ percent: 0, loadedMb: 0, totalMb: WHISPER_MODEL_MB });
   const downloadTracker = useRef(null);
   const conn = useMemo(() => connectionProfile(), []);
@@ -164,17 +168,29 @@ export default function WordZoomModal({
   }
 
   async function handlePracticePronunciation() {
-    if (micState !== "idle") return;
-    // First attempt on this device: say what the model costs before spending it.
-    if (!isWhisperReady() && !isWhisperDeclined() && !isWhisperUnavailable()) {
-      if (!modelGate) setModelGate("offer");
-      return;
+    if (micState !== "idle" || practiceBusy.current) return;
+    practiceBusy.current = true;
+    try {
+      // Ask the browser what it kept. After a refresh the model is usually
+      // still in Cache Storage, and loading it from there costs no data, so
+      // there is nothing to ask about. Only real missing bytes get a prompt.
+      const gate = await whisperPracticeGate();
+      setGateInfo(gate);
+      if (gate.action === "run") {
+        setModelGate(null);
+        await runPractice();
+        return;
+      }
+      setModelGate("offer");
+    } finally {
+      practiceBusy.current = false;
     }
-    await runPractice();
   }
 
   async function handleDownloadModel() {
     if (micState !== "idle") return;
+    // An explicit tap is the consent to try again, even after a failed load.
+    resetWhisperFailure();
     setDownload({ percent: 0, loadedMb: 0, totalMb: WHISPER_MODEL_MB });
     setModelGate("downloading");
     await runPractice();
@@ -399,6 +415,10 @@ export default function WordZoomModal({
                 metered={conn.metered}
                 saveData={conn.saveData}
                 required={modelRequired}
+                reason={gateInfo && gateInfo.reason}
+                cachedMb={(gateInfo && gateInfo.cachedMb) || 0}
+                missingMb={gateInfo ? gateInfo.missingMb : undefined}
+                cacheKept={isWhisperCacheKept()}
                 onAccept={handleDownloadModel}
                 onSkip={handleSkipModel}
               />

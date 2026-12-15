@@ -1,5 +1,6 @@
 import { tr } from "../../lib/config/i18n";
 import { WHISPER_MODEL_MB } from "../../lib/utils/speech";
+import { formatMb } from "../../lib/utils/speechCache";
 
 /**
  * Consent + progress for the on-device speech model.
@@ -11,6 +12,12 @@ import { WHISPER_MODEL_MB } from "../../lib/utils/speech";
  *
  * phase "offer"       → say what it costs, let the person accept or skip
  * phase "downloading" → show real bytes as they arrive
+ *
+ * The copy follows `reason`, so it never asks for a download the device
+ * already has:
+ *   "partial" → part of the model is here, only the rest is left
+ *   "repair"  → the saved copy would not load, downloading again is the fix
+ *   "no-cache" → this browser keeps nothing, so the next visit downloads again
  *
  * Presentational only: the caller owns the download and passes progress in.
  */
@@ -24,28 +31,72 @@ export default function SpeechModelPrompt({
   metered = false,
   saveData = false,
   required = false,
+  reason = "uncached",
+  cachedMb = 0,
+  missingMb,
+  cacheKept = true,
   onAccept,
   onSkip,
 }) {
   const downloading = phase === "downloading";
   const pct = Math.max(0, Math.min(99, Math.round(Number(percent) || 0)));
+  const partMb = Math.max(0, Number(missingMb == null ? WHISPER_MODEL_MB : missingMb) || 0);
 
   const title = downloading
     ? tr(isAr, "Downloading the speech model…", "بيحمّل نموذج النطق…")
+    : reason === "repair"
+    ? tr(isAr, "The saved speech model wouldn't load", "نموذج النطق المحفوظ مش راضي يشتغل")
+    : reason === "partial"
+    ? tr(isAr, "Finish the speech model download?", "نكمّل تحميل نموذج النطق؟")
     : required
     ? tr(isAr, "This browser needs a speech model", "المتصفح ده محتاج نموذج نطق")
     : tr(isAr, "Use the on-device speech model?", "نستخدم نموذج النطق على الجهاز؟");
 
-  const body = required
+  // The "cached afterwards" promise only holds if the browser is keeping
+  // files. When it told us it is not, say that instead of contradicting
+  // ourselves two lines later.
+  const keepWarning = reason === "repair" || cacheKept
+    ? ""
+    : tr(
+        isAr,
+        "This browser isn't keeping downloaded files, so it may download again next visit.",
+        "المتصفح ده مش بيحتفظ بالملفات اللي بتنزل، فممكن ينزّل تاني في الزيارة الجاية."
+      );
+
+  const body = reason === "repair"
     ? tr(
         isAr,
-        `Your browser has no built-in speech engine, so practice needs this one-time download (about ${WHISPER_MODEL_MB} MB). It is cached afterwards and works offline.`,
-        `المتصفح ده مفيهوش محرك نطق مدمج، فالتمرين محتاج التحميل ده مرة واحدة (حوالي ${WHISPER_MODEL_MB} ميجا). بيتحفظ بعدها ويشتغل أوفلاين.`
+        `About ${WHISPER_MODEL_MB} MB of the model is saved on this device but did not load. Downloading it again replaces that copy.`,
+        `حوالي ${WHISPER_MODEL_MB} ميجا من النموذج محفوظة على الجهاز بس مش شغالة. تحميلها تاني بيستبدل النسخة دي.`
       )
-    : tr(
+    : reason === "partial"
+    ? tr(
+        isAr,
+        `About ${cachedMb} MB of the ${WHISPER_MODEL_MB} MB model is already on this device. Finishing it needs about ${partMb} MB more.`,
+        `حوالي ${cachedMb} ميجا من أصل ${WHISPER_MODEL_MB} موجودين على الجهاز. إكمال التحميل محتاج حوالي ${partMb} ميجا كمان.`
+      )
+    : required
+    ? cacheKept
+      ? tr(
+          isAr,
+          `Your browser has no built-in speech engine, so practice needs this one-time download (about ${WHISPER_MODEL_MB} MB). It is cached afterwards and works offline.`,
+          `المتصفح ده مفيهوش محرك نطق مدمج، فالتمرين محتاج التحميل ده مرة واحدة (حوالي ${WHISPER_MODEL_MB} ميجا). بيتحفظ بعدها ويشتغل أوفلاين.`
+        )
+      : tr(
+          isAr,
+          `Your browser has no built-in speech engine, so practice needs this download (about ${WHISPER_MODEL_MB} MB).`,
+          `المتصفح ده مفيهوش محرك نطق مدمج، فالتمرين محتاج التحميل ده (حوالي ${WHISPER_MODEL_MB} ميجا).`
+        )
+    : cacheKept
+    ? tr(
         isAr,
         `Practice works with your device's speech engine. The on-device model is a one-time download of about ${WHISPER_MODEL_MB} MB, cached after that, and handles accents and offline speech better.`,
         `التمرين شغّال أصلًا بمحرك النطق بتاع جهازك. النموذج على الجهاز تحميل مرة واحدة بحوالي ${WHISPER_MODEL_MB} ميجا، بيتحفظ بعدها، وبيتعرف على اللهجات والكلام أوفلاين أحسن.`
+      )
+    : tr(
+        isAr,
+        `Practice works with your device's speech engine. The on-device model is a download of about ${WHISPER_MODEL_MB} MB and handles accents and offline speech better.`,
+        `التمرين شغّال أصلًا بمحرك النطق بتاع جهازك. النموذج على الجهاز تحميل بحوالي ${WHISPER_MODEL_MB} ميجا، وبيتعرف على اللهجات والكلام أوفلاين أحسن.`
       );
 
   const dataWarning = saveData
@@ -106,6 +157,24 @@ export default function SpeechModelPrompt({
         </div>
       )}
 
+      {!!keepWarning && (
+        <div
+          style={{
+            marginTop: 8,
+            padding: "8px 10px",
+            borderRadius: 10,
+            fontSize: 11.5,
+            lineHeight: 1.5,
+            color: "var(--muted-strong)",
+            background: "var(--input-bg)",
+            border: "1px solid rgba(var(--border-rgb),0.16)",
+            textAlign: isAr ? "right" : "left",
+          }}
+        >
+          {keepWarning}
+        </div>
+      )}
+
       {downloading && (
         <div style={{ marginTop: 10 }}>
           <div
@@ -157,7 +226,11 @@ export default function SpeechModelPrompt({
               cursor: "pointer",
             }}
           >
-            {tr(isAr, `Download (${WHISPER_MODEL_MB} MB)`, `تحميل (${WHISPER_MODEL_MB} ميجا)`)}
+            {tr(
+              isAr,
+              `Download (${reason === "partial" ? formatMb(partMb) : WHISPER_MODEL_MB} MB)`,
+              `تحميل (${reason === "partial" ? formatMb(partMb) : WHISPER_MODEL_MB} ميجا)`
+            )}
           </button>
           <button
             type="button"

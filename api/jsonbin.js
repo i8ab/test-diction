@@ -202,7 +202,16 @@ export default async function handler(req, res) {
         return res.status(200).json({ version });
       }
 
-      if (scope === "account" && code) {
+      // The signed-in caller's own profile.
+      //
+      // The client asks for this without sending a code, because the account
+      // code is a write credential and never reaches the browser: the session
+      // cookie is the identity. Requiring `code` here made the request fall
+      // through to the account list below, so the client read `data.account`
+      // from a response that had `accounts`, decided nobody was signed in, and
+      // dropped a valid session on every refresh. When a code is supplied it
+      // still has to be the caller's own, by code or by public id.
+      if (scope === "account") {
         // Always fresh from DB — studied/favorites must not be CDN/browser-cached
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         res.setHeader("Pragma", "no-cache");
@@ -210,10 +219,18 @@ export default async function handler(req, res) {
         if (!session) {
           return res.status(401).json({ error: "sign_in_required", requestId: rid });
         }
-        if (session.sub !== code) {
+        const wanted = String(code || "");
+        if (
+          wanted &&
+          wanted !== session.sub &&
+          wanted !== publicIdOf({ code: session.sub })
+        ) {
           return res.status(403).json({ error: "forbidden", requestId: rid });
         }
-        const account = await loadOneAccount(code);
+        const account = await loadOneAccount(session.sub);
+        if (!account) {
+          return res.status(401).json({ error: "sign_in_required", requestId: rid });
+        }
         return res.status(200).json({
           account: sanitizeAccount(account, { includePrivateProgress: true }),
         });

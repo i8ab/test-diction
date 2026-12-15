@@ -659,6 +659,12 @@ export default function DictionaryApp() {
         commitRecordVersion,
         mergeSectionEntries,
         syncBaseHistory,
+        setAuthError,
+        // Shown on the sign-in screen when the server says this browser has no
+        // session, so a stale local identity does not just vanish silently.
+        sessionExpiredNotice: appIsAr
+          ? "انتهت الجلسة على السيرفر. سجّل دخول تاني عشان تكمّل."
+          : "Your session ended on the server. Please sign in again to continue.",
       },
       cancelledRef
     );

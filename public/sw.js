@@ -24,6 +24,12 @@
 
 // Bumped for font weight consolidation + GET inflight dedupe.
 const CACHE_VERSION = "bacaloria-v1.1.8-ultra-compress";
+// Cache Storage buckets this app owns. Activation may only clean up these.
+// The on-device speech model lives in its own "transformers-cache" bucket
+// (written by @huggingface/transformers, ~43 MB, one-time download on somebody's
+// mobile data). Deleting every bucket that was not CACHE_VERSION wiped that
+// model on each version bump, so the next practice session downloaded it again.
+const CACHE_PREFIX = "bacaloria-";
 const NAVIGATION_TIMEOUT_MS = 8000;
 const APP_SHELL = [
   "/",
@@ -48,7 +54,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();

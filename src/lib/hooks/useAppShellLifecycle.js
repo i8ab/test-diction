@@ -4,6 +4,7 @@ import {
   beginRefreshLock,
   endRefreshLock,
 } from "../app/refreshLock";
+import { WHISPER_CACHE_NAME } from "../utils/speechCache";
 
 /**
  * PWA display-mode attribute, force-refresh helper, and service worker registration.
@@ -53,7 +54,11 @@ export function useAppShellLifecycle() {
       try {
         if (window.caches) {
           const keys = await caches.keys();
-          await Promise.all(keys.map((k) => caches.delete(k)));
+          // A hard refresh is about the app shell. The speech model is 43 MB
+          // of somebody's mobile data in its own bucket, so keep it.
+          await Promise.all(
+            keys.filter((k) => k !== WHISPER_CACHE_NAME).map((k) => caches.delete(k))
+          );
         }
       } catch (_) {}
       try {

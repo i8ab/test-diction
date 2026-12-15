@@ -36,6 +36,7 @@ import {
   PROGRESS_KEYS,
 } from "./storage";
 import { migrateAccounts } from "../utils/authUtils";
+import { sessionVerdict, SESSION_STALE } from "./sessionVerdict";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -79,6 +80,8 @@ export async function runAppBoot(ctx, cancelledRef) {
     commitRecordVersion,
     mergeSectionEntries,
     syncBaseHistory,
+    setAuthError,
+    sessionExpiredNotice,
   } = ctx;
 
       try {
@@ -120,11 +123,47 @@ export async function runAppBoot(ctx, cancelledRef) {
 
         if (personalCode) {
           // طلبات متوازية: الحساب + الإعدادات العامة + كلمات القسم الحالي فقط
+          let accountError = null;
           const [myAccount, bootstrap, sectionEntries] = await Promise.all([
-            fetchMyAccount(personalCode).catch(() => null),
+            fetchMyAccount(personalCode).catch((e) => {
+              accountError = e || new Error("account_fetch_failed");
+              return null;
+            }),
             fetchBootstrap().catch(() => ({})),
             fetchEntriesOnly({ section: primarySection }).catch(() => []),
           ]);
+
+          // A 401 is the server saying this browser has no session, so the
+          // remembered identity is stale. Clear only that identity and land on
+          // sign-in: the offline dictionary, every study record and the saved
+          // cache are left exactly as they are, and nothing is written back.
+          // A network failure or a 5xx is NOT this case and never signs anyone
+          // out; the offline path below keeps working as before.
+          if (sessionVerdict(accountError) === SESSION_STALE) {
+            clearPersonalCode();
+            const offlineOnly = mergeSectionEntries(offlineEntries, [], primarySection);
+            loadedSectionsRef.current.add(primarySection);
+            entriesRef.current = offlineOnly || [];
+            setEntries(offlineOnly || []);
+            setEntriesLoaded(true);
+            setLogsLoaded(true);
+            accountsRef.current = [];
+            setAccounts([]);
+            setAccountCode("");
+            setName("");
+            setIsAdmin(false);
+            setIsTeacher(false);
+            if (typeof setAuthError === "function") {
+              setAuthError(
+                sessionExpiredNotice ||
+                  "انتهت الجلسة على السيرفر. سجّل دخول تاني. · Your session ended on the server. Please sign in again."
+              );
+            }
+            setAuthStage("login");
+            syncBaseHistory("login");
+            setIsOffline(false);
+            return;
+          }
 
           const isPrivileged =
             myAccount &&

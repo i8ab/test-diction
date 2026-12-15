@@ -73,7 +73,8 @@ export default function DhikrCard({
             : { overflow: "hidden", textOverflow: "ellipsis", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }),
         }}
       >
-        <span style={{ fontWeight: 700 }}>{tr(isAr, "Source", "المصدر")}: </span>
+        {/* The line under a dhikr is Arabic in both interface languages. */}
+        <span style={{ fontWeight: 700 }}>المصدر: </span>
         {item.refAr || "حصن المسلم"}
       </button>
 

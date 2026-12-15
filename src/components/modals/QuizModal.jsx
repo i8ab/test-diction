@@ -238,6 +238,12 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
   function saveAnswerAt(idx, selectedOpt, correct) {
     const q = questions[idx];
     if (!q) return;
+    // Whether this question is being answered for the first time. This is what
+    // the SRS call below keys off, and it was never defined here: every
+    // multiple-choice answer threw a ReferenceError right after the answer was
+    // stored, so the score moved but the word's schedule never did.
+    const prevAnswer = answers[idx];
+    const wasEmpty = !prevAnswer || !!prevAnswer.partial;
     setAnswers((prev) => {
       const next = [...prev];
       next[idx] = {

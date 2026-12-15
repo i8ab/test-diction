@@ -28,6 +28,7 @@ import {
 import { useAppPreferences } from "./lib/hooks/useAppPreferences";
 import { useStudyReminders } from "./lib/hooks/useStudyReminders";
 import { useAppShellLifecycle } from "./lib/hooks/useAppShellLifecycle";
+import { useDialogA11y } from "./lib/hooks/useDialogA11y";
 import { useCloudPersist } from "./lib/hooks/useCloudPersist";
 import { readInitialOfflineSnapshot } from "./lib/app/offlineSnapshot";
 import { apiErrorMessage } from "./lib/utils/apiErrorMessage";
@@ -197,6 +198,9 @@ export default function DictionaryApp() {
     examVisual,
     setExamVisual,
   } = useAppPreferences();
+
+  // One place for modal focus, Tab and Escape behaviour — see the hook.
+  useDialogA11y();
 
   const [entries, setEntries] = useState(
     () => (initialOffline?.entries?.length ? initialOffline.entries : [])

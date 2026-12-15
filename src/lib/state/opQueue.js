@@ -117,3 +117,40 @@ export function entryOps() {
 export function clearEntryOps(ids) {
   clearOps(ids);
 }
+
+/**
+ * The list the user should see: the server's copy with the queued changes laid
+ * over it. A word added offline is visible before it lands, and a word deleted
+ * offline does not come back on the next load. Same principle as the progress
+ * queue - the screen shows the latest intent, the queue reconciles it.
+ */
+export function overlayQueuedEntries(entries) {
+  const base = Array.isArray(entries) ? entries.slice() : [];
+  const ops = entryOps();
+  if (!ops.length) return base;
+  const existing = new Set(base.map((e) => String(e && e.id)));
+  const deleted = new Set();
+  const upserts = new Map();
+  for (const op of ops) {
+    for (const id of op.removes || []) {
+      deleted.add(String(id));
+      upserts.delete(String(id));
+    }
+    for (const e of op.upserts || []) {
+      if (e && e.id != null) {
+        upserts.set(String(e.id), e);
+        deleted.delete(String(e.id));
+      }
+    }
+  }
+  const out = [];
+  for (const e of base) {
+    const id = String(e && e.id);
+    if (deleted.has(id)) continue;
+    out.push(upserts.get(id) || e);
+  }
+  for (const [id, e] of upserts) {
+    if (!existing.has(id) && !deleted.has(id)) out.push(e);
+  }
+  return out;
+}

@@ -43,7 +43,7 @@ import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict
 import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } from "./dataStatus";
 import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
-import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps } from "./opQueue";
+import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries } from "./opQueue";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -263,6 +263,11 @@ export async function runAppBoot(ctx, cancelledRef) {
           };
         }
 
+        // Show the user's own queued words on top of the server copy: a word
+        // added offline stays visible until it lands, a deleted one stays gone.
+        try {
+          rec = { ...rec, entries: overlayQueuedEntries(rec.entries || []) };
+        } catch (_) {}
         rec = await ensureMigratedAccounts(rec, migrationDoneRef);
 
         // If user reloaded while a studied/favorite save was still in flight,
@@ -790,7 +795,12 @@ export async function resumePendingEntryWrites() {
       }
       done.push(op.id);
     } catch (e) {
-      diag("resume.entry.fail", { status: (e && e.status) || 0 });
+      diag("resume.entry.fail", {
+        status: (e && e.status) || 0,
+        name: (e && e.name) || "",
+        message: String((e && e.message) || e).slice(0, 200),
+        stack: String((e && e.stack) || "").slice(0, 300),
+      });
       break;
     }
   }

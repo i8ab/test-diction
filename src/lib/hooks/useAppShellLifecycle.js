@@ -194,9 +194,19 @@ export function useAppShellLifecycle() {
         idleTimer = window.setTimeout(go, 3000);
         return;
       }
+      // Someone who refreshed by hand a second ago still holds the lock. Wait
+      // for it to clear instead of giving up: abandoning the update here would
+      // leave this page on the old build with chunk names that no longer exist.
+      let locked = false;
+      try {
+        locked = isRefreshInFlight();
+      } catch (_) {}
+      if (locked) {
+        idleTimer = window.setTimeout(go, 2000);
+        return;
+      }
       done = true;
       try {
-        if (isRefreshInFlight()) return;
         beginRefreshLock();
       } catch (_) {}
       try {

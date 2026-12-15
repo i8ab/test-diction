@@ -68,6 +68,7 @@ import { hasSeenWelcome, markWelcomeSeen } from "../lib/state/welcomeStatus";
 import { consumeSessionOpenTool, setSessionOpenTool } from "../lib/state/sessionUi";
 import { useSectionEntries } from "../lib/hooks/useSectionEntries";
 import { guessDeviceMode } from "../lib/state/storage";
+import useDebouncedValue from "../lib/hooks/useDebouncedValue";
 
 // Lazy: ~900-line onboarding modal only needed once per account on first visit.
 const WelcomeOnboardingModal = lazy(() => import("./modals/WelcomeOnboardingModal"));
@@ -568,11 +569,16 @@ export default function MainView({
     findBestMatch: findBestSearchMatch,
   });
 
+  // Filtering a few hundred words on every keystroke is wasted work when the
+  // user is still typing. The input stays instant; the list settles a moment
+  // later.
+  const filterQuery = useDebouncedValue(query, 120);
+
   const filtered = useMemo(
     () =>
       filterSectionEntries({
         sectionEntries,
-        query,
+        query: filterQuery,
         studyFilter,
         studiedIds,
         favoriteIds,
@@ -583,7 +589,7 @@ export default function MainView({
         sortKey,
         wordPriorities,
       }),
-    [sectionEntries, query, studyFilter, studiedIds, favoriteIds, srsDueAt, srsBox, posFilter, dateFilter, sortKey, wordPriorities]
+    [sectionEntries, filterQuery, studyFilter, studiedIds, favoriteIds, srsDueAt, srsBox, posFilter, dateFilter, sortKey, wordPriorities]
   );
 
   // Full grouping (all matching entries) — used for the A-Z sidebar so it

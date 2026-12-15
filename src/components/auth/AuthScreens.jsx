@@ -195,6 +195,7 @@ function AuthScreens({
   // حالة نافذة اختيار الدور الموحدة (طالب / معلّم)
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [socialBusy, setSocialBusy] = useState(null);
+  const [resetHelpOpen, setResetHelpOpen] = useState(false);
   const loginPwWrapRef = useRef(null);
   const signupFileRef = useRef(null);
   // Local fallback so Teacher toggle works even if parent forgot to pass setSignupRole
@@ -1358,6 +1359,41 @@ function AuthScreens({
               {atr("Request one", "اطلب حسابًا")}
             </a>
           </p>
+          {/* There is no reset email to send, so say plainly how a locked-out
+              person gets back in: an admin issues a temporary password from the
+              admin panel and reads it to them. */}
+          <p style={{ fontFamily: "'Source Sans 3', sans-serif", fontSize: 13, textAlign: "center", marginTop: 6 }}>
+            <a
+              href="#"
+              onClick={(e) => { e.preventDefault(); setResetHelpOpen((v) => !v); }}
+              className="link-underline"
+              style={{ color: "var(--muted-strong)", fontWeight: 600, textDecoration: "none" }}
+              aria-expanded={resetHelpOpen}
+            >
+              {atr("Forgot your password?", "نسيت كلمة المرور؟")}
+            </a>
+          </p>
+          {resetHelpOpen && (
+            <p
+              role="status"
+              style={{
+                fontFamily: "'Source Sans 3', sans-serif",
+                fontSize: 12.5,
+                lineHeight: 1.55,
+                color: "var(--muted-strong)",
+                background: "rgba(var(--border-rgb),0.06)",
+                border: "1px solid rgba(var(--border-rgb),0.14)",
+                borderRadius: 12,
+                padding: "10px 12px",
+                marginTop: 8,
+              }}
+            >
+              {atr(
+                "Ask an admin to reset it. They set a temporary password from the admin panel and read it to you, then you can change it from your account once you are in.",
+                "اطلب من الأدمن يعمل إعادة تعيين. هو بيحط كلمة مرور مؤقتة من لوحة الإدارة ويقولها لك، وبعد ما تدخل تقدر تغيّرها من حسابك."
+              )}
+            </p>
+          )}
             </div>
           </div>
           </div>

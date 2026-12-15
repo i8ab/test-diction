@@ -10,7 +10,7 @@ import {
   QuranIcon, DuaIcon, HeartIcon, TargetIcon, MedalIcon, ListChecksIcon,
   MessageIcon, FileTextIcon, ShuffleIcon, PenLineIcon, SparklesIcon,
   GaugeIcon, LibraryIcon, SwordsIcon, ScanTextIcon, HistoryIcon, ReportIcon,
-  TrashIcon,
+  TrashIcon, SearchIcon,
 } from "../common/Icons";
 import { preloadToolByKey } from "../modals/lazyModals";
 
@@ -84,6 +84,12 @@ export default function ToolsMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState(null);
+  // Search inside the menu. Cleared whenever the menu closes, so opening it
+  // always shows the full list rather than the last thing someone typed.
+  const [menuQuery, setMenuQuery] = useState("");
+  useEffect(() => {
+    if (!open) setMenuQuery("");
+  }, [open]);
   const wrapRef = useRef(null);
   const btnRef = useRef(null);
   const menuRef = useRef(null);
@@ -149,20 +155,20 @@ export default function ToolsMenu({
       id: "practice",
       title: tr(isAr, "Practice", "التدريب"),
       items: [
-        { key: "quick", icon: <LayersIcon size={18} />, tint: "#af52de", label: tr(isAr, "Quick review", "مراجعة سريعة"), onClick: onQuickReview },
+        { key: "quick", icon: <LayersIcon size={18} />, tint: "#af52de", label: tr(isAr, "Quick review", "مراجعة سريعة"), match: "Quick review مراجعة سريعة", onClick: onQuickReview },
         ...(typeof onWeaknessReview === "function"
-          ? [{ key: "weakness", icon: <FlameIcon size={18} />, tint: "#ff3b30", label: tr(isAr, "Weakness review", "مراجعة الضعف"), onClick: onWeaknessReview }]
+          ? [{ key: "weakness", icon: <FlameIcon size={18} />, tint: "#ff3b30", label: tr(isAr, "Weakness review", "مراجعة الضعف"), match: "Weakness review مراجعة الضعف", onClick: onWeaknessReview }]
           : []),
         ...(typeof onSmartCards === "function"
-          ? [{ key: "smartCards", icon: <SparklesIcon size={18} />, tint: "#ff9f0a", label: tr(isAr, "Smart cards", "بطاقات ذكية"), onClick: onSmartCards }]
+          ? [{ key: "smartCards", icon: <SparklesIcon size={18} />, tint: "#ff9f0a", label: tr(isAr, "Smart cards", "بطاقات ذكية"), match: "Smart cards بطاقات ذكية", onClick: onSmartCards }]
           : []),
-        { key: "dictation", icon: <MicIcon size={18} />, tint: "#e76f51", label: tr(isAr, "Listening & Dictation", "استماع وإملاء"), onClick: onDictation },
+        { key: "dictation", icon: <MicIcon size={18} />, tint: "#e76f51", label: tr(isAr, "Listening & Dictation", "استماع وإملاء"), match: "Listening & Dictation استماع وإملاء", onClick: onDictation },
         ...(typeof onSentencePractice === "function"
-          ? [{ key: "sentence", icon: <PenLineIcon size={18} />, tint: "#32ade6", label: tr(isAr, "Sentence practice", "تمرين الجمل"), onClick: onSentencePractice }]
+          ? [{ key: "sentence", icon: <PenLineIcon size={18} />, tint: "#32ade6", label: tr(isAr, "Sentence practice", "تمرين الجمل"), match: "Sentence practice تمرين الجمل", onClick: onSentencePractice }]
           : []),
-        { key: "quiz", icon: <QuizIcon size={18} />, tint: "#af52de", label: tr(isAr, "Quiz", "اختبار"), onClick: onQuiz },
-        { key: "exam", icon: <FileTextIcon size={18} />, tint: "#e85d04", label: tr(isAr, "Exam Mode", "وضع الامتحان"), onClick: onExamMode },
-        { key: "random", icon: <ShuffleIcon size={18} />, tint: "#7b2cbf", label: tr(isAr, "Random word", "كلمة عشوائية"), onClick: onRandomWord },
+        { key: "quiz", icon: <QuizIcon size={18} />, tint: "#af52de", label: tr(isAr, "Quiz", "اختبار"), match: "Quiz اختبار", onClick: onQuiz },
+        { key: "exam", icon: <FileTextIcon size={18} />, tint: "#e85d04", label: tr(isAr, "Exam Mode", "وضع الامتحان"), match: "Exam Mode وضع الامتحان", onClick: onExamMode },
+        { key: "random", icon: <ShuffleIcon size={18} />, tint: "#7b2cbf", label: tr(isAr, "Random word", "كلمة عشوائية"), match: "Random word كلمة عشوائية", onClick: onRandomWord },
       ],
     },
     {
@@ -173,7 +179,7 @@ export default function ToolsMenu({
           ? [{
               key: "motivationDua",
               icon: <QuranIcon size={18} />, tint: "#b45309",
-              label: tr(isAr, "Motivation & Du'as", "تحفيز ودعاء"),
+              label: tr(isAr, "Motivation & Du'as", "تحفيز ودعاء"), match: "Motivation & Du'as تحفيز ودعاء",
               onClick: onMotivationDua,
             }]
           : []),
@@ -183,19 +189,19 @@ export default function ToolsMenu({
       id: "progress",
       title: tr(isAr, "Progress", "التقدّم"),
       items: [
-        { key: "dashboard", icon: <GaugeIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Dashboard", "لوحة القيادة"), onClick: onDashboard },
-        { key: "stats", icon: <StatsIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Stats", "إحصائياتي"), onClick: onStats },
+        { key: "dashboard", icon: <GaugeIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Dashboard", "لوحة القيادة"), match: "Dashboard لوحة القيادة", onClick: onDashboard },
+        { key: "stats", icon: <StatsIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Stats", "إحصائياتي"), match: "Stats إحصائياتي", onClick: onStats },
         ...(typeof onWeeklyReport === "function"
-          ? [{ key: "weekly", icon: <ReportIcon size={18} />, tint: "#30d158", label: tr(isAr, "Weekly report", "التقرير الأسبوعي"), onClick: onWeeklyReport }]
+          ? [{ key: "weekly", icon: <ReportIcon size={18} />, tint: "#30d158", label: tr(isAr, "Weekly report", "التقرير الأسبوعي"), match: "Weekly report التقرير الأسبوعي", onClick: onWeeklyReport }]
           : []),
-        { key: "achievements", icon: <MedalIcon size={18} />, tint: "#f4a261", label: tr(isAr, "Achievements", "الإنجازات"), onClick: onAchievements },
-        { key: "goals", icon: <TargetIcon size={18} />, tint: "#ff9f0a", label: tr(isAr, "Goals", "الأهداف"), onClick: onGoals },
-        { key: "leaderboard", icon: <TrophyIcon size={18} />, tint: "#d4a017", label: tr(isAr, "Leaderboard", "الترتيب"), onClick: onLeaderboard },
+        { key: "achievements", icon: <MedalIcon size={18} />, tint: "#f4a261", label: tr(isAr, "Achievements", "الإنجازات"), match: "Achievements الإنجازات", onClick: onAchievements },
+        { key: "goals", icon: <TargetIcon size={18} />, tint: "#ff9f0a", label: tr(isAr, "Goals", "الأهداف"), match: "Goals الأهداف", onClick: onGoals },
+        { key: "leaderboard", icon: <TrophyIcon size={18} />, tint: "#d4a017", label: tr(isAr, "Leaderboard", "الترتيب"), match: "Leaderboard الترتيب", onClick: onLeaderboard },
         ...(typeof onLevels === "function"
-          ? [{ key: "levels", icon: <StarIcon size={18} />, tint: "#f5c542", label: tr(isAr, "Levels & XP", "المستويات والنقاط"), onClick: onLevels }]
+          ? [{ key: "levels", icon: <StarIcon size={18} />, tint: "#f5c542", label: tr(isAr, "Levels & XP", "المستويات والنقاط"), match: "Levels & XP المستويات والنقاط", onClick: onLevels }]
           : []),
         ...(typeof onProgressCompare === "function"
-          ? [{ key: "compare", icon: <HistoryIcon size={18} />, tint: "#5b8def", label: tr(isAr, "You vs past you", "أنت ونفسك القديمة"), onClick: onProgressCompare }]
+          ? [{ key: "compare", icon: <HistoryIcon size={18} />, tint: "#5b8def", label: tr(isAr, "You vs past you", "أنت ونفسك القديمة"), match: "You vs past you أنت ونفسك القديمة", onClick: onProgressCompare }]
           : []),
       ],
     },
@@ -203,31 +209,31 @@ export default function ToolsMenu({
       id: "tools",
       title: tr(isAr, "Tools", "الأدوات"),
       items: [
-        { key: "timer", icon: <ClockIcon size={18} />, tint: "#19A7CE", label: tr(isAr, "Timer", "مؤقّت"), onClick: onTimer },
-        { key: "languageNotes", icon: <BookIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Language Notes", "ملاحظات اللغة"), onClick: onLanguageNotes },
-        { key: "calendar", icon: <CalendarIcon size={18} />, tint: "#e85d04", label: tr(isAr, "Calendar", "التقويم"), onClick: onCalendar },
-        { key: "schedule", icon: <ClockIcon size={18} />, tint: "#6366f1", label: tr(isAr, "Schedule", "الجدول"), onClick: onSchedule },
-        { key: "todo", icon: <ListChecksIcon size={18} />, tint: "#30d158", label: tr(isAr, "To-do list", "قائمة المهام"), onClick: onTodo },
+        { key: "timer", icon: <ClockIcon size={18} />, tint: "#19A7CE", label: tr(isAr, "Timer", "مؤقّت"), match: "Timer مؤقّت", onClick: onTimer },
+        { key: "languageNotes", icon: <BookIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Language Notes", "ملاحظات اللغة"), match: "Language Notes ملاحظات اللغة", onClick: onLanguageNotes },
+        { key: "calendar", icon: <CalendarIcon size={18} />, tint: "#e85d04", label: tr(isAr, "Calendar", "التقويم"), match: "Calendar التقويم", onClick: onCalendar },
+        { key: "schedule", icon: <ClockIcon size={18} />, tint: "#6366f1", label: tr(isAr, "Schedule", "الجدول"), match: "Schedule الجدول", onClick: onSchedule },
+        { key: "todo", icon: <ListChecksIcon size={18} />, tint: "#30d158", label: tr(isAr, "To-do list", "قائمة المهام"), match: "To-do list قائمة المهام", onClick: onTodo },
         ...(typeof onDayAchievements === "function"
-          ? [{ key: "dayAch", icon: <MedalIcon size={18} />, tint: "#af52de", label: tr(isAr, "Day achievements", "إنجازات اليوم"), onClick: onDayAchievements }]
+          ? [{ key: "dayAch", icon: <MedalIcon size={18} />, tint: "#af52de", label: tr(isAr, "Day achievements", "إنجازات اليوم"), match: "Day achievements إنجازات اليوم", onClick: onDayAchievements }]
           : []),
-        { key: "lists", icon: <LibraryIcon size={18} />, tint: "#19A7CE", label: tr(isAr, "Word lists", "قوائم الكلمات"), onClick: onWordLists },
-        { key: "challenges", icon: <SwordsIcon size={18} />, tint: "#d4a017", label: tr(isAr, "Challenges", "تحديات"), onClick: onChallenges },
+        { key: "lists", icon: <LibraryIcon size={18} />, tint: "#19A7CE", label: tr(isAr, "Word lists", "قوائم الكلمات"), match: "Word lists قوائم الكلمات", onClick: onWordLists },
+        { key: "challenges", icon: <SwordsIcon size={18} />, tint: "#d4a017", label: tr(isAr, "Challenges", "تحديات"), match: "Challenges تحديات", onClick: onChallenges },
         ...(typeof onConversation === "function"
-          ? [{ key: "conversation", icon: <MessageIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Conversation", "محادثة"), onClick: onConversation }]
+          ? [{ key: "conversation", icon: <MessageIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Conversation", "محادثة"), match: "Conversation محادثة", onClick: onConversation }]
           : []),
         ...(typeof onTutorChat === "function"
-          ? [{ key: "tutorChat", icon: <HeartIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Study Coach", "مساعد الدراسة"), onClick: onTutorChat }]
+          ? [{ key: "tutorChat", icon: <HeartIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Study Coach", "مساعد الدراسة"), match: "Study Coach مساعد الدراسة", onClick: onTutorChat }]
           : []),
         ...(typeof onTextExtract === "function"
-          ? [{ key: "extract", icon: <ScanTextIcon size={18} />, tint: "#ff2d55", label: tr(isAr, "Extract from text", "استخراج من نص"), onClick: onTextExtract }]
+          ? [{ key: "extract", icon: <ScanTextIcon size={18} />, tint: "#ff2d55", label: tr(isAr, "Extract from text", "استخراج من نص"), match: "Extract from text استخراج من نص", onClick: onTextExtract }]
           : []),
         ...(typeof onToggleNightStudy === "function"
           ? [{
               key: "night",
               icon: <MoonIcon size={18} />,
               tint: "#8e8e93",
-              label: nightStudy
+              label: nightStudy, match: tr(isAr, "Night study mode", "وضع الدراسة الليلية")
                 ? tr(isAr, "Exit night study", "إغلاق وضع الليل")
                 : tr(isAr, "Night study mode", "وضع المذاكرة الليلي"),
               onClick: onToggleNightStudy,
@@ -239,10 +245,10 @@ export default function ToolsMenu({
       id: "data",
       title: tr(isAr, "Data", "البيانات"),
       items: [
-        { key: "export", icon: <DownloadIcon size={18} />, tint: "#34c759", label: tr(isAr, "Export CSV", "تصدير CSV"), onClick: onExport, disabled: exportDisabled },
-        { key: "exportPdf", icon: <DownloadIcon size={18} />, tint: "#a78bfa", label: tr(isAr, "Export PDF", "تصدير PDF"), onClick: onExportPdf },
-        { key: "exportAnki", icon: <BookIcon size={18} />, tint: "#30d158", label: tr(isAr, "Export Anki", "تصدير Anki"), onClick: onExportAnki, disabled: exportDisabled },
-        { key: "import", icon: importing ? <LoaderIcon size={18} /> : <UploadIcon size={18} />, tint: "#34c759", label: tr(isAr, "Import CSV", "استيراد CSV"), onClick: onImport, disabled: importing },
+        { key: "export", icon: <DownloadIcon size={18} />, tint: "#34c759", label: tr(isAr, "Export CSV", "تصدير CSV"), match: "Export CSV تصدير CSV", onClick: onExport, disabled: exportDisabled },
+        { key: "exportPdf", icon: <DownloadIcon size={18} />, tint: "#a78bfa", label: tr(isAr, "Export PDF", "تصدير PDF"), match: "Export PDF تصدير PDF", onClick: onExportPdf },
+        { key: "exportAnki", icon: <BookIcon size={18} />, tint: "#30d158", label: tr(isAr, "Export Anki", "تصدير Anki"), match: "Export Anki تصدير Anki", onClick: onExportAnki, disabled: exportDisabled },
+        { key: "import", icon: importing ? <LoaderIcon size={18} /> : <UploadIcon size={18} />, tint: "#34c759", label: tr(isAr, "Import CSV", "استيراد CSV"), match: "Import CSV استيراد CSV", onClick: onImport, disabled: importing },
       ],
     },
     ...(typeof onDeleteAllWords === "function"
@@ -250,11 +256,26 @@ export default function ToolsMenu({
           id: "manage",
           title: tr(isAr, "Manage", "إدارة"),
           items: [
-            { key: "deleteAll", icon: <TrashIcon size={18} />, tint: "#ff3b30", label: tr(isAr, "Delete all words", "حذف كل الكلمات"), onClick: onDeleteAllWords },
+            { key: "deleteAll", icon: <TrashIcon size={18} />, tint: "#ff3b30", label: tr(isAr, "Delete all words", "حذف كل الكلمات"), match: "Delete all words حذف كل الكلمات", onClick: onDeleteAllWords },
           ],
         }]
       : []),
   ].filter((cat) => cat.items.length > 0);
+
+  // Filter by name in either language: an Arabic speaker can type the English
+  // word and still find it, and the reverse.
+  const needle = menuQuery.trim().toLowerCase();
+  const visibleCategories = needle
+    ? categories
+        .map((cat) => ({
+          ...cat,
+          items: cat.items.filter((it) =>
+            `${it.match || ""} ${it.label || ""}`.toLowerCase().includes(needle)
+          ),
+        }))
+        .filter((cat) => cat.items.length > 0)
+    : categories;
+  const noMatches = Boolean(needle) && visibleCategories.length === 0;
 
   function handleItemClick(item) {
     if (item.disabled) return;
@@ -349,6 +370,60 @@ export default function ToolsMenu({
           </button>
         </div>
 
+        <div style={{ padding: "10px 14px 4px", flexShrink: 0 }}>
+          <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+            <span
+              aria-hidden="true"
+              style={{ position: "absolute", insetInlineStart: 12, display: "inline-flex", color: "var(--icon-muted)" }}
+            >
+              <SearchIcon size={16} />
+            </span>
+            <input
+              type="text"
+              value={menuQuery}
+              onChange={(e) => setMenuQuery(e.target.value)}
+              placeholder={tr(isAr, "Search the menu…", "ابحث في القائمة…")}
+              aria-label={tr(isAr, "Search the menu", "ابحث في القائمة")}
+              autoComplete="off"
+              style={{
+                width: "100%",
+                minHeight: 44,
+                padding: "10px 40px",
+                borderRadius: 12,
+                border: "1px solid rgba(var(--border-rgb),0.25)",
+                background: "var(--input-bg)",
+                color: "var(--ink)",
+                fontSize: 15,
+                fontFamily: "inherit",
+                outline: "none",
+              }}
+            />
+            {menuQuery && (
+              <button
+                type="button"
+                onClick={() => setMenuQuery("")}
+                aria-label={tr(isAr, "Clear search", "مسح البحث")}
+                style={{
+                  position: "absolute",
+                  insetInlineEnd: 6,
+                  width: 32,
+                  height: 32,
+                  borderRadius: "50%",
+                  border: "none",
+                  background: "transparent",
+                  color: "var(--icon-muted)",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <XIcon size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+
         <div
           style={{
             flex: "1 1 auto",
@@ -359,8 +434,28 @@ export default function ToolsMenu({
             padding: "8px 12px 20px",
           }}
         >
-          {categories.map((cat, catIdx) => (
-            <div key={cat.id} style={{ marginBottom: catIdx < categories.length - 1 ? 4 : 0 }}>
+          {noMatches && (
+            <div
+              style={{
+                padding: "28px 16px 32px",
+                textAlign: "center",
+                color: "var(--muted-strong)",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10, opacity: 0.7 }}>
+                <SearchIcon size={22} />
+              </div>
+              <div style={{ fontSize: 14.5, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>
+                {tr(isAr, "Nothing here matches that", "مفيش حاجة بالاسم ده")}
+              </div>
+              <div style={{ fontSize: 13 }}>
+                {tr(isAr, "Try a shorter word, or clear the search.", "جرّب كلمة أقصر، أو امسح البحث.")}
+              </div>
+            </div>
+          )}
+
+          {visibleCategories.map((cat, catIdx) => (
+            <div key={cat.id} style={{ marginBottom: catIdx < visibleCategories.length - 1 ? 4 : 0 }}>
               <div
                 style={{
                   fontSize: 11,

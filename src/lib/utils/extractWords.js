@@ -1,0 +1,92 @@
+/**
+ * Word extraction from pasted text, with no network call and no model.
+ *
+ * The screen that uses this is a replacement for a feature that asked an
+ * unofficial AI endpoint to pull vocabulary out of a document. This version
+ * recognises words against the dictionary the app already has, so it can run
+ * offline and costs nothing per use. It does not invent definitions: a word the
+ * dictionary does not contain is reported as missing, not added with a guess.
+ *
+ * Kept separate from the UI so a PDF can feed the same plain text later.
+ */
+
+/** Arabic diacritics and tatweel, which are not part of the word's identity. */
+const ARABIC_MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+/** Alef variants all sort under bare alef in a dictionary lookup. */
+const ALEF_VARIANTS = /[\u0622\u0623\u0625\u0671]/g;
+const YA_ALEF_MAQSURA = /\u0649/g;
+
+/**
+ * A comparable form of a word: lowercase Latin, bare Arabic letters, no
+ * diacritics, no surrounding punctuation.
+ */
+export function normalizeWord(word) {
+  return String(word || "")
+    .trim()
+    .toLowerCase()
+    .replace(ARABIC_MARKS, "")
+    .replace(ALEF_VARIANTS, "\u0627")
+    .replace(YA_ALEF_MAQSURA, "\u064A");
+}
+
+/**
+ * Lookup forms for a word. Arabic writes the definite article on the front of
+ * the word ("المدرسة" for "مدرسة"), and a dictionary stores one of the two, so
+ * both forms are indexed and both are tried when matching.
+ */
+export function lookupForms(word) {
+  const base = normalizeWord(word);
+  const forms = [base];
+  if (base.startsWith("\u0627\u0644") && base.length > 4) forms.push(base.slice(2));
+  return forms;
+}
+
+/**
+ * Split text into candidate words. Keeps Arabic and Latin letters and internal
+ * apostrophes (so "don't" stays one word), drops digits and punctuation.
+ */
+export function tokenizeText(text) {
+  const found = String(text || "").match(/[\p{L}\p{M}]+(?:['\u2019][\p{L}\p{M}]+)*/gu);
+  if (!found) return [];
+  return found.filter((w) => w.replace(ARABIC_MARKS, "").length > 1);
+}
+
+/**
+ * Compare the words in a text against the dictionary.
+ *
+ * @param {string} text pasted or extracted text
+ * @param {Array<{word?: string, section?: string}>} entries dictionary entries
+ * @param {string} [section] limit to one section's entries
+ * @returns {{inDictionary: string[], missing: string[], totalWords: number, uniqueWords: number}}
+ *   `inDictionary` and `missing` are deduplicated and keep the order they first
+ *   appear in the text.
+ */
+export function extractWords(text, entries, section) {
+  const tokens = tokenizeText(text);
+  const known = new Map();
+  for (const entry of entries || []) {
+    if (section && entry.section && entry.section !== section) continue;
+    for (const form of lookupForms(entry.word)) {
+      if (form && !known.has(form)) known.set(form, entry.word);
+    }
+  }
+
+  const inDictionary = [];
+  const missing = [];
+  const seen = new Set();
+  for (const token of tokens) {
+    const forms = lookupForms(token);
+    const key = forms[0];
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const hit = forms.find((form) => known.has(form));
+    if (hit) inDictionary.push(known.get(hit));
+    else missing.push(token);
+  }
+  return {
+    inDictionary,
+    missing,
+    totalWords: tokens.length,
+    uniqueWords: seen.size,
+  };
+}

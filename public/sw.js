@@ -23,7 +23,10 @@
    ============================================================================= */
 
 // Bumped for font weight consolidation + GET inflight dedupe.
-const CACHE_VERSION = "bacaloria-v1.1.8-ultra-compress";
+// The build replaces this placeholder with a unique id (see vite.config.js), so
+// every deploy gets its own cache bucket and the pruning below can drop the
+// previous one instead of accumulating old chunks inside a shared bucket.
+const CACHE_VERSION = "bacaloria-__BUILD_ID__";
 // Cache Storage buckets this app owns. Activation may only clean up these.
 // The on-device speech model lives in its own "transformers-cache" bucket
 // (written by @huggingface/transformers, ~43 MB, one-time download on somebody's

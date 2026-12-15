@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -6,8 +7,32 @@ import react from "@vitejs/plugin-react";
  * Goals: small initial JS, stable hashed assets, clean code-splitting so
  * heavy features (auth, study tools, transformers) never block first paint.
  */
+
+/**
+ * Give every build its own service worker cache name.
+ *
+ * The worker prunes any `bacaloria-*` bucket that is not the current one, so a
+ * unique name per build is what makes that pruning work: without it the same
+ * bucket is reused forever and each deploy's hashed chunks pile up inside it.
+ */
+function swBuildId() {
+  return {
+    name: "sw-build-id",
+    apply: "build",
+    closeBundle() {
+      try {
+        const file = "dist/sw.js";
+        if (!fs.existsSync(file)) return;
+        const id = Date.now().toString(36);
+        const src = fs.readFileSync(file, "utf8").split("__BUILD_ID__").join(id);
+        fs.writeFileSync(file, src);
+      } catch (_) {}
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), swBuildId()],
   build: {
     target: "es2020",
     // Chunk graph for the post-build first-screen preload hint

@@ -72,13 +72,10 @@ export const ConversationModal = safeLazy(() => import("./ConversationModal"));
 export const LevelsModal = safeLazy(() => import("./LevelsModal"));
 export const LevelUpModal = safeLazy(() => import("./LevelUpModal"));
 export const ProgressCompareModal = safeLazy(() => import("./ProgressCompareModal"));
-export const TextExtractModal = safeLazy(() => import("./TextExtractModal"));
-export const AiPdfExtractModal = safeLazy(() => import("./AiPdfExtractModal"));
 export const WeaknessReviewModal = safeLazy(() => import("./WeaknessReviewModal"));
 export const ListeningLoopModal = safeLazy(() => import("./ListeningLoopModal"));
 export const SentencePracticeModal = safeLazy(() => import("./SentencePracticeModal"));
 export const WeeklyReportModal = safeLazy(() => import("./WeeklyReportModal"));
-export const TutorChatModal = safeLazy(() => import("./TutorChatModal"));
 export const MotivationalQuoteModal = safeLazy(() => import("./MotivationalQuoteModal"));
 export const StudyDuaModal = safeLazy(() => import("./StudyDuaModal"));
 export const MotivationDuaModal = safeLazy(() => import("./MotivationDuaModal"));
@@ -173,13 +170,10 @@ export function preloadAllTools() {
   preload("levels", () => import("./LevelsModal"));
   preload("levelUp", () => import("./LevelUpModal"));
   preload("progressCompare", () => import("./ProgressCompareModal"));
-  preload("textExtract", () => import("./TextExtractModal"));
-  preload("aiPdf", () => import("./AiPdfExtractModal"));
   preload("weakness", () => import("./WeaknessReviewModal"));
   preload("listening", () => import("./ListeningLoopModal"));
   preload("sentence", () => import("./SentencePracticeModal"));
   preload("weeklyReport", () => import("./WeeklyReportModal"));
-  preload("tutor", () => import("./TutorChatModal"));
   preload("randomWord", () => import("./RandomWordModal"));
   preload("studyDua", () => import("./StudyDuaModal"));
   preloadSettingsHeavy();
@@ -220,8 +214,6 @@ const TOOL_IMPORTERS = {
   exportPdf: () => import("./WordExportPdfModal"),
   challenges: () => import("./ChallengeModal"),
   conversation: () => import("./ConversationModal"),
-  tutorChat: () => import("./TutorChatModal"),
-  extract: () => import("./TextExtractModal"),
 };
 
 /** Preload a single tool chunk by its ToolsMenu item key (hover/focus/touch intent). */

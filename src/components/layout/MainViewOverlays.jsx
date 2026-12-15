@@ -26,12 +26,9 @@ import {
   ChallengeModal,
   SmartCardsModal,
   ConversationModal,
-  TutorChatModal,
   LevelsModal,
   LevelUpModal,
   ProgressCompareModal,
-  TextExtractModal,
-  AiPdfExtractModal,
   InfoGuideModal,
   WeaknessReviewModal,
   ListeningLoopModal,
@@ -480,36 +477,7 @@ export default function MainViewOverlays(p) {
             />
           </Suspense>
         )}
-                {showAiPdfExtract && (
-          <Suspense fallback={null}>
-            <AiPdfExtractModal
-              section={section}
-              entries={entries}
-              isAr={appIsAr}
-              academicUnits={p.academicUnits || []}
-              activeUnitId={p.activeUnitId || null}
-              unitStructure={p.unitStructure || null}
-              onClose={() => setShowAiPdfExtract(false)}
-              showToast={showToast}
-              onAddEntries={(aiEntries, unitId, targetSection) =>
-                importWordsFromAi({
-                  aiEntries,
-                  section: targetSection || section,
-                  entries,
-                  accountCode,
-                  name,
-                  appIsAr,
-                  persistEntries,
-                  showToast,
-                  unitId: (targetSection || section) === "academic"
-                    ? (unitId || p.activeUnitId || null)
-                    : null,
-                })
-              }
-            />
-          </Suspense>
-        )}
-        {showAccount && (
+                        {showAccount && (
           <AccountModal
             account={accounts.find((a) => a.code === accountCode) || { name, code: accountCode, role: isAdmin ? "admin" : "user" }}
             onClose={onCloseAccount}
@@ -539,7 +507,6 @@ export default function MainViewOverlays(p) {
               onDelete={onAdminDeleteAccount}
               onResetPassword={onAdminResetPassword}
               isAr={appIsAr}
-              onOpenAiPdf={() => setShowAiPdfExtract(true)}
             />
           </Suspense>
         )}

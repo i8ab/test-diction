@@ -22,6 +22,7 @@ import {
   clearPendingCloudSync,
   markPendingCloudSync,
   mergeOfflineProgress,
+  getPendingCloudSyncAt,
   preserveLocalProgress,
   saveOfflineCache,
   loadSessionId,
@@ -37,7 +38,8 @@ import {
 } from "./storage";
 import { migrateAccounts } from "../utils/authUtils";
 import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict";
-import { noteFetchFailure, noteFetchSuccess } from "./dataStatus";
+import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } from "./dataStatus";
+import { diag } from "./diag";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -265,7 +267,11 @@ export async function runAppBoot(ctx, cancelledRef) {
         // Use lightweight meta (accounts + cachedAt only, no entries) for speed.
         const offline = loadOfflineMeta() || loadOfflineCache();
         const { accounts: mergedAccounts, merged } = mergeOfflineProgress(rec.accounts || [], offline);
+        diag("boot.merge", { merged, pendingAt: getPendingCloudSyncAt(), offlineAt: Number((offline && offline.cachedAt) || 0) });
         if (merged) {
+          // The device is holding a change the server has not accepted. Say so
+          // on screen instead of rendering it as if it were saved.
+          notePendingSave(1, "a change from this device");
           rec = { ...rec, accounts: mergedAccounts };
           // Push only the signed-in account's progress via accountPatch to
           // avoid bulk saveAccountsOnly 409s during boot.
@@ -289,12 +295,18 @@ export async function runAppBoot(ctx, cancelledRef) {
                 commitRecordVersion(result.version);
                 rec = { ...rec, version: result.version };
                 clearPendingCloudSync();
-              } catch (_) {
+                diag("boot.push.ok", { keys: Object.keys(patch) });
+                notePendingSave(-1);
+              } catch (e) {
                 markPendingCloudSync();
+                diag("boot.push.fail", { keys: Object.keys(patch), status: (e && e.status) || 0, message: String((e && e.message) || e).slice(0, 80) });
+                notePendingSave(-1);
+                noteSaveError({ status: (e && e.status) || 0, scope: "accounts", kind: "boot-push" });
               }
             }
           } else {
             markPendingCloudSync();
+            diag("boot.push.nomatch", { selfCode: String(selfCode || ""), codes: mergedAccounts.map((a) => a && String(a.code)).slice(0, 5) });
           }
         }
 

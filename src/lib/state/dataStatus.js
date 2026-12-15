@@ -9,6 +9,8 @@
  * the network; it only records what the load and save paths already know.
  */
 
+import { diag } from "./diag";
+
 const listeners = new Set();
 
 const state = {
@@ -62,6 +64,7 @@ export function getDataStatus() {
 /** A load path could not reach the server and is showing the saved copy. */
 export function noteFetchFailure(kind, detail) {
   const key = kind === "account" ? "staleAccount" : "staleEntries";
+  diag("status.fetchFail", { kind });
   state[key] = true;
   state.staleAt = Date.now();
   if (detail) state.lastError = { ...(detail || {}), kind, at: Date.now() };
@@ -71,6 +74,7 @@ export function noteFetchFailure(kind, detail) {
 /** A load path got a fresh answer; that half of the screen is current again. */
 export function noteFetchSuccess(kind) {
   const key = kind === "account" ? "staleAccount" : "staleEntries";
+  diag("status.fetchOk", { kind, wasStale: !!state[key] });
   if (!state[key]) return;
   state[key] = false;
   if (!state.staleAccount && !state.staleEntries) state.staleAt = 0;

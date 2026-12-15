@@ -232,6 +232,9 @@ export default function ToolsMenu({
         ...(typeof onConversation === "function"
           ? [{ key: "conversation", icon: <MessageIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Conversation", "محادثة"), match: "Conversation محادثة", onClick: onConversation }]
           : []),
+        ...(typeof onTextExtract === "function"
+          ? [{ key: "wordExtract", icon: <ScanTextIcon size={18} />, tint: "#ff2d55", label: tr(isAr, "Extract words from text", "استخراج كلمات من نص"), match: "Extract words from text استخراج كلمات من نص", onClick: onTextExtract }]
+          : []),
         ...(typeof onToggleNightStudy === "function"
           ? [{
               key: "night",

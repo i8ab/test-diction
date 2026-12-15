@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { tr } from "../../lib/config/i18n";
 import { computeStreak } from "../../lib/utils/quizHelpers";
+import WordExtractModal from "../modals/WordExtractModal";
 import { importWordsFromList, importWordsFromText, importWordsFromAi } from "../../lib/state/entryMutations";
 import { grantSmartCard, grantConversation, grantExtract } from "../../lib/state/xp";
 import { setWordNote } from "../../lib/state/wordNotes";
@@ -686,6 +687,34 @@ export default function MainViewOverlays(p) {
           dictationRounds={(() => {
             try { return Number(localStorage.getItem("twoTongues.dictationRounds." + accountCode) || 0); } catch (_) { return 0; }
           })()}
+        />
+      </Suspense>
+    )}
+
+    {showTextExtract && (
+      <Suspense fallback={null}>
+        <WordExtractModal
+          section={section}
+          entries={entries}
+          studiedIds={studiedIds}
+          isAr={appIsAr}
+          onClose={() => setShowTextExtract(false)}
+          showToast={showToast}
+          onAddWords={(words) =>
+            importWordsFromText({
+              words,
+              section,
+              entries,
+              accountCode,
+              name,
+              appIsAr,
+              persistEntries,
+              showToast,
+              onGrantedExtract: (n) => {
+                try { grantExtract(accountCode, n); } catch (_) {}
+              },
+            })
+          }
         />
       </Suspense>
     )}

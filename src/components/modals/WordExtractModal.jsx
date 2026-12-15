@@ -1,0 +1,250 @@
+import { useMemo, useState } from "react";
+import { tr } from "../../lib/config/i18n";
+import { INK } from "../../lib/config/theme";
+import { Z_INDEX } from "../../lib/config/zIndex";
+import { XIcon } from "../common/Icons";
+import { extractWords } from "../../lib/utils/extractWords";
+
+/**
+ * Find the words in a piece of text that this dictionary is missing.
+ *
+ * Replaces a screen that sent the text to an unofficial AI endpoint. This one
+ * does the whole job locally: it matches the text against the dictionary the
+ * app already holds, so it works offline, costs nothing per use, and never
+ * invents a definition. The text box takes any plain text, so a PDF reader can
+ * fill the same state later without changing this screen.
+ */
+export default function WordExtractModal({ section, entries, studiedIds, isAr, onClose, showToast, onAddWords }) {
+  const [text, setText] = useState("");
+  const [adding, setAdding] = useState(false);
+
+  const result = useMemo(() => extractWords(text, entries, section), [text, entries, section]);
+
+  const knownCount = useMemo(() => {
+    if (!studiedIds || typeof studiedIds.has !== "function") return 0;
+    const byWord = new Map();
+    for (const e of entries || []) {
+      if (section && e.section && e.section !== section) continue;
+      byWord.set(String(e.word || "").toLowerCase(), e.id);
+    }
+    return result.inDictionary.filter((w) => studiedIds.has(byWord.get(String(w).toLowerCase()))).length;
+  }, [result.inDictionary, studiedIds, entries, section]);
+
+  const notKnownCount = result.inDictionary.length - knownCount;
+  const missingCount = result.missing.length;
+
+  async function handleAdd() {
+    if (!missingCount || adding) return;
+    setAdding(true);
+    try {
+      await onAddWords?.(result.missing.map((word) => ({ word, section })));
+      setText("");
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  const chip = (bg, fg) => ({
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    padding: "5px 11px",
+    borderRadius: 999,
+    fontSize: 12.5,
+    fontWeight: 700,
+    background: bg,
+    color: fg,
+    whiteSpace: "nowrap",
+  });
+
+  const wordChips = (words, tone) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+      {words.slice(0, 40).map((w) => (
+        <span
+          key={w}
+          style={{
+            padding: "3px 9px",
+            borderRadius: 8,
+            fontSize: 13,
+            background: tone === "missing" ? "rgba(201,130,26,0.12)" : "rgba(25,167,206,0.10)",
+            color: tone === "missing" ? "#8a5a0f" : INK,
+            border: "1px solid rgba(0,0,0,0.06)",
+          }}
+        >
+          {w}
+        </span>
+      ))}
+      {words.length > 40 && (
+        <span style={{ fontSize: 12.5, color: "var(--muted)", alignSelf: "center" }}>
+          {tr(isAr, `and ${words.length - 40} more`, `و${words.length - 40} كمان`)}
+        </span>
+      )}
+    </div>
+  );
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={tr(isAr, "Extract words from text", "استخراج كلمات من نص")}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: Z_INDEX.MODAL,
+        background: "var(--paper)",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
+    >
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "10px 14px",
+          borderBottom: "1px solid rgba(var(--border-rgb),0.12)",
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: INK }}>
+            {tr(isAr, "Extract words from text", "استخراج كلمات من نص")}
+          </h1>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
+            {tr(isAr, "Paste any text; it is read on this device", "الصق أي نص؛ بيتقرأ على الجهاز ده")}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={tr(isAr, "Close", "إغلاق")}
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 10,
+            border: "1px solid rgba(var(--border-rgb),0.16)",
+            background: "transparent",
+            color: INK,
+            display: "grid",
+            placeItems: "center",
+            cursor: "pointer",
+          }}
+        >
+          <XIcon size={18} />
+        </button>
+      </header>
+
+      <div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 96px" }}>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          dir="auto"
+          rows={7}
+          placeholder={tr(isAr, "Paste a paragraph, a page or a whole document…", "الصق فقرة أو صفحة أو مستند كامل…")}
+          style={{
+            width: "100%",
+            boxSizing: "border-box",
+            padding: "12px 13px",
+            borderRadius: 12,
+            border: "1px solid rgba(var(--border-rgb),0.2)",
+            background: "var(--card, #fff)",
+            color: INK,
+            fontSize: 15.5,
+            lineHeight: 1.6,
+            resize: "vertical",
+            fontFamily: "inherit",
+          }}
+        />
+
+        {text.trim() ? (
+          <>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+              <span style={chip("rgba(47,158,88,0.12)", "#2f9e58")}>
+                {tr(isAr, `${knownCount} already known`, `${knownCount} تعرفها`)}
+              </span>
+              <span style={chip("rgba(25,167,206,0.12)", "#0f7f9c")}>
+                {tr(isAr, `${notKnownCount} in the dictionary`, `${notKnownCount} في القاموس`)}
+              </span>
+              <span style={chip("rgba(201,130,26,0.14)", "#8a5a0f")}>
+                {tr(isAr, `${missingCount} missing`, `${missingCount} ناقصة`)}
+              </span>
+            </div>
+
+            {notKnownCount > 0 && (
+              <section style={{ marginTop: 18 }}>
+                <h2 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted)", margin: 0 }}>
+                  {tr(isAr, "In the dictionary, not learned yet", "في القاموس ولسه مش متعلمة")}
+                </h2>
+                {wordChips(result.inDictionary.filter((w) => !studiedIds || !studiedIds.has(w)), "known")}
+              </section>
+            )}
+
+            {missingCount > 0 && (
+              <section style={{ marginTop: 18 }}>
+                <h2 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted)", margin: 0 }}>
+                  {tr(isAr, "Not in the dictionary", "مش موجودة في القاموس")}
+                </h2>
+                {wordChips(result.missing, "missing")}
+              </section>
+            )}
+
+            <p style={{ marginTop: 18, fontSize: 12.5, lineHeight: 1.6, color: "var(--muted)" }}>
+              {tr(
+                isAr,
+                "It recognises words; it does not invent definitions. A word the dictionary does not have is listed as missing, and you add its meaning yourself.",
+                "بيتعرف على الكلمات، ومش بيخترع معاني. أي كلمة مش موجودة في القاموس بتتسجل ناقصة، وإنت اللي تضيف معناها."
+              )}
+            </p>
+          </>
+        ) : (
+          <p style={{ marginTop: 14, fontSize: 13, lineHeight: 1.6, color: "var(--muted)" }}>
+            {tr(
+              isAr,
+              "Nothing leaves this device. Words are matched against the dictionary you already have.",
+              "مفيش حاجة بتخرج من الجهاز. الكلمات بتتقارن بالقاموس اللي عندك أصلًا."
+            )}
+          </p>
+        )}
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          padding: "12px 14px calc(12px + env(safe-area-inset-bottom, 0px))",
+          background: "color-mix(in srgb, var(--paper) 92%, transparent)",
+          borderTop: "1px solid rgba(var(--border-rgb),0.12)",
+          display: "flex",
+          gap: 10,
+        }}
+      >
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={!missingCount || adding}
+          style={{
+            flex: 1,
+            padding: "12px 16px",
+            borderRadius: 12,
+            border: "none",
+            background: missingCount ? "var(--accent-1)" : "rgba(0,0,0,0.08)",
+            color: missingCount ? "var(--on-accent, #fff)" : "var(--muted)",
+            fontSize: 14.5,
+            fontWeight: 800,
+            cursor: missingCount ? "pointer" : "not-allowed",
+          }}
+        >
+          {adding
+            ? tr(isAr, "Adding…", "بيضيف…")
+            : tr(
+                isAr,
+                `Add the ${missingCount} missing word${missingCount === 1 ? "" : "s"}`,
+                `أضف ${missingCount} كلمة ناقصة`
+              )}
+        </button>
+      </div>
+    </div>
+  );
+}

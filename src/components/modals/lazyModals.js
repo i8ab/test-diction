@@ -41,6 +41,7 @@ function safeLazy(importer) {
 }
 
 export const QuizModal = safeLazy(() => import("./QuizModal"));
+export const WordExtractModal = safeLazy(() => import("./WordExtractModal"));
 export const ExamModeModal = safeLazy(() => import("./ExamModeModal"));
 export const ExamSettingsModal = safeLazy(() => import("./ExamSettingsModal"));
 export const StatsModal = safeLazy(() => import("./StatsModal"));
@@ -188,6 +189,7 @@ export function preloadAllTools() {
  */
 const TOOL_IMPORTERS = {
   quick: () => import("./QuickReviewModal"),
+  wordExtract: () => import("./WordExtractModal"),
   weakness: () => import("./WeaknessReviewModal"),
   smartCards: () => import("./SmartCardsModal"),
   dictation: () => import("./DictationModal"),

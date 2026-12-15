@@ -232,12 +232,6 @@ export default function ToolsMenu({
         ...(typeof onConversation === "function"
           ? [{ key: "conversation", icon: <MessageIcon size={18} />, tint: "#5e5ce6", label: tr(isAr, "Conversation", "محادثة"), match: "Conversation محادثة", onClick: onConversation }]
           : []),
-        ...(typeof onTutorChat === "function"
-          ? [{ key: "tutorChat", icon: <HeartIcon size={18} />, tint: "#5b8def", label: tr(isAr, "Study Coach", "مساعد الدراسة"), match: "Study Coach مساعد الدراسة", onClick: onTutorChat }]
-          : []),
-        ...(typeof onTextExtract === "function"
-          ? [{ key: "extract", icon: <ScanTextIcon size={18} />, tint: "#ff2d55", label: tr(isAr, "Extract from text", "استخراج من نص"), match: "Extract from text استخراج من نص", onClick: onTextExtract }]
-          : []),
         ...(typeof onToggleNightStudy === "function"
           ? [{
               key: "night",

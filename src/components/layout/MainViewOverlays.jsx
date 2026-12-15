@@ -445,42 +445,7 @@ export default function MainViewOverlays(p) {
             />
           </Suspense>
         )}
-        {showTutorChat && (
-          <Suspense fallback={<ModalChunkFallback label={appIsAr ? "جاري التحميل…" : "Loading…"} />}>
-            <TutorChatModal
-              name={name}
-              accountCode={accountCode}
-              entries={entries}
-              studiedIds={studiedIds}
-              studiedAt={studiedAt}
-              srsStats={srsStats}
-              isAr={appIsAr}
-              onClose={() => setShowTutorChat(false)}
-              showToast={showToast}
-              onOpenQuiz={({ weakOnly, dueOnly } = {}) => {
-                setShowTutorChat(false);
-                setTimeout(() => {
-                  if (weakOnly) {
-                    // Same screen as Tools → Weakness review
-                    try { setShowWeaknessReview(true); } catch (_) {}
-                    return;
-                  }
-                  if (dueOnly) {
-                    try { setQuizDueOnly(true); } catch (_) {}
-                  }
-                  setShowQuiz(true);
-                }, 80);
-              }}
-              onOpenFlashcards={() => {
-                setShowTutorChat(false);
-                setTimeout(() => {
-                  setShowFlashcards(true);
-                }, 80);
-              }}
-            />
-          </Suspense>
-        )}
-        {showLevels && (
+                {showLevels && (
           <Suspense fallback={null}>
             <LevelsModal accountCode={accountCode} isAr={appIsAr} onClose={() => setShowLevels(false)} />
           </Suspense>
@@ -515,33 +480,7 @@ export default function MainViewOverlays(p) {
             />
           </Suspense>
         )}
-        {showTextExtract && (
-          <Suspense fallback={null}>
-            <TextExtractModal
-              section={section}
-              entries={entries}
-              isAr={appIsAr}
-              onClose={() => setShowTextExtract(false)}
-              showToast={showToast}
-              onAddWords={(words) =>
-                importWordsFromText({
-                  words,
-                  section,
-                  entries,
-                  accountCode,
-                  name,
-                  appIsAr,
-                  persistEntries,
-                  showToast,
-                  onGrantedExtract: (n) => {
-                    try { grantExtract(accountCode, n); } catch (_) {}
-                  },
-                })
-              }
-            />
-          </Suspense>
-        )}
-        {showAiPdfExtract && (
+                {showAiPdfExtract && (
           <Suspense fallback={null}>
             <AiPdfExtractModal
               section={section}

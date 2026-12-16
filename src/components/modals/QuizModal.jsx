@@ -1224,7 +1224,24 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
             <div style={{ marginTop: 14 }}>
               <div style={{ textAlign: "center" }}>
                 <p style={{ fontFamily: "'Fraunces', serif", fontSize: 22, fontWeight: 600, color: INK, margin: "10px 0 4px" }}>
-                  {score} / {questions.length}
+                  {/* The headline is the score over what he actually answered.
+                      "1 / 16" beside "you got 1 of 1 right" made the big number
+                      the wrong one, and the big number is what he remembers. */}
+                  {score} / {Math.max(0, answeredCount)}
+                  {questions.length > answeredCount ? (
+                    <span
+                      style={{
+                        fontFamily: "inherit",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "var(--muted-strong)",
+                        marginInlineStart: 10,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {tr(isAr, `${questions.length - answeredCount} skipped`, `${questions.length - answeredCount} اتخطّوا`)}
+                    </span>
+                  ) : null}
                 </p>
                 <p style={{ fontSize: 14, color: "var(--muted-strong)", margin: "0 0 6px" }}>
                   {(() => {
@@ -1238,15 +1255,15 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                     if (skipped > 0 && answered > 0) {
                       return tr(
                         isAr,
-                        `You got ${score} of ${answered} answered right (${pct}%). ${skipped} skipped.`,
-                        `أجبت صح على ${score} من ${answered} سؤال جاوبتهم (${pct}%). و${skipped} اتخطّوا.`
+                        `You got ${score} of ${answered} answered right (${pct}%).`,
+                        `أجبت صح على ${score} من ${answered} سؤال جاوبتهم (${pct}%).`
                       );
                     }
                     if (skipped > 0) {
                       return tr(
                         isAr,
-                        `You answered ${answered} of ${questions.length}. ${skipped} skipped.`,
-                        `جاوبت على ${answered} من ${questions.length}. و${skipped} اتخطّوا.`
+                        `You answered none of ${questions.length}.`,
+                        `ما جاوبتش على أي سؤال من ${questions.length}.`
                       );
                     }
                     return tr(

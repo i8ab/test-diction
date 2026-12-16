@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { tr } from "../../lib/config/i18n";
-import { INK, CARD, BRASS } from "../../lib/config/theme";
+import { INK, CARD, BRASS, primaryBtnStyle, secondaryBtnStyle, ghostBtnStyle } from "../../lib/config/theme";
 import { srsLevelFromStats, computeStreak, isSrsDue, formatDueIn } from "../../lib/utils/quizHelpers";
 import { XIcon, DownloadIcon, StatsIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
@@ -363,10 +363,9 @@ export default function WeeklyReportModal({
               type="button"
               onClick={handleExportImage}
               style={{
-                flex: 1, padding: "11px 10px", borderRadius: 12, border: "none",
+                ...primaryBtnStyle, marginTop: 0, width: "auto", flex: 1,
+                minHeight: 44, padding: "11px 10px", fontSize: 14,
                 background: "linear-gradient(135deg, var(--accent-1), var(--accent-2))",
-                color: "var(--on-accent, #fff)", fontWeight: 700, fontSize: 13, cursor: "pointer",
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
               }}
             >
               <DownloadIcon size={16} />
@@ -375,11 +374,7 @@ export default function WeeklyReportModal({
             <button
               type="button"
               onClick={handleExportText}
-              style={{
-                flex: 1, padding: "11px 10px", borderRadius: 12,
-                border: "1px solid rgba(var(--border-rgb),0.25)",
-                background: "transparent", color: INK, fontWeight: 600, fontSize: 13, cursor: "pointer",
-              }}
+              style={{ ...secondaryBtnStyle, flex: 1, padding: "11px 10px", background: "transparent" }}
             >
               {tr(isAr, "Save text", "حفظ نص")}
             </button>
@@ -387,11 +382,7 @@ export default function WeeklyReportModal({
           <button
             type="button"
             onClick={handlePrint}
-            style={{
-              width: "100%", padding: "10px", borderRadius: 12,
-              border: "1px solid rgba(var(--border-rgb),0.2)",
-              background: "rgba(var(--border-rgb),0.05)", color: INK, fontWeight: 600, fontSize: 13, cursor: "pointer",
-            }}
+            style={{ ...ghostBtnStyle, width: "100%", padding: "10px" }}
           >
             {tr(isAr, "Print / PDF", "طباعة / PDF")}
           </button>

@@ -62,6 +62,51 @@ const primaryBtnStyle = {
   transition: "transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease",
 };
 
+/**
+ * The other two levels of the button hierarchy.
+ *
+ * primaryBtnStyle above is the filled one. These are the outlined and the soft
+ * ones that used to be hand-written per screen, which is how the same row of
+ * actions ended up 40px tall in one card and 48 in the next, at 13, 14 and 15px
+ * type. They read the same uneven corners as the primary so the family looks
+ * like one hand cut it, and the heights step down: 48 filled, 44 outlined,
+ * 40 soft.
+ */
+const secondaryBtnStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  minHeight: 44,
+  padding: "11px 16px",
+  fontFamily: "var(--font-latin)",
+  fontSize: 14,
+  fontWeight: 700,
+  color: "var(--ink)",
+  background: "var(--card)",
+  border: "1px solid rgba(var(--border-rgb),0.25)",
+  borderRadius: "11px 13px 10px 12px",
+  cursor: "pointer",
+  transition: "transform 0.15s ease, filter 0.15s ease",
+};
+
+const ghostBtnStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  minHeight: 40,
+  padding: "9px 14px",
+  fontFamily: "var(--font-latin)",
+  fontSize: 13,
+  fontWeight: 600,
+  color: "var(--ink)",
+  background: "rgba(var(--border-rgb),0.05)",
+  border: "1px solid rgba(var(--border-rgb),0.2)",
+  borderRadius: "10px 12px 9px 11px",
+  cursor: "pointer",
+};
+
 // Deliberately uneven corners — a real card cut by hand is never four
 // identical radii. Small enough that it just reads as "considered", not broken.
 const authCardStyle = {
@@ -132,6 +177,8 @@ export {
   inputStyle,
   errorStyle,
   primaryBtnStyle,
+  secondaryBtnStyle,
+  ghostBtnStyle,
   authCardStyle,
   authInputStyle,
   authBadgeWrapStyle,

@@ -44,7 +44,8 @@ import { sessionVerdict, SESSION_STALE, SESSION_UNKNOWN } from "./sessionVerdict
 import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } from "./dataStatus";
 import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
-import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries } from "./opQueue";
+import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries, enqueueEntryOps } from "./opQueue";
+import { localOnlyRows } from "./localOnlyEntries";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -229,11 +230,44 @@ export async function runAppBoot(ctx, cancelledRef) {
           else if (sessionVerdict(accountError) === SESSION_UNKNOWN) noteFetchFailure("account");
 
           // ادمج مع كاش الأقسام الأخرى عشان ما تختفيش لحد ما تتجلب
-          const entries = entriesFetchFailed
-            ? (Array.isArray(entriesRef.current) && entriesRef.current.length
+          let entries;
+          if (entriesFetchFailed) {
+            entries =
+              Array.isArray(entriesRef.current) && entriesRef.current.length
                 ? entriesRef.current
-                : (Array.isArray(offlineEntries) ? offlineEntries : []))
-            : mergeSectionEntries(offlineEntries, sectionEntries, primarySection);
+                : (Array.isArray(offlineEntries) ? offlineEntries : []);
+          } else {
+            // Words the server did not return are this device's only copy of
+            // them. Queue them as inserts before anything can overwrite the
+            // cache, and keep them on screen: a load must never be what
+            // deletes a word. A word deleted elsewhere is refused by the
+            // server when the insert replays, and the flush drops refused ids.
+            // A delete this device has not landed yet wins over the row it
+            // refers to: re-inserting it would resurrect a word the person
+            // removed while the connection was down.
+            const pendingRemoves = new Set();
+            try {
+              for (const op of entryOps()) {
+                for (const id of op.removes || []) pendingRemoves.add(String(id));
+              }
+            } catch (_) {}
+            const localOnly = localOnlyRows(
+              offlineEntries,
+              sectionEntries,
+              primarySection
+            ).filter((e) => !pendingRemoves.has(String(e.id)));
+            if (localOnly.length) {
+              try {
+                enqueueEntryOps({ upserts: localOnly });
+                markPendingCloudSync();
+                notePendingSave(1, "words from this device");
+              } catch (_) {}
+            }
+            entries = [
+              ...mergeSectionEntries(offlineEntries, sectionEntries, primarySection),
+              ...localOnly,
+            ];
+          }
           loadedSectionsRef.current.add(primarySection);
 
           rec = {

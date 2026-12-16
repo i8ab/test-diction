@@ -86,7 +86,7 @@ export default function StudyCoachModal({
           <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
             {plan.daysToExam === null
               ? tr(isAr, "No exam date set", "مفيش تاريخ امتحان متحدد")
-              : tr(isAr, `${plan.daysToExam} days to the exam`, `فاضل ${num(plan.daysToExam, true)} يوم للامتحان`)}
+              : tr(isAr, `Exam in ${plan.daysToExam} days`, `فاضل ${num(plan.daysToExam, true)} يوم للامتحان`)}
           </div>
         </div>
         <button

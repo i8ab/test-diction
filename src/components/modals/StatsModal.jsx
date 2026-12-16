@@ -160,7 +160,8 @@ function StatsModal({ entries, sectionLabel, studiedIds, studiedAt, srsBox, srsD
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
           <div style={statCardStyle}>
-            <div style={{ fontSize: 24, fontWeight: 700, color: cfg.accent }}>{pct}%</div>
+            {/* 0% over "0 of 0 words" is a division that means nothing. */}
+            <div style={{ fontSize: 24, fontWeight: 700, color: cfg.accent }}>{total ? `${pct}%` : "—"}</div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{tr(isAr, `${studiedCount} of ${total} words`, `${studiedCount} من ${total} كلمة`)}</div>
           </div>
           <div style={statCardStyle}>

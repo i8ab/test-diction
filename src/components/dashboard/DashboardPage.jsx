@@ -109,7 +109,9 @@ export default function DashboardPage({
       key: "studied",
       label: tr(isAr, "Studied", "تمت دراستها"),
       value: studiedCount,
-      unit: `/ ${sectionEntries.length}`,
+      // "0 / 0" reads as a broken fraction. With no words there is nothing to
+      // be a share of, so the card says the count alone.
+      unit: sectionEntries.length ? `/ ${sectionEntries.length}` : tr(isAr, "words", "كلمة"),
       color: "#30d158",
       icon: <CheckIcon size={20} />,
     },

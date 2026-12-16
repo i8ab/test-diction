@@ -22,6 +22,19 @@ export default function DataStatusBar({ isAr, onRetry }) {
   const stale = state.staleAccount || state.staleEntries;
   const failed = state.lastError;
 
+  // Dismissing one message must not silence the next one. This used to stay
+  // dismissed for the life of the mount, so the second failure, or the same
+  // failure happening again an hour later, was never shown: the screen went
+  // quiet while the app was still not saving.
+  const noticeKey = failed
+    ? `error:${failed.at || 0}:${failed.status || 0}:${failed.scope || ""}`
+    : stale
+      ? `stale:${state.staleAt || 0}`
+      : "clear";
+  useEffect(() => {
+    setDismissed(false);
+  }, [noticeKey]);
+
   // A save that is still on its way is not the user's problem: the app keeps
   // retrying in the background. Only a state that has actually gone wrong is
   // worth a line on screen, and even that can be put away.

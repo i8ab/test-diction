@@ -503,7 +503,7 @@ export default function WordZoomModal({
             )}
           </div>
           <div style={{ fontSize: 11, color: "var(--muted-strong)", marginTop: 6, textAlign: "center" }}>
-            {tr(isAr, "Play the speaker icon above, then your recording, to compare.", "شغّل أيقونة النطق فوق، ثم تسجيلك، للمقارنة.")}
+            {tr(isAr, "Play the word above, then play your recording, to compare.", "شغّل النطق فوق، وبعدين شغّل تسجيلك، عشان تقارن.")}
           </div>
         </div>
         {cfg.wordDir === "ltr" && (

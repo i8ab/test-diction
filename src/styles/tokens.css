@@ -6,31 +6,31 @@
 
 :root {
   /* ---------- Color — Light (default) ---------- */
-  --paper: #F7F2E9;
-  --paper-deep: #EFE8DB;
-  --card: #FFFDF9;
+  --paper: #FAF7F1;
+  --paper-deep: #F1EBE0;
+  --card: #FFFFFF;
   --card-elevated: #FFFFFF;
-  --ink: #2A211A;
-  --ink-soft: #4A3F35;
-  --accent-1: #A84328;          /* deep clay / burnt sienna */
-  --accent-1-soft: #F2D9CC;
-  --accent-1-hover: #8F3720;
-  --accent-2: #8F6620;          /* warm gold / ochre, darkened for 4.5:1+ contrast on paper */
-  --accent-2-soft: #F4E7C8;
-  --muted: #736857;         /* darkened from #9A8B75 for 4.5:1+ contrast on paper/card */
-  --muted-strong: #6A5B47;
-  --icon-muted: #786A54;    /* darkened from #86765E for 4.5:1+ contrast on paper */
-  --input-bg: #F0E8D9;
-  --border-rgb: 42, 33, 26;
-  --success: #457A43;
+  --ink: #1E1A15;
+  --ink-soft: #4A4238;
+  --accent-1: #0F6E86;          /* primary accent — deep teal */
+  --accent-1-soft: #E3F0F3;
+  --accent-1-hover: #0B5769;
+  --accent-2: #17505F;          /* one step deeper, same family */
+  --accent-2-soft: #E0EAEC;
+  --muted: #6B6154;         /* 5.67:1 on paper */
+  --muted-strong: #544B3F;
+  --icon-muted: #6B6154;    /* 5.67:1 on paper */
+  --input-bg: #F3EDE2;
+  --border-rgb: 30, 26, 21;
+  --success: #2F6B3A;
   --on-success: #ffffff;
   --success-bg: #E6EEDF;
   --success-border-rgb: 69, 122, 67;
-  --danger: #943A2A;
+  --danger: #9A3A28;
   --danger-bg: #F6E4DB;
   --danger-border: #D9B0A0;
-  --focus-rgb: 168, 67, 40;
-  --meaning: #15803d;           /* clear green for Arabic meanings */
+  --focus-rgb: 15, 110, 134;
+  --meaning: #166534;           /* clear green for Arabic meanings */
   /* Text on accent-filled buttons/pills — dark when accent is light (yellow/white) */
   --on-accent: #ffffff;
 
@@ -38,6 +38,18 @@
   --font-latin: "Source Sans 3", system-ui, -apple-system, sans-serif;
   --font-arabic: "Amiri", "Times New Roman", serif;
   --font-display: "Fraunces", "Amiri", Georgia, serif;
+
+  /* ---------- Type scale ----------
+     One scale, used instead of 11/12/13px picked per screen. Body copy sits at
+     15px so a page of Arabic and Latin together stays comfortable for an hour;
+     weight carries hierarchy, not 1px steps. */
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 19px;
+  --text-xl: 23px;
+  --text-2xl: 28px;
 
   /* ---------- Spacing scale ---------- */
   --space-1: 4px;
@@ -90,17 +102,17 @@
 
 /* ---------- Dark theme ---------- */
 html[data-theme="dark"] {
-  --paper: #17130F;
-  --paper-deep: #1F1A14;
-  --card: #221C16;
-  --card-elevated: #2A231C;
-  --ink: #F0E8DC;
-  --ink-soft: #D4C8B6;
-  --accent-1: #D97B4F;
-  --accent-1-soft: #3A2A1F;
-  --accent-1-hover: #E08A5E;
-  --accent-2: #D6A94F;
-  --accent-2-soft: #33291A;
+  --paper: #14110D;
+  --paper-deep: #1B1712;
+  --card: #1F1B16;
+  --card-elevated: #262119;
+  --ink: #F2EDE4;
+  --ink-soft: #CFC6B8;
+  --accent-1: #4FB3C9;
+  --accent-1-soft: #12333A;
+  --accent-1-hover: #6BC4D8;
+  --accent-2: #7FC4D4;
+  --accent-2-soft: #14313A;
   --muted: #9C8D78;
   --muted-strong: #C7B8A2;
   --icon-muted: #ADA08B;
@@ -113,7 +125,7 @@ html[data-theme="dark"] {
   --danger: #E29A85;
   --danger-bg: #33211C;
   --danger-border: #5C3A30;
-  --focus-rgb: 217, 123, 79;
+  --focus-rgb: 79, 179, 201;
   --meaning: #4ade80;
   --shadow-soft: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset,

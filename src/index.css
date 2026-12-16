@@ -4056,3 +4056,32 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
     inset: -10px;
   }
 }
+
+/* ---------- Palette refresh: header room and type scale ---------- */
+/*
+ * At 390px the wordmark fought five controls for the same row and both lost:
+ * the title truncated while the buttons wrapped. The badge carries the brand
+ * on a phone, so the wordmark steps aside there and keeps its full size
+ * everywhere the row can hold it.
+ */
+@media (max-width: 560px) {
+  .brand-mark-title {
+    display: none;
+  }
+}
+
+/*
+ * One scale instead of 11/12/13px chosen per screen (see tokens.css). Weight
+ * carries the hierarchy; the steps are far enough apart to be seen.
+ */
+.app-container {
+  font-size: var(--text-base, 15px);
+}
+.entry-word,
+.entry-meaning {
+  font-size: var(--text-md, 16px);
+}
+.modal-card h2,
+.modal-card h3 {
+  font-size: var(--text-lg, 19px);
+}

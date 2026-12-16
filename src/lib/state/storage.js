@@ -25,8 +25,12 @@ const HISTORY_KEY = "twoTongues.searchHistory";
 export const ACCENT_THEMES = {
   ocean: {
     label: { en: "Ocean", ar: "محيطي" },
-    light: { a1: "#19A7CE", a2: "#146C94", soft1: "rgba(25,167,206,0.14)", soft2: "rgba(20,108,148,0.10)", focus: "25,167,206", meaning: "#1F7A9E" },
-    dark:  { a1: "#3FC1E8", a2: "#6BAFD1", soft1: "rgba(63,193,232,0.18)", soft2: "rgba(107,175,209,0.14)", focus: "63,193,232", meaning: "#6FCCEE" },
+    // The palette's primary: deep teal on warm paper, 5.84:1 for white text on
+    // the fill and 5.46:1 for the accent as text. The previous cyan was 2.81:1
+    // for white on the fill, which is why every on-accent token needed a
+    // per-fill correction.
+    light: { a1: "#0F6E86", a2: "#17505F", soft1: "rgba(15,110,134,0.12)", soft2: "rgba(23,80,95,0.10)", focus: "15,110,134", meaning: "#166534" },
+    dark:  { a1: "#4FB3C9", a2: "#7FC4D4", soft1: "rgba(79,179,201,0.18)", soft2: "rgba(127,196,212,0.14)", focus: "79,179,201", meaning: "#7BD8A8" },
   },
   brass: {
     label: { en: "Brass", ar: "نحاسي" },
@@ -108,10 +112,13 @@ export const SKIN_PRESETS = {
     desc:  { en: "Calm clean default — soft colors, no clutter", ar: "افتراضي هادئ ونظيف — ألوان هادية بدون تعقيد" },
     light: null,
     dark: null,
-    bgImage: "/backgrounds/classic.webp",
+    // No photo behind the surfaces. A coloured wash under every card made the
+    // whole app read as one tint and cost contrast on every screen; the paper
+    // is the surface now, and elevation does the separating.
+    bgImage: null,
     bg: {
-      light: "linear-gradient(180deg, rgba(250,253,254,0.62) 0%, rgba(243,248,250,0.55) 100%), radial-gradient(1200px 600px at 10% -10%, rgba(25,167,206,0.18), transparent 55%)",
-      dark: "linear-gradient(180deg, rgba(14,26,32,0.68) 0%, rgba(11,21,26,0.62) 100%), radial-gradient(1000px 500px at 15% -5%, rgba(63,193,232,0.14), transparent 50%)",
+      light: "linear-gradient(180deg, #FAF7F1 0%, #F5EFE5 100%)",
+      dark: "linear-gradient(180deg, #14110D 0%, #191510 100%)",
     },
     cardShadow: "0 8px 28px -16px rgba(20,108,148,0.28)",
     btnStyle: "lift",
@@ -521,7 +528,15 @@ export function saveUiScale(scale) {
 export function loadSavedAccent() {
   try {
     const id = localStorage.getItem(ACCENT_KEY) || "ocean";
-    if (id === "custom") return "custom";
+    if (id === "custom") {
+      // A custom accent holding the app's own previous default is a stale
+      // copy of it, not a personal pick: #19A7CE was what the app wrote when
+      // there was no palette. Those follow the new primary; a custom hex
+      // anyone actually chose is left alone.
+      const hex = String(localStorage.getItem("tt_custom_accent") || "").toUpperCase();
+      if (hex === "#19A7CE") return "ocean";
+      return "custom";
+    }
     return ACCENT_THEMES[id] ? id : "ocean";
   } catch (_) {
     return "ocean";

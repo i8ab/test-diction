@@ -874,6 +874,7 @@ export async function resumePendingEntryWrites() {
     throw lastErr;
   };
   const refusedNow = [];
+  let lastError = 0;
   for (const op of ops) {
     try {
       for (const e of op.upserts || []) {
@@ -972,6 +973,7 @@ export async function resumePendingEntryWrites() {
       }
       done.push(op.id);
     } catch (e) {
+      lastError = (e && e.status) || 0;
       diag("resume.entry.fail", {
         status: (e && e.status) || 0,
         name: (e && e.name) || "",
@@ -993,6 +995,8 @@ export async function resumePendingEntryWrites() {
   }
   const left = entryOps().length;
   if (!left && !latestOpsByCode().size) clearPendingCloudSync();
-  diag("resume.entry.ok", { drained: done.length, left });
-  return { ok: true, drained: done.length, left };
+  diag("resume.entry.ok", { drained: done.length, left, error: lastError });
+  // `error` is the last status the server gave, so the caller can wait longer
+  // after a rate limit instead of asking again in half a minute.
+  return { ok: true, drained: done.length, left, error: lastError };
 }

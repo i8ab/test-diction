@@ -1794,6 +1794,7 @@ export default function DictionaryApp() {
     if (authStage !== "in" || !accountCode) return;
     let stopped = false;
     let timer = null;
+    let waitMs = 30000;
     const tick = async () => {
       if (stopped) return;
       try {
@@ -1808,13 +1809,17 @@ export default function DictionaryApp() {
         // Words added or edited offline are held as their own records.
         const words = await resumePendingEntryWrites();
         if (words && words.drained) pushed = true;
+        // A rate limit needs a longer wait than a normal tick: retrying in 30
+        // seconds spends the same shared write budget and keeps the queue
+        // stuck, which is exactly what happened on a phone holding 216 words.
+        waitMs = words && words.error === 429 ? 120000 : 30000;
         if (pushed) {
           try {
             window.dispatchEvent(new CustomEvent("twoTongues:retrySync"));
           } catch (_) {}
         }
       } catch (_) {}
-      if (!stopped) timer = setTimeout(tick, 30000);
+      if (!stopped) timer = setTimeout(tick, waitMs);
     };
     timer = setTimeout(tick, 2000);
     const onOnline = () => {

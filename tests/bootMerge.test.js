@@ -147,3 +147,30 @@ describe("a call that starts while the boot is running still costs nothing", () 
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("a settings read that fires before the boot still shares it", () => {
+  it("starts the boot itself and answers from it", async () => {
+    global.fetch.mockResolvedValue(res(200, BOOT));
+    const settings = await fetchSettings("unit_structure,version");
+    expect(settings.unitStructure).toEqual(BOOT.unitStructure);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(String(global.fetch.mock.calls[0][0])).toContain("scope=bootstrap");
+  });
+
+  it("asks the settings route for a key the boot payload does not carry", async () => {
+    global.fetch.mockImplementation(async (url) => {
+      if (String(url).includes("scope=bootstrap")) return res(200, BOOT);
+      return res(200, { siteBanner: { text: "hi" } });
+    });
+    const settings = await fetchSettings("site_banner");
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(String(global.fetch.mock.calls[1][0])).toContain("scope=settings");
+    expect(settings).toEqual({ siteBanner: { text: "hi" } });
+  });
+
+  it("a version read before the boot shares it too", async () => {
+    global.fetch.mockResolvedValue(res(200, BOOT));
+    expect(await fetchVersionOnly()).toBe(42);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+});

@@ -284,6 +284,46 @@ export async function fetchBootstrap({ fresh = false } = {}) {
  * still answer a client that asks for them, which an old bundle in an open tab
  * will keep doing.
  */
+const BOOT_SETTINGS_FIELDS = {
+  site_banner: "siteBanner",
+  exam_config: "examConfig",
+  academic_units: "academicUnits",
+  unit_structure: "unitStructure",
+};
+
+/**
+ * Answer a settings read from the boot response, or null when the boot
+ * response does not carry every key that was asked for (then the caller asks
+ * the settings route, which knows about keys the boot payload does not).
+ */
+async function settingsFromBoot(keys) {
+  const wanted = String(keys || "")
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
+  if (!wanted.length) return null;
+  let boot = null;
+  try {
+    boot = await fetchBootstrap();
+  } catch (_) {
+    return null;
+  }
+  if (!boot || typeof boot !== "object") return null;
+  const out = {};
+  for (const key of wanted) {
+    if (key === "version") {
+      if (typeof boot.version !== "number") return null;
+      out.version = boot.version;
+      continue;
+    }
+    const field = BOOT_SETTINGS_FIELDS[key];
+    if (!field || boot[field] == null) return null;
+    out[field] = boot[field];
+  }
+  scopedSet(`settings:${keys}`, out);
+  return out;
+}
+
 function seedCachesFromBootstrap(data) {
   if (!data || typeof data !== "object") return;
   const version = Number(data.version) || 0;
@@ -508,9 +548,14 @@ export async function fetchSettings(
 ) {
   const cacheKey = `settings:${keys}`;
   if (!fresh) {
-    await waitForBootstrap();
     const cached = scopedGet(cacheKey);
     if (cached) return cached;
+    // The boot response carries every settings key, so ask it instead of the
+    // server, starting it if the boot path has not. Whichever hook asks first
+    // shares one request, and a boot that fails falls through to the fetch
+    // below exactly as before.
+    const fromBoot = await settingsFromBoot(keys);
+    if (fromBoot) return fromBoot;
   }
   const res = await fetch(
     `/api/jsonbin?scope=settings&keys=${encodeURIComponent(keys)}&_t=${Date.now()}`,
@@ -528,9 +573,14 @@ let _versionEtag = null;
 /** رقم الإصدار فقط (خفيف جداً) + دعم ETag */
 export async function fetchVersionOnly({ fresh = false } = {}) {
   if (!fresh) {
-    await waitForBootstrap();
     const cached = scopedGet("version");
     if (cached !== null && cached !== undefined) return cached;
+    try {
+      const boot = await fetchBootstrap();
+      if (boot && typeof boot.version === "number") return boot.version;
+    } catch (_) {
+      // No boot answer: ask the version route directly, as before.
+    }
   }
   const headers = {
     "Cache-Control": "no-cache",

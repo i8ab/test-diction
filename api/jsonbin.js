@@ -67,6 +67,7 @@ import {
   patchEntryByWordId,
   bulkUpsertEntriesPartial,
   saveFullRecord,
+  loadEntryOwners,
   buildConflictPayload,
   loadEntryTombstones,
   saveEntryTombstones
@@ -1074,6 +1075,18 @@ export default async function handler(req, res) {
               );
             }
             await bumpVersion(nextVersion);
+            {
+              const actor = String(body.actorCode || "");
+              const { owners } = await loadEntryOwners();
+              const owner = owners.get(entryId) || "";
+              if (!actor || owner !== actor) {
+                return res.status(403).json(
+                  badRequestPayload(
+                    "This word was added by another account, so it cannot be deleted here."
+                  )
+                );
+              }
+            }
             // Count what the database actually removed. This used to answer
             // { ok: true } after swallowing any error and never looking at the
             // result, so a single-word delete could fail silently and the word
@@ -1132,6 +1145,20 @@ export default async function handler(req, res) {
               );
             }
             await bumpVersion(nextVersion);
+            // A delete removes only rows this caller created. The shared
+            // dictionary holds everyone's words, so an id list that arrived
+            // from a stale or foreign device must not be able to remove
+            // another account's words. Rows with no `addedBy` belong to
+            // nobody and are refused too.
+            const actor = String(body.actorCode || "");
+            const { owners } = await loadEntryOwners();
+            const mine = [];
+            const refusedNotMine = [];
+            for (const id of ids) {
+              const owner = owners.get(id) || "";
+              if (actor && owner === actor) mine.push(id);
+              else refusedNotMine.push(id);
+            }
             let deleted = 0;
             const missing = [];
             // One DELETE with an or= filter, the same form the existence check
@@ -1139,8 +1166,8 @@ export default async function handler(req, res) {
             // matched nothing, so every "delete" answered 200 while removing
             // no rows at all - which is exactly why deleted words came back.
             const CHUNK = 100;
-            for (let i = 0; i < ids.length; i += CHUNK) {
-              const chunk = ids.slice(i, i + CHUNK);
+            for (let i = 0; i < mine.length; i += CHUNK) {
+              const chunk = mine.slice(i, i + CHUNK);
               const orFilter = chunk
                 .map((id) => `data->>id.eq.${encodeURIComponent(id)}`)
                 .join(",");
@@ -1172,7 +1199,7 @@ export default async function handler(req, res) {
             // Record every id that really went away, so a device that still
             // holds these words cannot push them back. Ids that were already
             // absent get a tombstone too: that is the state we want to keep.
-            const goneIds = ids.filter((id) => !missing.includes(id));
+            const goneIds = mine.filter((id) => !missing.includes(id));
             if (goneIds.length) {
               try {
                 await saveEntryTombstones(
@@ -1189,12 +1216,13 @@ export default async function handler(req, res) {
             // deliberate: the client decides whether to retry, and the screen
             // must not report a delete the server did not perform.
             return res.status(200).json({
-              ok: missing.length === 0,
+              ok: missing.length === 0 && refusedNotMine.length === 0,
               version: nextVersion,
               scope: "entriesDeleteMany",
               requested: ids.length,
               deleted,
               missing: missing.slice(0, 200),
+              refusedNotMine: refusedNotMine.slice(0, 200),
             });
           }
 
@@ -1600,7 +1628,7 @@ export default async function handler(req, res) {
         };
 
         try {
-          await saveFullRecord(payload, nextVersion);
+          await saveFullRecord(payload, nextVersion, { actorCode: body.actorCode });
         } catch (saveErr) {
           if (saveErr && saveErr.code === "EMPTY_ENTRIES_WIPE_BLOCKED") {
             return res.status(409).json({

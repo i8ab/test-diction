@@ -176,8 +176,8 @@ describe("a deleted word stays deleted", () => {
 
   it("records a tombstone for every id a delete really removed", async () => {
     db.rows = [
-      { id: "row-1", data: { id: "w1", word: "a", meaning: "أ" } },
-      { id: "row-2", data: { id: "w2", word: "b", meaning: "ب" } },
+      { id: "row-1", data: { id: "w1", word: "a", meaning: "أ", addedBy: ADMIN.code } },
+      { id: "row-2", data: { id: "w2", word: "b", meaning: "ب", addedBy: ADMIN.code } },
     ];
     const res = await put({ scope: "entriesDeleteMany", ids: ["w1", "w2"] });
     expect(res.statusCode).toBe(200);
@@ -202,7 +202,7 @@ describe("a deleted word stays deleted", () => {
   });
 
   it("the delete, then the stale add, then a reload: the word is gone", async () => {
-    db.rows = [{ id: "row-1", data: { id: "w1", word: "junk", meaning: "" } }];
+    db.rows = [{ id: "row-1", data: { id: "w1", word: "junk", meaning: "", addedBy: ADMIN.code } }];
     // 1. delete it
     const del = await put({ scope: "entriesDeleteMany", ids: ["w1"] });
     expect(del.body.deleted).toBe(1);

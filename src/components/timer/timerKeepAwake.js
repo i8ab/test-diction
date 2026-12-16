@@ -9,9 +9,16 @@
  * and any notification arrive as late as the browser allows the tick.
  *
  * A page that is playing media is not treated as an idle tab, so a running
- * session holds a silent looping audio element. That same element carries a
+ * session holds a looping audio element. That same element carries a
  * MediaSession, which on Android puts the session in the notification shade
  * with its remaining time — the closest a web page gets to a normal timer.
+ *
+ * The audio is a real signal, not digital silence. Android only grants a media
+ * notification to media it considers audible, and an element fed a buffer of
+ * zeroes is treated as silent: the page stays alive, but nothing appears in
+ * the shade. So the loop is a 40 Hz tone at a low amplitude — far below what a
+ * phone speaker can reproduce and quiet enough to be inaudible — and the
+ * element is never muted and never at volume 0.
  *
  * Everything here is best effort and every entry point is safe to call when
  * the browser has none of it. Nothing in this file is allowed to throw into
@@ -23,6 +30,11 @@ let mediaUrl = null;
 let wakeLock = null;
 let wakeLockWanted = false;
 
+/** What the shade is describing: the session's length, its language, its name. */
+let session = { totalMin: 0, isAr: false, album: "Bacaloria" };
+/** The minute the metadata was last written for, so we write it once a minute. */
+let lastShownMinute = null;
+
 function safe(fn, fallback) {
   try {
     return fn();
@@ -31,33 +43,63 @@ function safe(fn, fallback) {
   }
 }
 
-/** One second of 8 kHz 8-bit silence, built at runtime instead of shipping a file. */
-function silentWavUrl() {
-  const sampleRate = 8000;
-  const n = sampleRate;
-  const buf = new ArrayBuffer(44 + n);
+/**
+ * One second of a 40 Hz tone, built at runtime instead of shipping a file.
+ *
+ * 48 kHz with 40 cycles in the second loops seamlessly (1200 samples a cycle),
+ * and 16-bit samples carry a signal this quiet without turning into a buzz.
+ * Amplitude 0.08 of full scale is roughly -22 dBFS: loud enough for the
+ * browser to count the stream as audio, and at 40 Hz a phone speaker cannot
+ * reproduce it at all.
+ */
+export function keepAliveToneBytes() {
+  const sampleRate = 48000;
+  const samples = sampleRate;
+  const bytes = samples * 2;
+  const buf = new ArrayBuffer(44 + bytes);
   const v = new DataView(buf);
   const put = (offset, text) => {
     for (let i = 0; i < text.length; i++) v.setUint8(offset + i, text.charCodeAt(i));
   };
   put(0, "RIFF");
-  v.setUint32(4, 36 + n, true);
+  v.setUint32(4, 36 + bytes, true);
   put(8, "WAVEfmt ");
   v.setUint32(16, 16, true);
   v.setUint16(20, 1, true); // PCM
   v.setUint16(22, 1, true); // mono
   v.setUint32(24, sampleRate, true);
-  v.setUint32(28, sampleRate, true);
-  v.setUint16(32, 1, true);
-  v.setUint16(34, 8, true);
+  v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
   put(36, "data");
-  v.setUint32(40, n, true);
-  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); // 8-bit silence
-  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  v.setUint32(40, bytes, true);
+  const amplitude = 0.08 * 32767;
+  for (let i = 0; i < samples; i++) {
+    const value = Math.round(amplitude * Math.sin((2 * Math.PI * 40 * i) / sampleRate));
+    v.setInt16(44 + i * 2, value, true);
+  }
+  return buf;
+}
+
+function keepAliveToneUrl() {
+  return URL.createObjectURL(new Blob([keepAliveToneBytes()], { type: "audio/wav" }));
 }
 
 function hasMediaSession() {
   return safe(() => typeof navigator !== "undefined" && "mediaSession" in navigator, false);
+}
+
+/** The shade's title: what this session is, in the section's language. */
+export function sessionTitleText(totalMin, isAr) {
+  const mins = Math.max(1, Math.round(Number(totalMin) || 0));
+  return isAr ? `جلسة ${mins} دقيقة` : `${mins} min session`;
+}
+
+/** The shade's second line: what is left, to the minute. */
+export function sessionRemainingText(remainingMs, isAr) {
+  const mins = Math.max(0, Math.ceil(Math.max(0, Number(remainingMs) || 0) / 60000));
+  if (mins <= 0) return isAr ? "على وشك الخلاص" : "almost done";
+  return isAr ? `باقي ${mins} دقيقة` : `${mins} min left`;
 }
 
 function setSessionMetadata({ title, artist }) {
@@ -68,7 +110,7 @@ function setSessionMetadata({ title, artist }) {
     navigator.mediaSession.metadata = new Meta({
       title: String(title || ""),
       artist: String(artist || ""),
-      album: "Bacaloria",
+      album: session.album,
       artwork: [
         { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -77,20 +119,76 @@ function setSessionMetadata({ title, artist }) {
   });
 }
 
+function writeMetadata(remainingMs) {
+  setSessionMetadata({
+    title: sessionTitleText(session.totalMin, session.isAr),
+    artist: sessionRemainingText(remainingMs, session.isAr),
+  });
+}
+
 /**
- * Start the silent loop and the media session for a running section.
+ * The shade's buttons. Android draws play/pause for any playing session, and
+ * its pause would stop the very element that keeps the page awake and the
+ * alarm on time, so both buttons keep the keep-alive running: the session
+ * itself is controlled on the page, not from the shade.
+ */
+function wireShadeButtons() {
+  if (!hasMediaSession()) return;
+  const ms = navigator.mediaSession;
+  if (typeof ms.setActionHandler !== "function") return;
+  const resume = () => {
+    safe(() => {
+      if (mediaEl && mediaEl.paused) {
+        const p = mediaEl.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+      ms.playbackState = "playing";
+    });
+  };
+  safe(() => ms.setActionHandler("play", resume));
+  safe(() => ms.setActionHandler("pause", resume));
+}
+
+function clearShadeButtons() {
+  if (!hasMediaSession()) return;
+  const ms = navigator.mediaSession;
+  if (typeof ms.setActionHandler !== "function") return;
+  safe(() => ms.setActionHandler("play", null));
+  safe(() => ms.setActionHandler("pause", null));
+}
+
+/**
+ * Start the keep-alive loop and the media session for a running section.
  * Called from the Start button, so the browser's autoplay rule is satisfied
  * by the tap that started the session.
+ *
+ * Order matters: the session is named and marked playing *before* the audio
+ * starts, so Android has something to show the moment the stream goes live.
  */
-export function startSessionMedia({ title, subtitle, durationMs } = {}) {
+export function startSessionMedia({ durationMs, isAr, album } = {}) {
   stopSessionMedia();
+  const total = Math.max(1, Number(durationMs) || 0);
+  session = {
+    totalMin: Math.max(1, Math.round(total / 60000)),
+    isAr: !!isAr,
+    album: album || "Bacaloria",
+  };
+  lastShownMinute = null;
+  if (hasMediaSession()) {
+    safe(() => {
+      navigator.mediaSession.playbackState = "playing";
+    });
+  }
+  writeMetadata(total);
+  wireShadeButtons();
   safe(() => {
     if (typeof document === "undefined") return;
-    if (!mediaUrl) mediaUrl = silentWavUrl();
+    if (!mediaUrl) mediaUrl = keepAliveToneUrl();
     const el = document.createElement("audio");
     el.src = mediaUrl;
     el.loop = true;
     el.preload = "auto";
+    el.volume = 1; // never muted: a silent stream earns no notification
     el.setAttribute("playsinline", "");
     el.setAttribute("aria-hidden", "true");
     el.style.display = "none";
@@ -99,27 +197,39 @@ export function startSessionMedia({ title, subtitle, durationMs } = {}) {
     const p = el.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
   });
-  setSessionMetadata({ title, artist: subtitle });
-  updateSessionMedia({ remainingMs: durationMs, durationMs });
+  updateSessionMedia({ remainingMs: total, durationMs: total, force: true });
 }
 
-/** Keep the notification shade's progress in step with the countdown. */
-export function updateSessionMedia({ remainingMs, durationMs } = {}) {
+/**
+ * Keep the shade's progress in step with the countdown.
+ *
+ * The position bar is handed to the OS once and it advances by itself, so this
+ * only has to correct it — and to rewrite the "12 min left" line, which the OS
+ * will not refresh faster than a minute anyway. Writing both every second
+ * would put a frozen-looking number in front of him and burn battery for it.
+ */
+export function updateSessionMedia({ remainingMs, durationMs, force } = {}) {
   if (!hasMediaSession()) return;
-  const total = Math.max(1, Number(durationMs) || 0);
+  const total = Math.max(1, Number(durationMs) || session.totalMin * 60000 || 1);
   const left = Math.max(0, Math.min(total, Number(remainingMs) || 0));
+  const minute = Math.ceil(left / 60000);
+  if (!force && minute === lastShownMinute) return;
+  lastShownMinute = minute;
   safe(() => {
     navigator.mediaSession.playbackState = "playing";
-    if (typeof navigator.mediaSession.setPositionState !== "function") return;
-    navigator.mediaSession.setPositionState({
-      duration: total / 1000,
-      position: (total - left) / 1000,
-      playbackRate: 1,
-    });
+    if (typeof navigator.mediaSession.setPositionState === "function") {
+      navigator.mediaSession.setPositionState({
+        duration: total / 1000,
+        position: (total - left) / 1000,
+        playbackRate: 1,
+      });
+    }
   });
+  writeMetadata(left);
 }
 
 export function stopSessionMedia() {
+  clearShadeButtons();
   if (mediaEl) {
     safe(() => {
       mediaEl.pause();
@@ -133,6 +243,7 @@ export function stopSessionMedia() {
       navigator.mediaSession.metadata = null;
     });
   }
+  lastShownMinute = null;
   releaseScreenWakeLock();
 }
 

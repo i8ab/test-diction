@@ -45,10 +45,11 @@ export const DEFAULT_PREFS = {
   flipDigits: false, // optional flip-clock style digits
   sessionTitle: "", // optional label for this study session
   showLowerCounter: true,
-  // Keep a running session alive in the background (silent media + wake lock).
+  // Keep a running session alive in the background (looping low tone + media
+  // session, so the shade shows the countdown). Costs no screen battery.
   keepAwake: true,
   // Hold the screen awake during a session (its own switch; costs battery).
-  keepScreenOn: false, // show/hide the mini session counter below the main timer
+  keepScreenOn: false, // hold the screen awake with a Wake Lock during a session
   flipCardBg: "#000000", // background color of flip cards
   flipCardOpacity: 1, // 0–1 transparency of flip card background
   // Pomodoro

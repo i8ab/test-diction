@@ -684,14 +684,16 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     if (prefs.keepAwake !== false) {
       try {
         const totalMs = sessionDurationRef.current || 0;
-        const totalMin = Math.max(1, Math.round(totalMs / 60000));
+        // The shade names the session's length; the position bar carries the
+        // elapsed time and the second line carries what is left, rewritten
+        // once a minute because that is as often as Android will honour.
         startSessionMedia({
-          title: prefs.sessionTitle || tr(isAr, "Study session", "جلسة مذاكرة"),
-          subtitle:
-            prefs.mode === "pomodoro"
-              ? tr(isAr, `Pomodoro · ${totalMin} min`, `بومودورو · ${totalMin} د`)
-              : tr(isAr, `${totalMin} min session`, `جلسة ${totalMin} د`),
           durationMs: totalMs,
+          isAr,
+          album:
+            prefs.mode === "pomodoro"
+              ? tr(isAr, "Pomodoro", "بومودورو")
+              : tr(isAr, "جلسة مذاكرة", "Study session"),
         });
       } catch (_) {}
       // Asked on the tap that starts a session, never on load.

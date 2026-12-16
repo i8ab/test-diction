@@ -1,0 +1,78 @@
+import { describe, it, expect } from "vitest";
+import {
+  keepAliveToneBytes,
+  sessionTitleText,
+  sessionRemainingText,
+  startSessionMedia,
+  updateSessionMedia,
+  stopSessionMedia,
+  isMediaHeld,
+} from "./timerKeepAwake.js";
+
+describe("the keep-alive tone", () => {
+  const bytes = keepAliveToneBytes();
+  const view = new DataView(bytes);
+
+  const text = (offset, len) => {
+    let out = "";
+    for (let i = 0; i < len; i++) out += String.fromCharCode(view.getUint8(offset + i));
+    return out;
+  };
+
+  it("is a valid mono 16-bit 48 kHz WAV", () => {
+    expect(text(0, 4)).toBe("RIFF");
+    expect(text(8, 4)).toBe("WAVE");
+    expect(view.getUint16(20, true)).toBe(1);
+    expect(view.getUint16(22, true)).toBe(1);
+    expect(view.getUint32(24, true)).toBe(48000);
+    expect(view.getUint16(34, true)).toBe(16);
+  });
+
+  it("carries a real signal, never digital silence", () => {
+    const samples = (bytes.byteLength - 44) / 2;
+    let min = Infinity;
+    let max = -Infinity;
+    for (let i = 0; i < samples; i++) {
+      const s = view.getInt16(44 + i * 2, true);
+      if (s < min) min = s;
+      if (s > max) max = s;
+    }
+    expect(max).toBeGreaterThan(500);
+    expect(min).toBeLessThan(-500);
+    expect(max).toBeLessThan(6000);
+  });
+
+  it("loops seamlessly: a whole number of cycles in one second", () => {
+    const samples = (bytes.byteLength - 44) / 2;
+    const first = view.getInt16(44, true);
+    const last = view.getInt16(44 + (samples - 1) * 2, true);
+    const step = Math.abs(first - view.getInt16(46, true));
+    expect(samples).toBe(48000);
+    expect(Math.abs(last - first)).toBeLessThanOrEqual(step + 1);
+  });
+});
+
+describe("what the notification shade says", () => {
+  it("names the session length in the section's language", () => {
+    expect(sessionTitleText(20, false)).toBe("20 min session");
+    expect(sessionTitleText(20, true)).toBe("جلسة 20 دقيقة");
+    expect(sessionTitleText(0, false)).toBe("1 min session");
+  });
+
+  it("counts down in whole minutes and never shows a negative", () => {
+    expect(sessionRemainingText(20 * 60000, false)).toBe("20 min left");
+    expect(sessionRemainingText(11 * 60000 + 1, false)).toBe("12 min left");
+    expect(sessionRemainingText(30000, true)).toBe("باقي 1 دقيقة");
+    expect(sessionRemainingText(0, false)).toBe("almost done");
+    expect(sessionRemainingText(-5000, false)).toBe("almost done");
+  });
+});
+
+describe("media lifecycle outside a browser", () => {
+  it("never throws when there is no document, media session or wake lock", () => {
+    expect(() => startSessionMedia({ durationMs: 20 * 60000, isAr: false })).not.toThrow();
+    expect(() => updateSessionMedia({ remainingMs: 60000, durationMs: 1200000 })).not.toThrow();
+    expect(() => stopSessionMedia()).not.toThrow();
+    expect(isMediaHeld()).toBe(false);
+  });
+});

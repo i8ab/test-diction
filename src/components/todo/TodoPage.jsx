@@ -684,9 +684,24 @@ export default function TodoPage({
                 height: 38,
                 justifyContent: "center",
               }}
-              aria-label={tr(isAr, "Add", "إضافة")}
+              aria-label={tr(isAr, "Add task", "إضافة مهمة")}
+              title={tr(isAr, "Add task", "إضافة مهمة")}
+              style={{
+                ...headerBtn,
+                background: draft.trim() ? "linear-gradient(135deg, var(--accent-1), var(--accent-2))" : "var(--card)",
+                color: draft.trim() ? "var(--on-accent, #fff)" : "var(--muted)",
+                border: "none",
+                opacity: draft.trim() ? 1 : 0.55,
+                minWidth: 40,
+                height: 38,
+                justifyContent: "center",
+                gap: 5,
+                paddingInline: 12,
+                fontWeight: 700,
+              }}
             >
               <PlusIcon size={16} />
+              <span style={{ fontSize: 12.5 }}>{tr(isAr, "Add", "إضافة")}</span>
             </button>
           </div>
 
@@ -709,7 +724,14 @@ export default function TodoPage({
                 ? tr(isAr, "− Hide details", "− إخفاء التفاصيل")
                 : tr(isAr, "+ Note / priority / date", "+ ملاحظة / أولوية / تاريخ")}
             </button>
-            <span style={{ fontSize: 10, color: "var(--muted)" }}>
+            <span
+              style={{ fontSize: 10, color: "var(--muted)" }}
+              aria-label={tr(
+                isAr,
+                `${draft.length} of ${TITLE_MAX} characters used`,
+                `${draft.length} من ${TITLE_MAX} حرف`
+              )}
+            >
               {draft.length}/{TITLE_MAX}
             </span>
           </div>
@@ -952,7 +974,16 @@ export default function TodoPage({
         >
           {visible.length === 0 ? (
             <li style={{ textAlign: "center", padding: "32px 12px", color: "var(--muted)", fontSize: 13 }}>
-              {tr(isAr, "No tasks yet.", "مفيش مهام لسه.")}
+              <div style={{ fontWeight: 700, marginBottom: 4, color: "var(--muted-strong)" }}>
+                {tr(isAr, "No tasks yet.", "مفيش مهام لسه.")}
+              </div>
+              <div>
+                {tr(
+                  isAr,
+                  "Type a task above and tap Add. It stays on this device and syncs when you are signed in.",
+                  "اكتب مهمة فوق ودوس إضافة. بتتحفظ على الجهاز وبتتزامن لما تكون مسجّل دخول."
+                )}
+              </div>
             </li>
           ) : (
             visible.map((t) => {

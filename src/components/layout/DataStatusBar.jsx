@@ -62,12 +62,25 @@ export default function DataStatusBar({ isAr, onRetry }) {
     );
   }
 
+  // The app's own tokens, not system colours. This strip was the only place in
+  // the product using iOS blue, amber and red, so it read as a piece of another
+  // app bolted on top of this one.
   const palette =
     tone === "error"
-      ? { bg: "rgba(255,59,48,0.12)", border: "rgba(255,59,48,0.45)", fg: "#b3261e" }
+      ? { bg: "var(--danger-bg)", border: "var(--danger-border)", fg: "var(--danger)" }
       : tone === "warn"
-        ? { bg: "rgba(255,159,10,0.14)", border: "rgba(255,159,10,0.5)", fg: "#8a5a00" }
-        : { bg: "rgba(91,141,239,0.12)", border: "rgba(91,141,239,0.4)", fg: "#2c5aa0" };
+        ? {
+            bg: "var(--accent-2-soft)",
+            border: "color-mix(in srgb, var(--accent-2) 45%, transparent)",
+            // The tinted background carries the tone; the text stays the app's
+            // ink so it keeps its contrast in both themes.
+            fg: "var(--ink)",
+          }
+        : {
+            bg: "var(--accent-1-soft)",
+            border: "color-mix(in srgb, var(--accent-1) 30%, transparent)",
+            fg: "var(--ink)",
+          };
 
   return (
     <div

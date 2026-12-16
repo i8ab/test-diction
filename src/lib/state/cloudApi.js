@@ -657,7 +657,16 @@ export async function patchEntriesBulk(entries, expectedVersion) {
     { scope: "entriesBulkPatch", entries: Array.isArray(entries) ? entries : [] },
     expectedVersion
   );
-  return typeof data.version === "number" ? data.version : expectedVersion + 1;
+  // The server names the ids it refused (a word deleted elsewhere stays
+  // deleted). Throwing the counts away made a bulk import look clean while the
+  // refused words stayed in the list until the next load dropped them.
+  return {
+    version: typeof data.version === "number" ? data.version : expectedVersion + 1,
+    skipped: Array.isArray(data.skipped) ? data.skipped.map(String) : [],
+    inserted: Number(data.inserted) || 0,
+    patched: Number(data.patched) || 0,
+    requested: Array.isArray(entries) ? entries.length : 0,
+  };
 }
 
 /**

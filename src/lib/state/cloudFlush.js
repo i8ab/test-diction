@@ -627,7 +627,12 @@ export function flushPendingEntries(ctx) {
               const BULK_PAGE_SIZE = 100;
               for (let i = 0; i < upserts.length; i += BULK_PAGE_SIZE) {
                 const page = upserts.slice(i, i + BULK_PAGE_SIZE);
-                newVersion = await patchEntriesBulk(page, newVersion);
+                const bulk = await patchEntriesBulk(page, newVersion);
+                newVersion = bulk.version;
+                // Words the server refused (deleted elsewhere) must leave this
+                // device too, or the list promises a save that will never
+                // happen.
+                for (const id of bulk.skipped) refusedIds.push(String(id));
                 // Small pacing gap between pages so a big import (e.g. 500
                 // words = 5 pages) can't blow through the server's
                 // write-rate limit the way one-request-per-word used to.

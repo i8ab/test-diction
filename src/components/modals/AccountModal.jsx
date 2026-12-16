@@ -293,7 +293,18 @@ function AccountModal({
           </button>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}>
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            WebkitOverflowScrolling: "touch",
+            overscrollBehavior: "contain",
+            // The last field used to sit right on the fold, with its label cut
+            // in half. The sheet now leaves room under the final row.
+            paddingBottom: "max(28px, env(safe-area-inset-bottom, 0px))",
+          }}
+        >
         {/* Profile block: photo + name (name lives here, not in the header) */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginTop: 12, marginBottom: 8 }}>
           <div style={{ position: "relative" }}>
@@ -441,9 +452,11 @@ function AccountModal({
                       fontWeight: 800,
                       letterSpacing: "0.03em",
                       textTransform: "uppercase",
-                      color: "#137333",
-                      background: "rgba(52,168,83,0.15)",
-                      border: "1px solid rgba(52,168,83,0.35)",
+                      // Green text on a green tint was green-on-green. The pill
+                      // is a solid green with white text instead.
+                      color: "#fff",
+                      background: "#137333",
+                      border: "1px solid #0f5c28",
                       borderRadius: 999,
                       padding: "2px 7px",
                       flexShrink: 0,

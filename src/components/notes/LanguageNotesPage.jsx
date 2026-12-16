@@ -544,8 +544,26 @@ export default function LanguageNotesPage({
                             lineHeight: 1.45,
                           }}
                         >
-                          {preview.slice(0, 4).join(" · ")}
-                          {preview.length > 4 ? "…" : ""}
+                          {/* One entry per line. Joined with " · " on one line,
+                              an English word with an Arabic meaning reordered
+                              itself around the separators and read as nonsense. */}
+                          {preview.slice(0, 3).map((p, i) => (
+                            <span
+                              key={i}
+                              dir="auto"
+                              style={{
+                                display: "block",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {p}
+                            </span>
+                          ))}
+                          {preview.length > 3 ? (
+                            <span style={{ display: "block" }}>…</span>
+                          ) : null}
                         </span>
                       ) : (
                         <span style={{ fontSize: 12, color: "var(--muted)" }}>

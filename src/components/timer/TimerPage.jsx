@@ -475,6 +475,23 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
         startAmbient();
       } catch (_) {}
       beginCreditClock();
+      // A reload mid-session keeps the countdown but loses the keep-alive
+      // element, so the shade would stay empty for the rest of the session.
+      // It is restarted here; the browser may refuse autoplay until he touches
+      // the page, and the retry inside timerKeepAwake takes that first tap.
+      if (prefsRef.current.keepAwake !== false && (boot.mode === "countdown" || boot.mode === "pomodoro")) {
+        try {
+          const left = Math.max(0, (endAtRef.current || 0) - Date.now()) || boot.remainingMs || 0;
+          startSessionMedia({
+            durationMs: left,
+            isAr,
+            album:
+              prefsRef.current.mode === "pomodoro"
+                ? tr(isAr, "Pomodoro", "بومودورو")
+                : tr(isAr, "جلسة مذاكرة", "Study session"),
+          });
+        } catch (_) {}
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

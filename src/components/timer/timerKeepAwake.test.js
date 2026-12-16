@@ -57,6 +57,10 @@ describe("what the notification shade says", () => {
     expect(sessionTitleText(20, false)).toBe("20 min session");
     expect(sessionTitleText(20, true)).toBe("جلسة 20 دقيقة");
     expect(sessionTitleText(0, false)).toBe("1 min session");
+    // one rule for both lines: 23.4 minutes is "24 min session" and
+    // "24 min left", never 23 against 24
+    expect(sessionTitleText(23.4, false)).toBe("24 min session");
+    expect(sessionRemainingText(23.4 * 60000, false)).toBe("24 min left");
   });
 
   it("counts down in whole minutes and never shows a negative", () => {

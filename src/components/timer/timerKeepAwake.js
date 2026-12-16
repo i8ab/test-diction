@@ -89,9 +89,13 @@ function hasMediaSession() {
   return safe(() => typeof navigator !== "undefined" && "mediaSession" in navigator, false);
 }
 
-/** The shade's title: what this session is, in the section's language. */
+/**
+ * The shade's title: what this session is, in the section's language.
+ * It rounds up exactly like the remaining line, so the two can never show a
+ * session of 23 minutes with 24 minutes left in it.
+ */
 export function sessionTitleText(totalMin, isAr) {
-  const mins = Math.max(1, Math.round(Number(totalMin) || 0));
+  const mins = Math.max(1, Math.ceil(Number(totalMin) || 0));
   return isAr ? `جلسة ${mins} دقيقة` : `${mins} min session`;
 }
 

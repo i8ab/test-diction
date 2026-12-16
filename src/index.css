@@ -2701,6 +2701,15 @@ html[data-skin] input[type="search"] {
   outline: none !important;
 }
 
+/* The goals and to-do floating buttons belong to the desktop layout. When the
+   window is phone-width they sit on top of the list and the cards' own "..."
+   menu, and the bottom bar already carries both routes, so they step aside. */
+@media (max-width: 640px) {
+  .fab-glow {
+    display: none !important;
+  }
+}
+
 /* ── Entry cards: transparent glass when a background image is set (all devices) ──
    Use background-COLOR only so card-surface patterns (grid/paper/ruled) survive. */
 html[data-has-bg-image="1"] .entry-card,

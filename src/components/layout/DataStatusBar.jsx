@@ -50,6 +50,15 @@ export default function DataStatusBar({ isAr, onRetry }) {
       "Showing your saved copy — the server has not answered yet.",
       "بنعرض نسختك المحفوظة — السيرفر لسه ما ردّش."
     );
+  } else if (failed && failed.kind === "local") {
+    // Nothing reached the device, so there is nothing to retry: the strip says
+    // what happened and offers no button that could not help.
+    tone = "error";
+    text = tr(
+      isAr,
+      "Your last change was not saved on this device: storage is full or blocked. It will be lost when you reload.",
+      "آخر تغيير ما اتحفظش على الجهاز: المساحة مليانة أو التخزين مقفول. هيتضيع لو عملت ريفريش."
+    );
   } else if (failed) {
     tone = "error";
     const status = Number(failed.status) || 0;
@@ -101,7 +110,7 @@ export default function DataStatusBar({ isAr, onRetry }) {
       }}
     >
       <span style={{ flex: 1 }}>{text}</span>
-      {(stale || failed) && typeof onRetry === "function" && (
+      {(stale || (failed && failed.kind !== "local")) && typeof onRetry === "function" && (
         <button
           type="button"
           onClick={onRetry}

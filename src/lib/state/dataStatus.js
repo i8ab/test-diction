@@ -89,6 +89,17 @@ export function notePendingSave(delta, label) {
   emit();
 }
 
+/**
+ * A local write landed after one had failed: the device has room again, so the
+ * notice about it is no longer true.
+ */
+export function noteLocalWriteOk() {
+  if (state.lastError && state.lastError.kind === "local") {
+    state.lastError = null;
+    emit();
+  }
+}
+
 /** A write failed. Kept until the next success so the bar can say what failed. */
 export function noteSaveError(detail) {
   state.lastError = detail ? { ...detail, at: Date.now() } : null;

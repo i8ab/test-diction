@@ -4039,4 +4039,19 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   header button {
     min-width: 44px !important;
   }
+  /* The exam banner's Edit and the backup banner's two controls were still
+     40 tall, and the voice button inside the search field was a 24px icon:
+     it keeps its size and gains a 44px hit area instead. */
+  .exam-banner button,
+  .backup-reminder-banner button {
+    min-height: 44px !important;
+  }
+  .search-voice-btn {
+    position: relative;
+  }
+  .search-voice-btn::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
 }

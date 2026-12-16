@@ -1495,7 +1495,7 @@ export default function MainView({
               <button type="button" onClick={handleVoiceSearch} disabled={voiceListening}
                 title={voiceMicState === "listening" ? tr(isAr, "Listening — speak now", "بسمع دلوقتي — اتكلم") : tr(isAr, "Search by voice", "بحث صوتي")}
                 aria-label={tr(isAr, "Search by voice", "بحث صوتي")}
-                className={voiceMicState === "preparing" ? "voice-mic-active" : undefined}
+                className={`search-voice-btn${voiceMicState === "preparing" ? " voice-mic-active" : ""}`}
                 style={{ position: "absolute", insetInlineEnd: 8, top: "50%", transform: `translateY(-50%) scale(${voiceMicState === "listening" ? 1 + voiceMicLevel * 0.35 : 1})`, display: "flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, border: "none", background: "none", color: voiceListening ? cfg.accent : "var(--icon-muted)", cursor: voiceListening ? "default" : "pointer", padding: 0, transition: "transform 80ms linear" }}>
                 <MicIcon size={15} />
               </button>
@@ -1548,7 +1548,7 @@ export default function MainView({
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             <div className="toolbar-actions toolbar-anim" style={{ animationDelay: "0.04s" }}>
-            <button onClick={onOpenAdd} className="btn-shine lift-hover toolbar-add-word" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", fontSize: 14, fontWeight: 700, color: "var(--on-accent, #fff)", background: cfg.accent, border: "none", borderRadius: "var(--r-organic, 12px 14px 11px 13px)", cursor: "pointer", whiteSpace: "nowrap" }}>
+            <button onClick={onOpenAdd} className="btn-shine lift-hover toolbar-add-word" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", fontSize: 14, fontWeight: 700, color: cfg.onAccent || "var(--on-accent, #fff)", background: cfg.accent, border: "none", borderRadius: "var(--r-organic, 12px 14px 11px 13px)", cursor: "pointer", whiteSpace: "nowrap" }}>
               <PlusIcon size={16} /> {tr(isAr, "Add word", "إضافة كلمة")}
             </button>
             
@@ -1595,10 +1595,10 @@ export default function MainView({
               )}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-accent, #fff)", background: cfg.accent, borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: cfg.onAccent || "var(--on-accent, #fff)", background: cfg.accent, borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
                 {tr(isAr, `${notStudiedCount} to learn`, `${notStudiedCount} تعلم`)}
               </span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-accent, #fff)", background: "var(--success)", borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-success, #fff)", background: "var(--success)", borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
                 {tr(
                   isAr,
                   `${studiedCount} ${studiedCount === 1 ? "known" : "know"}`,

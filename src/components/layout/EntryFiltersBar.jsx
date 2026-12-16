@@ -73,7 +73,7 @@ export default function EntryFiltersBar({
                 padding: "5px 14px",
                 fontSize: 12,
                 fontWeight: 600,
-                color: active ? "var(--on-accent, #fff)" : "var(--ink)",
+                color: active ? (cfg.onAccent || "var(--on-accent, #fff)") : "var(--ink)",
                 /* An inactive chip used to be outline-only with muted text, which
                    disappeared over a light wallpaper. The chip carries its own
                    surface so its text has something to sit on. */

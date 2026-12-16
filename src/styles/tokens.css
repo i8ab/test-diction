@@ -23,6 +23,7 @@
   --input-bg: #F0E8D9;
   --border-rgb: 42, 33, 26;
   --success: #457A43;
+  --on-success: #ffffff;
   --success-bg: #E6EEDF;
   --success-border-rgb: 69, 122, 67;
   --danger: #943A2A;
@@ -106,6 +107,7 @@ html[data-theme="dark"] {
   --input-bg: #2A231B;
   --border-rgb: 199, 184, 162;
   --success: #86C18A;
+  --on-success: #111111;
   --success-bg: #1A2A19;
   --success-border-rgb: 134, 193, 138;
   --danger: #E29A85;

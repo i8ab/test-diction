@@ -146,6 +146,7 @@ export default function ExamBanner({
 
   return (
     <div
+      className="exam-banner"
       role="region"
       dir={isAr ? "rtl" : "ltr"}
       aria-label={tr(isAr, "Exam countdown", "عدّاد الامتحان")}

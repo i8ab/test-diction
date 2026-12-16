@@ -570,6 +570,12 @@ export function applyAccentTheme(id, mode, customHex) {
     if (rgb) {
       root.style.setProperty("--on-accent", pickOnAccentColor(rgb), "important");
     }
+    // The darker accent is its own fill and needs its own text colour: one
+    // on-colour for both left 12-14px labels at 3.99:1 on the darker one.
+    const rgb2 = hexToRgb(colors.a2);
+    if (rgb2) {
+      root.style.setProperty("--on-accent-2", pickOnAccentColor(rgb2), "important");
+    }
   } catch (_) {}
 }
 
@@ -655,6 +661,11 @@ export function applySkinTheme(id, mode) {
       root.style.setProperty("--on-accent", pickOnAccentColor(rgb), "important");
     } else {
       root.style.setProperty("--on-accent", isDark ? "#111111" : "#ffffff", "important");
+    }
+    const accent2Hex = (palette && palette["accent-2"]) || null;
+    const rgbA2 = accent2Hex ? hexToRgb(accent2Hex) : null;
+    if (rgbA2) {
+      root.style.setProperty("--on-accent-2", pickOnAccentColor(rgbA2), "important");
     }
 
     // Overlay gradients/patterns (above the photo)

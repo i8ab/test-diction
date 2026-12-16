@@ -317,8 +317,11 @@ async function settingsFromBoot(keys) {
       continue;
     }
     const field = BOOT_SETTINGS_FIELDS[key];
-    if (!field || boot[field] == null) return null;
-    out[field] = boot[field];
+    if (!field) return null;
+    // A key the boot payload carries with a null value means the server has no
+    // value for it; the settings route would answer the same nothing, so this
+    // is an answer, not a reason to ask again.
+    out[field] = boot[field] == null ? null : boot[field];
   }
   scopedSet(`settings:${keys}`, out);
   return out;

@@ -231,12 +231,32 @@ export function invalidateScopedCaches() {
 }
 
 /** إعدادات عامة فقط (بانر + امتحانات + وحدات أكاديمية + version) */
+/**
+ * The boot request, while it is running.
+ *
+ * The settings and version hooks fire on mount at the same moment as the boot
+ * call, so seeding the cache when the boot response arrives is too late for
+ * them: they had already asked. Waiting on this promise first is what turns
+ * two parallel calls into one.
+ */
+let _bootstrapInflight = null;
+
+/** Resolve once the running boot request has finished, whatever it answered. */
+async function waitForBootstrap() {
+  if (!_bootstrapInflight) return;
+  try {
+    await _bootstrapInflight;
+  } catch (_) {
+    // A failed boot seeds nothing; the caller falls through to its own fetch.
+  }
+}
+
 export async function fetchBootstrap({ fresh = false } = {}) {
   if (!fresh) {
     const cached = scopedGet("bootstrap");
     if (cached) return cached;
   }
-  return inflight(`bootstrap:${fresh ? 1 : 0}`, async () => {
+  const promise = inflight(`bootstrap:${fresh ? 1 : 0}`, async () => {
     const res = await fetch(`/api/jsonbin?scope=bootstrap&_t=${Date.now()}`, NO_STORE);
     if (!res.ok) throw new Error("fetchBootstrap failed");
     const data = await res.json();
@@ -244,6 +264,12 @@ export async function fetchBootstrap({ fresh = false } = {}) {
     seedCachesFromBootstrap(data);
     return data;
   });
+  _bootstrapInflight = promise;
+  try {
+    return await promise;
+  } finally {
+    if (_bootstrapInflight === promise) _bootstrapInflight = null;
+  }
 }
 
 /**
@@ -482,6 +508,7 @@ export async function fetchSettings(
 ) {
   const cacheKey = `settings:${keys}`;
   if (!fresh) {
+    await waitForBootstrap();
     const cached = scopedGet(cacheKey);
     if (cached) return cached;
   }
@@ -501,6 +528,7 @@ let _versionEtag = null;
 /** رقم الإصدار فقط (خفيف جداً) + دعم ETag */
 export async function fetchVersionOnly({ fresh = false } = {}) {
   if (!fresh) {
+    await waitForBootstrap();
     const cached = scopedGet("version");
     if (cached !== null && cached !== undefined) return cached;
   }

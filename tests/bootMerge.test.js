@@ -104,3 +104,46 @@ describe("a stale boot answer never moves the client backwards", () => {
     expect(await fetchVersionOnly()).toBe(50);
   });
 });
+
+describe("a call that starts while the boot is running still costs nothing", () => {
+  it("waits for the boot answer instead of asking a second time", async () => {
+    let releaseBoot;
+    const bootGate = new Promise((resolve) => {
+      releaseBoot = resolve;
+    });
+    global.fetch.mockImplementation(async (url) => {
+      if (String(url).includes("scope=bootstrap")) {
+        await bootGate;
+        return res(200, BOOT);
+      }
+      return res(200, { version: 99 });
+    });
+
+    const boot = fetchBootstrap();
+    // These fire on mount, before the boot answer is back.
+    const versionPromise = fetchVersionOnly();
+    const settingsPromise = fetchSettings("unit_structure,version");
+    releaseBoot();
+
+    const [version, settings] = await Promise.all([versionPromise, settingsPromise]);
+    await boot;
+
+    expect(version).toBe(42);
+    expect(settings.unitStructure).toEqual(BOOT.unitStructure);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to its own fetch when the boot it waited for failed", async () => {
+    global.fetch.mockImplementation(async (url) => {
+      if (String(url).includes("scope=bootstrap")) throw new Error("boom");
+      return res(200, { version: 11 });
+    });
+
+    const boot = fetchBootstrap().catch(() => null);
+    const version = await fetchVersionOnly();
+    await boot;
+
+    expect(version).toBe(11);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+});

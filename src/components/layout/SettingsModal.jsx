@@ -119,7 +119,7 @@ export default function SettingsModal({
     );
   }
 
-  function Row({ icon, label, onClick, disabled, tint, danger, trailing, onPointerDown, onMouseEnter }) {
+  function Row({ icon, label, hint, onClick, disabled, tint, danger, trailing, onPointerDown, onMouseEnter }) {
     const color = danger ? "var(--danger, #c44)" : (tint || "var(--ink)");
     return (
       <button
@@ -164,7 +164,14 @@ export default function SettingsModal({
         >
           {icon}
         </span>
-        <span style={{ flex: 1, lineHeight: 1.3 }}>{label}</span>
+        <span style={{ flex: 1, lineHeight: 1.3 }}>
+          {label}
+          {hint ? (
+            <span style={{ display: "block", fontSize: 11, fontWeight: 500, color: "var(--muted)", marginTop: 2 }}>
+              {hint}
+            </span>
+          ) : null}
+        </span>
         {trailing}
       </button>
     );
@@ -285,6 +292,10 @@ export default function SettingsModal({
                   tint="#19A7CE"
                   icon={<LayersIcon size={16} />}
                   label={T("Device layout", "واجهة الجهاز")}
+                  hint={T(
+                    "Pick how the app lays itself out on this screen. It does not change your data.",
+                    "اختار شكل التطبيق على الشاشة دي. مش بيغيّر بياناتك."
+                  )}
                   onClick={() => onOpenDevice && onOpenDevice()}
                   trailing={
                     <span style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
@@ -431,6 +442,12 @@ export default function SettingsModal({
                 <div style={{ padding: "10px 4px 4px", marginTop: 4, borderTop: "1px solid rgba(var(--border-rgb),0.12)" }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "var(--muted-strong)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 6, paddingInline: 6 }}>
                     {T("Saved accounts", "الحسابات المحفوظة")}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: "var(--muted)", lineHeight: 1.45, marginBottom: 8, paddingInline: 6 }}>
+                    {T(
+                      "Accounts signed in on this device. Switching changes whose words and progress you see here; nothing is deleted.",
+                      "الحسابات المسجّلة على الجهاز ده. التبديل بيغيّر كلمات ومتابعة مين اللي بتشوفها هنا؛ مفيش حاجة بتتمسح."
+                    )}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {vaultAccounts.map((va) => {

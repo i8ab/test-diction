@@ -228,7 +228,7 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
         position: "fixed", inset: 0, zIndex: 5000,
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: "max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))",
-        background: "rgba(3, 6, 14, 0.72)",
+        background: "color-mix(in srgb, var(--paper) 22%, rgba(0, 0, 0, 0.52))",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
       }}
@@ -600,40 +600,36 @@ const ADDM_CSS = `
   width: 100%; max-width: 440px; max-height: min(92dvh, 720px);
   display: flex; flex-direction: column;
   border-radius: 22px; overflow: hidden;
-  background: linear-gradient(165deg, rgba(28,34,48,0.98) 0%, rgba(16,20,30,0.99) 100%);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--card);
+  border: 1px solid rgba(var(--border-rgb), 0.22);
   box-shadow:
-    0 0 0 1px rgba(255,255,255,0.04),
-    0 28px 80px -20px rgba(0,0,0,0.65),
-    0 0 60px -28px color-mix(in srgb, var(--addm-accent, #5b8def) 45%, transparent);
-  color: #eef2f8;
-}
-[data-theme="light"] .addm-card,
-:root:not([data-theme="dark"]) .addm-card {
-  /* keep dark glass look in modal for consistency; theme vars still used for accents */
+    0 0 0 1px rgba(var(--border-rgb), 0.06),
+    0 28px 80px -20px rgba(20, 16, 12, 0.35),
+    0 0 60px -28px color-mix(in srgb, var(--addm-accent, var(--accent-1)) 35%, transparent);
+  color: var(--ink);
 }
 .addm-head {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px; padding: 18px 18px 12px; flex-shrink: 0;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(var(--border-rgb), 0.14);
 }
 .addm-kicker {
   font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--addm-accent, #7eb6ff);
+  text-transform: uppercase; color: var(--addm-accent, var(--accent-1));
   margin-bottom: 4px;
 }
 .addm-title {
   margin: 0; font-size: 18px; font-weight: 800;
-  letter-spacing: -0.02em; line-height: 1.25; color: #f4f7fc;
+  letter-spacing: -0.02em; line-height: 1.25; color: var(--ink);
 }
 .addm-close {
   width: 36px; height: 36px; border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.65);
+  border: 1px solid rgba(var(--border-rgb), 0.18);
+  background: transparent; color: var(--muted-strong);
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0; transition: background 0.15s, color 0.15s;
 }
-.addm-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.addm-close:hover { background: rgba(var(--border-rgb), 0.12); color: var(--ink); }
 .addm-body {
   flex: 1; min-height: 0; overflow-y: auto;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -643,46 +639,46 @@ const ADDM_CSS = `
 .addm-label {
   display: block; margin: 12px 0 6px;
   font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
-  text-transform: uppercase; color: rgba(255,255,255,0.45);
+  text-transform: uppercase; color: var(--muted-strong);
 }
 .addm-label:first-child { margin-top: 0; }
-.addm-req { color: #ff7b8a; }
+.addm-req { color: var(--danger); }
 .addm-opt {
   text-transform: none; font-weight: 600; letter-spacing: 0;
-  color: rgba(255,255,255,0.28); margin-inline-start: 4px;
+  color: var(--muted); margin-inline-start: 4px;
 }
 .addm-input {
   width: 100%; box-sizing: border-box;
   padding: 12px 14px; border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.05);
-  color: #f2f5fa; font-size: 15.5px; font-weight: 500;
+  border: 1px solid rgba(var(--border-rgb), 0.22);
+  background: var(--input-bg, transparent);
+  color: var(--ink); font-size: 15.5px; font-weight: 500;
   outline: none; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.addm-input::placeholder { color: rgba(255,255,255,0.28); }
+.addm-input::placeholder { color: var(--muted); }
 .addm-input:focus {
-  border-color: color-mix(in srgb, var(--addm-accent, #5b8def) 70%, transparent);
-  background: rgba(255,255,255,0.07);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--addm-accent, #5b8def) 22%, transparent);
+  border-color: color-mix(in srgb, var(--addm-accent, var(--accent-1)) 70%, transparent);
+  background: var(--card);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--addm-accent, var(--accent-1)) 18%, transparent);
 }
 .addm-select {
   cursor: pointer; appearance: none; -webkit-appearance: none;
-  color-scheme: dark;
-  background-color: rgba(255,255,255,0.05);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='rgba(255,255,255,0.55)' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  color-scheme: light;
+  background-color: var(--input-bg, transparent);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%231E1A15' fill-opacity='0.55' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center;
   background-size: 12px 8px; padding-right: 36px;
 }
 [dir="rtl"] .addm-select { background-position: left 14px center; padding-right: 14px; padding-left: 36px; }
 .addm-select option,
 .addm-select optgroup {
-  background: #1a2030;
-  color: #eef2f8;
+  background: var(--card);
+  color: var(--ink);
 }
 .addm-select option:checked,
 .addm-select option:hover {
-  background: #2a3550;
-  color: var(--on-accent, #fff);
+  background: color-mix(in srgb, var(--accent-1) 14%, var(--card));
+  color: var(--ink);
 }
 .addm-textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
 .addm-row { display: flex; gap: 8px; align-items: flex-start; }
@@ -704,44 +700,44 @@ const ADDM_CSS = `
 }
 .addm-check {
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.55);
+  font-size: 12.5px; font-weight: 600; color: var(--muted-strong);
   cursor: pointer; user-select: none;
 }
 .addm-check input {
-  width: 16px; height: 16px; accent-color: var(--addm-accent, #5b8def);
+  width: 16px; height: 16px; accent-color: var(--addm-accent, var(--accent-1));
   cursor: pointer;
 }
 .addm-link {
   display: inline-flex; align-items: center; gap: 6px;
   margin-top: 10px; border: none; background: none; padding: 0;
-  color: var(--addm-accent, #7eb6ff); font-size: 12.5px; font-weight: 700;
+  color: var(--addm-accent, var(--accent-1)); font-size: 12.5px; font-weight: 700;
   cursor: pointer;
 }
 .addm-link:hover { filter: brightness(1.15); }
 .addm-senses { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
 .addm-sense {
   padding: 12px; border-radius: 16px;
-  background: rgba(255,255,255,0.035);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  border: 1px solid rgba(var(--border-rgb), 0.18);
   display: flex; flex-direction: column; gap: 8px;
 }
 .addm-icon-btn {
   width: 36px; height: 36px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(var(--border-rgb), 0.18);
+  background: transparent; color: var(--muted-strong);
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.addm-icon-btn:hover { color: var(--on-accent, #fff); background: rgba(255,255,255,0.1); }
-.addm-hint { font-size: 12px; color: rgba(255,255,255,0.38); line-height: 1.45; margin-top: 6px; }
+.addm-icon-btn:hover { color: var(--ink); background: rgba(var(--border-rgb), 0.12); }
+.addm-hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
 .addm-dup {
   margin-bottom: 12px; padding: 14px;
   border-radius: 16px;
-  background: color-mix(in srgb, #e74c3c 14%, transparent);
-  border: 1px solid color-mix(in srgb, #e74c3c 40%, transparent);
+  background: var(--danger-bg);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
   display: flex; flex-direction: column; gap: 10px;
 }
-.addm-dup-text { font-size: 13px; font-weight: 700; color: #ff8a8a; line-height: 1.45; }
+.addm-dup-text { font-size: 13px; font-weight: 700; color: var(--danger); line-height: 1.45; }
 .addm-dup-btn {
   border: none; cursor: pointer; border-radius: 12px;
   background: var(--addm-accent, #5b8def); color: var(--on-accent, #fff);

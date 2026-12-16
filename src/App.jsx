@@ -18,7 +18,7 @@ import {
 import {
   loadSearchHistory, saveSearchHistory, addToSearchHistory, removeFromSearchHistory, clearSearchHistory,
   saveOfflineCache, loadOfflineCache, loadOfflineMeta, flushFullCacheSync, savePersonalCode, loadPersonalCode, clearPersonalCode,
-  markPendingCloudSync, clearPendingCloudSync, mergeOfflineProgress, preserveLocalProgress, getPendingCloudSyncAt,
+  markPendingCloudSync, clearPendingCloudSync, mergeOfflineProgress, preserveLocalProgress, getPendingCloudSyncAt, loadProgressBackup,
   loadPendingRemoveCodes, savePendingRemoveCodes, addPendingRemoveCode, removePendingRemoveCode,
   loadPendingApproveCodes, addPendingApproveCode, removePendingApproveCode,
   saveSessionId, loadSessionId, generateSessionId,
@@ -63,6 +63,7 @@ import { srsLevelFromStats, computeStreak, entryLevel } from "./lib/utils/quizHe
 import { unlockAchievements } from "./lib/state/achievements";
 import { grantDailyOpen, loadXp, hydrateXpFromCloud, attachXpToAccounts } from "./lib/state/xp";
 import { hydrateTodosFromCloud, attachTodosToAccounts, todosDifferFromCloud } from "./lib/state/todosSync";
+import { studiedIdSet } from "./lib/state/studiedIds";
 import { loadExamConfigCache, saveExamConfigCache, normalizeExamConfig, defaultExamConfig } from "./lib/state/exam";
 import {
   loadAcademicUnitsCache,
@@ -629,13 +630,17 @@ export default function DictionaryApp() {
   // finished loading we keep the raw list so a partial load cannot undercount.
   const studiedIds = useMemo(() => {
     const acct = accounts.find((a) => a.code === accountCode);
-    const raw = new Set((acct && acct.studied) || []);
-    if (!raw.size || !entriesLoaded || !entries.length) return raw;
-    const alive = new Set();
-    for (const e of entries) {
-      if (e && raw.has(e.id)) alive.add(e.id);
+    let backup = null;
+    if (!acct || !Array.isArray(acct.studied)) {
+      // A row without its progress must not render as "nothing studied".
+      try { backup = loadProgressBackup(accountCode); } catch (_) {}
     }
-    return alive;
+    return studiedIdSet({
+      accountStudied: acct && acct.studied,
+      backupStudied: backup && backup.studied,
+      entries,
+      entriesLoaded,
+    });
   }, [accounts, accountCode, entries, entriesLoaded]);
 
   const favoriteIds = useMemo(() => {

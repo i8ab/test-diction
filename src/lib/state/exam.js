@@ -268,6 +268,27 @@ export function examPace({ toLearn = 0, msLeft = 0, doneToday = 0 } = {}) {
   };
 }
 
+/**
+ * Days until the exam that is actually running, counted the same way the
+ * banner counts it: the active item in the queue, with its own time.
+ *
+ * Exam Mode used to call daysUntilExam, which reads the legacy single date and
+ * forces midnight, so the two screens disagreed about the same exam by a day or
+ * two - "178 days to the exam" in the banner, "176 days until the exam" a tap
+ * away.
+ */
+export function daysUntilActiveExam(cfg, now = Date.now()) {
+  const queue = getExamQueueInfo(cfg, now);
+  const active = queue && queue.active;
+  if (!active) return null;
+  const parts = examCountdownParts(
+    { enabled: true, exams: [active], date: active.date, time: active.time },
+    now
+  );
+  if (parts.past) return -1;
+  return parts.totalDays;
+}
+
 export function formatExamCountdown(days, isAr) {
   if (days == null) return "";
   if (days < 0) return isAr ? "الامتحان عدّى" : "Exam has passed";

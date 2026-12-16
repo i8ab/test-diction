@@ -10,7 +10,7 @@ import HowItWorksButton from "../common/HowItWorksButton";
 import InlineHowItWorks from "../common/InlineHowItWorks";
 import UnitScopePicker, { useUnitScope, SectionLessonScopePicker } from "../common/UnitScopePicker";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
-import { loadExamDate, daysUntilExam, formatExamCountdown } from "../../lib/state/exam";
+import { loadExamConfigCache, daysUntilActiveExam, formatExamCountdown } from "../../lib/state/exam";
 import {
   loadExamSession,
   saveExamSession,
@@ -144,7 +144,9 @@ export default function ExamModeModal({
     clearSectionLessonScope,
   } = useUnitScope(academicUnits, activeUnitId, entries, unitStructure);
 
-  const examDays = daysUntilExam(loadExamDate());
+  // Same source and same arithmetic as the banner, so the two screens
+  // cannot disagree about how long is left.
+  const examDays = daysUntilActiveExam(loadExamConfigCache());
   const countdownLabel = formatExamCountdown(examDays, isAr);
 
   const examPoolPreview = useMemo(

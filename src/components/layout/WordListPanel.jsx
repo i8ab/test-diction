@@ -123,7 +123,7 @@ export default function WordListPanel({
     <div className="app-container app-main-row">
       {/* With nothing to show the letter strip is dead weight: on a phone it
           wrapped to four rows and pushed the "no results" card off screen. */}
-      {filtered.length > 0 && (
+      {filtered.length > 0 && (railOpen || !hideRailToggle) && (
       <aside
         ref={railRef}
         className={

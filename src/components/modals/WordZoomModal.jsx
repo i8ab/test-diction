@@ -3,7 +3,7 @@ import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS } from "../../lib/config/theme";
 import { cambridgeUrl, shareWordCard } from "../../lib/utils/wordCard";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
-import { getEntrySenses, posLabel } from "../../lib/utils/wordTypes";
+import { getEntrySenses, posLabelForWord } from "../../lib/utils/wordTypes";
 import { getSpeechRecognitionCtor, scorePronunciation, AR_DIALECTS, loadArDialect, saveArDialect, loadEnAccent, enAccentLang, startVoiceRecording, declineWhisperModel, hasWebSpeech, connectionProfile, createDownloadProgress, WHISPER_MODEL_MB, whisperPracticeGate, isWhisperCacheKept, resetWhisperFailure } from "../../lib/utils/speech";
 import SpeechModelPrompt from "../common/SpeechModelPrompt";
 import { LoaderIcon, ShareIcon, SpeakButton, XIcon, MicIcon, EyeIcon, EyeOffIcon, StarIcon, FlameIcon, EditIcon, TrashIcon, MoreIcon } from "../common/Icons";
@@ -296,6 +296,10 @@ export default function WordZoomModal({
         {senses.length > 1 && (
           <div
             role="tablist"
+            // The card lists the senses right-to-left for an Arabic headword;
+            // the sheet has to list them the same way or the first sense is on
+            // the other side in the two places.
+            dir={cfg.dir}
             aria-label={tr(isAr, "Word senses", "معاني الكلمة")}
             style={{
               display: "flex",
@@ -308,7 +312,7 @@ export default function WordZoomModal({
           >
             {senses.map((s, i) => {
               const active = i === selectedSenseIdx;
-              const label = s.pos ? posLabel(s.pos, isAr) : tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`);
+              const label = s.pos ? posLabelForWord(s.pos, entry.word) : tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`);
               return (
                 <button
                   key={s.id || i}
@@ -355,7 +359,7 @@ export default function WordZoomModal({
                   letterSpacing: "0.02em",
                 }}
               >
-                {posLabel(activeSense.pos, isAr)}
+                {posLabelForWord(activeSense.pos, entry.word)}
               </span>
             )}
             <div

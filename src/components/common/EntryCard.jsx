@@ -6,7 +6,7 @@ import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS } from "../../lib/config/theme";
 import { cambridgeUrl } from "../../lib/utils/wordCard";
 import { formatDueIn, isSrsDue } from "../../lib/utils/quizHelpers";
-import { entryPosList, posLabel, getEntrySenses } from "../../lib/utils/wordTypes";
+import { entryPosList, posLabelForWord, getEntrySenses } from "../../lib/utils/wordTypes";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
 import { entryHasMeaning } from "../../lib/utils/wordQuality";
 import {
@@ -240,7 +240,7 @@ function EntryCard({
               <>
                 {" "}
                 <span style={{ color: "var(--muted-strong)", fontSize: 11.5, fontWeight: 600, display: "inline-block" }}>
-                  {posLabel(s.pos, isAr)}
+                  {posLabelForWord(s.pos, entry.word)}
                 </span>
               </>
             ) : null}
@@ -369,7 +369,7 @@ function EntryCard({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {posLabel(p, isAr)}
+                  {posLabelForWord(p, entry.word)}
                 </span>
               ))}
             </span>
@@ -503,7 +503,7 @@ function EntryCard({
                     return (
                       <div key={s.id || i} style={{ marginTop: i > 0 ? 10 : 8, paddingTop: i > 0 ? 8 : 0, borderTop: i > 0 ? "1px dashed rgba(var(--border-rgb),0.18)" : "none" }}>
                         <div style={{ fontSize: 11, fontWeight: 800, color: "var(--muted-strong)", marginBottom: 3 }}>
-                          {[s.pos ? posLabel(s.pos, isAr) : null, s.meaning].filter(Boolean).join(" · ")}
+                          {[s.pos ? posLabelForWord(s.pos, entry.word) : null, s.meaning].filter(Boolean).join(" · ")}
                         </div>
                         {!!s.definition && (
                           <p dir={detectDir(s.definition)} style={{ fontFamily: detectFont(s.definition), fontSize: 13, color: "var(--muted-strong)", margin: "2px 0 0", lineHeight: 1.6 }}>

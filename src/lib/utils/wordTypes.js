@@ -14,6 +14,22 @@ export const WORD_TYPES = [
   { id: "unclassified", en: "Unclassified", ar: "غير مصنّف" },
 ];
 
+const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
+
+/** True when a string is written in Arabic script. */
+export function isArabicText(value) {
+  return ARABIC_SCRIPT.test(String(value || ""));
+}
+
+/**
+ * The part-of-speech label follows the section's language, not the app's UI
+ * language: an AR→AR entry reads فعل / اسم, an EN→AR entry reads Verb / Noun.
+ * The card and the zoom sheet both call this so they cannot drift apart.
+ */
+export function posLabelForWord(pos, word) {
+  return posLabel(pos, isArabicText(word));
+}
+
 export function posLabel(pos, isAr) {
   if (!pos) return "";
   const row = WORD_TYPES.find((t) => t.id === pos);

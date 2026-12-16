@@ -5,6 +5,7 @@ import { XIcon, DownloadIcon, SearchIcon, CheckIcon } from "../common/Icons";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 import { exportWordListPdf } from "../../lib/utils/wordListPdf";
 import { groupEntriesByLetter } from "../../lib/utils/entryListUtils";
+import { words } from "../../lib/utils/plural";
 
 /**
  * Dedicated "Export words as PDF" modal.
@@ -244,12 +245,12 @@ export default function WordExportPdfModal({
               {allSectionIn
                 ? tr(
                     isAr,
-                    `Remove the whole section (${sectionEntries.length} words)`,
+                    `Remove the whole section (${words(sectionEntries.length)})`,
                     `إزالة كل كلمات القسم (${sectionEntries.length} كلمة)`
                   )
                 : tr(
                     isAr,
-                    `Add the whole section (${sectionEntries.length} words)`,
+                    `Add the whole section (${words(sectionEntries.length)})`,
                     `إضافة كل كلمات القسم (${sectionEntries.length} كلمة)`
                   )}
             </button>

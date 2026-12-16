@@ -1605,6 +1605,21 @@ html[data-theme="night"] .entry-card .entry-meaning-text {
 /* Mobile action strip handled via .entry-action-bar / .entry-action-btn (see below) */
 
 
+/* ---------- The exam card, folded ----------
+   On a phone the card carried five ticking boxes and two lines of text, and it
+   was the tallest thing above the list. Seconds do not need to tick for a date
+   25 weeks out, and "no weak words right now" says nothing when it is true, so
+   both step aside on a phone. */
+.exam-unit-sec {
+  display: contents;
+}
+html[data-device="mobile"] .exam-unit-sec {
+  display: none;
+}
+html[data-device="mobile"] .exam-weak-idle {
+  display: none;
+}
+
 /* ---------- Two disclosures, one row ----------
    "Filters & sort" and "Jump to a letter" were two full-width bars stacked
    above the list. On a 390px screen that was ~100px of chrome before the first

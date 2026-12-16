@@ -203,7 +203,9 @@ export default function ExamBanner({
           <Unit value={parts.days} unitEn="DAYS" unitAr="يوم" />
           <Unit value={parts.hours} unitEn="HRS" unitAr="ساعة" />
           <Unit value={parts.minutes} unitEn="MIN" unitAr="دقيقة" />
-          <Unit value={parts.seconds} unitEn="SEC" unitAr="ثانية" />
+          <span className="exam-unit-sec">
+            <Unit value={parts.seconds} unitEn="SEC" unitAr="ثانية" />
+          </span>
         </div>
       )}
 
@@ -264,7 +266,10 @@ export default function ExamBanner({
       )}
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-        <span style={{ fontSize: 12.5, opacity: 0.95 }}>
+        <span
+          className={weakCount > 0 ? "" : "exam-weak-idle"}
+          style={{ fontSize: 12.5, opacity: 0.95 }}
+        >
           {weakCount > 0
             ? tr(isAr, `${weakCount} weak/due words`, `${weakCount} كلمة ضعيفة/مستحقة`)
             : tr(isAr, "No weak words right now", "مفيش كلمات ضعيفة دلوقتي")}

@@ -796,7 +796,21 @@ export async function resumePendingEntryWrites() {
         let incomplete = null;
         for (let attempt = 0; attempt < 2; attempt++) {
           const res = await withVersionRetry((v) => deleteEntriesBulk(ids, v));
-          if (!res.missing || !res.missing.length) {
+          // Refused ids are as "not deleted" as missing ones: the server will
+          // not remove a word another account created. Retrying will not help,
+          // so they end the loop the same way a short delete does instead of
+          // being counted as done.
+          const refused = Array.isArray(res.refusedNotMine) ? res.refusedNotMine : [];
+          if ((!res.missing || !res.missing.length) && !refused.length) {
+            ver = res.version;
+            incomplete = null;
+            break;
+          }
+          if (refused.length) {
+            // These can never be deleted by this account, so retrying forever
+            // would only spin. Record them, let the op finish, and leave the
+            // words where they are; the screen shows the server's list.
+            diag("resume.entry.refused", { ids: refused.slice(0, 20), count: refused.length });
             ver = res.version;
             incomplete = null;
             break;

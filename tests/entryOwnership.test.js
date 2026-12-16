@@ -223,6 +223,24 @@ describe("a write may not remove a word the caller did not create", () => {
     expect(db.version).toBe(before);
   });
 
+  it("deletes a single word the caller created, including its publicId stamp", async () => {
+    const publicId = publicIdOf({ code: DEVICE });
+    db.rows = [{ id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: publicId } }];
+    const res = await put({ scope: "entryDelete", id: "mine1" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.deleted).toBe(1);
+    expect(db.rows).toHaveLength(0);
+  });
+
+  it("refuses a single delete of an id that is not there at all", async () => {
+    db.rows = [];
+    const before = db.version;
+    const res = await put({ scope: "entryDelete", id: "gone" });
+    // Nothing to own, so nothing to delete: refused, and the version is untouched.
+    expect(res.statusCode).toBe(403);
+    expect(db.version).toBe(before);
+  });
+
   it("refuses a single delete of another account's word", async () => {
     db.rows = [{ id: "row-1", data: { id: "theirs", word: "w", meaning: "م", addedBy: OWNER } }];
     const res = await put({ scope: "entryDelete", id: "theirs" });

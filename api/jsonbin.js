@@ -1117,12 +1117,13 @@ export default async function handler(req, res) {
                 badRequestPayload("entryDelete requires id")
               );
             }
-            await bumpVersion(nextVersion);
             {
+              // Same ownership rule as the bulk delete, and the same publicId
+              // comparison: this branch still compared the raw code, so a user
+              // deleting one of their own words was refused with a 403.
               const actor = String(body.actorCode || "");
               const { owners } = await loadEntryOwners();
-              const owner = owners.get(entryId) || "";
-              if (!actor || owner !== actor) {
+              if (!rowBelongsTo(owners.get(entryId), actor)) {
                 return res.status(403).json(
                   badRequestPayload(
                     "This word was added by another account, so it cannot be deleted here."
@@ -1151,6 +1152,10 @@ export default async function handler(req, res) {
               );
             }
             if (removed > 0) {
+              // Only a delete that removed something moves the version. The
+              // old order bumped it even when the id was already gone, which
+              // made every other device refetch the dictionary for nothing.
+              await bumpVersion(nextVersion);
               try {
                 await saveEntryTombstones(
                   addTombstones(await loadEntryTombstones(), [entryId])
@@ -1163,8 +1168,10 @@ export default async function handler(req, res) {
             }
             await invalidateHotCaches();
             return res.status(200).json({
-              ok: true,
-              version: nextVersion,
+              ok: removed > 0,
+              // Nothing removed means nothing written, so the caller's version
+              // is still current.
+              version: removed > 0 ? nextVersion : Number(body.expectedVersion) || 0,
               scope: "entryDelete",
               id: entryId,
               deleted: removed,

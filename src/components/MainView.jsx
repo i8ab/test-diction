@@ -1575,6 +1575,7 @@ export default function MainView({
         studyFilter={studyFilter}
         onOpenAdd={onOpenAdd}
         flatSorted={flatSorted}
+        totalWords={Array.isArray(sectionEntries) ? sectionEntries.length : undefined}
         visibleCount={visibleCount}
         grouped={grouped}
         hasMore={hasMore}

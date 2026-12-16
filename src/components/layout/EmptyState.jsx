@@ -6,11 +6,18 @@ import { PlusIcon } from "../common/Icons";
  * Polished empty dictionary / no-results state.
  * Calm focused aesthetic with soft dashed card + primary CTA.
  */
-export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd, accent, isAr, section }) {
+export default function EmptyState({
+  hasQuery, hasFilters, onClearFilters, onAdd, accent, isAr, section, totalWords,
+}) {
   // Baccalaureate and Arabic–Arabic are waiting on curriculum content. An empty
   // list there is the intended state, not a fault, so it says so instead of
   // inviting the reader to "be the first to add a word".
   const keptEmpty = (section === "academic" || section === "ar-ar") && !hasQuery && !hasFilters;
+  // The list can be empty because filters hide everything, or because there is
+  // nothing to hide. Telling someone their words are still here behind filters
+  // when the list holds no words at all is simply false, so the count decides
+  // the copy, not the filter flags alone.
+  const nothingAtAll = typeof totalWords === "number" && totalWords === 0 && !hasQuery;
   return (
     <div
       className="empty-state-card"
@@ -52,8 +59,10 @@ export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd
       >
         {hasQuery
           ? tr(isAr, "No entries match your search", "لا توجد نتائج مطابقة لبحثك")
-          : hasFilters
-            ? tr(isAr, "No words match these filters", "لا توجد كلمات مطابقة لهذه الفلاتر")
+          : nothingAtAll
+            ? tr(isAr, "No words yet", "مفيش كلمات لسه")
+            : hasFilters
+              ? tr(isAr, "No words match these filters", "لا توجد كلمات مطابقة لهذه الفلاتر")
             : keptEmpty
               ? tr(isAr, "Kept empty on purpose", "فاضية بقصد")
               : tr(isAr, "This dictionary is empty", "هذا القاموس فارغ")}
@@ -62,8 +71,10 @@ export default function EmptyState({ hasQuery, hasFilters, onClearFilters, onAdd
       <p style={{ fontSize: 14, margin: "0 0 20px", lineHeight: 1.5, opacity: 0.9 }}>
         {hasQuery
           ? tr(isAr, "Try a different word.", "جرّب كلمة أخرى.")
-          : hasFilters
-            ? tr(isAr, "Your words are still here. Clear the filters to see them.", "كلماتك موجودة. امسح الفلاتر لعرضها.")
+          : nothingAtAll
+            ? tr(isAr, "This list is empty. Add your first word to start it.", "القائمة فاضية. ضيف أول كلمة عشان تبدأ.")
+            : hasFilters
+              ? tr(isAr, "Your words are still here. Clear the filters to see them.", "كلماتك موجودة. امسح الفلاتر لعرضها.")
             : keptEmpty
               ? tr(
                   isAr,

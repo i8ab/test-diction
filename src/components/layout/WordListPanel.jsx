@@ -23,6 +23,7 @@ export default function WordListPanel({
   onClearFilters,
   onOpenAdd,
   flatSorted,
+  totalWords,
   visibleCount,
   grouped,
   hasMore,
@@ -189,6 +190,7 @@ export default function WordListPanel({
             section={section}
             hasQuery={!!query.trim()}
             hasFilters={studyFilter !== "all" || !!filtersActive}
+            totalWords={totalWords}
             onClearFilters={onClearFilters}
             onAdd={onOpenAdd}
             accent={cfg.accent}

@@ -1253,6 +1253,11 @@ export const PROGRESS_KEYS = [
   "studied", "studiedAt", "favorites",
   "srsStats", "srsDueAt", "srsBox", "srsCards",
   "xp", "xpHistory", "achievements",
+  // A finished quiz has to reach the server or it never happened: the quiz
+  // count is read back from this list, so without it every session started
+  // from zero and the achievements it should cross could never be granted.
+  // It was missing here, which is why the save looked fine and stored nothing.
+  "quizHistory",
 ];
 
 /**

@@ -252,6 +252,32 @@ export function isPerfectQuiz(result) {
   return total >= 5 && correct === total;
 }
 
+/**
+ * A quiz save that fails must not look like one that worked.
+ *
+ * This used to end in a bare `catch (_) {}`: the finish screen said the quiz
+ * was recorded, nothing was written, and the achievement the session crossed
+ * was never granted. The reason now reaches the console and a listener, and
+ * the caller keeps its optimistic UI - a thrown error here would leave the
+ * person stuck on a result screen they cannot leave.
+ */
+function reportQuizSaveFailure(stage, error) {
+  const reason = String((error && error.message) || error || "unknown");
+  try {
+    // eslint-disable-next-line no-console
+    console.error(`[quiz-save] ${stage} failed: ${reason}`, error);
+  } catch (_) {}
+  try {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("twotongues:saveerror", {
+          detail: { scope: "quiz", stage, message: reason },
+        })
+      );
+    }
+  } catch (_) {}
+}
+
 export async function saveQuizResult({ result, accountCode, persistAccounts }) {
   try {
     try {
@@ -261,7 +287,9 @@ export async function saveQuizResult({ result, accountCode, persistAccounts }) {
         perfect,
         questionCount: result && result.total,
       });
-    } catch (_) {}
+    } catch (e) {
+      reportQuizSaveFailure("grant", e);
+    }
     await persistAccounts((curAccounts) =>
       curAccounts.map((a) => {
         if (a.code !== accountCode) return a;
@@ -285,8 +313,8 @@ export async function saveQuizResult({ result, accountCode, persistAccounts }) {
         return applyProgressAchievements(next, accountCode);
       })
     );
-  } catch (_) {
-    /* best-effort */
+  } catch (e) {
+    reportQuizSaveFailure("persist", e);
   }
 }
 

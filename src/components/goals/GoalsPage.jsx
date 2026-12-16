@@ -174,7 +174,15 @@ export default function GoalsPage({
             value={weeklyWordsDone} max={goals.weeklyWords} color="var(--success)"
           />
           <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 6 }}>
-            {tr(isAr, `${quizzesThisWeek} quiz(zes) finished`, `${quizzesThisWeek} اختبار اتعمل`)}
+            {/* "0 quiz(zes) finished" was the old wording. English and Arabic
+                both need real plural forms, and Arabic needs three of them. */}
+            {quizzesThisWeek === 0
+              ? tr(isAr, "No quizzes finished", "مفيش اختبارات اتعملت")
+              : quizzesThisWeek === 1
+                ? tr(isAr, "1 quiz finished", "اختبار واحد اتعمل")
+                : quizzesThisWeek <= 10
+                  ? tr(isAr, `${quizzesThisWeek} quizzes finished`, `${quizzesThisWeek} اختبارات اتعملت`)
+                  : tr(isAr, `${quizzesThisWeek} quizzes finished`, `${quizzesThisWeek} اختبار اتعمل`)}
             {" · "}
             <FlameIcon size={12} style={{ color: "#e85d04", verticalAlign: -2 }} /> {streak} {tr(isAr, "streak", "سلسلة")}
           </div>

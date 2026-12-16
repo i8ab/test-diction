@@ -1451,34 +1451,76 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
             </ul>
           )}
           <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 34 }}>
-              {(() => {
-                const peak = Math.max(dailyGoalMin, ...week.map((x) => x.minutes), 1);
-                const labels = isAr ? ["ح", "ن", "ث", "ر", "خ", "ج", "س"] : ["S", "M", "T", "W", "T", "F", "S"];
-                return week.map((d) => {
-                  const h = d.minutes > 0 ? Math.max(3, Math.round((d.minutes / peak) * 24)) : 2;
-                  const hit = dailyGoalMin > 0 && d.minutes >= dailyGoalMin;
-                  return (
-                    <div key={d.key} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+            {(() => {
+              const CHART_H = 44;
+              // Headroom above the goal so a day that beat it visibly crosses the line.
+              const peak = Math.max(dailyGoalMin * 1.25, Math.max(0, ...week.map((x) => x.minutes)) * 1.08, 30);
+              const labels = isAr ? ["ح", "ن", "ث", "ر", "خ", "ج", "س"] : ["S", "M", "T", "W", "T", "F", "S"];
+              const goalY = dailyGoalMin > 0 ? Math.round(CHART_H - (Math.min(1, dailyGoalMin / peak) * CHART_H)) : null;
+              const todayKey = week[week.length - 1]?.key;
+              return (
+                <>
+                  <div style={{ position: "relative", height: CHART_H }}>
+                    {goalY !== null && (
                       <div
-                        title={`${d.minutes} ${tr(isAr, "min", "د")}`}
+                        aria-hidden="true"
                         style={{
-                          width: "100%",
-                          height: h,
-                          borderRadius: 3,
-                          background: hit
-                            ? "rgba(255,255,255,0.9)"
-                            : d.minutes > 0
-                            ? "rgba(255,255,255,0.45)"
-                            : "rgba(255,255,255,0.14)",
+                          position: "absolute",
+                          insetInline: 0,
+                          top: goalY,
+                          borderTop: "1px dashed rgba(255,255,255,0.28)",
+                          pointerEvents: "none",
                         }}
                       />
-                      <span style={{ fontSize: 9, opacity: 0.6, lineHeight: 1 }}>{labels[d.dow]}</span>
+                    )}
+                    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", height: "100%" }}>
+                      {week.map((d) => {
+                        const h = d.minutes > 0 ? Math.max(3, Math.round(Math.min(1, d.minutes / peak) * CHART_H)) : 2;
+                        const isToday = d.key === todayKey;
+                        const hit = dailyGoalMin > 0 && d.minutes >= dailyGoalMin;
+                        return (
+                          <div
+                            key={d.key}
+                            title={`${labels[d.dow]} · ${d.minutes} ${tr(isAr, "min", "د")}`}
+                            style={{
+                              width: 12,
+                              height: h,
+                              borderRadius: 3,
+                              background: hit
+                                ? "rgba(255,255,255,0.92)"
+                                : d.minutes > 0
+                                ? "rgba(255,255,255,0.42)"
+                                : "rgba(255,255,255,0.16)",
+                              boxShadow: isToday ? "0 0 0 1px rgba(255,255,255,0.45)" : "none",
+                            }}
+                          />
+                        );
+                      })}
                     </div>
-                  );
-                });
-              })()}
-            </div>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
+                    {week.map((d) => {
+                      const isToday = d.key === week[week.length - 1]?.key;
+                      return (
+                        <span
+                          key={d.key}
+                          style={{
+                            width: 12,
+                            textAlign: "center",
+                            fontSize: 9,
+                            lineHeight: 1,
+                            opacity: isToday ? 0.95 : 0.55,
+                            fontWeight: isToday ? 700 : 500,
+                          }}
+                        >
+                          {labels[d.dow]}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </>
+              );
+            })()}
             {dailyGoalMin > 0 && (
               <div style={{ marginTop: 5, display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, opacity: 0.8 }}>
                 <span>

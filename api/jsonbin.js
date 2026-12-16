@@ -1292,20 +1292,29 @@ export default async function handler(req, res) {
             const keepCodes = new Set(
               nextAccounts.map((a) => String((a && a.code) || "")).filter(Boolean)
             );
+            let pruned = 0;
+            const pruneFailures = [];
             try {
               const existing = await sbFetch("GET", "accounts?select=code");
               const toDelete = (existing || [])
                 .map((r) => String((r && r.code) || ""))
                 .filter((c) => c && !keepCodes.has(c));
               for (const code of toDelete) {
-                await sbFetch(
-                  "DELETE",
-                  `accounts?code=eq.${encodeURIComponent(code)}`,
-                  undefined,
-                  { Prefer: "return=minimal" }
-                );
+                try {
+                  const rows = await sbFetch(
+                    "DELETE",
+                    `accounts?code=eq.${encodeURIComponent(code)}`,
+                    undefined,
+                    { Prefer: "return=representation" }
+                  );
+                  pruned += Array.isArray(rows) ? rows.length : 0;
+                } catch (e) {
+                  pruneFailures.push(code);
+                }
               }
-            } catch (_) {}
+            } catch (e) {
+              pruneFailures.push("lookup");
+            }
             // Only rewrite accounts that changed vs current (batched upsert)
             const prevMap = new Map(
               currentAccounts.map((a) => [String(a.code), a])
@@ -1326,10 +1335,14 @@ export default async function handler(req, res) {
               if (changed) changedAccounts.push(a);
             }
             await upsertAccountsBatch(changedAccounts);
+            // Say what actually happened to the accounts that should have been
+            // removed. Swallowing that made a failed prune look like success.
             return res.status(200).json({
-              ok: true,
+              ok: pruneFailures.length === 0,
               version: nextVersion,
               scope: "accounts",
+              pruned,
+              pruneFailures: pruneFailures.slice(0, 20),
             });
           }
 
@@ -1340,19 +1353,23 @@ export default async function handler(req, res) {
             );
             await bumpVersion(nextVersion);
             await clearTable("logs");
+            let written = 0;
             if (logsToSave.length) {
               const rows = logsToSave.map(logToRow);
               for (let i = 0; i < rows.length; i += 100) {
-                await sbFetch("POST", "logs", rows.slice(i, i + 100), {
-                  Prefer: "return=minimal",
+                // Count the rows the database accepted, not the rows we sent.
+                const back = await sbFetch("POST", "logs", rows.slice(i, i + 100), {
+                  Prefer: "return=representation",
                 });
+                written += Array.isArray(back) ? back.length : 0;
               }
             }
             return res.status(200).json({
-              ok: true,
+              ok: written === logsToSave.length,
               version: nextVersion,
               scope: "logsReplace",
-              count: logsToSave.length,
+              count: written,
+              requested: logsToSave.length,
             });
           }
         }

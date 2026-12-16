@@ -744,7 +744,6 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 <p style={{ fontSize: 13, fontWeight: 700, color: "var(--muted-strong)", margin: 0, letterSpacing: "0.02em", textTransform: "uppercase" }}>
                   {quizQuestionLabel(q.type || q.mode, isAr, q.pos, isMulti)}
                 </p>
-                <SpeakButton text={quizQuestionLabel(q.type || q.mode, isAr, q.pos, isMulti)} dir={isAr ? "rtl" : "ltr"} isAr={isAr} size={14} style={{ flexShrink: 0 }} />
               </div>
               {isMulti && (
                 <p style={{ fontSize: 12, color: "var(--muted)", margin: "0 0 8px" }}>

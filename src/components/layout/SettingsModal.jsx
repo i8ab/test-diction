@@ -18,6 +18,26 @@ import {
 } from "../common/BrandMark";
 
 /**
+ * True when the app is running as an installed app rather than in a browser
+ * tab. The hard-refresh row only makes sense there, because a browser already
+ * has its own refresh.
+ */
+function isInstalledApp() {
+  try {
+    return !!(
+      (typeof window !== "undefined" && window.navigator && window.navigator.standalone) ||
+      (typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches) ||
+      (typeof document !== "undefined" &&
+        document.documentElement.getAttribute("data-pwa-standalone") === "1")
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
  * Main Settings sheet opened from the gear button.
  * Sub-modals (language, accent, appearance, device) stay controlled by HeaderMenu.
  */
@@ -68,6 +88,12 @@ export default function SettingsModal({
   const lang = appLang || (isAr ? "ar" : "en");
   const T = (en, ar, de, fr) => tr(lang, en, ar, de, fr);
   const enAccentPref = loadEnAccent();
+  const installedApp = isInstalledApp();
+  // A section title with nothing under it is a dead end: "System" showed as a
+  // header in a browser tab with no rows, because every row in it is
+  // conditional (installed app, reminder handlers, admin banner).
+  const hasSystemRows =
+    installedApp || !!(onEnableReminders || onDisableReminders) || (isAdmin && !!onPersistSiteBanner);
   const closeSettings = onClose;
   const [expandedVaultCode, setExpandedVaultCode] = useState(null);
 
@@ -285,23 +311,10 @@ export default function SettingsModal({
                 }
               />
 
-              <Section title={T("System", "النظام")} />
+              {hasSystemRows && <Section title={T("System", "النظام")} />}
               {/* App update / hard refresh — only useful in installed PWA (browser already has refresh) */}
               {(() => {
-                let isPwa = false;
-                try {
-                  isPwa = !!(
-                    (typeof window !== "undefined" && window.navigator && window.navigator.standalone) ||
-                    (typeof window !== "undefined" &&
-                      window.matchMedia &&
-                      window.matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches) ||
-                    (typeof document !== "undefined" &&
-                      document.documentElement.getAttribute("data-pwa-standalone") === "1")
-                  );
-                } catch (_) {
-                  isPwa = false;
-                }
-                if (!isPwa) return null;
+                if (!installedApp) return null;
                 return (
                   <Row
                     tint="#19A7CE"

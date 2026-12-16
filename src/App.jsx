@@ -38,6 +38,7 @@ import { runAppBoot } from "./lib/state/cloudBootstrap";
 import { mergeSectionKeepingLocal as mergeSectionKeepingLocalCore } from "./lib/state/localOnlyEntries";
 import { enqueueEntryOps } from "./lib/state/opQueue";
 import { watchForReconnect } from "./lib/state/connectivity";
+import { confirmAction } from "./lib/utils/confirmAction";
 import SplashScreen from "./components/layout/SplashScreen";
 import { createSaveQueue } from "./lib/state/cloudQueue";
 import {
@@ -1335,7 +1336,14 @@ export default function DictionaryApp() {
     const confirmMsg = appIsAr
       ? "إلغاء ربط Google؟ ستحتاج اسم المستخدم وكلمة المرور لتسجيل الدخول. حساب Google هيبقى حر تاني."
       : "Unlink Google? You'll need username and password to sign in. This Google account will be free again.";
-    if (!window.confirm(confirmMsg)) return;
+    const okUnlink = await confirmAction({
+      title: appIsAr ? "إلغاء ربط Google" : "Unlink Google",
+      message: confirmMsg,
+      confirmLabel: appIsAr ? "إلغاء الربط" : "Unlink",
+      isAr: appIsAr,
+      danger: true,
+    });
+    if (!okUnlink) return;
     setGoogleLinkBusy(true);
     try {
       const { unlinkGoogleFromCurrentAccount } = await import("./lib/state/authFlow");

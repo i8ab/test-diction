@@ -1441,6 +1441,9 @@ export default function DictionaryApp() {
   // data + adopt the cloud sessionId. Logout happens solely via Sign out,
   // or if the account itself is gone / pending / rejected.
   const syncGateRef = useRef({ busy: false, lastAt: 0 });
+  // One-shot: the sync that lands in the gap between the boot's load and the
+  // version commit is skipped; every later sync runs normally.
+  const bootRaceSkippedRef = useRef(false);
 
   useEffect(() => {
     if (authStage !== "in" || !accountCode) return;
@@ -1457,7 +1460,13 @@ export default function DictionaryApp() {
       // entries requests and a duplicate bootstrap for one load. Wait for the
       // boot's own load to finish instead. If the boot failed to load anything
       // there is no version to wait for, so the sync still runs.
-      if (!recordVersionRef.current && entriesEverLoaded()) return;
+      // Only the FIRST sync can race the boot's own load; skipping every sync
+      // while the version is unknown would turn a failed version read into "no
+      // syncing at all" until a reload.
+      if (!recordVersionRef.current && entriesEverLoaded() && !bootRaceSkippedRef.current) {
+        bootRaceSkippedRef.current = true;
+        return;
+      }
       syncGateRef.current.busy = true;
       syncGateRef.current.lastAt = Date.now();
       try {

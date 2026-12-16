@@ -153,6 +153,12 @@ export default function ExamModeModal({
     () => selectExamPool(unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt, 200),
     [unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt]
   );
+  const poolSize = examPoolPreview.length;
+  // A size the pool cannot fill is a promise the screen cannot keep: offering
+  // 30 words when six are available read as a broken setting. The chips only
+  // show sizes that exist, and a small pool gets one "All N" chip instead.
+  const sizeChoices = [10, 15, 20, 30].filter((n) => n <= poolSize);
+  const effectiveLimit = poolSize > 0 ? Math.min(limit, poolSize) : limit;
 
   function handleClose() {
     clearExamSession();
@@ -201,7 +207,7 @@ export default function ExamModeModal({
   }
 
   function startSession() {
-    const selectedPool = selectExamPool(unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt, limit);
+    const selectedPool = selectExamPool(unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt, effectiveLimit);
     if (!selectedPool.length) {
       setStartError(tr(isAr,
         "No weak or due words yet. Study a few words first, then come back for exam practice.",
@@ -269,7 +275,7 @@ export default function ExamModeModal({
       }
     }
     // Cap to ~limit * modes but not crazy long
-    const capped = mixed.slice(0, Math.max(limit, Math.min(mixed.length, limit * quizModes.length)));
+    const capped = mixed.slice(0, Math.max(effectiveLimit, Math.min(mixed.length, effectiveLimit * quizModes.length)));
     if (!capped.length) {
       setStartError(tr(isAr,
         "Couldn't build questions from these words.",
@@ -640,11 +646,24 @@ export default function ExamModeModal({
 
             <label style={labelStyle}>{tr(isAr, "How many words", "عدد الكلمات")}</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
-              {[10, 15, 20, 30].map((n) => (
-                <button key={n} type="button" onClick={() => setLimit(n)} style={chipStyle(limit === n)}>
-                  {n}
-                </button>
-              ))}
+              {poolSize === 0 ? (
+                <span style={{ fontSize: 13, color: "var(--muted-strong)" }}>
+                  {tr(isAr, "No words to practise right now.", "مفيش كلمات للتمرين دلوقتي.")}
+                </span>
+              ) : (
+                <>
+                  {sizeChoices.map((n) => (
+                    <button key={n} type="button" onClick={() => setLimit(n)} style={chipStyle(effectiveLimit === n)}>
+                      {n}
+                    </button>
+                  ))}
+                  {poolSize < 10 && (
+                    <button type="button" onClick={() => setLimit(poolSize)} style={chipStyle(effectiveLimit === poolSize)}>
+                      {tr(isAr, `All ${poolSize}`, `الكل ${poolSize}`)}
+                    </button>
+                  )}
+                </>
+              )}
             </div>
 
             <label style={{ ...labelStyle, marginTop: 14 }}>{tr(isAr, "Question types (pick one or more)", "أنواع الأسئلة (اختار واحد أو أكتر)")}</label>

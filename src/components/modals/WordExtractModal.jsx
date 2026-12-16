@@ -17,6 +17,8 @@ import { extractWords } from "../../lib/utils/extractWords";
 export default function WordExtractModal({ section, entries, studiedIds, isAr, onClose, showToast, onAddWords }) {
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
+  // Nothing is chosen for you: the person decides what enters their dictionary.
+  const [selected, setSelected] = useState(() => new Set());
 
   const result = useMemo(() => extractWords(text, entries, section), [text, entries, section]);
 
@@ -32,12 +34,24 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
 
   const notKnownCount = result.inDictionary.length - knownCount;
   const missingCount = result.missing.length;
+  const selectedWords = result.missing.filter((w) => selected.has(w));
+  const allSelected = missingCount > 0 && selectedWords.length === missingCount;
+
+  function toggleWord(word) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(word)) next.delete(word);
+      else next.add(word);
+      return next;
+    });
+  }
 
   async function handleAdd() {
-    if (!missingCount || adding) return;
+    if (!selectedWords.length || adding) return;
     setAdding(true);
     try {
-      await onAddWords?.(result.missing.map((word) => ({ word, section })));
+      await onAddWords?.(selectedWords.map((word) => ({ word, section })));
+      setSelected(new Set());
       setText("");
     } finally {
       setAdding(false);
@@ -181,10 +195,47 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
 
             {missingCount > 0 && (
               <section style={{ marginTop: 18 }}>
-                <h2 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted)", margin: 0 }}>
-                  {tr(isAr, "Not in the dictionary", "مش موجودة في القاموس")}
-                </h2>
-                {wordChips(result.missing, "missing")}
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                  <h2 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted)", margin: 0 }}>
+                    {tr(isAr, "Not in the dictionary", "مش موجودة في القاموس")}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(allSelected ? new Set() : new Set(result.missing))}
+                    style={{ border: "none", background: "none", color: "var(--accent-1)", fontSize: 12.5, fontWeight: 700, cursor: "pointer", padding: 0 }}
+                  >
+                    {allSelected ? tr(isAr, "Clear", "امسح") : tr(isAr, "Select all", "اختار الكل")}
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                  {result.missing.map((w) => {
+                    const on = selected.has(w);
+                    return (
+                      <button
+                        key={w}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggleWord(w)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "4px 10px",
+                          borderRadius: 8,
+                          fontSize: 13,
+                          cursor: "pointer",
+                          background: on ? "rgba(201,130,26,0.22)" : "rgba(201,130,26,0.10)",
+                          color: on ? "#6f4708" : "#8a5a0f",
+                          border: on ? "1px solid rgba(201,130,26,0.55)" : "1px solid rgba(0,0,0,0.06)",
+                          fontWeight: on ? 700 : 500,
+                        }}
+                      >
+                        <span aria-hidden="true" style={{ fontSize: 11 }}>{on ? "✓" : "+"}</span>
+                        {w}
+                      </button>
+                    );
+                  })}
+                </div>
               </section>
             )}
 
@@ -223,26 +274,24 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
         <button
           type="button"
           onClick={handleAdd}
-          disabled={!missingCount || adding}
+          disabled={!selectedWords.length || adding}
           style={{
             flex: 1,
             padding: "12px 16px",
             borderRadius: 12,
             border: "none",
-            background: missingCount ? "var(--accent-1)" : "rgba(0,0,0,0.08)",
-            color: missingCount ? "var(--on-accent, #fff)" : "var(--muted)",
+            background: selectedWords.length ? "var(--accent-1)" : "rgba(0,0,0,0.08)",
+            color: selectedWords.length ? "var(--on-accent, #fff)" : "var(--muted)",
             fontSize: 14.5,
             fontWeight: 800,
-            cursor: missingCount ? "pointer" : "not-allowed",
+            cursor: selectedWords.length ? "pointer" : "not-allowed",
           }}
         >
           {adding
             ? tr(isAr, "Adding…", "بيضيف…")
-            : tr(
-                isAr,
-                `Add the ${missingCount} missing word${missingCount === 1 ? "" : "s"}`,
-                `أضف ${missingCount} كلمة ناقصة`
-              )}
+            : selectedWords.length
+              ? tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${selectedWords.length} كلمة`)
+              : tr(isAr, "Pick the words to add", "اختار الكلمات اللي تضيفها")}
         </button>
       </div>
     </div>

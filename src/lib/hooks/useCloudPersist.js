@@ -224,11 +224,16 @@ export function useCloudPersist({
       identityKeys: removedKeys,
     });
     // UI already updated — flush in background so add/edit feels instant.
-    flushPendingEntries().catch((e) => {
+    const flushing = flushPendingEntries().catch((e) => {
       const msg = failMsg(e, "Couldn't save words — try again.", "تعذّر حفظ الكلمات — حاول تاني.");
       if (typeof showToast === "function") showToast(msg);
       setSaveError(msg);
     });
+    // A delete the person confirmed is the one case where the answer has to be
+    // known before the screen says "deleted": the words are gone from the list
+    // already, and a message that claims success while the server still has
+    // every one of them is worse than no message at all.
+    if (explicitDelete) await flushing;
     return { ok: true };
   }, [appIsAr, showToast]);
 

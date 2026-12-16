@@ -936,10 +936,22 @@ export async function resumePendingEntryWrites() {
             break;
           }
           if (refused.length) {
-            // These can never be deleted by this account, so retrying forever
-            // would only spin. Record them, let the op finish, and leave the
-            // words where they are; the screen shows the server's list.
+            // The server will not remove these: they were not created by this
+            // account. Retrying forever would only spin, but finishing in
+            // silence is what made a delete look done while every word was
+            // still there - the screen said "Deleted 216 words" and the next
+            // load brought them all back. Say it, and keep the ids out of this
+            // device's own rows so they are not re-queued as additions.
             diag("resume.entry.refused", { ids: refused.slice(0, 20), count: refused.length });
+            noteSaveError({
+              scope: "entries",
+              kind: "refused",
+              status: 0,
+              message: `${refused.length} words could not be deleted: they were added by another account.`,
+            });
+            try {
+              addRefusedIds(refused);
+            } catch (_) {}
             ver = res.version;
             incomplete = null;
             break;

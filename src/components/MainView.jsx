@@ -8,6 +8,7 @@ import { SearchIcon, PlusIcon, XIcon, CheckIcon, WifiOffIcon, UndoIcon, ClockIco
 import { buildSearchSuggestions, filterSectionEntries, groupEntriesByLetter } from "../lib/utils/entryListUtils";
 import { exportEntriesAsCsv, exportEntriesAsAnkiTsv, downloadTextFile } from "../lib/utils/csvUtils";
 import { words } from "../lib/utils/plural";
+import { getDataStatus } from "../lib/state/dataStatus";
 import {
   addEntry,
   editEntry,
@@ -702,6 +703,20 @@ export default function MainView({
       setUndoDelete,
       undoTimerRef,
     });
+    // The words are already off the list. Only claim they are deleted when the
+    // server actually took them: a refused delete used to print "Deleted 216
+    // words" over a list that refilled on the next load.
+    const failed = getDataStatus().lastError;
+    if (failed) {
+      showToast?.(
+        tr(
+          appIsAr,
+          "The delete did not reach the server — the words are still there.",
+          "الحذف ما وصلش للسيرفر — الكلمات لسه موجودة."
+        )
+      );
+      return;
+    }
     showToast?.(
       tr(
         appIsAr,

@@ -825,6 +825,7 @@ export default async function handler(req, res) {
           scoped === "entriesBulkPatch" ||
           scoped === "entryDelete" ||
           scoped === "entriesDeleteMany" ||
+          scoped === "entriesClaimOrphans" ||
           scoped === "settingsPatch" ||
           scoped === "accounts" ||
           scoped === "logsReplace"
@@ -1184,6 +1185,73 @@ export default async function handler(req, res) {
               scope: "entryDelete",
               id: entryId,
               deleted: removed,
+            });
+          }
+
+          if (scoped === "entriesClaimOrphans") {
+            // Rows written before `addedBy` existed belong to nobody: everyone
+            // can see them, and no account may delete them, because a delete
+            // only removes rows the caller created. Staff can hand them to the
+            // account that is signed in, which is what makes them editable and
+            // deletable again. Only rows with no owner are touched.
+            const curVersion = await loadVersionOnly();
+            if (curVersion !== body.expectedVersion) {
+              return res.status(409).json(await buildConflictPayload(scoped));
+            }
+            const rows = await sbFetch("GET", "entries?select=id,data");
+            const orphans = (rows || []).filter((r) => {
+              const d = r && r.data;
+              const id = d && (d.id != null ? String(d.id) : "");
+              if (!id) return false;
+              return !String(d.addedBy || "");
+            });
+            if (!orphans.length) {
+              return res.status(200).json({
+                ok: true,
+                version: curVersion,
+                scope: "entriesClaimOrphans",
+                claimed: 0,
+              });
+            }
+            const owner = String(body.actorPublicId || body.actorCode || "");
+            if (!owner) {
+              return res.status(400).json(badRequestPayload("entriesClaimOrphans needs an actor"));
+            }
+            const nextVersion = Number(curVersion) + 1;
+            let claimed = 0;
+            const failed = [];
+            // One PATCH per row, a few at a time: the only change is the owner
+            // field, and each row carries its own data.
+            for (let i = 0; i < orphans.length; i += 12) {
+              const page = orphans.slice(i, i + 12);
+              const results = await Promise.all(
+                page.map(async (r) => {
+                  try {
+                    await sbFetch(
+                      "PATCH",
+                      `entries?id=eq.${encodeURIComponent(String(r.id))}`,
+                      { data: { ...(r.data || {}), addedBy: owner } },
+                      { Prefer: "return=minimal" }
+                    );
+                    return true;
+                  } catch (_) {
+                    return false;
+                  }
+                })
+              );
+              for (let k = 0; k < results.length; k += 1) {
+                if (results[k]) claimed += 1;
+                else failed.push(String(page[k].data && page[k].data.id));
+              }
+            }
+            if (claimed > 0) await bumpVersion(nextVersion);
+            await invalidateHotCaches();
+            return res.status(200).json({
+              ok: failed.length === 0,
+              version: claimed > 0 ? nextVersion : curVersion,
+              scope: "entriesClaimOrphans",
+              claimed,
+              failed: failed.slice(0, 50),
             });
           }
 

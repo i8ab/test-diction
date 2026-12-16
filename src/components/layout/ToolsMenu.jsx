@@ -243,9 +243,13 @@ export default function ToolsMenu({
               key: "night",
               icon: <MoonIcon size={18} />,
               tint: "#8e8e93",
-              label: nightStudy, match: tr(isAr, "Night study mode", "وضع الدراسة الليلية")
+              // The label was the boolean itself, so this row rendered as a
+              // blank button with no name. The wording that belonged here was
+              // sitting in `match`.
+              label: nightStudy
                 ? tr(isAr, "Exit night study", "إغلاق وضع الليل")
                 : tr(isAr, "Night study mode", "وضع المذاكرة الليلي"),
+              match: "Night study mode وضع المذاكرة الليلي",
               onClick: onToggleNightStudy,
             }]
           : []),

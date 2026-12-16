@@ -70,10 +70,9 @@ import {
   loadEntryOwners,
   buildConflictPayload,
   loadEntryTombstones,
-  saveEntryTombstones,
-  loadEntrySnapshots
+  saveEntryTombstones
 } from "../lib/jsonbinDb.js";
-import { saveEntrySnapshot } from "../lib/entrySnapshots.js";
+import { saveEntrySnapshot, loadEntrySnapshots } from "../lib/entrySnapshots.js";
 import { addTombstones, isTombstoned, partitionTombstoned } from "../lib/entryTombstones.js";
 
 /**

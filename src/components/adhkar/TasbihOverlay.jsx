@@ -4,6 +4,7 @@ import { INK } from "../../lib/config/theme";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon } from "../common/Icons";
 import { num, headerBtn, hintStyle } from "./adhkarUi";
+import { TASBIH_PHRASES, tasbihPhrase } from "../../lib/state/adhkar";
 
 /**
  * How many beads are on the string.
@@ -40,33 +41,27 @@ function vibrate(pattern) {
  * The count lives in lib/state/adhkar.js (localStorage) and is written on every
  * bead, so leaving this screen or closing the app does not lose it.
  */
-export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onClose, onReset }) {
+export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onChoosePhrase, onClose, onReset }) {
   const count = Math.max(0, Math.floor(Number(state.count) || 0));
   const target = Math.max(0, Math.floor(Number(state.target) || 0));
-  const complete = target > 0 && count >= target;
+  const round = Math.max(1, Math.floor(Number(state.round) || 1));
+  const total = Math.max(0, Math.floor(Number(state.total) || 0));
+  const phrase = tasbihPhrase(state.phrase);
+  // A round never sits at "complete": the tap that reaches the target rolls it
+  // over, so the count is always inside the round and the string always has
+  // room for the next bead.
   const pct = target > 0 ? Math.min(100, Math.round((count / target) * 100)) : 0;
-
-  // The bead that was just counted is the active one; everything up to it in
-  // this round is filled. Without a target the string simply keeps going round.
-  const inRound = count % BEADS;
-  const countedIndex = count === 0 ? -1 : (count - 1) % BEADS;
-  const roundNumber = target > 0 ? Math.floor((count - 1) / BEADS) + 1 : Math.floor(count / BEADS) + 1;
+  const filledBeads = target > 0 ? Math.round((count / target) * BEADS) : count % BEADS;
+  const countedIndex = count === 0 ? -1 : filledBeads - 1;
 
   const activeIndex = countedIndex;
 
   const ringRef = useRef(null);
   const tapRef = useRef(null);
-  const wasComplete = useRef(complete);
 
   useEffect(() => {
     tapRef.current?.focus?.();
   }, []);
-
-  useEffect(() => {
-    // One longer buzz when the target is reached, not on every bead.
-    if (complete && !wasComplete.current) vibrate([12, 60, 18]);
-    wasComplete.current = complete;
-  }, [complete]);
 
   const beads = useMemo(() => {
     const out = [];
@@ -182,7 +177,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
           />
 
           {beads.map((b) => {
-            const done = b.i <= countedIndex;
+            const done = b.i < filledBeads;
             const active = b.i === activeIndex;
             return (
               <span
@@ -198,9 +193,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
                   marginTop: active ? -8 : -5.5,
                   borderRadius: "50%",
                   background: done
-                    ? complete && target > 0
-                      ? "var(--success, #30d158)"
-                      : "var(--accent-1)"
+                    ? "var(--accent-1)"
                     : active
                     ? "var(--accent-1)"
                     : "rgba(var(--border-rgb),0.35)",
@@ -224,8 +217,8 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
             onClick={() => onBump()}
             aria-label={tr(
               isAr,
-              `Count one, currently ${count}${target > 0 ? ` of ${target}` : ""}`,
-              `زِد واحد، العدّ ${count}${target > 0 ? ` من ${target}` : ""}`
+              `Count one, ${phrase.en}, currently ${count}${target > 0 ? ` of ${target}` : ""}, round ${round}, ${total} in total`,
+              `زِد واحد، ${phrase.ar}، العدّ ${count}${target > 0 ? ` من ${target}` : ""}، الدورة ${round}، الإجمالي ${total}`
             )}
             style={{
               position: "absolute",
@@ -252,7 +245,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
                 fontWeight: 800,
                 fontFamily: isAr ? "var(--font-arabic, var(--font-latin))" : "var(--font-latin)",
                 lineHeight: 1,
-                color: complete ? "var(--success, #30d158)" : INK,
+                color: INK,
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -283,30 +276,69 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
                   position: "absolute",
                   inset: 0,
                   borderRadius: 999,
-                  background: complete ? "var(--success, #30d158)" : "var(--accent-1)",
+                  background: "var(--accent-1)",
                   transform: `scaleX(${target > 0 ? pct / 100 : 0})`,
                   transformOrigin: isAr ? "right center" : "left center",
                   transition: "transform 220ms ease-out",
                 }}
               />
             </span>
-
-            {complete && (
-              <span style={{ fontSize: 12, color: "var(--success, #30d158)", marginTop: 6, fontWeight: 700 }}>
-                {tr(isAr, "Target reached", "تمّ العدد")}
-              </span>
-            )}
           </button>
         </div>
 
-        <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", minHeight: 16 }}>
-          {target > 0 && !complete && count > 0
-            ? tr(
-                isAr,
-                `Round ${num(roundNumber, isAr)} · bead ${num(inRound === 0 ? BEADS : inRound, isAr)} of ${num(BEADS, isAr)}`,
-                `الدورة ${num(roundNumber, isAr)} · الخرزة ${num(inRound === 0 ? BEADS : inRound, isAr)} من ${num(BEADS, isAr)}`
-              )
-            : null}
+        {/* Which dhikr, which round, and the total that never resets. */}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+          <div
+            style={{
+              fontSize: 17,
+              fontWeight: 700,
+              color: INK,
+              fontFamily: isAr ? "var(--font-arabic, var(--font-latin))" : "var(--font-latin)",
+            }}
+          >
+            {isAr ? phrase.ar : phrase.en}
+          </div>
+          <div style={{ fontSize: 12.5, color: "var(--muted)", fontWeight: 600 }}>
+            {tr(
+              isAr,
+              `Round ${num(round, isAr)} · ${num(total, isAr)} in total`,
+              `الدورة ${num(round, isAr)} · الإجمالي ${num(total, isAr)}`
+            )}
+          </div>
+        </div>
+
+        {/* The dhikr to count. Choosing one sets its own target. */}
+        <div
+          role="group"
+          aria-label={tr(isAr, "Choose the dhikr", "اختار الذكر")}
+          style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", maxWidth: 420 }}
+        >
+          {TASBIH_PHRASES.map((p) => {
+            const active = p.id === phrase.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => onChoosePhrase?.(p.id)}
+                aria-pressed={active}
+                style={{
+                  padding: "7px 12px",
+                  borderRadius: 999,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontFamily: isAr ? "var(--font-arabic, var(--font-latin))" : "var(--font-latin)",
+                  color: active ? "var(--on-accent, #fff)" : INK,
+                  background: active ? "var(--accent-1)" : "var(--card)",
+                  border: active
+                    ? "1px solid color-mix(in srgb, var(--accent-1) 70%, black)"
+                    : "1px solid rgba(var(--border-rgb),0.18)",
+                }}
+              >
+                {isAr ? p.ar : p.en}
+              </button>
+            );
+          })}
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>

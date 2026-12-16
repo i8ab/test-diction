@@ -20,11 +20,22 @@ import {
   resetAllAdhkar,
   loadTasbih,
   saveTasbih,
+  bumpTasbih,
+  chooseTasbihPhrase,
   loadAdhkarGroup,
   saveAdhkarGroup,
   loadAdhkarTextSize,
   saveAdhkarTextSize,
 } from "../../lib/state/adhkar";
+
+/** One longer buzz when a round finishes, so the rollover is felt, not just seen. */
+function vibrateRound() {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate([12, 60, 18]);
+    }
+  } catch (_) {}
+}
 
 /**
  * Adhkar — a full-screen tab of authentic daily adhkar (Hisn al-Muslim) plus
@@ -131,7 +142,13 @@ export default function AdhkarPage({ isAr, onClose }) {
 
   const tasbihBump = useCallback(() => {
     haptic(8);
-    setTasbih((prev) => saveTasbih({ ...prev, count: prev.count + 1 }));
+    setTasbih((prev) => {
+      const next = bumpTasbih(prev);
+      // The tap that finishes a round gets its own, longer buzz: it is the one
+      // moment the number jumps back to zero and the round goes up.
+      if (next.round > (Number(prev && prev.round) || 1)) vibrateRound();
+      return saveTasbih(next);
+    });
   }, []);
 
   return (
@@ -210,7 +227,7 @@ export default function AdhkarPage({ isAr, onClose }) {
               <circle cx="12" cy="20.6" r="1.5" />
             </svg>
             <span style={{ fontFamily: "var(--font-latin)", fontSize: 13 }}>
-              {tasbih.count > 0 ? num(tasbih.count, isAr) : tr(isAr, "Tasbih", "سبحة")}
+              {tasbih.total > 0 ? num(tasbih.total, isAr) : tr(isAr, "Tasbih", "سبحة")}
             </span>
           </button>
 
@@ -452,7 +469,10 @@ export default function AdhkarPage({ isAr, onClose }) {
           isAr={isAr}
           state={tasbih}
           onBump={tasbihBump}
-          onChangeTarget={(target) => setTasbih((prev) => saveTasbih({ ...prev, target }))}
+          onChangeTarget={(target) =>
+            setTasbih((prev) => saveTasbih({ ...prev, target, count: 0 }))
+          }
+          onChoosePhrase={(id) => setTasbih((prev) => saveTasbih(chooseTasbihPhrase(prev, id)))}
           onClose={() => setTasbihOpen(false)}
           onReset={() =>
             setConfirm({

@@ -789,15 +789,31 @@ export async function resumePendingEntryWrites() {
       }
       if ((op.removes || []).length) {
         const ids = op.removes.slice();
-        ver = await withVersionRetry(async (v) => {
-          const res = await deleteEntriesBulk(ids, v);
-          // A delete the server did not fully perform must not be treated as
-          // done: throwing keeps the durable op so a later flush retries it.
-          if (res.missing && res.missing.length) {
-            throw Object.assign(new Error("delete_incomplete"), { status: 409 });
+        // A delete the server did not fully perform must not be treated as
+        // done. Try once more with a fresh version (a row may have moved under
+        // us), and if it is still short, keep the durable op so the next
+        // resume pushes it rather than dropping it.
+        let incomplete = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await withVersionRetry((v) => deleteEntriesBulk(ids, v));
+          if (!res.missing || !res.missing.length) {
+            ver = res.version;
+            incomplete = null;
+            break;
           }
-          return res.version;
-        });
+          incomplete = res;
+          ver = res.version;
+          try {
+            const fresh = await fetchVersionOnly({ fresh: true });
+            if (typeof fresh === "number" && fresh > ver) ver = fresh;
+          } catch (_) {}
+        }
+        if (incomplete) {
+          throw Object.assign(new Error("delete_incomplete"), {
+            status: 409,
+            missing: incomplete.missing,
+          });
+        }
       }
       done.push(op.id);
     } catch (e) {

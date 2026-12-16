@@ -146,19 +146,40 @@ export default function ChallengeModal({
                 <option key={t.id} value={t.id}>{tr(isAr, t.en, t.ar)}</option>
               ))}
             </select>
+            {/* The two captions were set smaller than every other label and
+                crowded the field edge. They read as labels now. */}
             <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: "var(--muted-strong)", marginBottom: 4 }}>{tr(isAr, "Target", "الهدف")}</div>
-                <input type="number" min={1} value={target} onChange={(e) => setTarget(e.target.value)} style={inputStyle} />
+                <label htmlFor="challenge-target" style={{ ...labelStyle, marginTop: 0, marginBottom: 4, fontSize: 12 }}>
+                  {tr(isAr, "Target", "الهدف")}
+                </label>
+                <input id="challenge-target" type="number" min={1} value={target} onChange={(e) => setTarget(e.target.value)} style={inputStyle} />
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: "var(--muted-strong)", marginBottom: 4 }}>{tr(isAr, "Days", "أيام")}</div>
-                <input type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} style={inputStyle} />
+                <label htmlFor="challenge-days" style={{ ...labelStyle, marginTop: 0, marginBottom: 4, fontSize: 12 }}>
+                  {tr(isAr, "Days", "أيام")}
+                </label>
+                <input id="challenge-days" type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} style={inputStyle} />
               </div>
             </div>
-            <button type="button" onClick={handleCreate} style={{ ...primaryBtnStyle, marginTop: 4 }}>
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={!toCode}
+              style={{
+                ...primaryBtnStyle,
+                marginTop: 4,
+                opacity: toCode ? 1 : 0.5,
+                cursor: toCode ? "pointer" : "default",
+              }}
+            >
               {tr(isAr, "Send challenge", "إرسال التحدي")}
             </button>
+            {!toCode && (
+              <div role="status" style={{ fontSize: 12, color: "var(--muted-strong)", marginTop: 8, lineHeight: 1.5 }}>
+                {tr(isAr, "Pick a friend above to send a challenge.", "اختار صديق فوق عشان تبعت التحدي.")}
+              </div>
+            )}
           </div>
         )}
 

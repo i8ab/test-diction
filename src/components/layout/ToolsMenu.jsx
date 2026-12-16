@@ -300,11 +300,12 @@ export default function ToolsMenu({
     // mounted by the words screen, so a tool picked while it is open drew
     // nothing. The page steps aside first.
     if (typeof onBeforeOpenTool === "function") onBeforeOpenTool();
-    // Stay open under a tool that opens as a modal, so a second one is one tap
-    // away. A full-screen page is different: it owns the screen, so a menu left
-    // open over it is just something covering the page the user asked for.
+    // The menu closes for every item. It used to stay open under a tool that
+    // opens as a modal, on the idea that a second tool was one tap away — but
+    // the menu drew over the screen it had just opened, so the person saw the
+    // menu again and had to dismiss it to see what they picked.
     if (typeof item.onClick === "function") item.onClick();
-    if (PAGE_ITEM_KEYS.has(item.key)) closeMenu();
+    closeMenu();
   }
 
   // Always a full modal (all devices) so the whole list is reachable + scrollable

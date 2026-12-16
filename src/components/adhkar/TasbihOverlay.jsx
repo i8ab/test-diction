@@ -4,7 +4,6 @@ import { INK } from "../../lib/config/theme";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon } from "../common/Icons";
 import { num, headerBtn, hintStyle } from "./adhkarUi";
-import { beadIndexForAngle, signedBeadDelta } from "../../lib/utils/tasbihDrag";
 
 /**
  * How many beads are on the string.
@@ -29,16 +28,14 @@ function vibrate(pattern) {
 /**
  * The electronic tasbih.
  *
- * Two ways to count, both kept:
- *   - tap the number (and keyboard Enter/Space), one bead per tap;
- *   - put a thumb on the string and drag round the ring, which is how a real
- *     misbaha is worked. Every bead the finger passes counts once, with a tick
- *     of haptic feedback, and the bead under the finger is the enlarged one.
+ * Counting is a tap, and only a tap: tap the number in the middle, tap a bead,
+ * tap anywhere on the string. One tap is one bead, every time, with a tick of
+ * haptic feedback, and the bead just counted is the enlarged one.
  *
- * The drag is angular, not a slider: the finger has to travel round the circle,
- * so it cannot be flicked to jump counts. `touch-action: none` is set on the
- * ring only, so a vertical swipe on the rest of the screen still scrolls the
- * page, and a drag that starts on the ring never scrolls it.
+ * A drag round the string was tried and taken out: on a phone it swallowed taps
+ * that were meant to be single counts, and a misbaha is counted by pressing,
+ * not by sliding. Nothing here listens for pointer movement any more, so no
+ * gesture can eat a tap.
  *
  * The count lives in lib/state/adhkar.js (localStorage) and is written on every
  * bead, so leaving this screen or closing the app does not lose it.
@@ -55,14 +52,11 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
   const countedIndex = count === 0 ? -1 : (count - 1) % BEADS;
   const roundNumber = target > 0 ? Math.floor((count - 1) / BEADS) + 1 : Math.floor(count / BEADS) + 1;
 
-  const [fingerIndex, setFingerIndex] = useState(-1);
-  const [dragging, setDragging] = useState(false);
-  const activeIndex = dragging && fingerIndex >= 0 ? fingerIndex : countedIndex;
+  const activeIndex = countedIndex;
 
   const ringRef = useRef(null);
   const tapRef = useRef(null);
   const wasComplete = useRef(complete);
-  const drag = useRef({ active: false, pointerId: null, lastIdx: -1, dir: 0, counted: 0 });
 
   useEffect(() => {
     tapRef.current?.focus?.();
@@ -86,66 +80,20 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
     return out;
   }, [isAr]);
 
-  function pointerAngle(e) {
-    const el = ringRef.current;
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    return Math.atan2(e.clientY - cy, e.clientX - cx);
-  }
-
-  function indexAt(angle) {
-    return beadIndexForAngle(angle, { isAr, beads: BEADS });
-  }
-
-  function onPointerDown(e) {
-    // The centre is a button: let it handle its own taps and keyboard.
+  /**
+   * One tap on the string is one bead. The middle of the ring is its own
+   * button, so a tap there is left to it; a tap in the square's corners, which
+   * are outside the circle, is not a tap on the string and does nothing.
+   */
+  function onRingClick(e) {
     if (e.target && e.target.closest && e.target.closest("button")) return;
-    const angle = pointerAngle(e);
-    if (angle === null) return;
-    const idx = indexAt(angle);
-    drag.current = { active: true, pointerId: e.pointerId, lastIdx: idx, dir: 0, counted: 0 };
-    setDragging(true);
-    setFingerIndex(idx);
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch (_) {}
-  }
-
-  function onPointerMove(e) {
-    if (!drag.current.active || e.pointerId !== drag.current.pointerId) return;
-    const angle = pointerAngle(e);
-    if (angle === null) return;
-    const idx = indexAt(angle);
-    const last = drag.current.lastIdx;
-    if (idx === last) return;
-
-    // Signed distance round the ring, shortest way, in beads.
-    const d = signedBeadDelta(last, idx, BEADS);
-
-    // The first movement of a gesture picks the direction, and only beads
-    // passed that way count. Dragging back does not add to the count; it just
-    // moves the finger's bead.
-    if (drag.current.dir === 0) drag.current.dir = Math.sign(d);
-    const forward = Math.sign(d) === drag.current.dir ? Math.abs(d) : 0;
-
-    drag.current.lastIdx = idx;
-    drag.current.counted += forward;
-    setFingerIndex(idx);
-    for (let k = 0; k < forward; k++) onBump();
-  }
-
-  function endDrag(e) {
-    if (!drag.current.active) return;
-    if (e && e.pointerId !== undefined && e.pointerId !== drag.current.pointerId) return;
-    const neverCounted = drag.current.counted === 0;
-    drag.current.active = false;
-    setDragging(false);
-    setFingerIndex(-1);
-    // A press on the string that never crossed a bead is still one bead, so
-    // the ring works like the number under it.
-    if (neverCounted) onBump();
+    const el = ringRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    if (Math.sqrt(dx * dx + dy * dy) > r.width / 2) return;
+    onBump();
   }
 
   return (
@@ -205,11 +153,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
       >
         <div
           ref={ringRef}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onLostPointerCapture={endDrag}
+          onClick={onRingClick}
           style={{
             position: "relative",
             width: "min(88vw, 340px)",
@@ -217,11 +161,11 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
             maxHeight: "48vh",
             margin: "0 auto",
             flexShrink: 0,
-            // Only the string refuses to scroll the page.
-            touchAction: "none",
+            // No touch-action lock and no pointer capture: the page still
+            // scrolls through the ring, and a tap is never held back.
             userSelect: "none",
             WebkitUserSelect: "none",
-            cursor: dragging ? "grabbing" : "grab",
+            cursor: "pointer",
           }}
         >
           {/* The string itself: a thin ring the beads sit on. */}
@@ -413,8 +357,8 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
         <p style={{ ...hintStyle, textAlign: "center", maxWidth: 340 }}>
           {tr(
             isAr,
-            "Tap the number, or put a thumb on the string and drag it round the beads. Every bead counts, and your count is kept if you leave the screen.",
-            "اضغط على الرقم، أو حطّ صباعك على الخيط ولفّه حوالين الخرز. كل خرزة بتتحسب، والعدّ محفوظ لو خرجت من الصفحة."
+            "Tap the number or any bead. One tap, one count, and your count is kept if you leave the screen.",
+            "اضغط على الرقم أو على أي خرزة. ضغطة واحدة بحساب واحد، والعدّ محفوظ لو خرجت من الصفحة."
           )}
         </p>
       </div>

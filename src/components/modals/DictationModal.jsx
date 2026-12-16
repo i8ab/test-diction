@@ -68,6 +68,12 @@ export default function DictationModal({
     () => (unitFilteredEntries || []).filter((e) => studiedSet.has(e.id) && e.word && e.meaning),
     [unitFilteredEntries, studiedSet]
   );
+  // The round length follows the pool: a saved 8 is not offered against 6 words.
+  useEffect(() => {
+    if (!pool.length) return;
+    const max = Math.max(3, Math.min(30, pool.length));
+    if (count > max) setCount(max);
+  }, [pool.length, count]);
 
   useEffect(() => {
     function onKey(e) {
@@ -272,7 +278,13 @@ export default function DictationModal({
               </>
             )}
             <label style={labelStyle}>{tr(isAr, "Number of words", "عدد الكلمات")}</label>
-            <NumberStepper value={count} min={3} max={30} onChange={setCount} />
+            {/* Never offer a count the pool cannot fill. */}
+            <NumberStepper
+              value={Math.min(count, Math.max(3, Math.min(30, pool.length || 30)))}
+              min={3}
+              max={Math.max(3, Math.min(30, pool.length || 30))}
+              onChange={setCount}
+            />
             {error && <div style={errorStyle}>{error}</div>}
             <button type="button" onClick={start} style={primaryBtnStyle}>
               {tr(isAr, "Start", "ابدأ")}

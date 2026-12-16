@@ -12,11 +12,25 @@ import "./goals.css";
 import NumberStepper from "../common/NumberStepper";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 
+/**
+ * One rule for every progress bar on this screen: the app's accent while the
+ * target is still ahead, success green once it is met. The screen used to draw
+ * three different colours for the same idea (brass for today, green for the
+ * week, orange for the challenge), which read as three different meanings.
+ */
 function ProgressBar({ value, max, color }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  const met = max > 0 && value >= max;
   return (
     <div style={{ height: 8, borderRadius: 6, background: "rgba(var(--border-rgb),0.12)", overflow: "hidden", flex: 1, minWidth: 48 }}>
-      <div style={{ width: `${pct}%`, height: "100%", background: color || BRASS, transition: "width 0.3s" }} />
+      <div
+        style={{
+          width: `${pct}%`,
+          height: "100%",
+          background: met ? "var(--success, #30d158)" : color || BRASS,
+          transition: "width 0.3s",
+        }}
+      />
     </div>
   );
 }
@@ -164,14 +178,14 @@ export default function GoalsPage({
           />
           <Metric
             label={tr(isAr, "Timer minutes", "دقائق المؤقّت")}
-            value={timerMins} max={goals.dailyMinutes} color="#19A7CE"
+            value={timerMins} max={goals.dailyMinutes}
           />
         </Section>
 
         <Section title={tr(isAr, "This week", "هذا الأسبوع")}>
           <Metric
             label={tr(isAr, "Words", "كلمات")}
-            value={weeklyWordsDone} max={goals.weeklyWords} color="var(--success)"
+            value={weeklyWordsDone} max={goals.weeklyWords}
           />
           <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 6 }}>
             {/* "0 quiz(zes) finished" was the old wording. English and Arabic
@@ -198,8 +212,11 @@ export default function GoalsPage({
                 {isAr ? challenge.labelAr : challenge.labelEn}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-                <ProgressBar value={challengeDone} max={challengeTarget} color="#e85d04" />
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#e85d04", whiteSpace: "nowrap" }}>
+                <ProgressBar value={challengeDone} max={challengeTarget} />
+                <span style={{
+                  fontSize: 12, fontWeight: 700, whiteSpace: "nowrap",
+                  color: challengeDone >= challengeTarget ? "var(--success, #30d158)" : BRASS,
+                }}>
                   {Math.min(challengeDone, challengeTarget)}/{challengeTarget}
                 </span>
               </div>

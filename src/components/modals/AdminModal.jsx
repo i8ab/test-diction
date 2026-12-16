@@ -85,6 +85,14 @@ function AdminModal({
   const [newAccountUsername, setNewAccountUsername] = useState("");
   const [resetTarget, setResetTarget] = useState(null);
   const [deletingCode, setDeletingCode] = useState(null);
+  // Removing an account was one tap on an icon with no name. It now takes a
+  // second tap on a button that says what it will do.
+  const [confirmDeleteCode, setConfirmDeleteCode] = useState(null);
+  useEffect(() => {
+    if (!confirmDeleteCode) return;
+    const t = setTimeout(() => setConfirmDeleteCode(null), 5000);
+    return () => clearTimeout(t);
+  }, [confirmDeleteCode]);
   const [codeCopied, setCodeCopied] = useState(false);
   const [logFilter, setLogFilter] = useState("all");
   const [confirmClearLogs, setConfirmClearLogs] = useState(false);
@@ -601,10 +609,14 @@ function AdminModal({
                         <button
                           disabled={deletingCode === a.code}
                           onClick={() => {
-                            // No confirm dialog — delete immediately.
                             // Parent applies optimistic UI + background save,
                             // so the row vanishes without waiting on the server.
                             if (deletingCode === a.code) return;
+                            if (confirmDeleteCode !== a.code) {
+                              setConfirmDeleteCode(a.code);
+                              return;
+                            }
+                            setConfirmDeleteCode(null);
                             setDeletingCode(a.code);
                             try {
                               onDelete(a.code);
@@ -617,13 +629,19 @@ function AdminModal({
                           title={
                             deletingCode === a.code
                               ? tr(isAr, "Deleting…", "جاري الحذف…")
-                              : tr(isAr, "Remove", "إزالة")
+                              : confirmDeleteCode === a.code
+                                ? tr(isAr, "Tap again to remove", "دوس تاني للإزالة")
+                                : tr(isAr, "Remove", "إزالة")
                           }
                           aria-label={tr(isAr, `Remove ${a.name}`, `إزالة ${a.name}`)}
                           style={{
                             border: "none",
-                            background: deletingCode === a.code ? "var(--danger-bg)" : CARD,
-                            color: deletingCode === a.code ? "var(--danger)" : "var(--icon-muted)",
+                            background:
+                              deletingCode === a.code || confirmDeleteCode === a.code ? "var(--danger-bg)" : CARD,
+                            color:
+                              deletingCode === a.code || confirmDeleteCode === a.code
+                                ? "var(--danger)"
+                                : "var(--icon-muted)",
                             borderRadius: 10,
                             width: 36,
                             height: 36,
@@ -635,7 +653,13 @@ function AdminModal({
                             opacity: deletingCode === a.code ? 0.6 : 1,
                           }}
                         >
-                          <TrashIcon size={14} />
+                          {confirmDeleteCode === a.code ? (
+                            <span style={{ fontSize: 11, fontWeight: 800, padding: "0 4px" }}>
+                              {tr(isAr, "Remove?", "إزالة؟")}
+                            </span>
+                          ) : (
+                            <TrashIcon size={14} />
+                          )}
                         </button>
                       </div>
                     </div>

@@ -1816,11 +1816,23 @@ export default function DictionaryApp() {
       if (typeof patchAccountFields !== "function" || !recordVersionRef || !commitRecordVersion) {
         throw new Error("Account saving is unavailable right now.");
       }
-      const { version } = await patchAccountFields(
-        accountCode,
-        patch,
-        recordVersionRef.current || 0
-      );
+      // One retry after a conflict: a save from another screen (a quiz, a
+      // settings change) can bump the record version between the last read and
+      // this write, and the server rejects the stale version.
+      let version = null;
+      try {
+        ({ version } = await patchAccountFields(
+          accountCode,
+          patch,
+          recordVersionRef.current || 0
+        ));
+      } catch (firstErr) {
+        const { fetchVersionOnly } = await import("./lib/state/cloudApi");
+        const fresh = await fetchVersionOnly({ fresh: true });
+        if (typeof fresh !== "number") throw firstErr;
+        if (recordVersionRef) recordVersionRef.current = fresh;
+        ({ version } = await patchAccountFields(accountCode, patch, fresh));
+      }
       commitRecordVersion(version);
       return { ok: true };
     } catch (err) {

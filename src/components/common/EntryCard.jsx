@@ -221,11 +221,24 @@ function EntryCard({
     return (
       <span dir="rtl" lang="ar" style={{ fontFamily: cfg.meaningFont, fontSize: touchy ? 20 : 18, lineHeight: 1.55, unicodeBidi: "isolate", display: "inline-block", paddingBlock: 2 }}>
         {list.map((s, i) => (
-          <span key={s.id || i}>
-            {i > 0 ? <span style={{ color: "var(--muted)", fontWeight: 500, margin: "0 6px", opacity: 0.75 }}>|</span> : null}
+          <span key={s.id || i} style={list.length > 1 ? { display: "inline-block", whiteSpace: "nowrap" } : undefined}>
+            {i > 0 ? (
+              // The separator used to be var(--muted) at 75% opacity, which on
+              // a dark theme is invisible: two senses read as one run of text
+              // ("يلعب مسرحية" instead of two meanings).
+              <span style={{ color: "var(--muted-strong)", fontWeight: 600, margin: "0 8px" }}>·</span>
+            ) : null}
             <span className="entry-meaning-text" style={{ color: "#22c55e", fontWeight: 700 }}>
               {s.meaning}
             </span>
+            {list.length > 1 && s.pos ? (
+              // Each sense carries its own part of speech when the entry has
+              // more than one, so it is shown next to the sense it belongs to
+              // instead of only in the chips beside the headword.
+              <span style={{ color: "var(--muted-strong)", fontSize: 11.5, fontWeight: 600, marginInlineStart: 5 }}>
+                {posLabel(s.pos, isAr)}
+              </span>
+            ) : null}
           </span>
         ))}
       </span>

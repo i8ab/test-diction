@@ -70,8 +70,10 @@ import {
   loadEntryOwners,
   buildConflictPayload,
   loadEntryTombstones,
-  saveEntryTombstones
+  saveEntryTombstones,
+  loadEntrySnapshots
 } from "../lib/jsonbinDb.js";
+import { saveEntrySnapshot } from "../lib/entrySnapshots.js";
 import { addTombstones, isTombstoned, partitionTombstoned } from "../lib/entryTombstones.js";
 
 /**
@@ -498,6 +500,26 @@ export default async function handler(req, res) {
           entries: outEntries,
           section: sectionFilter || null,
           fields: light ? "light" : "full",
+        });
+      }
+
+      if (scope === "snapshots") {
+        // The dictionary copies kept before a destructive write. Read-only,
+        // signed in only, and without the account code of whoever did it.
+        if (!sessionFromRequest(req)) {
+          return res.status(401).json({ error: "sign_in_required", requestId: rid });
+        }
+        res.setHeader("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+        const list = await loadEntrySnapshots(sbFetch);
+        return res.status(200).json({
+          snapshots: (list || []).map((s) => ({
+            at: s && s.at,
+            version: s && s.version,
+            reason: s && s.reason,
+            count: s && s.count,
+            truncated: !!(s && s.truncated),
+            entries: (s && s.entries) || [],
+          })),
         });
       }
 
@@ -1173,6 +1195,14 @@ export default async function handler(req, res) {
             // another account's words. Rows with no `addedBy` belong to
             // nobody and are refused too.
             const actor = String(body.actorCode || "");
+            {
+              const allRows = await sbFetch("GET", "entries?select=data");
+              await saveEntrySnapshot(
+                sbFetch,
+                (allRows || []).map((r) => r && r.data).filter(Boolean),
+                { reason: "bulk-delete", actorCode: actor }
+              );
+            }
             const { owners } = await loadEntryOwners();
             const mine = [];
             const refusedNotMine = [];

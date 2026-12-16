@@ -24,7 +24,7 @@ const OWNER_ROW = { code: OWNER, username: "own", name: "Own", role: "user", sta
 
 let db;
 function resetDb() {
-  db = { version: 9, tombstones: [], rows: [], writes: [] };
+  db = { version: 9, tombstones: [], snapshots: [], rows: [], writes: [] };
 }
 
 function router(method, url, body) {
@@ -36,11 +36,13 @@ function router(method, url, body) {
     const key = (params.get("key") || "").replace("eq.", "");
     if (key === "version") return [{ value: db.version }];
     if (key === "entry_tombstones") return [{ value: db.tombstones }];
+    if (key === "entry_snapshots") return [{ value: db.snapshots || [] }];
     // loadRecord asks for every key at once (select=key,value).
     if (params.get("select")) {
       return [
         { key: "version", value: db.version },
         { key: "entry_tombstones", value: db.tombstones },
+        { key: "entry_snapshots", value: db.snapshots || [] },
       ];
     }
     return [];
@@ -49,6 +51,7 @@ function router(method, url, body) {
     for (const row of Array.isArray(body) ? body : [body]) {
       if (row.key === "version") db.version = row.value;
       if (row.key === "entry_tombstones") db.tombstones = row.value;
+      if (row.key === "entry_snapshots") db.snapshots = row.value;
     }
     return null;
   }
@@ -226,6 +229,21 @@ describe("a write may not remove a word the caller did not create", () => {
     expect(res.body.deleted).toBe(0);
     expect(res.body.refusedNotMine).toEqual(["legacy"]);
     expect(db.rows).toHaveLength(1);
+  });
+
+  it("keeps a copy of the dictionary before a bulk delete removes rows", async () => {
+    db.rows = [
+      { id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: DEVICE } },
+      { id: "row-2", data: { id: "theirs", word: "b", meaning: "ب", addedBy: OWNER } },
+    ];
+    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1"] });
+    expect(res.body.deleted).toBe(1);
+    expect(Array.isArray(db.snapshots)).toBe(true);
+    expect(db.snapshots).toHaveLength(1);
+    // The copy holds the dictionary as it was, both rows, so it can be undone.
+    expect(db.snapshots[0].count).toBe(2);
+    expect(db.snapshots[0].entries.map((e) => e.id).sort()).toEqual(["mine1", "theirs"]);
+    expect(db.snapshots[0].reason).toBe("bulk-delete");
   });
 
   it("lets a device delete the rows it created", async () => {

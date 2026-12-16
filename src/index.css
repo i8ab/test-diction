@@ -2209,6 +2209,27 @@ html[data-device="mobile"] .entry-action-btn,
   font-size: 10px !important;
 }
 
+/* Phone: one compact strip. The labelled 48px row spent more of each card on
+   chrome than on the word, so the primary action keeps its label and the rest
+   become icons (each keeps its aria-label and title). */
+.entry-action-bar--compact {
+  justify-content: flex-end !important;
+  gap: 6px !important;
+}
+.entry-action-bar--compact .entry-action-btn {
+  flex: 0 0 auto !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  border-radius: 11px !important;
+  font-size: 12.5px !important;
+}
+.entry-action-bar--compact .entry-action-btn--icon {
+  width: 40px !important;
+  padding: 0 !important;
+}
+
 /* Tablet: keep explicit equal flex (already the reference look) */
 html[data-device="tablet"] .entry-card--tablet .entry-action-bar {
   gap: 6px !important;

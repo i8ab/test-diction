@@ -117,8 +117,13 @@ function EntryCard({
   // Same layout language as tablet on every device: equal-width icon+label strip.
   // Dimensions only change by device (desktop tighter, phone/tablet roomier).
   const touchy = mobileLayout || tabletLayout;
-  const actionMinH = mobileLayout ? 48 : tabletLayout ? 48 : 44;
-  const actionPad = touchy ? "8px 4px" : "6px 2px";
+  // A phone card stacks two words per screen, and the labelled 48px strip spent
+  // more of each card on chrome than on the word. On a phone the strip is one
+  // 40px row: the primary action keeps its label, the other two become icons
+  // (each still has its aria-label and title). Wider layouts keep the labels.
+  const compactActions = mobileLayout;
+  const actionMinH = compactActions ? 40 : tabletLayout ? 48 : 44;
+  const actionPad = compactActions ? "0 10px" : touchy ? "8px 4px" : "6px 2px";
   const actionRadius = touchy ? 12 : 10;
   const iconSize = touchy ? 18 : 16;
 
@@ -180,10 +185,11 @@ function EntryCard({
     margin: 0,
     cursor: "pointer",
     display: "inline-flex",
-    flexDirection: "column",
+    // The compact strip is one line of icon+label, so it lays out as a row.
+    flexDirection: compactActions ? "row" : "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: touchy ? 3 : 2,
+    gap: compactActions ? 6 : touchy ? 3 : 2,
     flex: "1 1 0",
     minWidth: 0,
     minHeight: actionMinH,
@@ -501,7 +507,7 @@ function EntryCard({
 
       {/* Action bar — Study + Zoom primary; More expands a full panel (never clipped) */}
       <div
-        className="entry-action-bar"
+        className={"entry-action-bar" + (compactActions ? " entry-action-bar--compact" : "")}
         ref={moreMenuRef}
         style={{
           display: "flex",
@@ -523,6 +529,7 @@ function EntryCard({
             gap: touchy ? 8 : 6,
             width: "100%",
             alignItems: "stretch",
+            justifyContent: compactActions ? "flex-end" : "stretch",
           }}
         >
           <button
@@ -530,7 +537,7 @@ function EntryCard({
             className="entry-action-btn entry-action-primary"
             style={{
               ...actionBtnBase,
-              flex: 1,
+              flex: compactActions ? "0 0 auto" : 1,
               color: isStudied ? "var(--success)" : "var(--ink)",
               background: isStudied
                 ? "color-mix(in srgb, var(--success) 14%, var(--input-bg))"
@@ -550,10 +557,13 @@ function EntryCard({
           </button>
           <button
             type="button"
-            className="entry-action-btn entry-action-primary"
+            className={
+              "entry-action-btn entry-action-primary" +
+              (compactActions ? " entry-action-btn--icon" : "")
+            }
             style={{
               ...actionBtnBase,
-              flex: 1,
+              flex: compactActions ? "0 0 auto" : 1,
               color: "var(--ink)",
               fontWeight: 700,
             }}
@@ -562,15 +572,18 @@ function EntryCard({
             title={tr(isAr, "Zoom", "تكبير")}
           >
             <ZoomIcon size={iconSize} />
-            <span>{tr(isAr, "Zoom", "تكبير")}</span>
+            {!compactActions && <span>{tr(isAr, "Zoom", "تكبير")}</span>}
           </button>
           <button
             type="button"
-            className="entry-action-btn entry-action-more"
+            className={
+              "entry-action-btn entry-action-more" +
+              (compactActions ? " entry-action-btn--icon" : "")
+            }
             style={{
               ...actionBtnBase,
               flex: "0 0 auto",
-              minWidth: touchy ? 56 : 52,
+              minWidth: compactActions ? undefined : touchy ? 56 : 52,
               color: moreOpen ? "var(--accent-1)" : "var(--icon-muted)",
               background: moreOpen
                 ? "color-mix(in srgb, var(--accent-1) 14%, var(--input-bg))"
@@ -587,7 +600,7 @@ function EntryCard({
             title={tr(isAr, "More", "المزيد")}
           >
             <MoreIcon size={iconSize} />
-            <span>{tr(isAr, "More", "المزيد")}</span>
+            {!compactActions && <span>{tr(isAr, "More", "المزيد")}</span>}
           </button>
         </div>
 

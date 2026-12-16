@@ -10,6 +10,7 @@ import { SpeakButton, XIcon, CheckIcon, EyeIcon, QuizIcon } from "../common/Icon
 import HowItWorksButton from "../common/HowItWorksButton";
 import InlineHowItWorks from "../common/InlineHowItWorks";
 import NumberStepper from "../common/NumberStepper";
+import Checkbox from "../common/Checkbox";
 import UnitScopePicker, { useUnitScope, SectionLessonScopePicker } from "../common/UnitScopePicker";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 
@@ -559,24 +560,24 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 `${matchingEntries.length} word${matchingEntries.length === 1 ? "" : "s"} match this selection.`,
                 `${matchingEntries.length} كلمة مطابقة لهذا الاختيار.`)}
             </div>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 13.5, color: "var(--muted-strong)", cursor: "pointer" }}>
-              <input type="checkbox" checked={dueOnly} onChange={(e) => setDueOnly(e.target.checked)} />
-              {tr(isAr, "Only words due for review (spaced repetition)", "الكلمات المستحقة للمراجعة فقط (التكرار المتباعد)")}
-            </label>
+            <Checkbox
+              checked={dueOnly}
+              onChange={(e) => setDueOnly(e.target.checked)}
+              label={tr(isAr, "Only words due for review (spaced repetition)", "الكلمات المستحقة للمراجعة فقط (التكرار المتباعد)")}
+              style={{ marginTop: 14 }}
+            />
 
             {/* Manual word selection */}
-            <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, fontSize: 13.5, color: "var(--muted-strong)", cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={wordPickMode}
-                onChange={(e) => {
-                  setWordPickMode(e.target.checked);
-                  if (!e.target.checked) setSelectedWordIds(new Set());
-                  setStartError("");
-                }}
-              />
-              {tr(isAr, "Pick specific words for this quiz", "اختيار كلمات محددة لهذا الاختبار")}
-            </label>
+            <Checkbox
+              checked={wordPickMode}
+              onChange={(e) => {
+                setWordPickMode(e.target.checked);
+                if (!e.target.checked) setSelectedWordIds(new Set());
+                setStartError("");
+              }}
+              label={tr(isAr, "Pick specific words for this quiz", "اختيار كلمات محددة لهذا الاختبار")}
+              style={{ marginTop: 12 }}
+            />
             {wordPickMode && (
               <div style={{
                 marginTop: 10, padding: 12, borderRadius: 12,
@@ -616,7 +617,13 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                         border: on ? "1px solid var(--accent-1)" : "1px solid transparent",
                         cursor: "pointer", fontSize: 13,
                       }}>
-                        <input type="checkbox" checked={on} onChange={() => toggleWordId(e.id)} />
+                        <Checkbox
+                          inline
+                          size={18}
+                          checked={on}
+                          onChange={() => toggleWordId(e.id)}
+                          ariaLabel={e.word || ""}
+                        />
                         <span dir="auto" style={{ fontWeight: 700, color: INK, flex: 1 }}>{e.word || "—"}</span>
                       </label>
                     );

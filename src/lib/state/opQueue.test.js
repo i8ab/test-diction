@@ -122,3 +122,22 @@ describe("the cap trims progress before words", () => {
     expect(readOps().length).toBe(2);
   });
 });
+
+describe("a delete and a queued upsert for the same id", () => {
+  it("the delete cancels the upsert, keeping one record per id", () => {
+    enqueueEntryOps({ upserts: [{ id: "a", word: "x" }, { id: "b", word: "y" }] });
+    enqueueEntryOps({ removes: ["a"] });
+    const ops = readOps().filter((o) => o.kind === "entry");
+    expect(ops).toHaveLength(2);
+    expect((ops[0].upserts || []).map((e) => e.id)).toEqual(["b"]);
+    expect(ops[1].removes).toEqual(["a"]);
+  });
+
+  it("drops an op that only held the upsert the delete cancels", () => {
+    enqueueEntryOps({ upserts: [{ id: "a", word: "x" }] });
+    enqueueEntryOps({ removes: ["a"] });
+    const ops = readOps().filter((o) => o.kind === "entry");
+    expect(ops).toHaveLength(1);
+    expect(ops[0].removes).toEqual(["a"]);
+  });
+});

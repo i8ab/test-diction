@@ -14,11 +14,39 @@
  * this cannot resurrect a deletion.
  */
 export function localOnlyRows(offlineEntries, sectionEntries, section) {
+  return reconcileLocalRows(offlineEntries, sectionEntries, section).localOnly;
+}
+
+/** How two rows are compared when deciding they are the same word. */
+export function rowIdentity(e) {
+  return [
+    String((e && e.word) || "").trim().toLowerCase(),
+    String((e && e.meaning) || "").trim(),
+    String((e && e.section) || ""),
+  ].join("\u0001");
+}
+
+/**
+ * Split this device's rows into the ones the server does not have at all and
+ * the ones the server already has under another id.
+ *
+ * The second group is what a restore leaves behind: same word, same meaning,
+ * same section, different id. Keeping the device's copy meant the list showed
+ * the word twice, and deleting the device's copy deleted an id the server had
+ * never heard of, so the server's copy was back on the next load and the delete
+ * looked broken. The server's row is the one to keep: it is the same word, and
+ * it carries the id every device can delete.
+ */
+export function reconcileLocalRows(offlineEntries, sectionEntries, section) {
   const serverIds = new Set();
+  const serverKeys = new Set();
   for (const e of Array.isArray(sectionEntries) ? sectionEntries : []) {
-    if (e && e.id != null) serverIds.add(String(e.id));
+    if (!e) continue;
+    if (e.id != null) serverIds.add(String(e.id));
+    serverKeys.add(rowIdentity(e));
   }
-  const out = [];
+  const localOnly = [];
+  const adopted = [];
   const seen = new Set();
   for (const e of Array.isArray(offlineEntries) ? offlineEntries : []) {
     if (!e || e.id == null) continue;
@@ -26,7 +54,11 @@ export function localOnlyRows(offlineEntries, sectionEntries, section) {
     if (serverIds.has(id) || seen.has(id)) continue;
     if (String(e.section || "") !== String(section || "")) continue;
     seen.add(id);
-    out.push(e);
+    if (serverKeys.has(rowIdentity(e))) {
+      adopted.push(e);
+      continue;
+    }
+    localOnly.push(e);
   }
-  return out;
+  return { localOnly, adopted };
 }

@@ -45,7 +45,7 @@ import { noteFetchFailure, noteFetchSuccess, notePendingSave, noteSaveError } fr
 import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
 import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries, enqueueEntryOps } from "./opQueue";
-import { localOnlyRows } from "./localOnlyEntries";
+import { localOnlyRows, reconcileLocalRows } from "./localOnlyEntries";
 import { addRefusedIds, readRefusedIds } from "./refusedEntryIds";
 import { pruneByIds } from "./pruneEntries";
 import { normalizeExamConfig } from "./exam";
@@ -256,11 +256,26 @@ export async function runAppBoot(ctx, cancelledRef) {
             // Ids the server already refused (a word deleted elsewhere) are
             // not offered again, or every load would queue them forever.
             const refused = new Set(readRefusedIds());
-            const localOnly = localOnlyRows(
+            // A device row the server already has under another id is the same
+            // word, not a second one: a restore gives the row a new id, and the
+            // device keeps the old one until it loads. Adopting the server's
+            // row drops the duplicate, and every delete from then on names an
+            // id the server really has.
+            const reconciled = reconcileLocalRows(
               offlineEntries,
               sectionEntries,
               primarySection
-            ).filter((e) => !pendingRemoves.has(String(e.id)) && !refused.has(String(e.id)));
+            );
+            if (reconciled.adopted.length) {
+              diag("boot.localOnly.adopted", { count: reconciled.adopted.length });
+            }
+            const adoptedIds = new Set(reconciled.adopted.map((e) => String(e && e.id)));
+            const offlineForMerge = Array.isArray(offlineEntries)
+              ? offlineEntries.filter((e) => !adoptedIds.has(String(e && e.id)))
+              : offlineEntries;
+            const localOnly = reconciled.localOnly.filter(
+              (e) => !pendingRemoves.has(String(e.id)) && !refused.has(String(e.id))
+            );
             if (localOnly.length) {
               try {
                 enqueueEntryOps({ upserts: localOnly });
@@ -277,7 +292,7 @@ export async function runAppBoot(ctx, cancelledRef) {
               }
             }
             entries = [
-              ...mergeSectionEntries(offlineEntries, sectionEntries, primarySection),
+              ...mergeSectionEntries(offlineForMerge, sectionEntries, primarySection),
               ...localOnly,
             ];
           }

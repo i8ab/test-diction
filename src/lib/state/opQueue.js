@@ -172,6 +172,21 @@ export function enqueueEntryOps({ upserts, removes, explicitDelete = false }) {
   const rm = Array.isArray(removes) ? removes.filter((id) => id != null).map(String) : [];
   if (!up.length && !rm.length) return null;
   const list = readRaw();
+  // A delete cancels a queued upsert for the same id. Replaying the upsert
+  // first would recreate the word and then delete it again, and if the delete
+  // is the one that fails the word stays: one record per id, newest wins.
+  if (rm.length) {
+    const gone = new Set(rm);
+    for (const op of list) {
+      if (!op || !Array.isArray(op.upserts)) continue;
+      op.upserts = op.upserts.filter((e) => !gone.has(String(e && e.id)));
+      if (!op.upserts.length) delete op.upserts;
+    }
+    for (let i = list.length - 1; i >= 0; i--) {
+      const op = list[i];
+      if (op && !op.upserts && !(op.removes || []).length) list.splice(i, 1);
+    }
+  }
   const seq = list.length ? Number(list[list.length - 1].seq || 0) + 1 : 1;
   const op = { id: `eop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, kind: "entry", seq, at: Date.now() };
   if (up.length) op.upserts = up;

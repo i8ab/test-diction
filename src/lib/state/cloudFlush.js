@@ -600,41 +600,57 @@ export function flushPendingEntries(ctx) {
                 explicit: explicitPlan.ids.length > 0,
               });
               newVersion = del.version;
-              // A refused id is a word that is still on the server, exactly
-              // like a missing one: the server will not delete a row another
-              // account created. Treating a refusal as done cleared the queue
-              // and hid the word locally, and the next load brought it back.
-              const stillOnServer = [
+              // The server names what it did not remove. That is two different
+              // things and they must not be treated the same:
+              //   - a row that is still there (another account's word, or a
+              //     delete that did not land) has to go back on screen;
+              //   - an id the server no longer has is already deleted, which is
+              //     what the person asked for. A device still holding a word
+              //     from before a restore deletes exactly that: an id that is
+              //     gone. Counting it as a failure put the word back and said
+              //     "Delete didn't go through", which is how a delete came to
+              //     look broken while the row it named did not exist at all.
+              const reported = [
                 ...(Array.isArray(del.missing) ? del.missing : []),
                 ...(Array.isArray(del.refusedNotMine) ? del.refusedNotMine : []),
               ];
-              if (stillOnServer.length) {
-                // The screen must not claim a delete the server did not do.
-                // Put the surviving words back and say so plainly, instead of
-                // showing an empty list that refills on the next refresh.
-                const stillThere = new Set(stillOnServer.map(String));
-                let serverEntries = [];
+              if (reported.length) {
+                let serverEntries = null;
                 try {
                   serverEntries = await fetchEntriesOnly({ fresh: true, fields: "full" });
                 } catch (_) {}
-                if (Array.isArray(serverEntries) && serverEntries.length) {
-                  const localKept = (nextEntries || []).filter(
-                    (e) => !stillThere.has(String(e && e.id))
+                const onServer = Array.isArray(serverEntries)
+                  ? new Set(serverEntries.map((e) => String(e && e.id)))
+                  : null;
+                // A failed read cannot tell the two apart, so it keeps the old,
+                // safe reading: treat them as still there.
+                const stillOnServer = onServer
+                  ? reported.filter((id) => onServer.has(String(id)))
+                  : reported;
+                if (stillOnServer.length) {
+                  // The screen must not claim a delete the server did not do.
+                  // Put the surviving words back and say so plainly, instead of
+                  // showing an empty list that refills on the next refresh.
+                  const stillThere = new Set(stillOnServer.map(String));
+                  if (Array.isArray(serverEntries) && serverEntries.length) {
+                    const localKept = (nextEntries || []).filter(
+                      (e) => !stillThere.has(String(e && e.id))
+                    );
+                    const have = new Set(localKept.map((e) => String(e && e.id)));
+                    const restored = [
+                      ...localKept,
+                      ...serverEntries.filter(
+                        (e) => stillThere.has(String(e && e.id)) && !have.has(String(e && e.id))
+                      ),
+                    ];
+                    setEntries(restored);
+                    entriesRef.current = restored;
+                  }
+                  setSaveError(
+                    `Delete didn't go through — ${words(stillOnServer.length)} are still on the server and are back in the list.`
                   );
-                  const have = new Set(localKept.map((e) => String(e && e.id)));
-                  const restored = [
-                    ...localKept,
-                    ...serverEntries.filter(
-                      (e) => stillThere.has(String(e && e.id)) && !have.has(String(e && e.id))
-                    ),
-                  ];
-                  setEntries(restored);
-                  entriesRef.current = restored;
+                  throw new Error("delete_incomplete");
                 }
-                setSaveError(
-                  `Delete didn't go through — ${words(stillOnServer.length)} are still on the server and are back in the list.`
-                );
-                throw new Error("delete_incomplete");
               }
             }
 

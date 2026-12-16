@@ -847,14 +847,25 @@ export default async function handler(req, res) {
             }
             const deletedPublicId = publicIdOf({ code });
             await bumpVersion(nextVersion);
+            // Same rule as the word delete: report what the database removed,
+            // not what we asked it to remove. An admin who is told the account
+            // is gone must not find it still there after a refresh.
+            let removedRows = 0;
             try {
-              await sbFetch(
+              const rows = await sbFetch(
                 "DELETE",
                 `accounts?code=eq.${encodeURIComponent(code)}`,
                 undefined,
-                { Prefer: "return=minimal" }
+                { Prefer: "return=representation" }
               );
-            } catch (_) {}
+              removedRows = Array.isArray(rows) ? rows.length : 0;
+            } catch (e) {
+              return res.status(500).json(
+                badRequestPayload(
+                  "Account delete failed: " + (e && e.message ? e.message : String(e))
+                )
+              );
+            }
             auditPrivileged({
               action: "accountDelete",
               actorCode: (body.__authz && body.__authz.actorCode) || body.actorCode,
@@ -862,10 +873,11 @@ export default async function handler(req, res) {
               requestId: rid,
             });
             return res.status(200).json({
-              ok: true,
+              ok: removedRows > 0,
               version: nextVersion,
               scope: "accountDelete",
               publicId: deletedPublicId,
+              deleted: removedRows,
             });
           }
 
@@ -1028,20 +1040,33 @@ export default async function handler(req, res) {
               );
             }
             await bumpVersion(nextVersion);
+            // Count what the database actually removed. This used to answer
+            // { ok: true } after swallowing any error and never looking at the
+            // result, so a single-word delete could fail silently and the word
+            // would be back on the next load.
+            let removed = 0;
             try {
-              await sbFetch(
+              const rows = await sbFetch(
                 "DELETE",
                 `entries?or=(data->>id.eq.${encodeURIComponent(entryId)})`,
                 undefined,
-                { Prefer: "return=minimal" }
+                { Prefer: "return=representation" }
               );
-            } catch (_) {}
+              removed = Array.isArray(rows) ? rows.length : 0;
+            } catch (e) {
+              return res.status(500).json(
+                badRequestPayload(
+                  "Delete failed: " + (e && e.message ? e.message : String(e))
+                )
+              );
+            }
             await invalidateHotCaches();
             return res.status(200).json({
               ok: true,
               version: nextVersion,
               scope: "entryDelete",
               id: entryId,
+              deleted: removed,
             });
           }
 

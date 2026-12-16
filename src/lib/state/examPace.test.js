@@ -55,3 +55,13 @@ describe("daysUntilActiveExam", () => {
     expect(daysUntilActiveExam(null)).toBeNull();
   });
 });
+
+describe("one day count everywhere", () => {
+  it("takes the countdown's whole days when they are given", () => {
+    const DAY = 86400000;
+    // 2.2 days of time left: the countdown strip shows 2 whole days.
+    const p = examPace({ toLearn: 6, msLeft: 2.2 * DAY, daysLeft: 2 });
+    expect(p.daysLeft).toBe(2);
+    expect(p.perDay).toBe(3);
+  });
+});

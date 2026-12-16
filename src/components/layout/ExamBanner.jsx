@@ -75,7 +75,9 @@ export default function ExamBanner({
       const at = Number(map[id]) || 0;
       if (at >= from) doneToday += 1;
     }
-    return examPace({ toLearn, msLeft: parts.totalMs, doneToday });
+    // Pass the countdown's own whole days so the sentence, the strip and Exam
+    // Mode all quote one number instead of three roundings of the same fact.
+    return examPace({ toLearn, msLeft: parts.totalMs, doneToday, daysLeft: parts.totalDays });
   }, [entries, studiedIds, studiedAt, parts.totalMs]);
 
   if (!cfg.enabled || !cfg.exams?.length) {

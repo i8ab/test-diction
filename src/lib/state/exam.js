@@ -255,9 +255,15 @@ export function daysUntilExam(examIso, now = Date.now()) {
  * decides what to do tonight: words still to learn, divided by the days left,
  * rounded up so finishing is possible rather than almost possible.
  */
-export function examPace({ toLearn = 0, msLeft = 0, doneToday = 0 } = {}) {
+export function examPace({ toLearn = 0, msLeft = 0, doneToday = 0, daysLeft: daysLeftIn = null } = {}) {
   const remaining = Math.max(0, Math.round(Number(toLearn) || 0));
-  const daysLeft = Math.max(1, Math.ceil((Number(msLeft) || 0) / 86400000));
+  // One day count for the whole app: the countdown strip's whole days, floored
+  // and passed in. Rounding up here made the banner's own sentence disagree
+  // with the countdown beside it, and with Exam Mode.
+  const daysLeft =
+    daysLeftIn != null
+      ? Math.max(1, Math.floor(Number(daysLeftIn) || 0))
+      : Math.max(1, Math.ceil((Number(msLeft) || 0) / 86400000));
   const perDay = remaining > 0 ? Math.ceil(remaining / daysLeft) : 0;
   return {
     remaining,

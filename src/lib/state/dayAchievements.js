@@ -53,6 +53,9 @@ function uid() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
+// Day key convention: PADDED and 1-BASED month (2026-12-17). Most other
+// stores (progress, XP, quiz, timer, calendar) use an unpadded 0-based month
+// instead; keep a store on one convention and never compare across them.
 export function todayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

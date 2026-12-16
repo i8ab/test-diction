@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useKeyboardAware, keyboardAwareBodyStyle } from "../../lib/utils/useKeyboardAware";
 import { tr } from "../../lib/config/i18n";
-import { INK, CARD, BRASS, labelStyle, inputStyle, errorStyle, primaryBtnStyle } from "../../lib/config/theme";
+import { INK, CARD, BRASS, labelStyle, inputStyle, errorStyle, primaryBtnStyle, secondaryBtnStyle } from "../../lib/config/theme";
 import {
   uid, quizRangeStart, selectQuizEntries, isTypingCorrect, isOpenAnswerClose, buildQuiz, buildBaccalaureateQuiz,
   quizQuestionLabel, isSrsDue, quizResultCategory, QUIZ_RESULT_CATEGORIES, formatQuizDuration,
@@ -684,18 +684,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                   setSelectedWordIds(new Set());
                   setStartError("");
                 }}
-                style={{
-                  width: "100%",
-                  marginBottom: 8,
-                  padding: "11px 14px",
-                  fontSize: 13.5,
-                  fontWeight: 700,
-                  borderRadius: 12,
-                  cursor: "pointer",
-                  border: "1px solid rgba(var(--border-rgb),0.25)",
-                  background: "var(--card)",
-                  color: "var(--ink)",
-                }}
+                style={{ ...secondaryBtnStyle, width: "100%", marginBottom: 8, padding: "11px 14px" }}
               >
                 {tr(isAr, "Reset filters and use every word", "امسح الفلاتر واستخدم كل الكلمات")}
               </button>
@@ -1139,18 +1128,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           if (!ok) return;
                           finishQuiz();
                         }}
-                        style={{
-                          flex: 1,
-                          padding: "13px 16px",
-                          fontSize: 14,
-                          fontWeight: 700,
-                          color: "var(--ink)",
-                          background: "rgba(var(--border-rgb),0.12)",
-                          border: "1px solid rgba(var(--border-rgb),0.25)",
-                          borderRadius: 14,
-                          cursor: "pointer",
-                          minHeight: 50,
-                        }}
+                        style={{ ...secondaryBtnStyle, flex: 1, minHeight: 48, padding: "13px 16px", background: "rgba(var(--border-rgb),0.12)" }}
                       >
                         {tr(isAr, `Finish (${answeredCount}/${total})`, `إنهاء (${answeredCount}/${total})`)}
                       </button>
@@ -1163,16 +1141,9 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           type="button"
                           onClick={goToNext}
                           style={{
-                            flex: 1,
-                            padding: "13px 16px",
-                            fontSize: 15,
-                            fontWeight: 700,
-                            color: "var(--on-accent, #fff)",
+                            ...primaryBtnStyle, marginTop: 0, flex: 1,
+                            padding: "13px 16px", minHeight: 48,
                             background: "linear-gradient(135deg, var(--accent-1), var(--accent-2))",
-                            border: "none",
-                            borderRadius: 14,
-                            cursor: "pointer",
-                            minHeight: 50,
                           }}
                         >
                           {tr(isAr, "Next", "التالي")} ▶
@@ -1186,8 +1157,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                             flex: 1,
                             ...primaryBtnStyle,
                             marginTop: 0,
-                            borderRadius: 14,
-                            minHeight: 50,
+                            minHeight: 48,
                           }}
                         >
                           <CheckIcon size={16} /> {tr(isAr, "Finish & see results", "إنهاء وعرض النتيجة")}
@@ -1277,17 +1247,23 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                     );
                   })}
                 </div>
-              ) : (
+              ) : score >= questions.length ? (
                 <p style={{ textAlign: "center", fontSize: 14, color: "var(--success)", margin: "0 0 18px" }}>
                   {tr(isAr, "Perfect score — nothing to review!", "علامة كاملة — مفيش حاجة للمراجعة!")}
+                </p>
+              ) : (
+                // Finishing early leaves nothing to review without being a
+                // perfect score; congratulating that reads as a mistake.
+                <p style={{ textAlign: "center", fontSize: 14, color: "var(--muted-strong)", margin: "0 0 18px" }}>
+                  {tr(isAr, "No wrong answers to review.", "مفيش إجابات غلط للمراجعة.")}
                 </p>
               )}
 
               <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
-                <button type="button" onClick={retake} style={{ flex: 1, padding: "12px 14px", fontSize: 14, fontWeight: 600, color: "var(--icon-muted)", background: "none", border: "1px solid rgba(var(--border-rgb),0.2)", borderRadius: 10, cursor: "pointer", minHeight: 48 }}>
+                <button type="button" onClick={retake} style={{ ...secondaryBtnStyle, flex: 1, padding: "12px 14px", background: "none", color: "var(--icon-muted)" }}>
                   {tr(isAr, "New quiz", "اختبار جديد")}
                 </button>
-                <button type="button" onClick={handleClose} style={{ ...primaryBtnStyle, marginTop: 0, flex: 1, minHeight: 48, borderRadius: 10 }}>
+                <button type="button" onClick={handleClose} style={{ ...primaryBtnStyle, marginTop: 0, flex: 1, minHeight: 48 }}>
                   <CheckIcon size={16} /> {tr(isAr, "Done", "تم")}
                 </button>
               </div>

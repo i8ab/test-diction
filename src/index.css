@@ -4045,6 +4045,7 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   .exam-banner button,
   .backup-reminder-banner button {
     min-height: 44px !important;
+    min-width: 44px !important;
   }
   .search-voice-btn {
     position: relative;

@@ -188,7 +188,7 @@ export default function ExamBanner({
             onClick={onOpenExamSettings}
             style={{
               padding: "5px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.35)",
-              background: "rgba(255,255,255,0.15)", color: "#fff", fontWeight: 600, fontSize: 11.5, cursor: "pointer",
+              background: "rgba(255,255,255,0.15)", color: "#111", fontWeight: 600, fontSize: 11.5, cursor: "pointer",
             }}
           >
             {tr(isAr, "Edit", "تعديل")}

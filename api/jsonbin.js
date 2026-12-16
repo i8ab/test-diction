@@ -1109,6 +1109,27 @@ export default async function handler(req, res) {
             if (key === "unit_structure" && value != null) {
               value = pickUnitStructure(value);
             }
+            // Clearing a setting is a real action (an admin taking the site
+            // banner down, say). The settings table cannot hold a null value,
+            // so storing one used to fail the whole request with a 500; the
+            // clear is done by removing the row instead.
+            if (value === null || value === undefined) {
+              await sbFetch("DELETE", `settings?key=eq.${encodeURIComponent(key)}`);
+              await sbFetch(
+                "POST",
+                "settings?on_conflict=key",
+                [{ key: "version", value: nextVersion }],
+                { Prefer: "resolution=merge-duplicates,return=minimal" }
+              );
+              await invalidateHotCaches();
+              return res.status(200).json({
+                ok: true,
+                version: nextVersion,
+                scope: "settingsPatch",
+                key,
+                cleared: true,
+              });
+            }
             await sbFetch(
               "POST",
               "settings?on_conflict=key",

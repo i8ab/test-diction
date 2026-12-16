@@ -1721,6 +1721,18 @@ export default function DictionaryApp() {
       }
     };
     window.addEventListener("twoTongues:retrySync", onRetryRequest);
+    // A word the server refused (deleted on another device) leaves the list at
+    // once, so the counter cannot claim words that do not exist.
+    const onEntriesPruned = (event) => {
+      const ids = new Set(((event && event.detail && event.detail.ids) || []).map(String));
+      if (!ids.size) return;
+      setEntries((prev) => {
+        const next = (prev || []).filter((x) => !ids.has(String(x && x.id)));
+        entriesRef.current = next;
+        return next;
+      });
+    };
+    window.addEventListener("twoTongues:entriesPruned", onEntriesPruned);
     // Every 20s + on tab focus — version check is cheap; full pull only on change
     const interval = setInterval(softSync, 90000);
     softSync();
@@ -1729,6 +1741,7 @@ export default function DictionaryApp() {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("twoTongues:retrySync", onRetryRequest);
+      window.removeEventListener("twoTongues:entriesPruned", onEntriesPruned);
     };
   }, [authStage, accountCode]);
 

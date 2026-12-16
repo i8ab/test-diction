@@ -47,6 +47,7 @@ import { progressPatchFromAccount } from "./cloudFlush";
 import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries, enqueueEntryOps } from "./opQueue";
 import { localOnlyRows } from "./localOnlyEntries";
 import { addRefusedIds, readRefusedIds } from "./refusedEntryIds";
+import { pruneByIds } from "./pruneEntries";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -792,6 +793,28 @@ export async function resumePendingProgressPush(personalCode) {
  * was down goes up here, one entry at a time, oldest record first. Confirmed
  * records are dropped; a record that fails stays with everything after it.
  */
+/**
+ * Remove rows the server refused from the device's copy and tell the app, so
+ * the list and its counter stop showing words that do not exist.
+ */
+function pruneRefusedLocalRows(ids) {
+  const drop = (Array.isArray(ids) ? ids : []).map(String).filter(Boolean);
+  if (!drop.length) return 0;
+  let removed = 0;
+  try {
+    const cache = loadOfflineCache();
+    if (cache && Array.isArray(cache.entries)) {
+      const { kept, removed: n } = pruneByIds(cache.entries, drop);
+      removed = n;
+      if (n) saveOfflineCache({ ...cache, entries: kept });
+    }
+  } catch (_) {}
+  try {
+    window.dispatchEvent(new CustomEvent("twoTongues:entriesPruned", { detail: { ids: drop } }));
+  } catch (_) {}
+  return removed;
+}
+
 export async function resumePendingEntryWrites() {
   const ops = entryOps();
   if (!ops.length) return { ok: true, skipped: true };
@@ -820,6 +843,7 @@ export async function resumePendingEntryWrites() {
     }
     throw lastErr;
   };
+  const refusedNow = [];
   for (const op of ops) {
     try {
       for (const e of op.upserts || []) {
@@ -833,6 +857,7 @@ export async function resumePendingEntryWrites() {
         // next load does not queue the same row again.
         if (skipped === "deleted") {
           try { addRefusedIds([e.id]); } catch (_) {}
+          refusedNow.push(String(e.id));
         }
       }
       if ((op.removes || []).length) {
@@ -888,6 +913,7 @@ export async function resumePendingEntryWrites() {
       break;
     }
   }
+  if (refusedNow.length) pruneRefusedLocalRows(refusedNow);
   if (done.length) {
     try {
       clearEntryOps(done);

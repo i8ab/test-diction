@@ -574,11 +574,19 @@ export function flushPendingEntries(ctx) {
               // a refresh part way through left the rest on the server.
               const del = await deleteEntriesBulk(deletePlan.ids, newVersion);
               newVersion = del.version;
-              if (del.missing && del.missing.length) {
+              // A refused id is a word that is still on the server, exactly
+              // like a missing one: the server will not delete a row another
+              // account created. Treating a refusal as done cleared the queue
+              // and hid the word locally, and the next load brought it back.
+              const stillOnServer = [
+                ...(Array.isArray(del.missing) ? del.missing : []),
+                ...(Array.isArray(del.refusedNotMine) ? del.refusedNotMine : []),
+              ];
+              if (stillOnServer.length) {
                 // The screen must not claim a delete the server did not do.
                 // Put the surviving words back and say so plainly, instead of
                 // showing an empty list that refills on the next refresh.
-                const stillThere = new Set(del.missing.map(String));
+                const stillThere = new Set(stillOnServer.map(String));
                 let serverEntries = [];
                 try {
                   serverEntries = await fetchEntriesOnly({ fresh: true, fields: "full" });
@@ -598,7 +606,7 @@ export function flushPendingEntries(ctx) {
                   entriesRef.current = restored;
                 }
                 setSaveError(
-                  `Delete didn't go through — ${del.missing.length} word(s) are still on the server and are back in the list.`
+                  `Delete didn't go through — ${stillOnServer.length} word(s) are still on the server and are back in the list.`
                 );
                 throw new Error("delete_incomplete");
               }

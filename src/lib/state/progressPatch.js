@@ -96,17 +96,17 @@ export function progressPatchFromAccount(account, code) {
       patch.studiedAt = studiedAt;
       any = true;
     } else {
+      // Only stamps that appeared or changed travel. A cleared stamp is
+      // deliberately NOT sent: studiedAt is the record of which days the
+      // person studied, and the streak is read from it, so un-marking a word
+      // must not erase the day it was studied. The server keeps it, exactly as
+      // it did before this change.
       const set = {};
       for (const [k, v] of Object.entries(studiedAt)) {
         if (base.studiedAt[k] !== v) set[k] = v;
       }
-      const unset = Object.keys(base.studiedAt).filter((k) => !(k in studiedAt));
       if (Object.keys(set).length) {
         patch.studiedAtSet = set;
-        any = true;
-      }
-      if (unset.length) {
-        patch.studiedAtUnset = unset;
         any = true;
       }
     }

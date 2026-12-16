@@ -47,7 +47,9 @@ describe("progress patch once the server state is known", () => {
     expect(patch.studiedAdd).toEqual(["c"]);
     expect(patch.studiedRemove).toEqual(["b"]);
     expect(patch.studiedAtSet).toEqual({ c: 9 });
-    expect(patch.studiedAtUnset).toEqual(["b"]);
+    // A cleared stamp is not sent: studiedAt records the days studied, and the
+    // streak reads it, so un-marking must not erase the day.
+    expect(patch.studiedAtUnset).toBeUndefined();
   });
 
   it("carries no studied keys at all when nothing changed", () => {

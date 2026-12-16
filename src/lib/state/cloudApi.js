@@ -719,7 +719,12 @@ export async function deleteEntriesBulk(ids, expectedVersion, { explicit = false
   const list = Array.isArray(ids) ? ids.map((id) => String(id)) : [];
   if (!list.length)
     return { version: expectedVersion, requested: 0, deleted: 0, missing: [], refusedNotMine: [] };
-  const data = await putScoped({ scope: "entriesDeleteMany", ids: list }, expectedVersion);
+  // allowEmpty is the server's proof that a person confirmed a delete-all;
+  // without it the server refuses a request that would remove every row.
+  const data = await putScoped(
+    { scope: "entriesDeleteMany", ids: list, allowEmpty: explicit === true },
+    expectedVersion
+  );
   // The server answers with what it actually removed. A caller that ignores
   // `missing` will show a delete that did not happen, which is how words came
   // back after a refresh.

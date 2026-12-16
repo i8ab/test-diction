@@ -74,6 +74,7 @@ import {
 } from "../lib/jsonbinDb.js";
 import { saveEntrySnapshot, loadEntrySnapshots } from "../lib/entrySnapshots.js";
 import { addTombstones, isTombstoned, partitionTombstoned } from "../lib/entryTombstones.js";
+import { bulkDeleteEmptiesCollection } from "../lib/bulkDeleteGuard.js";
 
 /**
  * Resolve the account a privileged single-account write targets.
@@ -1283,8 +1284,10 @@ export default async function handler(req, res) {
             // another account's words. Rows with no `addedBy` belong to
             // nobody and are refused too.
             const actor = String(body.actorCode || "");
+            let totalRows = 0;
             {
               const allRows = await sbFetch("GET", "entries?select=data");
+              totalRows = Array.isArray(allRows) ? allRows.length : 0;
               await saveEntrySnapshot(
                 sbFetch,
                 (allRows || []).map((r) => r && r.data).filter(Boolean),
@@ -1301,6 +1304,25 @@ export default async function handler(req, res) {
             for (const id of ids) {
               if (staff || rowBelongsTo(owners.get(id), actor)) mine.push(id);
               else refusedNotMine.push(id);
+            }
+            // The server is the last line of defence for the whole dictionary.
+            // A device that boots with an empty local list computes a delete of
+            // everything it can see; that request must not be able to empty the
+            // collection. Only the delete-all confirmation dialog sets
+            // allowEmpty, so a diff-computed delete can never wipe it, whatever
+            // the client believes. Deleting some of the rows is unaffected.
+            if (
+              bulkDeleteEmptiesCollection({
+                totalRows,
+                removableRows: mine.length,
+                allowEmpty: body.allowEmpty,
+              })
+            ) {
+              return res.status(400).json(
+                badRequestPayload(
+                  "refusing to delete every word: a delete-all has to be confirmed in the app"
+                )
+              );
             }
             if (!mine.length) {
               // Nothing this caller may delete. Bumping the version here made

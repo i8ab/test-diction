@@ -241,6 +241,58 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     });
   }, [prefs, running, remainingMs, elapsedMs]);
 
+  /** Guard so the rAF tick, the interval and a tab becoming visible cannot all finish one session. */
+  const finishGuardRef = useRef(false);
+
+  /**
+   * End of a timed section. Called from the animation frame while the tab is in
+   * front, and from the interval / visibility check below when it is not —
+   * requestAnimationFrame stops in a background tab, so the alarm would only
+   * ring once the phone was unlocked again.
+   */
+  function finishTimedSegment() {
+    if (finishGuardRef.current) return;
+    finishGuardRef.current = true;
+    runningRef.current = false;
+    setRunning(false);
+    setDoneFlash(true);
+    playAlarmSound(prefsRef.current.alarmId, prefsRef.current.alarmVolume);
+    try {
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([120, 80, 120]);
+    } catch (_) {}
+    try { ambientRef.current && ambientRef.current.stop(); } catch {}
+    ambientRef.current = null;
+    try {
+      // Credit any remaining whole minutes from this run (partial sessions already flushed live)
+      const doneMin = Math.round((sessionDurationRef.current || 0) / 60000);
+      endCreditClock();
+      sessionDurationRef.current = 0;
+      creditedMsRef.current = 0;
+      if (doneMin > 0) setJustFinishedMin(doneMin);
+    } catch (_) {}
+    endAtRef.current = null;
+    setTimeout(() => setDoneFlash(false), 2500);
+    broadcastState({ running: false, remainingMs: 0, display: "00:00" });
+
+    // Pomodoro: never auto-start next section, wait for user confirm.
+    // The sequencing itself is pure and tested (timerLogic.js).
+    if (prefsRef.current.mode === "pomodoro") {
+      const step = nextPomodoroStep({
+        phase: pomoPhaseRef.current,
+        cycle: pomoCycleRef.current,
+        totalCycles: prefsRef.current.pomoCycles,
+      });
+      if (step.awaiting === "break") {
+        setPomoTip(pickPomoHealthTip("break"));
+      } else if (step.awaiting === "work") {
+        pomoCycleRef.current = step.cycle;
+        setPomoCycle(step.cycle);
+        setPomoTip(pickPomoHealthTip("work"));
+      }
+      setPomoAwaiting(step.awaiting);
+    }
+  }
+
   // Tick loop
   useEffect(() => {
     if (!running) {
@@ -258,41 +310,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
           setRemainingMs(left);
         }
         if (left <= 0) {
-          runningRef.current = false;
-          setRunning(false);
-          setDoneFlash(true);
-          playAlarmSound(prefsRef.current.alarmId, prefsRef.current.alarmVolume);
-          try { ambientRef.current && ambientRef.current.stop(); } catch {}
-          ambientRef.current = null;
-          try {
-            // Credit any remaining whole minutes from this run (partial sessions already flushed live)
-            const doneMin = Math.round((sessionDurationRef.current || 0) / 60000);
-            endCreditClock();
-            sessionDurationRef.current = 0;
-            creditedMsRef.current = 0;
-            if (doneMin > 0) setJustFinishedMin(doneMin);
-          } catch (_) {}
-          endAtRef.current = null;
-          setTimeout(() => setDoneFlash(false), 2500);
-          broadcastState({ running: false, remainingMs: 0, display: "00:00" });
-
-          // Pomodoro: never auto-start next section, wait for user confirm.
-          // The sequencing itself is pure and tested (timerLogic.js).
-          if (prefs.mode === "pomodoro") {
-            const step = nextPomodoroStep({
-              phase: pomoPhaseRef.current,
-              cycle: pomoCycleRef.current,
-              totalCycles: prefsRef.current.pomoCycles,
-            });
-            if (step.awaiting === "break") {
-              setPomoTip(pickPomoHealthTip("break"));
-            } else if (step.awaiting === "work") {
-              pomoCycleRef.current = step.cycle;
-              setPomoCycle(step.cycle);
-              setPomoTip(pickPomoHealthTip("work"));
-            }
-            setPomoAwaiting(step.awaiting);
-          }
+          finishTimedSegment();
           return;
         }
       } else {
@@ -309,6 +327,26 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, [running, prefs.mode, broadcastState]);
+
+  // A backgrounded tab gets no animation frames, so the end of a session is
+  // also checked on a plain interval and the moment the tab is shown again.
+  useEffect(() => {
+    if (!running) return undefined;
+    const check = () => {
+      const mode = prefsRef.current.mode;
+      if (mode !== "countdown" && mode !== "pomodoro") return;
+      if ((endAtRef.current || 0) - Date.now() <= 0) finishTimedSegment();
+    };
+    const id = setInterval(check, 1000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [running]);
 
   // Live credit: every 60s while running
   useEffect(() => {
@@ -553,6 +591,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     setJustFinishedMin(0);
     setFinishedAway(false);
     creditedMsRef.current = 0;
+    finishGuardRef.current = false;
     if (prefs.mode === "countdown") {
       const total = remainingMs > 0 ? remainingMs : parseHms(hours, mins, secs);
       if (total <= 0) {
@@ -629,6 +668,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       // Logged as break session; goals only count work minutes
       sessionDurationRef.current = total;
       creditedMsRef.current = 0;
+      finishGuardRef.current = false;
       runningRef.current = true;
       setRunning(true);
       setShowSettings(false);
@@ -645,6 +685,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       endAtRef.current = Date.now() + total;
       sessionDurationRef.current = total;
       creditedMsRef.current = 0;
+      finishGuardRef.current = false;
       runningRef.current = true;
       setRunning(true);
       setShowSettings(false);
@@ -680,6 +721,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     setJustFinishedMin(0);
     setFinishedAway(false);
     creditedMsRef.current = 0;
+    finishGuardRef.current = false;
     stopAmbient();
     endCreditClock();
 

@@ -75,6 +75,14 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
   const [finishedAt, setFinishedAt] = useState(() => restored?.finishedAt || null);
   const [typedAnswer, setTypedAnswer] = useState(() => restored?.typedAnswer || "");
   const [elapsedSec, setElapsedSec] = useState(0);
+  // Keeps the current question's number visible in the scrolling strip.
+  const currentNumRef = useRef(null);
+  useEffect(() => {
+    const el = currentNumRef.current;
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ inline: "center", block: "nearest" });
+    }
+  }, [index]);
 
   const {
     hasUnits,
@@ -973,10 +981,19 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
 
               {/* Bottom: number strip + actions */}
               <div style={{ marginTop: "auto", paddingTop: 8 }}>
-                <div style={{
-                  display: "flex", justifyContent: "center", alignItems: "center",
-                  gap: 6, marginBottom: 14, flexWrap: "wrap",
-                }}>
+                {/* One row that scrolls, never a second row: with 17 questions
+                    the old wrap put 8 and 9 on a centred line of their own,
+                    which read as a broken control. */}
+                <div
+                  className="quiz-number-strip"
+                  style={{
+                    display: "flex", justifyContent: "flex-start", alignItems: "center",
+                    gap: 6, marginBottom: 14, flexWrap: "nowrap",
+                    overflowX: "auto", overscrollBehaviorX: "contain",
+                    WebkitOverflowScrolling: "touch", scrollbarWidth: "none",
+                    paddingBottom: 4,
+                  }}
+                >
                   {numberStrip.map((n) => {
                     const isCurrent = n === index + 1;
                     const qAns = answers[n - 1];
@@ -989,8 +1006,10 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       <button
                         key={n}
                         type="button"
+                        ref={isCurrent ? currentNumRef : null}
                         onClick={() => goToQuestion(n)}
                         style={{
+                          flexShrink: 0,
                           width: isCurrent ? 36 : 28,
                           height: isCurrent ? 36 : 28,
                           borderRadius: 10,

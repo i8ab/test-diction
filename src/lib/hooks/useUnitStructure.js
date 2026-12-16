@@ -20,9 +20,31 @@ import {
 import { fetchSettings, patchSettings } from "../state/cloudApi";
 
 /**
- * @param {{ autoFetch?: boolean }} options
+ * What the mount should do, once the boot answer is in.
+ *
+ * The boot payload already carries unit_structure, so a mount fetch after it is
+ * a second read of the same value. The rule is one line, and it is the whole
+ * decision: if the boot carried a value, start from it and do not fetch; if it
+ * carried nothing (null), or never came back at all, fetch exactly as before,
+ * so a device with an empty or stale cache is never left without settings.
+ *
+ * @param {{ bootValue?: any }} opts
+ * @returns {"seed"|"fetch"}
  */
-export function useUnitStructure({ autoFetch = false } = {}) {
+export function decideMountFetch({ bootValue } = {}) {
+  return bootValue != null ? "seed" : "fetch";
+}
+
+/**
+ * @param {{ autoFetch?: boolean, initialStructure?: any, bootSettled?: boolean }} options
+ *   initialStructure: the value the boot payload carried (null when it carried none)
+ *   bootSettled: whether the boot answer has arrived; false holds the decision
+ */
+export function useUnitStructure({
+  autoFetch = false,
+  initialStructure = null,
+  bootSettled = true,
+} = {}) {
   const [structure, setStructureState] = useState(() =>
     normalizeUnitStructure(loadUnitStructureCache())
   );
@@ -151,10 +173,20 @@ export function useUnitStructure({ autoFetch = false } = {}) {
     [setStructure]
   );
 
+  const seededRef = useRef(false);
   useEffect(() => {
     if (!autoFetch) return;
+    if (!bootSettled) return;
+    if (decideMountFetch({ bootValue: initialStructure }) === "seed") {
+      if (seededRef.current) return;
+      seededRef.current = true;
+      const normalized = normalizeUnitStructure(initialStructure);
+      setStructureState(normalized);
+      saveUnitStructureCache(normalized);
+      return;
+    }
     refresh();
-  }, [autoFetch, refresh]);
+  }, [autoFetch, bootSettled, initialStructure, refresh]);
 
   return {
     structure,

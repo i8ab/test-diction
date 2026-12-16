@@ -241,8 +241,42 @@ export async function fetchBootstrap({ fresh = false } = {}) {
     if (!res.ok) throw new Error("fetchBootstrap failed");
     const data = await res.json();
     scopedSet("bootstrap", data);
+    seedCachesFromBootstrap(data);
     return data;
   });
+}
+
+/**
+ * The boot response already carries the version and the three settings keys a
+ * load asks for separately, so seed the caches it answers. Before this a
+ * signed-in load made four calls to /api/jsonbin (bootstrap, settings,
+ * version, account) where bootstrap and settings carried the same facts.
+ *
+ * It only ever moves a cache forward, and a bootstrap that failed seeds
+ * nothing, so a client that gets no answer keeps the old call path exactly as
+ * it was. The server routes are untouched: scope=version and scope=settings
+ * still answer a client that asks for them, which an old bundle in an open tab
+ * will keep doing.
+ */
+function seedCachesFromBootstrap(data) {
+  if (!data || typeof data !== "object") return;
+  const version = Number(data.version) || 0;
+  const cachedVersion = scopedGet("version");
+  const hasNewer =
+    cachedVersion !== null &&
+    cachedVersion !== undefined &&
+    Number(cachedVersion) > version;
+  if (!hasNewer) scopedSet("version", version);
+  if (hasNewer) return;
+  const seeded = [
+    ["unit_structure", "unitStructure", data.unitStructure],
+    ["exam_config", "examConfig", data.examConfig],
+    ["academic_units", "academicUnits", data.academicUnits],
+  ];
+  for (const [key, field, value] of seeded) {
+    if (value == null) continue;
+    scopedSet(`settings:${key},version`, { version, [field]: value });
+  }
 }
 
 /**

@@ -133,6 +133,9 @@ function key(accountCode) {
   return XP_KEY + (accountCode || "anon");
 }
 
+// Day key convention: UNPADDED and 0-BASED month (2026-11-17 is 17 Dec
+// 2026). To-do dates, achievements and the schedule use the padded 1-based
+// form instead; keep a store on one convention and never compare across them.
 function dayKey(ms = Date.now()) {
   const d = new Date(ms);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;

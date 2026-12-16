@@ -40,52 +40,110 @@ function writeJson(key, value) {
   return writeLocal(key, value, { label: "adhkar" });
 }
 
-/** { [itemId]: count } — only items that have been counted appear here. */
-export function loadAdhkarProgress() {
-  const raw = readJson(PROGRESS_KEY, {});
+/** The calendar day a count belongs to. Padded and 1-based: 2026-12-17. */
+export function adhkarDayKey(ms = Date.now()) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const KEEP_DAYS = 7;
+
+function cleanCounts(map) {
   const out = {};
-  for (const [id, n] of Object.entries(raw)) {
+  for (const [id, n] of Object.entries(map && typeof map === "object" ? map : {})) {
     const num = Number(n);
     if (Number.isFinite(num) && num > 0) out[id] = Math.floor(num);
   }
   return out;
 }
 
-export function saveAdhkarProgress(progress) {
-  writeJson(PROGRESS_KEY, progress || {});
+/**
+ * The stored shape is { days: { "2026-12-17": { [itemId]: count } } }.
+ *
+ * It used to be one flat { [itemId]: count } with no day attached, which meant
+ * a dhikr said yesterday still read as complete this morning: the screen
+ * claimed today's adhkar were done when they were not. A stored flat map is
+ * read as today's, so nobody loses what is on the device right now.
+ */
+function readStore(now = Date.now()) {
+  const raw = readJson(PROGRESS_KEY, {});
+  if (!raw || typeof raw !== "object") return { days: {} };
+  if (raw.days && typeof raw.days === "object") {
+    const days = {};
+    for (const [k, v] of Object.entries(raw.days)) days[k] = cleanCounts(v);
+    return { days };
+  }
+  const flat = cleanCounts(raw);
+  return { days: Object.keys(flat).length ? { [adhkarDayKey(now)]: flat } : {} };
+}
+
+function writeStore(store, now = Date.now()) {
+  const keys = Object.keys(store.days || {}).sort();
+  const keep = keys.slice(-KEEP_DAYS);
+  const days = {};
+  for (const k of keep) days[k] = store.days[k];
+  writeJson(PROGRESS_KEY, { days, day: adhkarDayKey(now) });
+}
+
+/** { [itemId]: count } for today — only items counted today appear here. */
+export function loadAdhkarProgress(now = Date.now()) {
+  const store = readStore(now);
+  return cleanCounts(store.days[adhkarDayKey(now)] || {});
+}
+
+export function saveAdhkarProgress(progress, now = Date.now()) {
+  const store = readStore(now);
+  store.days[adhkarDayKey(now)] = cleanCounts(progress || {});
+  writeStore(store, now);
+}
+
+/** How many of the last week's days had anything counted, newest last. */
+export function adhkarWeek(now = Date.now()) {
+  const store = readStore(now);
+  const out = [];
+  const base = new Date(now);
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    const key = adhkarDayKey(d.getTime());
+    const counts = store.days[key] || {};
+    const total = Object.values(counts).reduce((a, b) => a + (Number(b) || 0), 0);
+    out.push({ key, dow: d.getDay(), items: Object.keys(counts).length, total });
+  }
+  return out;
 }
 
 /**
  * One tap on a dhikr. Stops at the dhikr's own count so the badge always
  * matches what the source asks for (a 3x dhikr cannot show 4/3).
  */
-export function bumpAdhkarItem(progress, id, target) {
+export function bumpAdhkarItem(progress, id, target, now = Date.now()) {
   const next = { ...(progress || {}) };
   const max = Math.max(1, Number(target) || 1);
   const current = Number(next[id]) || 0;
   if (current >= max) return next;
   next[id] = current + 1;
-  saveAdhkarProgress(next);
+  saveAdhkarProgress(next, now);
   return next;
 }
 
-export function resetAdhkarItem(progress, id) {
+export function resetAdhkarItem(progress, id, now = Date.now()) {
   const next = { ...(progress || {}) };
   delete next[id];
-  saveAdhkarProgress(next);
+  saveAdhkarProgress(next, now);
   return next;
 }
 
-export function resetAdhkarItems(progress, ids) {
+export function resetAdhkarItems(progress, ids, now = Date.now()) {
   const next = { ...(progress || {}) };
   for (const id of ids || []) delete next[id];
-  saveAdhkarProgress(next);
+  saveAdhkarProgress(next, now);
   return next;
 }
 
-export function resetAllAdhkar(progress) {
+export function resetAllAdhkar(progress, now = Date.now()) {
   void progress;
-  saveAdhkarProgress({});
+  saveAdhkarProgress({}, now);
   return {};
 }
 

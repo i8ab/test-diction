@@ -36,6 +36,9 @@ export function saveGoals(g) {
   return writeLocal(GOALS_KEY, g, { label: "goals" });
 }
 
+// Day key convention: UNPADDED and 0-BASED month (2026-11-17 is 17 Dec
+// 2026). To-do dates, achievements and the schedule use the padded 1-based
+// form instead; keep a store on one convention and never compare across them.
 export function dayKey(ms = Date.now()) {
   const d = new Date(ms);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -106,6 +109,23 @@ export function addTimerMinutes(mins) {
   const k = dayKey();
   p.timerMinutesByDay[k] = (p.timerMinutesByDay[k] || 0) + mins;
   saveProgress(p);
+}
+
+/**
+ * All study minutes this device has recorded, across every day.
+ *
+ * The focus-time achievement ladder says "accumulated study minutes", but it
+ * was fed today's minutes, which reset to zero at midnight: a student studying
+ * thirty minutes a day could never reach the thirty-minute level.
+ */
+export function getTotalTimerMinutes() {
+  const stats = loadTimerDayStats();
+  let total = 0;
+  for (const row of Object.values(stats || {})) {
+    const m = row && typeof row === "object" ? Number(row.minutes) : Number(row);
+    if (Number.isFinite(m) && m > 0) total += Math.floor(m);
+  }
+  return total;
 }
 
 export function getTodayTimerMinutes() {

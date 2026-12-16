@@ -18,7 +18,7 @@ import {
 import {
   loadSearchHistory, saveSearchHistory, addToSearchHistory, removeFromSearchHistory, clearSearchHistory,
   saveOfflineCache, loadOfflineCache, loadOfflineMeta, flushFullCacheSync, savePersonalCode, loadPersonalCode, clearPersonalCode,
-  markPendingCloudSync, clearPendingCloudSync, mergeOfflineProgress, preserveLocalProgress, getPendingCloudSyncAt,
+  markPendingCloudSync, clearPendingCloudSync, mergeOfflineProgress, preserveLocalProgress, getPendingCloudSyncAt, loadProgressBackup,
   loadPendingRemoveCodes, savePendingRemoveCodes, addPendingRemoveCode, removePendingRemoveCode,
   loadPendingApproveCodes, addPendingApproveCode, removePendingApproveCode,
   saveSessionId, loadSessionId, generateSessionId,
@@ -62,6 +62,8 @@ import {
 import { srsLevelFromStats, computeStreak, entryLevel } from "./lib/utils/quizHelpers";
 import { unlockAchievements } from "./lib/state/achievements";
 import { grantDailyOpen, loadXp, hydrateXpFromCloud, attachXpToAccounts } from "./lib/state/xp";
+import { hydrateTodosFromCloud, attachTodosToAccounts, todosDifferFromCloud } from "./lib/state/todosSync";
+import { studiedIdSet } from "./lib/state/studiedIds";
 import { loadExamConfigCache, saveExamConfigCache, normalizeExamConfig, defaultExamConfig } from "./lib/state/exam";
 import {
   loadAcademicUnitsCache,
@@ -71,7 +73,7 @@ import {
   saveActiveAcademicUnitId,
   defaultAcademicUnits,
 } from "./lib/state/academicUnits";
-import { getTodayTimerMinutes } from "./lib/state/goals";
+import { getTodayTimerMinutes, getTotalTimerMinutes } from "./lib/state/goals";
 import { useUnitStructure } from "./lib/hooks/useUnitStructure";
 import {
   loadAccountVault, upsertVaultAccount, removeVaultAccount, clearAccountVault,
@@ -314,6 +316,14 @@ export default function DictionaryApp() {
   // Academic unit). Fetched independently of the main boot sequence — it's
   // small, rarely changes, and safe to lag behind by a few seconds on first
   // load (falls back to the local cache / built-in default instantly).
+  // The hook can be handed a structure to start from (initialStructure with
+  // bootSettled, see useUnitStructure and bootPayload.js) and it is tested for
+  // that case, but nothing wires it up on purpose. The unit structure carries
+  // no version, so the only way to order the boot copy against this device's
+  // cached copy is to count sections, and counting cannot tell two equally
+  // sized structures apart. A stale boot answer would then be shown and cached
+  // over a newer one. One saved request is not worth that. If a version ever
+  // lands on the structure, the wiring is two arguments on this call.
   const {
     structure: unitStructure,
     persist: persistUnitStructure,
@@ -530,6 +540,36 @@ export default function DictionaryApp() {
     return () => { cancelled = true; typeof cancelIdleCallback === "function" ? cancelIdleCallback(id) : clearTimeout(id); };
   }, [accountCode, accountsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // To-dos: merge the account copy into this device on load, then push when
+  // this device holds something the account does not. The first run after this
+  // ships uploads whatever is already here.
+  useEffect(() => {
+    if (!accountCode || accountCode === "guest" || !accountsLoaded) return;
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      const acct = accounts.find((a) => a.code === accountCode);
+      try {
+        hydrateTodosFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted);
+        if (todosDifferFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted)) {
+          persistAccounts((cur) => attachTodosToAccounts(cur, accountCode));
+        }
+      } catch (_) {}
+    };
+    const id = typeof requestIdleCallback === "function"
+      ? requestIdleCallback(run, { timeout: 6000 })
+      : setTimeout(run, 2500);
+    return () => {
+      cancelled = true;
+      typeof cancelIdleCallback === "function" ? cancelIdleCallback(id) : clearTimeout(id);
+    };
+  }, [accountCode, accountsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const syncTodos = useCallback(() => {
+    if (!accountCode || accountCode === "guest") return;
+    Promise.resolve(persistAccounts((cur) => attachTodosToAccounts(cur, accountCode))).catch(() => {});
+  }, [accountCode, persistAccounts]);
+
   // Silent backfill: this is maintenance work, not part of the first render.
   // Run it when the browser is idle so login and the dictionary stay responsive.
   useEffect(() => {
@@ -551,7 +591,7 @@ export default function DictionaryApp() {
           {
             streak: computeStreak(acct.studiedAt || {}),
             srsBox: box,
-            timerMinutesTotal: getTodayTimerMinutes(),
+            timerMinutesTotal: getTotalTimerMinutes(),
             dictationRounds,
           },
           { notify: false }
@@ -586,13 +626,17 @@ export default function DictionaryApp() {
   // finished loading we keep the raw list so a partial load cannot undercount.
   const studiedIds = useMemo(() => {
     const acct = accounts.find((a) => a.code === accountCode);
-    const raw = new Set((acct && acct.studied) || []);
-    if (!raw.size || !entriesLoaded || !entries.length) return raw;
-    const alive = new Set();
-    for (const e of entries) {
-      if (e && raw.has(e.id)) alive.add(e.id);
+    let backup = null;
+    if (!acct || !Array.isArray(acct.studied)) {
+      // A row without its progress must not render as "nothing studied".
+      try { backup = loadProgressBackup(accountCode); } catch (_) {}
     }
-    return alive;
+    return studiedIdSet({
+      accountStudied: acct && acct.studied,
+      backupStudied: backup && backup.studied,
+      entries,
+      entriesLoaded,
+    });
   }, [accounts, accountCode, entries, entriesLoaded]);
 
   const favoriteIds = useMemo(() => {
@@ -2060,6 +2104,7 @@ export default function DictionaryApp() {
   return (
     <Suspense fallback={<AppLoadingFallback />}>
     <MainView
+      onTodosChange={syncTodos}
       name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} entriesLoaded={entriesLoaded} loadError={loadError}
       isOffline={isOffline} offlineCachedAt={offlineCachedAt}
       deviceMode={deviceMode} onChangeDeviceMode={setDeviceMode} uiScale={uiScale} onChangeUiScale={setUiScale}

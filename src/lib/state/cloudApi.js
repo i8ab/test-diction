@@ -1,5 +1,6 @@
 import { noteFetchFailure, noteFetchSuccess } from "./dataStatus";
 import { MAX_BULK_DELETE } from "./entryFlushPlan.js";
+import { noteBootPayload } from "./bootPayload";
 /* =========================================================================
    SHARED CLOUD STORAGE — via /api/jsonbin (Vercel serverless proxy → Supabase)
    -------------------------------------------------------------------------
@@ -242,6 +243,9 @@ export async function fetchBootstrap({ fresh = false } = {}) {
     const data = await res.json();
     scopedSet("bootstrap", data);
     seedCachesFromBootstrap(data);
+    // Hand the answer over so the unit-structure hook can start from it
+    // instead of fetching the same value again (see bootPayload.js).
+    noteBootPayload(data);
     return data;
   });
 }

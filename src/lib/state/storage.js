@@ -1294,6 +1294,10 @@ export const PROGRESS_KEYS = [
   // from zero and the achievements it should cross could never be granted.
   // It was missing here, which is why the save looked fine and stored nothing.
   "quizHistory",
+  // His own plan, and the one surface whose data would otherwise die with the
+  // browser. Merged item by item (todosSync.js + lib/progressMerge.js), never
+  // replaced wholesale.
+  "todos", "todosDeleted",
 ];
 
 /**

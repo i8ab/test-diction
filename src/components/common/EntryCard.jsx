@@ -234,10 +234,15 @@ function EntryCard({
             {list.length > 1 && s.pos ? (
               // Each sense carries its own part of speech when the entry has
               // more than one, so it is shown next to the sense it belongs to
-              // instead of only in the chips beside the headword.
-              <span style={{ color: "var(--muted-strong)", fontSize: 11.5, fontWeight: 600, marginInlineStart: 5 }}>
-                {posLabel(s.pos, isAr)}
-              </span>
+              // instead of only in the chips beside the headword. The space is
+              // a real one: on a mixed Arabic/Latin line the inline margin was
+              // swallowed and the label read "يلعبVerb".
+              <>
+                {" "}
+                <span style={{ color: "var(--muted-strong)", fontSize: 11.5, fontWeight: 600, display: "inline-block" }}>
+                  {posLabel(s.pos, isAr)}
+                </span>
+              </>
             ) : null}
           </span>
         ))}

@@ -7,9 +7,35 @@ import { XIcon, CheckIcon, PlusIcon, TrashIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import "./todo.css";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
+import { closeStaleRunning, dueLabel, isOverdue, dueRank } from "./todoTime";
+import { todoKey, addTodoTombstone } from "../../lib/state/todosSync";
 
 const TODO_KEY = "twoTongues.todos";
-const TODO_KEY_FOR = (code) => (code ? `twoTongues.todos.${code}` : TODO_KEY);
+const TODO_KEY_FOR = (code) => todoKey(code);
+/** Last moment this page was open with a task on Working. */
+const TODO_SEEN_FOR = (code) => (code ? `twoTongues.todoSeen.${code}` : "twoTongues.todoSeen");
+
+function readLastSeen(accountCode) {
+  try {
+    return Number(localStorage.getItem(TODO_SEEN_FOR(accountCode)) || 0) || 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function writeLastSeen(accountCode, at = Date.now()) {
+  try {
+    localStorage.setItem(TODO_SEEN_FOR(accountCode), String(at));
+  } catch (_) {}
+}
+
+/** Load the list, closing any run that outlived the page that started it. */
+function loadTodosFresh(accountCode) {
+  return closeStaleRunning(loadTodos(accountCode), {
+    lastSeen: readLastSeen(accountCode),
+    now: Date.now(),
+  }).list;
+}
 
 /** Full title is shown (wraps on small screens). Soft cap for storage only. */
 const TITLE_MAX = 200;
@@ -177,9 +203,10 @@ export default function TodoPage({
   onBubbleChange,
   initialBubble = false,
   accountCode = "",
+  onTodosChange = null,
 }) {
   const pad = useScreenPad();
-  const [todos, setTodos] = useState(() => loadTodos(accountCode));
+  const [todos, setTodos] = useState(() => loadTodosFresh(accountCode));
   const [draft, setDraft] = useState("");
   const [draftNote, setDraftNote] = useState("");
   const [draftPriority, setDraftPriority] = useState("medium");
@@ -207,15 +234,33 @@ export default function TodoPage({
   useEffect(() => {
     if (prevCodeRef.current !== accountCode) {
       prevCodeRef.current = accountCode;
-      setTodos(loadTodos(accountCode));
+      setTodos(loadTodosFresh(accountCode));
       setCategories(loadCategories(accountCode));
       setDraftCategoryId(null);
     }
   }, [accountCode]);
 
-  // Persist exclusively to localStorage (no cloud / database upload)
+  // The list is written to this device first, then handed to the account save
+  // (debounced) so a second device gets it and a stale one cannot overwrite it.
+  const syncRef = useRef(onTodosChange);
+  syncRef.current = onTodosChange;
+  const lastSavedRef = useRef(null);
   useEffect(() => {
     saveTodosLocal(todos, accountCode);
+    const signature = JSON.stringify(todos);
+    // The first render is the list as loaded, not an edit: the account load
+    // already uploaded anything this device holds that the account does not.
+    if (lastSavedRef.current === null) {
+      lastSavedRef.current = signature;
+      return undefined;
+    }
+    if (lastSavedRef.current === signature) return undefined;
+    lastSavedRef.current = signature;
+    if (!accountCode || !syncRef.current) return undefined;
+    const id = setTimeout(() => {
+      try { syncRef.current?.(); } catch (_) {}
+    }, 800);
+    return () => clearTimeout(id);
   }, [todos, accountCode]);
 
   useEffect(() => {
@@ -223,6 +268,22 @@ export default function TodoPage({
   }, [categories, accountCode]);
 
   const hasActive = todos.some((t) => t.activeSince);
+  // A task timer only counts while this page is open: mark the moment it was
+  // last open, so a run left on Working is closed there, not a night later.
+  useEffect(() => {
+    if (!hasActive) return undefined;
+    const mark = () => writeLastSeen(accountCode);
+    mark();
+    const id = setInterval(mark, 15000);
+    window.addEventListener("pagehide", mark);
+    document.addEventListener("visibilitychange", mark);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("pagehide", mark);
+      document.removeEventListener("visibilitychange", mark);
+      mark();
+    };
+  }, [hasActive, accountCode]);
   useEffect(() => {
     if (!hasActive) return;
     const id = setInterval(() => setNowTick(Date.now()), 1000);
@@ -238,6 +299,7 @@ export default function TodoPage({
   // Do not auto-focus the task input on open — avoids mobile/tablet keyboard popup.
   // Keyboard appears only when the user taps the field.
 
+  const todayIso = todayISO();
   const openCount = useMemo(() => todos.filter((t) => !t.done).length, [todos]);
   const doneCount = todos.length - openCount;
   const workingCount = useMemo(() => todos.filter((t) => !t.done && t.activeSince).length, [todos]);
@@ -256,10 +318,13 @@ export default function TodoPage({
       if (Number(a.done) !== Number(b.done)) return Number(a.done) - Number(b.done);
       // Active (working) tasks first
       if (!!a.activeSince !== !!b.activeSince) return a.activeSince ? -1 : 1;
+      // Due today or late outranks a high priority with no date.
+      const byDue = dueRank(a.dueDate, todayIso) - dueRank(b.dueDate, todayIso);
+      if (byDue !== 0) return byDue;
       if (priorityRank(a.priority) !== priorityRank(b.priority)) return priorityRank(a.priority) - priorityRank(b.priority);
       return a.createdAt - b.createdAt;
     });
-  }, [todos, filter]);
+  }, [todos, filter, todayIso]);
 
   const numberMap = useMemo(() => {
     const sorted = [...todos].sort((a, b) => a.createdAt - b.createdAt);
@@ -402,6 +467,9 @@ export default function TodoPage({
   }
 
   function removeTodo(id) {
+    // A delete has to be tellable to the account, or the next sync brings the
+    // task back from a device that still has it.
+    addTodoTombstone(accountCode, id);
     setTodos((prev) => prev.filter((t) => t.id !== id));
     if (expandedId === id) setExpandedId(null);
   }
@@ -482,6 +550,7 @@ export default function TodoPage({
   }
 
   function clearDone() {
+    for (const t of todos) if (t.done) addTodoTombstone(accountCode, t.id);
     setTodos((prev) => prev.filter((t) => !t.done));
   }
 
@@ -914,7 +983,7 @@ export default function TodoPage({
         <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
           {[
             { id: "all", label: tr(isAr, "All", "الكل") },
-            { id: "open", label: tr(isAr, "Tasks", "مهام") },
+            { id: "open", label: tr(isAr, "Open", "مفتوحة") },
             { id: "working", label: tr(isAr, "Working", "شغّال") },
             { id: "high", label: tr(isAr, "High", "عالية") },
             { id: "done", label: tr(isAr, "Done", "خلصت") },
@@ -980,8 +1049,8 @@ export default function TodoPage({
               <div>
                 {tr(
                   isAr,
-                  "Type a task above and tap Add. It stays on this device and syncs when you are signed in.",
-                  "اكتب مهمة فوق ودوس إضافة. بتتحفظ على الجهاز وبتتزامن لما تكون مسجّل دخول."
+                  "Type a task above and tap Add. It is saved to your account, so it is on your other devices too.",
+                  "اكتب مهمة فوق ودوس إضافة. بتتحفظ في حسابك، فهتلاقيها على أجهزتك التانية."
                 )}
               </div>
             </li>
@@ -1155,7 +1224,16 @@ export default function TodoPage({
                               {categoryById[t.categoryId].name}
                             </span>
                           )}
-                          {t.dueDate && <span>📅 {t.dueDate}</span>}
+                          {t.dueDate && (
+                            <span
+                              style={{
+                                color: isOverdue(t.dueDate, todayIso) ? "#ef4444" : undefined,
+                                fontWeight: isOverdue(t.dueDate, todayIso) ? 700 : 600,
+                              }}
+                            >
+                              📅 {dueLabel(t.dueDate, todayIso, isAr)}
+                            </span>
+                          )}
                           {(t.activeSince || (t.workedMs || 0) > 0) && (
                             <span
                               style={{

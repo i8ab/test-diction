@@ -703,8 +703,17 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 </span>
               </div>
 
-              {/* Thin progress bar — based on answered count */}
-              <div style={{ width: "100%", height: 5, background: "rgba(var(--border-rgb),0.15)", borderRadius: 3, marginBottom: 16, overflow: "hidden" }}>
+              {/* Thin progress bar — based on answered count. Announced as a
+                  progressbar so a screen reader hears how far into the quiz the
+                  person is, instead of only the visual bar. */}
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={answeredCount}
+                aria-label={tr(isAr, `Question ${Math.min(answeredCount + 1, total)} of ${total}`, `سؤال ${Math.min(answeredCount + 1, total)} من ${total}`)}
+                style={{ width: "100%", height: 5, background: "rgba(var(--border-rgb),0.15)", borderRadius: 3, marginBottom: 16, overflow: "hidden" }}
+              >
                 <div style={{
                   width: `${(answeredCount / Math.max(total, 1)) * 100}%`,
                   height: "100%",

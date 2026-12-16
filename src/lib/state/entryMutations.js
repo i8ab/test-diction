@@ -207,7 +207,11 @@ export async function deleteEntry({
         `${name} deleted "${(target && target.word) || id}"`,
         name,
         accountCode
-      )
+      ),
+    // A word the person deleted is a delete they asked for: it carries the
+    // word itself, so a restore that changed its id on the server does not
+    // leave it there to come back on the next load.
+    { explicitDelete: true }
   );
   if (target && typeof setUndoDelete === "function") {
     clearTimeout(undoTimerRef?.current);

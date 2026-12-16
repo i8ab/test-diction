@@ -3,6 +3,7 @@
  * Extracted from App.jsx — same behavior, less duplication around achievements.
  */
 import { unlockAchievements } from "./achievements";
+import { reportFailure } from "../utils/failure";
 import {
   grantStudyWord,
   grantQuizCorrect,
@@ -80,7 +81,10 @@ export function toggleGuestStudied(entryId, setAccounts) {
       nextStudiedAt[entryId] = Date.now();
       try {
         grantStudyWord("guest", entryId);
-      } catch (_) {}
+      } catch (e) {
+        // The study mark itself still lands; only the achievement did not.
+        reportFailure("achievement:study", e, { entryId });
+      }
     } else delete nextStudiedAt[entryId];
     localStorage.setItem(
       "twoTongues.guestStudied",
@@ -161,7 +165,9 @@ export async function toggleFavorite({ entryId, accountCode, accounts, persistAc
   if (wantFavorite) {
     try {
       grantFavorite(accountCode, entryId);
-    } catch (_) {}
+    } catch (e) {
+      reportFailure("achievement:favorite", e, { entryId });
+    }
   }
   await persistAccounts((curAccounts) =>
     curAccounts.map((a) => {
@@ -216,9 +222,13 @@ export async function recordSrsAnswer({
       const isCorrect = qualityOverride != null ? qualityOverride > 0 : !!correct;
       if (isCorrect) grantQuizCorrect(accountCode, entryId);
       if (nextBox > prevBox) grantSrsPromote(accountCode, entryId, nextBox);
-    } catch (_) {}
-  } catch (_) {
-    /* best-effort, quiz keeps going */
+    } catch (e) {
+      reportFailure("achievement:srs", e, { entryId });
+    }
+  } catch (e) {
+    // An SRS answer that did not record is a review the person will see again
+    // tomorrow with no sign that it was ever counted.
+    reportFailure("srs-answer", e, { entryId });
   }
 }
 

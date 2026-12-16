@@ -9,6 +9,7 @@ import { makeLogEntry } from "./logs";
 import { tr } from "../config/i18n";
 import { hasText, validateNewWord, rejectionText, normalizePosId } from "../utils/wordQuality";
 import { num } from "../utils/formatNum";
+import { reportFailure } from "../utils/failure";
 
 export async function addEntry({
   newEntry,
@@ -454,7 +455,10 @@ export async function importEntriesFromCsv({
         `تم استيراد ${newEntries.length} كلمة.${suffix}`
       )
     );
-  } catch (_) {
+  } catch (e) {
+    // The person is told the file could not be read; the reason is kept so a
+    // bad header or a quota error is not indistinguishable from a bad file.
+    reportFailure("csv-import", e);
     showToast(
       tr(isAr, "Couldn't read that CSV file.", "تعذر قراءة ملف الـ CSV ده.")
     );

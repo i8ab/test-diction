@@ -41,6 +41,7 @@ import {
   publicIdOf,
 } from "../lib/accountSanitize.js";
 import { mergeLearningProgress, mergeAccountProgressRow } from "../lib/progressMerge.js";
+import { logFailure } from "../lib/logFailure.js";
 import {
   pickBanner,
   pickExamConfig,
@@ -1037,7 +1038,10 @@ export default async function handler(req, res) {
             let patched = false;
             try {
               patched = await patchEntryByWordId(payload);
-            } catch (_) {
+            } catch (e) {
+              // Falling back to an insert here turns a failed edit into a
+              // second copy of the word. Keep the reason instead of losing it.
+              logFailure("entry-patch:update", e, { entryId, requestId: rid });
               patched = false;
             }
             if (!patched) {

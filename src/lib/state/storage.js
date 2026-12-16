@@ -1,4 +1,5 @@
 // Local storage helpers: theme, accent, offline cache, session, search history, lang.
+import { reportFailure } from "../utils/failure";
 
 export const THEME_KEY = "twoTongues.theme";
 const ACCENT_KEY = "twoTongues.accent";
@@ -1067,7 +1068,12 @@ export function saveOfflineCache(rec) {
         cachedAt: stamped.cachedAt,
       })
     );
-  } catch (_) {}
+  } catch (e) {
+    // The offline cache is what a reload reads before the server answers. A
+    // write that fails here means the next boot shows older state than the
+    // person just had, with no trace of why.
+    reportFailure("offline-cache:meta", e);
+  }
   // ── Heavy full-cache write (deferred to idle) ───────────────────
   // JSON-stringify + localStorage.setItem of the entire dictionary can
   // block the main thread for 50-200 ms. Defer to the next idle window

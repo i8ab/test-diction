@@ -53,6 +53,7 @@ import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
 import { upsertVaultAccount, getMainAccountCode } from "./accountVault";
+import { reportFailure } from "../utils/failure";
 
 /**
  * @param {object} ctx - setters, refs, and helpers from App
@@ -617,7 +618,11 @@ export async function runAppBoot(ctx, cancelledRef) {
               commitRecordVersion(freshRec.version);
               saveOfflineCache(freshRec);
               account = freshRec.accounts.find((a) => a.code === savedPersonalCode);
-            } catch (e2) { /* fall through */ }
+            } catch (e2) {
+              // Falling through leaves the person on the cached record; that is
+              // the right behaviour, but the reason has to survive somewhere.
+              reportFailure("bootstrap:record-refresh", e2);
+            }
           }
           if (account && account.status !== "pending" && account.status !== "rejected" && account.status !== "blocked") {
             // Session rules:
@@ -691,7 +696,9 @@ export async function runAppBoot(ctx, cancelledRef) {
                     break;
                   }
                 }
-              } catch (_) { /* stay signed in locally */ }
+              } catch (e) {
+                reportFailure("bootstrap:session-stamp", e);
+              }
             }
           } else {
             clearPersonalCode();

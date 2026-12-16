@@ -1132,13 +1132,16 @@ export default async function handler(req, res) {
               // comparison: this branch still compared the raw code, so a user
               // deleting one of their own words was refused with a 403.
               const actor = String(body.actorCode || "");
-              const { owners } = await loadEntryOwners();
-              if (!rowBelongsTo(owners.get(entryId), actor)) {
-                return res.status(403).json(
-                  badRequestPayload(
-                    "This word was added by another account, so it cannot be deleted here."
-                  )
-                );
+              const staff = Boolean(body.__authz && body.__authz.staff);
+              if (!staff) {
+                const { owners } = await loadEntryOwners();
+                if (!rowBelongsTo(owners.get(entryId), actor)) {
+                  return res.status(403).json(
+                    badRequestPayload(
+                      "This word was added by another account, so it cannot be deleted here."
+                    )
+                  );
+                }
               }
             }
             // Count what the database actually removed. This used to answer
@@ -1288,11 +1291,15 @@ export default async function handler(req, res) {
                 { reason: "bulk-delete", actorCode: actor }
               );
             }
-            const { owners } = await loadEntryOwners();
+            // Staff may delete any word; everyone else only their own. The
+            // rule exists so one student cannot remove another's words, and an
+            // admin's delete is not that.
+            const staff = Boolean(body.__authz && body.__authz.staff);
+            const { owners } = staff ? { owners: null } : await loadEntryOwners();
             const mine = [];
             const refusedNotMine = [];
             for (const id of ids) {
-              if (rowBelongsTo(owners.get(id), actor)) mine.push(id);
+              if (staff || rowBelongsTo(owners.get(id), actor)) mine.push(id);
               else refusedNotMine.push(id);
             }
             if (!mine.length) {
@@ -1782,7 +1789,10 @@ export default async function handler(req, res) {
 
         let entriesSync = null;
         try {
-          entriesSync = await saveFullRecord(payload, nextVersion, { actorCode: body.actorCode });
+          entriesSync = await saveFullRecord(payload, nextVersion, {
+            actorCode: body.actorCode,
+            staff: Boolean(body.__authz && body.__authz.staff),
+          });
         } catch (saveErr) {
           if (saveErr && saveErr.code === "EMPTY_ENTRIES_WIPE_BLOCKED") {
             return res.status(409).json({

@@ -21,6 +21,11 @@ const OWNER = "OWNER111"; // the account whose words must survive
 const DEVICE = "DEVICE22"; // the account doing the writing
 const DEVICE_ROW = { code: DEVICE, username: "dev", name: "Dev", role: "admin", status: "active", passwordHash: sha("x") };
 const OWNER_ROW = { code: OWNER, username: "own", name: "Own", role: "user", status: "active", passwordHash: sha("y") };
+// A plain signed-in user. The ownership rule is what protects one student from
+// another; an admin may delete any word, so the refusals below are tested with
+// an account that is not staff.
+const USER = "USER3333";
+const USER_ROW = { code: USER, username: "usr", name: "Usr", role: "student", status: "active", passwordHash: sha("z") };
 
 let db;
 function resetDb() {
@@ -57,7 +62,7 @@ function router(method, url, body) {
   }
   if (path === "accounts" && method === "GET") {
     const code = (params.get("code") || "").replace("eq.", "");
-    const all = [DEVICE_ROW, OWNER_ROW];
+    const all = [DEVICE_ROW, OWNER_ROW, USER_ROW];
     return all.filter((a) => !code || a.code === code).map((data) => ({ data }));
   }
   if (path === "accounts" && method === "POST") return null;
@@ -202,10 +207,10 @@ describe("a write may not remove a word the caller did not create", () => {
 
   it("refuses a bulk delete of another account's ids and deletes none of them", async () => {
     db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
-    const res = await put({
-      scope: "entriesDeleteMany",
-      ids: ownerWords().map((e) => e.id),
-    });
+    const res = await put(
+      { scope: "entriesDeleteMany", ids: ownerWords().map((e) => e.id) },
+      USER
+    );
     expect(res.statusCode).toBe(200);
     expect(res.body.deleted).toBe(0);
     expect(res.body.refusedNotMine).toHaveLength(54);
@@ -215,7 +220,10 @@ describe("a write may not remove a word the caller did not create", () => {
   it("does not bump the version when every id is refused", async () => {
     db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
     const before = db.version;
-    const res = await put({ scope: "entriesDeleteMany", ids: ownerWords().map((e) => e.id) });
+    const res = await put(
+      { scope: "entriesDeleteMany", ids: ownerWords().map((e) => e.id) },
+      USER
+    );
     expect(res.statusCode).toBe(200);
     expect(res.body.deleted).toBe(0);
     expect(res.body.version).toBe(before);
@@ -235,7 +243,7 @@ describe("a write may not remove a word the caller did not create", () => {
   it("refuses a single delete of an id that is not there at all", async () => {
     db.rows = [];
     const before = db.version;
-    const res = await put({ scope: "entryDelete", id: "gone" });
+    const res = await put({ scope: "entryDelete", id: "gone" }, USER);
     // Nothing to own, so nothing to delete: refused, and the version is untouched.
     expect(res.statusCode).toBe(403);
     expect(db.version).toBe(before);
@@ -252,7 +260,7 @@ describe("a write may not remove a word the caller did not create", () => {
 
   it("refuses a single delete of another account's word", async () => {
     db.rows = [{ id: "row-1", data: { id: "theirs", word: "w", meaning: "م", addedBy: OWNER } }];
-    const res = await put({ scope: "entryDelete", id: "theirs" });
+    const res = await put({ scope: "entryDelete", id: "theirs" }, USER);
     expect(res.statusCode).toBe(403);
     expect(db.rows).toHaveLength(1);
   });
@@ -270,7 +278,7 @@ describe("a write may not remove a word the caller did not create", () => {
 
   it("refuses a row with no creator stamp too, so legacy rows are never swept", async () => {
     db.rows = [{ id: "row-1", data: { id: "legacy", word: "old", meaning: "قديم" } }];
-    const res = await put({ scope: "entriesDeleteMany", ids: ["legacy"] });
+    const res = await put({ scope: "entriesDeleteMany", ids: ["legacy"] }, USER);
     expect(res.body.deleted).toBe(0);
     expect(res.body.refusedNotMine).toEqual(["legacy"]);
     expect(db.rows).toHaveLength(1);

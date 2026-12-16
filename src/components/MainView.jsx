@@ -1462,6 +1462,9 @@ export default function MainView({
               className="toolbar-search-input app-chrome-search"
               style={{
                 width: "100%",
+                // Same height as the "Add word" button beside it: the toolbar
+                // row was 39 against 40 and the seam showed.
+                minHeight: 40,
                 padding: "11px 12px",
                 // Physical (not logical) padding: the search icon and the
                 // clear/mic buttons are positioned against the wrapper's

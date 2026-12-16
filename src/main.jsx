@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import DictionaryApp from "./App.jsx";
 import ErrorBoundary from "./components/layout/ErrorBoundary.jsx";
+import { installChunkReloadGuard } from "./lib/utils/chunkReload.js";
 
 /* Design system — tokens → base → components → overrides → modals → index.css LAST
    index.css is the final authority (legacy + contrast/visibility fixes). */
@@ -45,6 +46,10 @@ import "./index.css"; /* LAST — wins over overrides for text/icon/number visib
     }, 280);
   });
 })();
+
+// A deploy replaces the build under an open tab; reload once instead of
+// leaving a panel stuck on its loading line.
+installChunkReloadGuard();
 
 const rootEl = document.getElementById("root");
 if (rootEl) {

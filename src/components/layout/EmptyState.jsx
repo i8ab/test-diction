@@ -7,7 +7,7 @@ import { PlusIcon } from "../common/Icons";
  * Calm focused aesthetic with soft dashed card + primary CTA.
  */
 export default function EmptyState({
-  hasQuery, hasFilters, onClearFilters, onAdd, accent, isAr, section, totalWords,
+  hasQuery, hasFilters, onClearFilters, onAdd, accent, onAccent, isAr, section, totalWords,
 }) {
   // Baccalaureate and Arabic–Arabic are waiting on curriculum content. An empty
   // list there is the intended state, not a fault, so it says so instead of
@@ -97,7 +97,7 @@ export default function EmptyState({
             padding: "11px 18px",
             fontSize: 14,
             fontWeight: 700,
-            color: "var(--on-accent, #fff)",
+            color: onAccent || "var(--on-accent, #fff)",
             background: accent || "var(--accent-1)",
             border: "1px solid color-mix(in srgb, var(--accent-1) 65%, black)",
             borderRadius: "11px 13px 10px 12px",
@@ -120,7 +120,7 @@ export default function EmptyState({
             padding: "11px 18px",
             fontSize: 14,
             fontWeight: 700,
-            color: "var(--on-accent, #fff)",
+            color: onAccent || "var(--on-accent, #fff)",
             background: accent || "var(--accent-1)",
             border: "1px solid color-mix(in srgb, var(--accent-1) 65%, black)",
             borderRadius: "11px 13px 10px 12px",

@@ -208,6 +208,7 @@ export default function WordListPanel({
             onClearFilters={onClearFilters}
             onAdd={onOpenAdd}
             accent={cfg.accent}
+            onAccent={cfg.onAccent}
             isAr={appIsAr}
           />
         ) : (

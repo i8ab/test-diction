@@ -30,11 +30,6 @@ import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
 import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
 import { notePendingSave, noteSaveError, clearSaveError, entriesEverLoaded } from "./dataStatus";
-import {
-  progressPatchFromAccount,
-  noteProgressConfirmed,
-  forgetProgressBaseline,
-} from "./progressPatch";
 
 /** Skip extra version RTT when we fetched very recently (409 path still corrects). */
 let _lastVersionFetchAt = 0;
@@ -56,13 +51,34 @@ async function refreshVersionIfStale(curVersion, commitRecordVersion) {
   return curVersion;
 }
 
-/**
- * Progress-only patch for accountPatch (studied / favorites / SRS / xp).
- * The studied/favorites/studiedAt diffing lives in progressPatch.js so it can
- * be tested on its own; re-exported here because the boot push imports it.
- */
-// Re-exported for the boot push, which imports it from this module.
-export { progressPatchFromAccount };
+/** Build a progress-only patch for accountPatch (studied / favorites / SRS / xp). */
+export function progressPatchFromAccount(account) {
+  if (!account || typeof account !== "object") return null;
+  const patch = {};
+  let any = false;
+  for (const k of PROGRESS_KEYS) {
+    if (account[k] !== undefined) {
+      patch[k] = account[k];
+      any = true;
+    }
+  }
+  // Send the lists as a replace, not as an append. The server unions
+  // studied/favorites by default (progressMerge.js), which made removing a
+  // mark impossible: it came back on the next load. The version check on this
+  // request is what keeps a stale client from wiping real progress, so the
+  // replace is safe only together with that check.
+  if (Array.isArray(account.studied)) {
+    patch.studied = account.studied.map(String);
+    patch.studiedReplace = true;
+    any = true;
+  }
+  if (Array.isArray(account.favorites)) {
+    patch.favorites = account.favorites.map(String);
+    patch.favoritesReplace = true;
+    any = true;
+  }
+  return any ? patch : null;
+}
 
 // A background flush can lose a race at load (session still settling, a
 // transient network blip) and succeed on the next attempt. Reporting the
@@ -209,9 +225,7 @@ export function flushPendingAccounts(ctx) {
           const self =
             accountCode &&
             nextAccounts.find((a) => a && String(a.code) === String(accountCode));
-          const progressPatch = self
-            ? progressPatchFromAccount(self, accountCode)
-            : null;
+          const progressPatch = self ? progressPatchFromAccount(self) : null;
           const useProgressPatch =
             !removeCodes.length &&
             !approveCodes.length &&
@@ -254,12 +268,6 @@ export function flushPendingAccounts(ctx) {
               accountsRef.current = nextAccounts;
               setAccounts(nextAccounts);
             }
-            // The server now holds exactly what we just sent, so the next
-            // studied toggle can send only the ids that changed.
-            noteProgressConfirmed(
-              accountCode,
-              nextAccounts.find((a) => a && String(a.code) === String(accountCode))
-            );
           } else {
             // Admin approve/remove or bulk profile path
             newVersion = await saveAccountsOnly(
@@ -290,9 +298,6 @@ export function flushPendingAccounts(ctx) {
           setSaveError("");
           break;
         } catch (e) {
-          // Another device wrote first: our idea of what the server holds is
-          // stale, so drop the baseline and let the retry send a full replace.
-          if (e instanceof SaveConflictError) forgetProgressBaseline(accountCode);
           if (e instanceof SaveConflictError && attempt < MAX_SAVE_RETRIES) {
             // Prefer server accounts (full rows from conflict payload) then
             // re-apply our account ops on the next loop iteration.

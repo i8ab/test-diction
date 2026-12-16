@@ -104,35 +104,3 @@ describe("data status", () => {
     stop();
   });
 });
-
-describe("server merge: incremental progress", () => {
-  it("applies studiedAdd and studiedRemove instead of a whole array", () => {
-    const out = mergeLearningProgress(
-      { studied: ["a", "b"] },
-      { studiedAdd: ["c"], studiedRemove: ["b"] }
-    );
-    expect(out.studied).toEqual(["a", "c"]);
-    expect(out.studiedAdd).toBeUndefined();
-    expect(out.studiedRemove).toBeUndefined();
-  });
-
-  it("applies the studiedAt delta, including a cleared timestamp", () => {
-    const out = mergeLearningProgress(
-      { studied: ["a", "b"], studiedAt: { a: 1, b: 2 } },
-      { studiedAdd: ["c"], studiedRemove: ["b"], studiedAtSet: { c: 9 }, studiedAtUnset: ["b"] }
-    );
-    expect(out.studiedAt).toEqual({ a: 1, c: 9 });
-  });
-
-  it("diffs favorites the same way", () => {
-    const out = mergeLearningProgress({ favorites: ["a", "b"] }, { favoritesRemove: ["a"] });
-    expect(out.favorites).toEqual(["b"]);
-  });
-
-  it("leaves the old union and replace behaviour untouched", () => {
-    expect(mergeLearningProgress({ studied: ["a"] }, { studied: ["b"] }).studied).toEqual(["a", "b"]);
-    expect(
-      mergeLearningProgress({ studied: ["a", "b"] }, { studied: ["a"], studiedReplace: true }).studied
-    ).toEqual(["a"]);
-  });
-});

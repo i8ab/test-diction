@@ -10,6 +10,7 @@ import {
   applySm2,
   SRS_DEFAULT_EASE,
   SRS_MIN_EASE,
+  quizQuestionLabel,
 } from "../src/lib/utils/quizHelpers.js";
 
 describe("shuffleArray", () => {
@@ -103,5 +104,24 @@ describe("correctToQuality / applySm2", () => {
     expect(next.card.reps).toBe(0);
     expect(next.card.lapses).toBe(prev.lapses + 1);
     expect(next.boxLevel).toBe(0);
+  });
+});
+
+describe("quizQuestionLabel", () => {
+  it("uses the right article for a vowel-initial word class", () => {
+    expect(quizQuestionLabel("mcq", false, "adjective")).toBe(
+      "Choose the correct meaning — as an adjective"
+    );
+    expect(quizQuestionLabel("mcq", false, "noun")).toBe(
+      "Choose the correct meaning — as a noun"
+    );
+  });
+
+  it("brackets a tag that is not a known word class", () => {
+    expect(quizQuestionLabel("mcq", false, "adj")).toBe("Choose the correct meaning — (adj)");
+  });
+
+  it("keeps the Arabic form with the tag in brackets", () => {
+    expect(quizQuestionLabel("mcq", true, "adjective")).toContain("صفة");
   });
 });

@@ -633,7 +633,15 @@ export function quizQuestionLabel(modeOrType, isAr, pos, multi = false) {
   if (!pos) return base;
   const tag = posLabel(pos, isAr);
   if (!tag) return base;
-  return isAr ? `${base} — (${tag})` : `${base} — as a ${tag}`;
+  if (isAr) return `${base} — (${tag})`;
+  // "as a adjective" was the old output for every vowel-initial part of
+  // speech. Pick the article properly, and when the stored tag is not a known
+  // word class (a bare "adj", say) show it in brackets instead of pretending
+  // it is a noun phrase.
+  const known = /^(noun|verb|adjective|adverb|preposition|conjunction|pronoun|interjection|phrase|other|unclassified)$/i.test(String(pos));
+  if (!known) return `${base} — (${tag})`;
+  const article = /^[aeiou]/i.test(tag) ? "an" : "a";
+  return `${base} — as ${article} ${tag.toLowerCase()}`;
 }
 
 export const QUIZ_RESULT_CATEGORIES = [

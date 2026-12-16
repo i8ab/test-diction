@@ -38,6 +38,16 @@ import {
   isMobileLike,
 } from "./timerConstants";
 import { playAlarmSound, createAmbientNode, getAudioCtx } from "./timerAudio";
+import {
+  askNotificationPermission,
+  notifySessionComplete,
+  reacquireScreenWakeLockIfWanted,
+  releaseScreenWakeLock,
+  requestScreenWakeLock,
+  startSessionMedia,
+  stopSessionMedia,
+  updateSessionMedia,
+} from "./timerKeepAwake";
 import { FlipClock, PlainDigits } from "./FlipClock";
 import { readPersistedTimer } from "./timerPersist";
 
@@ -62,6 +72,9 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   const [remainingMs, setRemainingMs] = useState(boot.remainingMs);
   const [elapsedMs, setElapsedMs] = useState(boot.elapsedMs);
   const [showSettings, setShowSettings] = useState(false);
+  // True while the screen is actually being held on, so the state can be shown
+  // and turned off instead of being an invisible promise.
+  const [wakeHeld, setWakeHeld] = useState(false);
   const [doneFlash, setDoneFlash] = useState(false);
   const [justFinishedMin, setJustFinishedMin] = useState(0); // >0 → show the completion card
   const [finishedAway, setFinishedAway] = useState(false); // the session ended while the page was closed
@@ -268,9 +281,16 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       endCreditClock();
       sessionDurationRef.current = 0;
       creditedMsRef.current = 0;
-      if (doneMin > 0) setJustFinishedMin(doneMin);
+      if (doneMin > 0) {
+        setJustFinishedMin(doneMin);
+        // The whole point of the media session: the completion reaches him
+        // when the page is not in front, through the service worker.
+        notifySessionComplete({ minutes: doneMin, sessionMinutes: doneMin, isAr }).catch(() => {});
+      }
     } catch (_) {}
     endAtRef.current = null;
+    stopSessionMedia();
+    setWakeHeld(false);
     setTimeout(() => setDoneFlash(false), 2500);
     broadcastState({ running: false, remainingMs: 0, display: "00:00" });
 
@@ -335,11 +355,20 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     const check = () => {
       const mode = prefsRef.current.mode;
       if (mode !== "countdown" && mode !== "pomodoro") return;
-      if ((endAtRef.current || 0) - Date.now() <= 0) finishTimedSegment();
+      const left = (endAtRef.current || 0) - Date.now();
+      if (left <= 0) {
+        finishTimedSegment();
+        return;
+      }
+      // Keeps the notification shade's progress honest even while throttled.
+      updateSessionMedia({ remainingMs: left, durationMs: baseDurationRef.current || 0 });
     };
     const id = setInterval(check, 1000);
     const onVis = () => {
-      if (document.visibilityState === "visible") check();
+      if (document.visibilityState !== "visible") return;
+      check();
+      // The OS drops a wake lock whenever the page is hidden.
+      reacquireScreenWakeLockIfWanted().then((held) => setWakeHeld(!!held)).catch(() => {});
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
@@ -625,6 +654,27 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     setShowSettings(false);
     startAmbient();
     beginCreditClock();
+    // A running session stops being an idle tab: a silent media element keeps
+    // the browser from throttling it, the media session puts the countdown in
+    // the notification shade, and the screen is held on. Each of the three is
+    // optional and none of them may break the start.
+    if (prefs.keepAwake !== false) {
+      try {
+        const totalMs = sessionDurationRef.current || 0;
+        const totalMin = Math.max(1, Math.round(totalMs / 60000));
+        startSessionMedia({
+          title: prefs.sessionTitle || tr(isAr, "Study session", "جلسة مذاكرة"),
+          subtitle:
+            prefs.mode === "pomodoro"
+              ? tr(isAr, `Pomodoro · ${totalMin} min`, `بومودورو · ${totalMin} د`)
+              : tr(isAr, `${totalMin} min session`, `جلسة ${totalMin} د`),
+          durationMs: totalMs,
+        });
+        requestScreenWakeLock().then((held) => setWakeHeld(!!held)).catch(() => {});
+      } catch (_) {}
+      // Asked on the tap that starts a session, never on load.
+      askNotificationPermission().catch(() => {});
+    }
     // Persist immediately so a refresh mid-second keeps the correct endAt
     try {
       saveLiveState({
@@ -723,6 +773,8 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     creditedMsRef.current = 0;
     finishGuardRef.current = false;
     stopAmbient();
+    stopSessionMedia();
+    setWakeHeld(false);
     endCreditClock();
 
     let restore = 0;
@@ -1674,6 +1726,98 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
                 minHeight: 0,
               }}
             >
+            {/* Background session */}
+            <section>
+              <Label muted={muted}>{tr(isAr, "While it runs", "أثناء التشغيل")}</Label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.keepAwake !== false}
+                onClick={() => updatePref({ keepAwake: prefs.keepAwake === false })}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  border: `1px solid ${panelBorder}`,
+                  background: panelBg,
+                  color: prefs.textColor,
+                  cursor: "pointer",
+                  textAlign: "start",
+                }}
+              >
+                <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>
+                    {tr(isAr, "Keep the session alive in the background", "خلّي الجلسة شغّالة في الخلفية")}
+                  </span>
+                  <span style={{ fontSize: 12, color: muted, lineHeight: 1.5 }}>
+                    {tr(
+                      isAr,
+                      "Keeps the countdown and its alert on time when you switch away, and holds the screen on.",
+                      "بيخلّي العدّاد والتنبيه في وقتهم لو خرجت من الصفحة، وبيخلّي الشاشة منوّرة."
+                    )}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flexShrink: 0,
+                    width: 44,
+                    height: 26,
+                    borderRadius: 999,
+                    background: prefs.keepAwake !== false ? "var(--accent-1)" : "rgba(var(--border-rgb),0.28)",
+                    position: "relative",
+                    transition: "background 160ms ease",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: 3,
+                      insetInlineStart: prefs.keepAwake !== false ? 21 : 3,
+                      width: 20,
+                      height: 20,
+                      borderRadius: "50%",
+                      background: "#fff",
+                      transition: "inset-inline-start 160ms ease",
+                    }}
+                  />
+                </span>
+              </button>
+              {running && prefs.keepAwake !== false ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
+                  <span style={{ fontSize: 12, color: muted }}>
+                    {wakeHeld
+                      ? tr(isAr, "Screen is being held on", "الشاشة منوّرة بفضل الجلسة")
+                      : tr(isAr, "Background session is on", "الجلسة شغّالة في الخلفية")}
+                  </span>
+                  {wakeHeld ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        releaseScreenWakeLock();
+                        setWakeHeld(false);
+                      }}
+                      style={{
+                        border: `1px solid ${panelBorder}`,
+                        background: "transparent",
+                        color: prefs.textColor,
+                        borderRadius: 999,
+                        padding: "4px 10px",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {tr(isAr, "Let the screen sleep", "خلّي الشاشة تنام")}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
             {/* Mode */}
             <section>
               <Label muted={muted}>{tr(isAr, "Mode", "الوضع")}</Label>

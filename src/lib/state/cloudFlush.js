@@ -3,6 +3,7 @@
  * `ctx` holds the live refs + setters from App so behavior stays identical.
  */
 import { planEntryFlush, planBulkDelete } from "./entryFlushPlan.js";
+import { serverIdsMatchingWords } from "./deleteByIdentity";
 import {
   SaveConflictError,
   saveAccountsOnly,
@@ -561,9 +562,13 @@ export function flushPendingEntries(ctx) {
             // Everything else in `plan.removed` is the diff this client worked
             // out by itself, and keeps both guards.
             const explicitIds = new Set();
+            const explicitIdentityKeys = new Set();
             for (const o of ops) {
               if (o && o.explicitDelete) {
                 for (const id of o.removes || []) explicitIds.add(String(id));
+                for (const k of o.identityKeys || []) {
+                  if (k != null && k !== "") explicitIdentityKeys.add(String(k));
+                }
               }
             }
             const explicitRemoveIds = plan.removed.filter((id) => explicitIds.has(String(id)));
@@ -596,10 +601,31 @@ export function flushPendingEntries(ctx) {
               // request is marked explicit when any of it came from the person:
               // the diff half has already been capped above, so nothing reaches
               // the server unbounded except the delete they confirmed.
-              const del = await deleteEntriesBulk(deleteIds, newVersion, {
+              let del = await deleteEntriesBulk(deleteIds, newVersion, {
                 explicit: explicitPlan.ids.length > 0,
               });
               newVersion = del.version;
+              // The person deleted words, not ids. A restore gives a row a new
+              // id, so a phone that has not loaded since names the old one: the
+              // server answers "missing", the words stay, and the next load
+              // puts them back on screen. When an id that was just removed is
+              // not on the server, delete the same word, meaning and section
+              // under whichever id the server does have.
+              if (explicitIdentityKeys.size) {
+                const goneIds = [
+                  ...(Array.isArray(del.missing) ? del.missing : []),
+                  ...(Array.isArray(del.refusedNotMine) ? del.refusedNotMine : []),
+                ].map(String);
+                if (goneIds.length) {
+                  const extra = await serverIdsMatchingWords([...explicitIdentityKeys], {
+                    exclude: [...deleteIds.map(String), ...goneIds],
+                  }).catch(() => []);
+                  if (extra.length) {
+                    del = await deleteEntriesBulk(extra, newVersion, { explicit: true });
+                    newVersion = del.version;
+                  }
+                }
+              }
               // The server names what it did not remove. That is two different
               // things and they must not be treated the same:
               //   - a row that is still there (another account's word, or a

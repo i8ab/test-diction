@@ -12,6 +12,7 @@ import {
   clearDroppedEntries,
 } from "../state/opQueue";
 import { diffEntries } from "../state/partialSave";
+import { rowIdentity } from "../state/localOnlyEntries";
 import { MAX_SAVE_RETRIES as MAX_SAVE_RETRIES_CONST } from "../state/cloudQueue";
 import { capLogs, makeLogEntry } from "../state/logs";
 import { normalizeExamConfig } from "../state/exam";
@@ -168,6 +169,9 @@ export function useCloudPersist({
     // the optimistic one, so diffing there sees nothing removed and a delete-all
     // never reached the server.
     let removedIds = [];
+    // The words behind those ids. A delete is about the words: if a restore
+    // changed their ids on the server, the ids alone delete nothing.
+    let removedKeys = [];
     try {
       // Compare against the list as it was before this change. entriesRef has
       // already been updated above, so reading it here gave an empty diff and
@@ -175,8 +179,19 @@ export function useCloudPersist({
       if (Array.isArray(optimistic)) {
         const { added, updated, removed } = diffEntries(base || [], optimistic);
         removedIds = removed;
+        if (explicitDelete && removed.length) {
+          const gone = new Set(removed.map(String));
+          removedKeys = (base || [])
+            .filter((e) => e && e.id != null && gone.has(String(e.id)))
+            .map((e) => rowIdentity(e));
+        }
         if (added.length || updated.length || removed.length) {
-          enqueueEntryOps({ upserts: [...added, ...updated], removes: removed, explicitDelete });
+          enqueueEntryOps({
+            upserts: [...added, ...updated],
+            removes: removed,
+            explicitDelete,
+            identityKeys: removedKeys,
+          });
           markPendingCloudSync();
           // The queue is capped. Progress records are dropped first, but a
           // word write can still be lost when entry records alone overflow it,
@@ -201,7 +216,13 @@ export function useCloudPersist({
       // here means the edit only exists in this tab.
       diag("entry-op-queue-failed", { msg: String((e && e.message) || e).slice(0, 80) });
     }
-    pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null, removes: removedIds, explicitDelete });
+    pendingEntryOpsRef.current.push({
+      fn: entriesFn,
+      logFn: logEntryFn || null,
+      removes: removedIds,
+      explicitDelete,
+      identityKeys: removedKeys,
+    });
     // UI already updated — flush in background so add/edit feels instant.
     flushPendingEntries().catch((e) => {
       const msg = failMsg(e, "Couldn't save words — try again.", "تعذّر حفظ الكلمات — حاول تاني.");

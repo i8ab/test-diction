@@ -35,6 +35,8 @@ import { apiErrorMessage } from "./lib/utils/apiErrorMessage";
 import { migrateAccounts } from "./lib/utils/authUtils";
 import { ensureMigratedAccounts as ensureMigratedAccountsCore } from "./lib/state/authFlow";
 import { runAppBoot } from "./lib/state/cloudBootstrap";
+import { mergeSectionKeepingLocal as mergeSectionKeepingLocalCore } from "./lib/state/localOnlyEntries";
+import { enqueueEntryOps } from "./lib/state/opQueue";
 import { watchForReconnect } from "./lib/state/connectivity";
 import SplashScreen from "./components/layout/SplashScreen";
 import { createSaveQueue } from "./lib/state/cloudQueue";
@@ -350,6 +352,24 @@ export default function DictionaryApp() {
       return old ? { ...old, ...e } : e;
     });
     return [...others, ...mergedIncoming];
+  }
+
+  /**
+   * The same merge, but a load never throws away a word this device holds in
+   * that section: the server's row is adopted when it is the same word under
+   * another id, and a word only this device has stays and is sent.
+   */
+  function mergeSectionKeepingLocal(current, sectionEntries, sec) {
+    return mergeSectionKeepingLocalCore(current, sectionEntries, sec, mergeSectionEntries);
+  }
+
+  /** Hand the words a load would otherwise only show on this device back to the queue. */
+  function queueLocalWords(rows) {
+    if (!Array.isArray(rows) || !rows.length) return;
+    try {
+      enqueueEntryOps({ upserts: rows });
+      markPendingCloudSync();
+    } catch (_) {}
   }
   const [showAdd, setShowAdd] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
@@ -859,21 +879,18 @@ export default function DictionaryApp() {
         try {
           // قائمة خفيفة لكل الأقسام (باندويث أقل) — التفاصيل عند فتح الكلمة
           const all = await fetchEntriesOnly({ fresh: true, fields: "light" });
-          ["en-ar", "ar-ar", "academic"].forEach((s) =>
-            loadedSectionsRef.current.add(s)
-          );
-          setEntries((prev) => {
-            const prevById = new Map(
-              (prev || []).filter((e) => e && e.id != null).map((e) => [String(e.id), e])
-            );
-            const merged = (all || []).map((e) => {
-              if (!e || e.id == null) return e;
-              const old = prevById.get(String(e.id));
-              return old ? { ...old, ...e } : e;
-            });
-            entriesRef.current = merged;
-            return merged;
-          });
+          let merged = entriesRef.current || [];
+          const localOnlyFromAdmin = [];
+          for (const sec of ["en-ar", "ar-ar", "academic"]) {
+            const list = (all || []).filter((e) => e && e.section === sec);
+            const kept = mergeSectionKeepingLocal(merged, list, sec);
+            merged = kept.entries;
+            localOnlyFromAdmin.push(...kept.localOnly);
+            loadedSectionsRef.current.add(sec);
+          }
+          queueLocalWords(localOnlyFromAdmin);
+          entriesRef.current = merged;
+          setEntries(merged);
         } catch (_) {}
       })();
     }
@@ -903,11 +920,14 @@ export default function DictionaryApp() {
         try {
           const sectionEntries = await fetchEntriesOnly({ section: nextSection });
           loadedSectionsRef.current.add(nextSection);
-          setEntries((prev) => {
-            const merged = mergeSectionEntries(prev, sectionEntries, nextSection);
-            entriesRef.current = merged;
-            return merged;
-          });
+          const { entries: merged, localOnly } = mergeSectionKeepingLocal(
+            entriesRef.current,
+            sectionEntries,
+            nextSection
+          );
+          queueLocalWords(localOnly);
+          entriesRef.current = merged;
+          setEntries(merged);
         } catch (_) {
           /* نستخدم الكاش المحلي للقسم إن وُجد */
         }
@@ -1512,13 +1532,17 @@ export default function DictionaryApp() {
 
         // Merge refreshed sections into local entries (server wins per section).
         let nextEntries = entriesRef.current || [];
+        const localOnlyFromSync = [];
         for (let i = 0; i < sectionsToRefresh.length; i++) {
           const list = refreshedSections[i];
           if (Array.isArray(list)) {
-            nextEntries = mergeSectionEntries(nextEntries, list, sectionsToRefresh[i]);
+            const kept = mergeSectionKeepingLocal(nextEntries, list, sectionsToRefresh[i]);
+            nextEntries = kept.entries;
+            localOnlyFromSync.push(...kept.localOnly);
             loadedSectionsRef.current.add(sectionsToRefresh[i]);
           }
         }
+        queueLocalWords(localOnlyFromSync);
         if (nextEntries !== entriesRef.current) {
           setEntries(nextEntries);
           entriesRef.current = nextEntries;

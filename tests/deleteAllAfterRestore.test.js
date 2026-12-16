@@ -158,6 +158,7 @@ function makePersistEntries(ctx) {
   const { diffEntries } = requirePartialSave;
   const { enqueueEntryOps } = requireOpQueue;
   const { flushPendingEntries } = requireFlush;
+  const { rowIdentity } = requireLocalOnly;
   return async (entriesFn, logFn, opts = {}) => {
     const explicitDelete = !!(opts && opts.explicitDelete === true);
     const base = ctx.entriesRef.current;
@@ -165,11 +166,19 @@ function makePersistEntries(ctx) {
     ctx.setEntries(optimistic);
     ctx.entriesRef.current = optimistic;
     const { added, updated, removed } = diffEntries(base || [], optimistic);
+    let identityKeys = [];
+    if (explicitDelete && removed.length) {
+      const gone = new Set(removed.map(String));
+      identityKeys = (base || [])
+        .filter((e) => e && e.id != null && gone.has(String(e.id)))
+        .map((e) => rowIdentity(e));
+    }
     if (added.length || updated.length || removed.length) {
       enqueueEntryOps({
         upserts: [...added, ...updated],
         removes: removed,
         explicitDelete,
+        identityKeys,
       });
     }
     ctx.pendingEntryOpsRef.current.push({
@@ -177,6 +186,7 @@ function makePersistEntries(ctx) {
       logFn: logFn || null,
       removes: removed,
       explicitDelete,
+      identityKeys,
     });
     await flushPendingEntries(ctx);
   };
@@ -185,6 +195,7 @@ function makePersistEntries(ctx) {
 let requirePartialSave;
 let requireOpQueue;
 let requireFlush;
+let requireLocalOnly;
 
 beforeEach(() => {
   for (const k of Object.keys(store)) delete store[k];
@@ -197,6 +208,7 @@ beforeEach(() => {
 });
 
 async function loadModules() {
+  requireLocalOnly = await import("../src/lib/state/localOnlyEntries.js");
   requirePartialSave = await import("../src/lib/state/partialSave.js");
   requireOpQueue = await import("../src/lib/state/opQueue.js");
   requireFlush = await import("../src/lib/state/cloudFlush.js");
@@ -274,5 +286,42 @@ describe("delete-all after a restore", () => {
     const after = makeBootCtx([]);
     await boot.runAppBoot(after, { current: false });
     expect(after.entriesRef.current.filter((e) => e.section === "en-ar")).toHaveLength(3);
+  });
+
+  it("a delete the person asked for kills the words even when the load never ran", async () => {
+    const { boot, mutations } = await loadModules();
+    // The app could not read the dictionary when it started...
+    server.failFetch = true;
+    const bootCtx = makeBootCtx(deviceRows());
+    await boot.runAppBoot(bootCtx, { current: false });
+    expect(bootCtx.entriesRef.current.map((e) => String(e.id))).toEqual([
+      "old0",
+      "old1",
+      "old2",
+    ]);
+
+    // ...and the connection is back by the time the person deletes.
+    server.failFetch = false;
+    const ctx = makeFlushCtx(bootCtx);
+    const persistEntries = makePersistEntries(ctx);
+    await mutations.deleteAllWordsInScope({
+      section: "en-ar",
+      entries: ctx.entriesRef.current,
+      persistEntries,
+      name: "Tester",
+      accountCode: "acc-1",
+    });
+
+    // The old ids were not on the server, so the delete found the words by
+    // word, meaning and section and removed the rows that really carry them.
+    expect(server.deleteCalls).toHaveLength(2);
+    expect(server.deleteCalls[0].sort()).toEqual(["old0", "old1", "old2"]);
+    expect(server.deleteCalls[1].sort()).toEqual(["srv0", "srv1", "srv2"]);
+    expect(server.rows).toHaveLength(0);
+
+    // Nothing came back.
+    const after = makeBootCtx([]);
+    await boot.runAppBoot(after, { current: false });
+    expect(after.entriesRef.current.filter((e) => e.section === "en-ar")).toHaveLength(0);
   });
 });

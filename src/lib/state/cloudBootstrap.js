@@ -46,6 +46,7 @@ import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
 import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries, enqueueEntryOps } from "./opQueue";
 import { localOnlyRows, reconcileLocalRows } from "./localOnlyEntries";
+import { serverIdsMatchingWords } from "./deleteByIdentity";
 import { addRefusedIds, readRefusedIds } from "./refusedEntryIds";
 import { pruneByIds } from "./pruneEntries";
 import { normalizeExamConfig } from "./exam";
@@ -897,9 +898,33 @@ export async function resumePendingEntryWrites() {
         // resume pushes it rather than dropping it.
         let incomplete = null;
         for (let attempt = 0; attempt < 2; attempt++) {
-          const res = await withVersionRetry((v) =>
+          let res = await withVersionRetry((v) =>
             deleteEntriesBulk(ids, v, { explicit: op.explicitDelete === true })
           );
+          // The same rule as the live flush: a delete the person confirmed
+          // names words, not ids. If a restore gave them new ids while this
+          // record waited, the ids come back "missing" and the words would
+          // otherwise survive the delete and reappear on the next load.
+          if (
+            op.explicitDelete === true &&
+            Array.isArray(op.identityKeys) &&
+            op.identityKeys.length
+          ) {
+            const goneIds = [
+              ...(Array.isArray(res.missing) ? res.missing : []),
+              ...(Array.isArray(res.refusedNotMine) ? res.refusedNotMine : []),
+            ].map(String);
+            if (goneIds.length) {
+              const extra = await serverIdsMatchingWords(op.identityKeys, {
+                exclude: [...ids.map(String), ...goneIds],
+              }).catch(() => []);
+              if (extra.length) {
+                res = await withVersionRetry((v) =>
+                  deleteEntriesBulk(extra, v, { explicit: true })
+                );
+              }
+            }
+          }
           // Refused ids are as "not deleted" as missing ones: the server will
           // not remove a word another account created. Retrying will not help,
           // so they end the loop the same way a short delete does instead of

@@ -62,3 +62,31 @@ export function reconcileLocalRows(offlineEntries, sectionEntries, section) {
   }
   return { localOnly, adopted };
 }
+
+/**
+ * Replace one section with the server's copy without losing what this device
+ * holds in it.
+ *
+ * `mergeSection` is the caller's own merge (it knows how to keep heavy fields
+ * that a light server list does not carry). Replacing a section by id alone
+ * dropped two kinds of row: the same word under an id a restore changed, which
+ * then showed twice, and a word only this device has, which the next save wrote
+ * away. The first kind is replaced by the server's row, the second is kept.
+ */
+export function mergeSectionKeepingLocal(current, sectionEntries, section, mergeSection) {
+  const incoming = Array.isArray(sectionEntries) ? sectionEntries : [];
+  const merged =
+    typeof mergeSection === "function"
+      ? mergeSection(current, incoming, section)
+      : [
+          ...(current || []).filter((e) => e && e.section !== section),
+          ...incoming,
+        ];
+  const sectionLocal = (current || []).filter((e) => e && e.section === section);
+  const { localOnly, adopted } = reconcileLocalRows(sectionLocal, incoming, section);
+  return {
+    entries: localOnly.length ? [...merged, ...localOnly] : merged,
+    localOnly,
+    adopted,
+  };
+}

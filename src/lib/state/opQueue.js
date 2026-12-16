@@ -167,10 +167,15 @@ export function opToPatch(op) {
 // idempotent, so re-draining an unconfirmed record is safe.
 // ---------------------------------------------------------------------------
 
-export function enqueueEntryOps({ upserts, removes, explicitDelete = false }) {
+export function enqueueEntryOps({ upserts, removes, explicitDelete = false, identityKeys = [] }) {
   const up = Array.isArray(upserts) ? upserts.filter((e) => e && e.id != null) : [];
   const rm = Array.isArray(removes) ? removes.filter((id) => id != null).map(String) : [];
   if (!up.length && !rm.length) return null;
+  // What the words were, kept next to the ids: a delete resumed after a reload
+  // still has to find them on the server even if a restore changed their ids.
+  const keys = Array.isArray(identityKeys)
+    ? [...new Set(identityKeys.filter((k) => k != null && k !== "").map(String))].slice(0, 5000)
+    : [];
   const list = readRaw();
   // A delete cancels a queued upsert for the same id. Replaying the upsert
   // first would recreate the word and then delete it again, and if the delete
@@ -195,6 +200,7 @@ export function enqueueEntryOps({ upserts, removes, explicitDelete = false }) {
     // Kept with the durable record: a delete-all resumed after a reload is
     // still the delete the person confirmed, and must not be refused then.
     if (explicitDelete === true) op.explicitDelete = true;
+    if (keys.length) op.identityKeys = keys;
   }
   list.push(op);
   writeRaw(list);

@@ -8,6 +8,7 @@ import { cambridgeUrl } from "../../lib/utils/wordCard";
 import { formatDueIn, isSrsDue } from "../../lib/utils/quizHelpers";
 import { entryPosList, posLabel, getEntrySenses } from "../../lib/utils/wordTypes";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
+import { entryHasMeaning } from "../../lib/utils/wordQuality";
 import {
   ChevronIcon, CheckIcon, StarIcon, EditIcon, TrashIcon, ZoomIcon, FlameIcon,
   EyeIcon, EyeOffIcon, SpeakButton, MoreIcon, DownloadIcon,
@@ -434,6 +435,29 @@ function EntryCard({
 
         {/* Meanings visible on every layout (phone / tablet / PC) — Arabic + green POS */}
         <div style={{ marginTop: 4 }}>{renderMeaning()}</div>
+
+        {/* A word added from the extract screen without a meaning. It is in the
+            dictionary, but it cannot be asked about until someone writes one,
+            so the card says so instead of looking like any other row. */}
+        {!entryHasMeaning(entry) && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                fontSize: 11,
+                fontWeight: 700,
+                color: "#8a5a0f",
+                background: "rgba(201,130,26,0.14)",
+                borderRadius: 8,
+                padding: "4px 8px",
+              }}
+            >
+              {tr(isAr, "No meaning yet", "من غير معنى")}
+            </span>
+          </div>
+        )}
 
         {(isStudied || isFavorite) && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>

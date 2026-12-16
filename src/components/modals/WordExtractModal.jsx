@@ -21,9 +21,10 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
   const [adding, setAdding] = useState(false);
   // Nothing is chosen for you: the person decides what enters their dictionary.
   const [selected, setSelected] = useState(() => new Set());
-  // Each word being added needs a meaning, typed here. The screen used to add
-  // bare words and leave the meaning for later, which is how the dictionary
-  // collected rows that no quiz could ever ask about.
+  // A meaning is optional here: the person can pull the words out of a text
+  // now and write the meanings later. Until a word has one it is marked in the
+  // list and kept out of quizzes and exams, so a bare word cannot become a
+  // question with no answer.
   const [meanings, setMeanings] = useState({});
 
   const result = useMemo(() => extractWords(text, entries, section), [text, entries, section]);
@@ -42,7 +43,7 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
   const missingCount = result.missing.length;
   const selectedWords = result.missing.filter((w) => selected.has(w));
   const needsMeaning = selectedWords.filter((w) => !hasText(meanings[w]));
-  const readyToAdd = selectedWords.length > 0 && needsMeaning.length === 0;
+  const readyToAdd = selectedWords.length > 0;
   const allSelected = missingCount > 0 && selectedWords.length === missingCount;
 
   function toggleWord(word) {
@@ -56,9 +57,6 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
 
   async function handleAdd() {
     if (!selectedWords.length || adding) return;
-    // Belt and braces: the button is disabled until every word has a meaning,
-    // and this refuses anyway rather than saving an empty one.
-    if (needsMeaning.length) return;
     setAdding(true);
     try {
       await onAddWords?.(
@@ -304,8 +302,8 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
                   <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "#8a5a0f" }}>
                     {tr(
                       isAr,
-                      `${needsMeaning.length} still needs a meaning before it can be added.`,
-                      `${num(needsMeaning.length, true)} لسه محتاجة معنى قبل ما تتضاف.`
+                      `${needsMeaning.length} can be added without a meaning and filled in later. Until then they stay out of quizzes.`,
+                      `${num(needsMeaning.length, true)} ينفع تتضاف من غير معنى وتكتبه بعدين. لحد ساعتها مش هتدخل اختبارات.`
                     )}
                   </p>
                 )}
@@ -315,8 +313,8 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
             <p style={{ marginTop: 18, fontSize: 12.5, lineHeight: 1.6, color: "var(--muted)" }}>
               {tr(
                 isAr,
-                "It recognises words; it does not invent definitions. A word the dictionary does not have is listed as missing. Pick it, type its meaning, and it enters the dictionary ready to study.",
-                "بيتعرف على الكلمات، ومش بيخترع معاني. أي كلمة مش موجودة في القاموس بتتسجل ناقصة، وإنت اللي تضيف معناها."
+                "It recognises words; it does not invent definitions. A word the dictionary does not have is listed as missing. Pick it and add it, with a meaning if you have one: a word without a meaning is marked in your list and stays out of quizzes until you write one.",
+                "بيتعرف على الكلمات، ومش بيخترع معاني. أي كلمة مش موجودة في القاموس بتتسجل ناقصة. اختارها وضيفها، بمعنى لو عندك: الكلمة من غير معنى بتتعلم في القائمة وبتفضل برة الاختبارات لحد ما تكتب معناها."
               )}
             </p>
           </>
@@ -363,9 +361,7 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
           {adding
             ? tr(isAr, "Adding…", "بيضيف…")
             : selectedWords.length
-              ? needsMeaning.length
-                ? tr(isAr, "Type a meaning for each word", "اكتب معنى كل كلمة")
-                : tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${num(selectedWords.length, true)} كلمة`)
+              ? tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${num(selectedWords.length, true)} كلمة`)
               : tr(isAr, "Pick the words to add", "اختار الكلمات اللي تضيفها")}
         </button>
       </div>

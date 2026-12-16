@@ -152,7 +152,7 @@ export function rejectionText(code, isAr) {
  * by the caller's own rule, so a duplicate is caught before it is written
  * rather than after.
  */
-export function validateNewWord({ word, meaning, pos, existingWords } = {}) {
+export function validateNewWord({ word, meaning, pos, existingWords, requireMeaning = true } = {}) {
   const rawWord = String(word == null ? "" : word).trim();
   const rawMeaning = String(meaning == null ? "" : meaning).trim();
 
@@ -166,8 +166,14 @@ export function validateNewWord({ word, meaning, pos, existingWords } = {}) {
   if (MARKUP_WORDS.has(rawWord.toLowerCase())) return { ok: false, code: "markup" };
   if (looksRandom(rawWord)) return { ok: false, code: "random_id" };
 
-  if (!rawMeaning) return { ok: false, code: "no_meaning" };
-  if (rawMeaning.toLowerCase() === rawWord.toLowerCase()) {
+  if (!rawMeaning) {
+    // One path may let a word in without a meaning: the extract screen, where a
+    // person pulls words out of a text and writes the meanings later. Every
+    // other path still demands one. A word with no meaning stays out of quizzes
+    // and exams until it has one (buildQuiz filters with entryHasMeaning), and
+    // the list marks it.
+    if (requireMeaning) return { ok: false, code: "no_meaning" };
+  } else if (rawMeaning.toLowerCase() === rawWord.toLowerCase()) {
     return { ok: false, code: "meaning_is_word" };
   }
 

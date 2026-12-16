@@ -530,14 +530,18 @@ export async function importWordsFromText({
     const key = (w.word || "").trim().toLowerCase();
     if (!key || existing.has(key)) continue;
     // The same rule the manual add uses, at the door the extractor writes
-    // through: a word with no meaning, a row with no valid part of speech, or a
-    // token that was never a word (page markup, a stylesheet name, an id) is
-    // refused here rather than cleaned up out of the shared dictionary later.
+    // through, with one difference: a word may come in with no meaning yet. The
+    // person writes meanings later; until then the word is marked in the list
+    // and kept out of quizzes and exams. Everything else is still refused here
+    // rather than cleaned up out of the shared dictionary later: a token that
+    // was never a word (page markup, a stylesheet name, an id), a row with no
+    // valid part of speech, or a meaning that is just the word again.
     const verdict = validateNewWord({
       word: w.word,
       meaning: w.meaning,
       pos: w.pos || "unclassified",
       existingWords: existing,
+      requireMeaning: false,
     });
     if (!verdict.ok) {
       skipped.push(w.word);
@@ -563,7 +567,7 @@ export async function importWordsFromText({
   if (!newEntries.length) {
     showToast?.(
       skipped.length
-        ? tr(appIsAr, "Every new word needs a meaning first", "كل كلمة جديدة محتاجة معنى الأول")
+        ? tr(appIsAr, "Nothing was added", "مفيش حاجة اتضافت")
         : tr(appIsAr, "No new words to add", "مفيش كلمات جديدة للإضافة")
     );
     return;

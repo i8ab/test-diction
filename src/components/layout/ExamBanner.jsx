@@ -265,6 +265,10 @@ export default function ExamBanner({
         </div>
       )}
 
+      {/* One message, not two. The plan line above already says what to do
+          today, so "no weak words right now" only appears when there is no
+          plan line to carry that thought — never contradicting it. */}
+      {(!parts.past && pace.perDay > 0) && weakCount === 0 ? null : (
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <span
           className={weakCount > 0 ? "" : "exam-weak-idle"}
@@ -290,6 +294,7 @@ export default function ExamBanner({
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }

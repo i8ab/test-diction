@@ -357,6 +357,26 @@ export default function MainView({
   useHistoryBackClose(showSentencePractice, () => setShowSentencePractice(false));
   useHistoryBackClose(showWeeklyReport, () => setShowWeeklyReport(false));
   useHistoryBackClose(showTutorChat, () => setShowTutorChat(false));
+  // Every panel that opens as a full screen takes part in the same history
+  // contract: opening pushes an entry, and one back press closes it instead of
+  // walking the browser out of the app. Levels was the confirmed case - with it
+  // open, history.length stayed at the base entry and back left the site.
+  useHistoryBackClose(showFlashcards, () => setShowFlashcards(false));
+  useHistoryBackClose(showStats, () => setShowStats(false));
+  useHistoryBackClose(showDashboard, () => setShowDashboard(false));
+  useHistoryBackClose(showWordLists, () => setShowWordLists(false));
+  useHistoryBackClose(showExportPdf, () => setShowExportPdf(false));
+  useHistoryBackClose(showChallenges, () => setShowChallenges(false));
+  useHistoryBackClose(requestsOpen, () => setRequestsOpen(false));
+  useHistoryBackClose(showLeaderboard, () => setShowLeaderboard(false));
+  useHistoryBackClose(showSmartCards, () => setShowSmartCards(false));
+  useHistoryBackClose(showConversation, () => setShowConversation(false));
+  useHistoryBackClose(showLevels, () => setShowLevels(false));
+  useHistoryBackClose(showProgressCompare, () => setShowProgressCompare(false));
+  useHistoryBackClose(showTextExtract, () => setShowTextExtract(false));
+  useHistoryBackClose(showAiPdfExtract, () => setShowAiPdfExtract(false));
+  useHistoryBackClose(showQuickReview, () => setShowQuickReview(false));
+  useHistoryBackClose(showExamSettings, () => setShowExamSettings(false));
 
   // Welcome onboarding: once per account, or forced via sessionStorage for testing
   useEffect(() => {
@@ -430,6 +450,12 @@ export default function MainView({
   const [showRandomWord, setShowRandomWord] = useState(() => restored.tool === "randomWord");
   const [showMotivationDua, setShowMotivationDua] = useState(() => restored.tool === "motivationDua");
   useHistoryBackClose(showMotivationDua, () => setShowMotivationDua(false));
+  useHistoryBackClose(showAchievements, () => setShowAchievements(false));
+  useHistoryBackClose(showRandomWord, () => setShowRandomWord(false));
+  useHistoryBackClose(showDictation, () => setShowDictation(false));
+  // First-run onboarding is a screen too: back closes it and marks it seen,
+  // rather than walking out of the app on someone's very first visit.
+  useHistoryBackClose(showWelcome, () => { markWelcomeSeen(accountCode); setShowWelcome(false); });
 
   // Persist which overlay is open so a same-tab refresh reopens it
   // (same idea as timer/calendar — nothing is wiped on F5).
@@ -1519,7 +1545,7 @@ export default function MainView({
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             <div className="toolbar-actions toolbar-anim" style={{ animationDelay: "0.04s" }}>
-            <button onClick={onOpenAdd} className="btn-shine lift-hover toolbar-add-word" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", fontSize: 14, fontWeight: 600, color: "var(--on-accent, #fff)", background: cfg.accent, border: "none", borderRadius: 10, cursor: "pointer", whiteSpace: "nowrap" }}>
+            <button onClick={onOpenAdd} className="btn-shine lift-hover toolbar-add-word" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", fontSize: 14, fontWeight: 700, color: "var(--on-accent, #fff)", background: cfg.accent, border: "none", borderRadius: "var(--r-organic, 12px 14px 11px 13px)", cursor: "pointer", whiteSpace: "nowrap" }}>
               <PlusIcon size={16} /> {tr(isAr, "Add word", "إضافة كلمة")}
             </button>
             

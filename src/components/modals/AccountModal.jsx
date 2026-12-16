@@ -845,8 +845,8 @@ function AccountModal({
                 alignItems: "center",
                 gap: 6,
                 padding: "0 14px",
-                minHeight: 44,
-                borderRadius: 12,
+                minHeight: 40,
+                borderRadius: "var(--r-organic, 12px 14px 11px 13px)",
                 border: "1px solid rgba(var(--border-rgb),0.2)",
                 background: changePassword ? "var(--accent-1-soft)" : CARD,
                 color: changePassword ? "var(--accent-1)" : INK,
@@ -894,7 +894,7 @@ function AccountModal({
           )}
 
           {error && <div style={errorStyle} role="alert">{error}</div>}
-          <button type="submit" disabled={saving} className="touch-target" style={{ ...primaryBtnStyle, minHeight: 48, borderRadius: 12, background: "linear-gradient(135deg, var(--accent-1), var(--accent-2))" }}>
+          <button type="submit" disabled={saving} className="touch-target" style={{ ...primaryBtnStyle, minHeight: 48, background: "linear-gradient(135deg, var(--accent-1), var(--accent-2))" }}>
             {saving ? <LoaderIcon size={16} /> : <CheckIcon size={16} />} {T("Save changes", "حفظ التغييرات")}
           </button>
           {typeof onLogout === "function" && (
@@ -910,13 +910,13 @@ function AccountModal({
               style={{
                 marginTop: 12,
                 width: "100%",
-                minHeight: 48,
-                borderRadius: 12,
+                minHeight: 44,
+                borderRadius: "var(--r-organic, 12px 14px 11px 13px)",
                 border: "1px solid rgba(255,59,48,0.45)",
                 background: "rgba(255,59,48,0.08)",
                 color: "#b3261e",
                 fontWeight: 700,
-                fontSize: 15,
+                fontSize: 14,
                 cursor: "pointer",
               }}
             >

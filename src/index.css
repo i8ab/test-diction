@@ -3979,6 +3979,8 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   --r-xl: 16px;
   --r-card: var(--r-xl);
   --r-pill: 999px;
+  /* the app's signature hand-cut corners, shared by buttons */
+  --r-organic: 12px 14px 11px 13px;
 
   /* spacing, 4px base */
   --s-1: 4px;

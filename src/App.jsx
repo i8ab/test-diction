@@ -74,6 +74,11 @@ import {
   getMainAccountCode, setMainAccountCode,
 } from "./lib/state/accountVault";
 import { capLogs, makeLogEntry } from "./lib/state/logs";
+import {
+  noteFetchFailure,
+  noteFetchSuccess,
+  noteCachedStart,
+} from "./lib/state/dataStatus";
 
 
 // تحميل كسول للمكونات الكبيرة — يقلل حجم الحزمة الأولية ويسرّع First Paint
@@ -91,6 +96,12 @@ const savedPersonalCode = loadPersonalCode();
 let APP_BOOT_STARTED = false;
 
 const initialOffline = readInitialOfflineSnapshot();
+
+// Booting from the saved copy puts rows on screen before the server has said
+// anything. Say so, once, until the first load answers.
+if (initialOffline?.entries?.length) {
+  noteCachedStart("entries");
+}
 
 export default function DictionaryApp() {
   // Shell: PWA attr, force-refresh, service worker (extracted)

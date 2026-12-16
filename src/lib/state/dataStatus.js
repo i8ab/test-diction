@@ -81,6 +81,23 @@ export function noteFetchFailure(kind, detail) {
   emit();
 }
 
+/**
+ * The page booted from the saved copy.
+ *
+ * The screen is showing rows the server has not confirmed - on 2026-12-16 a
+ * device displayed 53 words that no longer existed on the server, with no
+ * notice at all. Being first on screen is fine; looking current is not, so the
+ * strip says so until the first successful load clears it.
+ */
+export function noteCachedStart(kind = "entries") {
+  const key = kind === "account" ? "staleAccount" : "staleEntries";
+  if (state[key]) return;
+  diag("status.cachedStart", { kind });
+  state[key] = true;
+  state.staleAt = Date.now();
+  emit();
+}
+
 /** A load path got a fresh answer; that half of the screen is current again. */
 export function noteFetchSuccess(kind) {
   const key = kind === "account" ? "staleAccount" : "staleEntries";

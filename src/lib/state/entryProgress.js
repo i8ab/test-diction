@@ -4,6 +4,7 @@
  */
 import { unlockAchievements } from "./achievements";
 import { reportFailure } from "../utils/failure";
+import { srsCardLevel } from "../utils/quizHelpers";
 import {
   grantStudyWord,
   grantQuizCorrect,
@@ -38,7 +39,10 @@ export function bumpDictationRounds(accountCode) {
   try {
     n = Number(localStorage.getItem(k) || 0) + 1;
     localStorage.setItem(k, String(n));
-  } catch (_) {}
+  } catch (e) {
+    // This counter feeds the streak and the study achievements.
+    reportFailure("study-counter", e);
+  }
   return n;
 }
 
@@ -51,8 +55,15 @@ export function applyProgressAchievements(account, accountCode, dictationRounds)
     const rounds =
       dictationRounds != null ? dictationRounds : loadDictationRounds(accountCode);
     const box = {};
+    // Same rule as the level shown on a card: the scheduler's interval wins
+    // when there is one. Counting mastery from the accuracy counter alone
+    // marked words "mastered" while the word list showed them at box 0.
+    for (const id of Object.keys(account.srsCards || {})) {
+      const fromCard = srsCardLevel(account.srsCards[id]);
+      if (fromCard != null) box[id] = fromCard;
+    }
     for (const id of Object.keys(account.srsStats || {})) {
-      box[id] = srsLevelFromStats(account.srsStats[id]);
+      if (box[id] == null) box[id] = srsLevelFromStats(account.srsStats[id]);
     }
     return unlockAchievements(account, {
       streak: computeStreak(account.studiedAt || {}),
@@ -103,7 +114,9 @@ export function toggleGuestStudied(entryId, setAccounts) {
         },
       ];
     });
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("progress-achievements", e);
+  }
 }
 
 /**
@@ -130,8 +143,12 @@ export async function toggleStudied({
           accountCode,
           computeStreak({ ...((acct && acct.studiedAt) || {}), [entryId]: stampedAt })
         );
-      } catch (_) {}
-    } catch (_) {}
+      } catch (e) {
+        reportFailure("streak-record", e);
+      }
+    } catch (e) {
+      reportFailure("streak-record:outer", e);
+    }
   }
   await persistAccounts((curAccounts) =>
     curAccounts.map((a) => {
@@ -207,8 +224,13 @@ export async function recordSrsAnswer({
           qualityOverride != null ? qualityOverride : correctToQuality(!!correct);
         const prevCard = getCardState(entryId, a.srsCards, a.srsStats, a.srsDueAt);
         const { card, dueAt } = applySm2(prevCard, quality, loadSrsPrefs());
-        prevBox = srsLevelFromStats(prevStats);
-        nextBox = srsLevelFromStats(nextStats);
+        // The box that moves is the one the person sees, and once a word has a
+        // card that is the card's interval. Reading the accuracy counter here
+        // meant a word the screen showed at box 0 (just lapsed) could still be
+        // credited as a promotion, and a real promotion off a lapse earned
+        // nothing.
+        prevBox = srsCardLevel(prevCard) ?? srsLevelFromStats(prevStats);
+        nextBox = srsCardLevel(card) ?? srsLevelFromStats(nextStats);
         let next = {
           ...a,
           srsStats: { ...(a.srsStats || {}), [entryId]: nextStats },
@@ -245,7 +267,9 @@ export async function dictationRoundFinished({ accountCode, persistAccounts }) {
         return applyProgressAchievements(a, accountCode, rounds);
       })
     );
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("progress-achievements:rounds", e);
+  }
 }
 
 /**
@@ -367,7 +391,10 @@ export async function setWordPriority({
       if (v === 0) delete map[entryId];
       else map[entryId] = v;
       localStorage.setItem(key, JSON.stringify(map));
-    } catch (_) {}
+    } catch (e) {
+      // An SRS box that does not move is a word stuck in the wrong interval.
+      reportFailure("srs-box", e);
+    }
     return;
   }
   await persistAccounts((curAccounts) =>

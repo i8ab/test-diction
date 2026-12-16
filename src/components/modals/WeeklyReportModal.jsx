@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { tr } from "../../lib/config/i18n";
+import { localISODate } from "../../lib/utils/localDate";
 import { INK, CARD, BRASS, primaryBtnStyle, secondaryBtnStyle, ghostBtnStyle } from "../../lib/config/theme";
 import { srsLevelFromStats, computeStreak, isSrsDue, formatDueIn } from "../../lib/utils/quizHelpers";
 import { XIcon, DownloadIcon, StatsIcon } from "../common/Icons";
@@ -157,13 +158,13 @@ export default function WeeklyReportModal({
     const canvas = canvasRef.current;
     if (!canvas) return;
     drawReportCanvas(canvas, data, isAr);
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = localISODate();
     exportReportImage(canvas, `weekly-report-${stamp}.png`);
     setExported(true);
   }
 
   function handleExportText() {
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = localISODate();
     const lines = [
       isAr ? "التقرير الأسبوعي — Bacaloria" : "Weekly Report — Bacaloria",
       stamp,

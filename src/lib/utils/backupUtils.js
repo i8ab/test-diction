@@ -1,5 +1,7 @@
 // Full JSON backup download + last-backup tracking.
 
+import { localISODate } from "./localDate";
+
 const LAST_BACKUP_KEY = "twoTongues.lastBackupAt";
 
 export function markBackupDone() {
@@ -37,7 +39,7 @@ export function downloadFullBackup({ entries, accounts, logs }) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `two-tongues-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `two-tongues-backup-${localISODate()}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

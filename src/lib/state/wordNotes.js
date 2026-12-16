@@ -1,5 +1,7 @@
 // Per-account personal notes on dictionary entries (local only).
 
+import { reportFailure } from "../utils/failure";
+
 const KEY_PREFIX = "twoTongues.wordNotes.";
 
 export function loadWordNotes(accountCode) {
@@ -21,6 +23,8 @@ export function setWordNote(accountCode, entryId, note) {
   else delete map[entryId];
   try {
     localStorage.setItem(KEY_PREFIX + accountCode, JSON.stringify(map));
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("word-notes:save", e);
+  }
   return map;
 }

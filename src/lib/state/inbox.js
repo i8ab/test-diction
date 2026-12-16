@@ -5,6 +5,8 @@
 // Only the inbox list is touched — never subscriptions, prefs, words, or
 // any other account data.
 
+import { reportFailure } from "../utils/failure";
+
 const KEY = "twoTongues.inbox.";
 const MAX_ITEMS = 80;
 
@@ -34,7 +36,9 @@ function writeLocal(accountCode, list) {
   if (!accountCode) return;
   try {
     localStorage.setItem(KEY + accountCode, JSON.stringify((list || []).slice(0, MAX_ITEMS)));
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("inbox:save", e);
+  }
 }
 
 function emit(accountCode, extra = {}) {
@@ -174,7 +178,9 @@ export function clearInbox(accountCode) {
   if (!accountCode) return;
   try {
     localStorage.removeItem(KEY + accountCode);
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("inbox:clear", e);
+  }
   emit(accountCode, { cleared: true });
   api("DELETE", accountCode, { clearAll: true }).catch(() => {});
 }

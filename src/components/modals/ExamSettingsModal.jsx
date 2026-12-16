@@ -12,6 +12,7 @@ import { fetchSettings } from "../../lib/state/cloudApi";
 import { XIcon, FlameIcon, PlusIcon, TrashIcon, LoaderIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
+import { localISODate } from "../../lib/utils/localDate";
 
 const PRESET_COLORS = ["#e85d04", "#d62828", "#146C94", "#2a9d8f", "#6a4c93", "#b08d57", "#1d3557"];
 
@@ -66,7 +67,9 @@ export default function ExamSettingsModal({ examConfig, onPersist, isAr, onClose
     const last = exams[exams.length - 1];
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 7);
-    const iso = tomorrow.toISOString().slice(0, 10);
+    // Local date: toISOString() is UTC and lands a day early east of
+    // Greenwich between midnight and the UTC offset.
+    const iso = localISODate(tomorrow.getTime());
     setExams((list) => [
       ...list,
       defaultExamItem({

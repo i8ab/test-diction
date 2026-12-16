@@ -1,4 +1,5 @@
 import { writeLocal } from "./localWrite";
+import { reportFailure } from "../utils/failure";
 
 // Daily / weekly study goals + auto weekly challenges (local per browser).
 
@@ -71,7 +72,9 @@ export function loadProgress() {
 export function saveProgress(p) {
   try {
     writeLocal(PROGRESS_KEY, p, { label: "goals" });
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("goals:progress", e);
+  }
 }
 
 /** Count words studied today / this week from studiedAt map */
@@ -293,7 +296,9 @@ export function markChallengeCompleted() {
     const c = loadWeeklyChallenge();
     c.completed = true;
     writeLocal(CHALLENGE_KEY, c, { label: "goals" });
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("goals:challenge", e);
+  }
 }
 
 function hashStr(s) {

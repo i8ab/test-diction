@@ -1110,7 +1110,11 @@ function _scheduleFullCacheWrite(stamped) {
   const write = () => {
     _fullCacheTimer = null;
     _pendingStamped = null;
-    try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(stamped)); } catch (_) {}
+    try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(stamped)); } catch (e) {
+      // The full cache is what a reload paints before the server answers. A
+      // write that fails here shows the person older state than they just had.
+      reportFailure("offline-cache:full", e);
+    }
   };
   if (typeof requestIdleCallback === "function") {
     _fullCacheTimer = requestIdleCallback(write, { timeout: 15000 });
@@ -1127,7 +1131,10 @@ export function flushFullCacheSync() {
     _fullCacheTimer = null;
   }
   if (_pendingStamped) {
-    try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(_pendingStamped)); } catch (_) {}
+    try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(_pendingStamped)); } catch (e) {
+      // The page is going away; this was the last chance to keep the cache current.
+      reportFailure("offline-cache:flush", e);
+    }
     _pendingStamped = null;
   }
 }
@@ -1202,7 +1209,11 @@ export function savePendingRemoveCodes(codes) {
       return;
     }
     localStorage.setItem(PENDING_REMOVE_KEY, JSON.stringify(list));
-  } catch (_) {}
+  } catch (e) {
+    // A removal the server has not taken yet lives only in this list. Lose the
+    // list and the account the person removed comes back on the next reload.
+    reportFailure("pending-remove-codes", e);
+  }
 }
 
 export function addPendingRemoveCode(code) {
@@ -1247,7 +1258,9 @@ export function savePendingApproveCodes(codes) {
       return;
     }
     localStorage.setItem(PENDING_APPROVE_KEY, JSON.stringify(list));
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("pending-approve-codes", e);
+  }
 }
 
 export function addPendingApproveCode(code) {
@@ -1347,7 +1360,10 @@ export function saveProgressBackup(account) {
       payload.studiedAt = mergeStudiedAtMaps(prev.studiedAt, payload.studiedAt);
     }
     localStorage.setItem(PROGRESS_BACKUP_PREFIX + String(account.code), JSON.stringify(payload));
-  } catch (_) {}
+  } catch (e) {
+    // This backup is the last copy of progress the server has not confirmed.
+    reportFailure("progress-backup", e);
+  }
 }
 
 export function loadProgressBackup(code) {
@@ -1422,7 +1438,9 @@ export function preserveLocalProgress(serverAccounts, localAccounts, {
     // Refresh backup with the protected merge result
     try {
       saveProgressBackup(patch);
-    } catch (_) {}
+    } catch (e) {
+      reportFailure("progress-backup:refresh", e);
+    }
 
     return patch;
   });
@@ -1491,7 +1509,7 @@ export function mergeOfflineProgress(serverAccounts, offlineRec) {
         }
       }
     }
-    try { saveProgressBackup(patch); } catch (_) {}
+    try { saveProgressBackup(patch); } catch (e) { reportFailure("progress-backup:after-merge", e); }
     return patch;
   });
   // IMPORTANT: never re-add accounts that exist only in offline cache.
@@ -1506,7 +1524,10 @@ export function savePersonalCode(code) {
   try {
     if (code) localStorage.setItem(CODE_KEY, code);
     else localStorage.removeItem(CODE_KEY);
-  } catch (_) {}
+  } catch (e) {
+    // Without this the next boot cannot tell whose progress the device holds.
+    reportFailure("account-code", e);
+  }
 }
 
 export function loadPersonalCode() {
@@ -1540,7 +1561,9 @@ export function generateSessionId() {
 export function saveSessionId(id) {
   try {
     localStorage.setItem(SESSION_KEY, id);
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("session-id", e);
+  }
 }
 
 export function loadSessionId() {

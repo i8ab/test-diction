@@ -1,5 +1,6 @@
 // Achievement sections — each track has 10 levels. Unlock ids stay stable
 // so existing account.achievements[] data still matches.
+import { reportFailure } from "../utils/failure";
 
 export const ACHIEVEMENT_SECTIONS = [
   {
@@ -335,14 +336,19 @@ export function notifyAchievementUnlocks(ids, accountCode) {
       }
       localStorage.setItem(key, JSON.stringify(seen));
     }
-  } catch (_) {}
+  } catch (e) {
+    // Seen ids that do not persist make the same achievement fire again.
+    reportFailure("achievements:seen", e);
+  }
   try {
     window.dispatchEvent(
       new CustomEvent("twotongues:achievement", {
         detail: { ids: fresh },
       })
     );
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("achievements:announce", e);
+  }
 }
 
 /**

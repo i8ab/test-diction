@@ -129,7 +129,7 @@ export function formatDueIn(dueMs, isAr) {
 }
 
 /** Consecutive days ending today (or yesterday if today empty) from studiedAt map */
-export function computeStreak(studiedAt) {
+export function computeStreak(studiedAt, nowMs = Date.now()) {
   const days = new Set();
   for (const t of Object.values(studiedAt || {})) {
     if (typeof t !== "number") continue;
@@ -138,7 +138,7 @@ export function computeStreak(studiedAt) {
   }
   if (!days.size) return 0;
   let streak = 0;
-  const cursor = new Date();
+  const cursor = new Date(nowMs);
   cursor.setHours(0, 0, 0, 0);
   // Allow streak to count if last activity was yesterday (still "active")
   const todayKey = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
@@ -985,7 +985,9 @@ export function applySm2(prevCard, quality, prefs) {
     lapses += 1;
     interval = 0;
     ease = Math.max(SRS_MIN_EASE, ease - 0.2);
-    const dueAt = Date.now() + Math.max(30, p.learningMinutes || 30) * 60 * 1000;
+    // Honour the learning interval the person set. A hard 30-minute floor
+    // silently overrode anything shorter, so the setting did nothing below 30.
+    const dueAt = Date.now() + Math.max(1, p.learningMinutes || 10) * 60 * 1000;
     return {
       card: { ease, interval, reps, lapses, dueAt },
       dueAt,

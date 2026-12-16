@@ -1,6 +1,8 @@
 // Visual XP + level system (local cache + optional cloud via account.xp).
 // Design: reward real learning once per unique claim — not grinding repeats.
 // Expanded to ~55 levels to support 20–50 days of steady study.
+import { reportFailure } from "../utils/failure";
+import { compareDayKeys } from "../utils/localDate";
 
 const XP_KEY = "twoTongues.xp.";
 
@@ -217,7 +219,11 @@ export function saveXp(accountCode, data) {
   try {
     const claimed = pruneClaimed(data.claimed || {});
     const dailyEarned = { ...(data.dailyEarned || {}) };
-    const days = Object.keys(dailyEarned).sort();
+    // dayKey() is unpadded and 0-based ("2026-9-5"), so a plain string sort
+    // puts "2026-10-3" before "2026-2-5". Trimming by that order deleted
+    // recent days and kept old ones, and a deleted day is a day whose daily
+    // XP cap starts again from zero.
+    const days = Object.keys(dailyEarned).sort(compareDayKeys);
     if (days.length > 45) {
       for (const d of days.slice(0, days.length - 45)) delete dailyEarned[d];
     }
@@ -233,7 +239,9 @@ export function saveXp(accountCode, data) {
         equippedFrame: data.equippedFrame === "" ? "" : (data.equippedFrame || null),
       })
     );
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("xp:save", e);
+  }
 }
 
 export function levelFromXp(total) {
@@ -335,7 +343,9 @@ function notifyCosmeticsChanged() {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("twotongues:cosmetics"));
     }
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("xp:cosmetics", e);
+  }
 }
 
 /** Set equipped badge id (or null/"" for none). Tiny payload. */
@@ -457,7 +467,9 @@ export function tryGrantXp(accountCode, amount, reason, options = {}) {
           },
         })
       );
-    } catch (_) {}
+    } catch (e) {
+      reportFailure("xp:grant", e);
+    }
   }
   return {
     granted: true,
@@ -636,7 +648,9 @@ export function snapshotProgress(accountCode, stats) {
       mastered: Number(stats.mastered) || 0,
     });
     localStorage.setItem(SNAP_KEY, JSON.stringify(filtered.slice(-90)));
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("xp:snapshot", e);
+  }
 }
 
 export function loadProgressSnapshots(accountCode) {

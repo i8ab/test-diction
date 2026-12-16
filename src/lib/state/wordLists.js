@@ -1,6 +1,7 @@
 // Named word lists + share codes (local per account, share payload in localStorage).
 
 import { uid } from "../utils/quizHelpers";
+import { reportFailure } from "../utils/failure";
 
 const LISTS_KEY = "twoTongues.wordLists.";
 const SHARED_KEY = "twoTongues.sharedLists"; // map code → list snapshot
@@ -23,7 +24,9 @@ export function loadWordLists(accountCode) {
 export function saveWordLists(accountCode, lists) {
   try {
     localStorage.setItem(key(accountCode), JSON.stringify(lists || []));
-  } catch (_) {}
+  } catch (e) {
+    reportFailure("word-lists:save", e);
+  }
 }
 
 export function createWordList(accountCode, { name, entryIds, section }) {
@@ -89,7 +92,11 @@ export function shareWordList(accountCode, listId, entries) {
     const map = raw ? JSON.parse(raw) : {};
     map[code] = snapshot;
     localStorage.setItem(SHARED_KEY, JSON.stringify(map));
-  } catch (_) {}
+  } catch (e) {
+    // The share code is handed out right after this; without the snapshot the
+    // code points at nothing.
+    reportFailure("word-lists:share", e);
+  }
   updateWordList(accountCode, listId, { shareCode: code });
   return { code, snapshot };
 }

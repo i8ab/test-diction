@@ -1525,7 +1525,7 @@ export default function MainView({
             </div>
           )}
           {(query.trim() || studyFilter !== "all") && (
-            <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
+            <div dir={isAr ? "rtl" : "ltr"} style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
               {tr(isAr, `${filtered.length} of ${sectionEntries.length} word${sectionEntries.length === 1 ? "" : "s"} shown`, `عرض ${filtered.length} من ${sectionEntries.length} كلمة`)}
             </div>
           )}

@@ -24,6 +24,7 @@ export default function EmptyState({
       style={emptyStateStyle}
       role="status"
       aria-live="polite"
+      dir={isAr ? "rtl" : "ltr"}
     >
       <div
         className="empty-state-icon"

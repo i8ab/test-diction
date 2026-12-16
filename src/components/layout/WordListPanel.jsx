@@ -253,7 +253,7 @@ export default function WordListPanel({
                           {letterKey}
                         </span>
                         <div className="letter-divider-line" />
-                        <span className="letter-divider-count">
+                        <span className="letter-divider-count" dir={isAr ? "rtl" : "ltr"}>
                           {letterCount === 1
                             ? tr(isAr, "1 word", "كلمة واحدة")
                             : tr(isAr, `${letterCount} words`, `${letterCount} كلمة`)}

@@ -341,7 +341,7 @@ export default function ExamSettingsModal({ examConfig, onPersist, isAr, onClose
             </div>
           )}
 
-          <button type="button" onClick={save} disabled={busy} style={{ ...primaryBtnStyle, opacity: busy ? 0.6 : 1, marginTop: 14 }}>
+          <button type="button" onClick={save} disabled={busy} className="modal-sticky-action" style={{ ...primaryBtnStyle, opacity: busy ? 0.6 : 1, marginTop: 14 }}>
             {busy ? tr(isAr, "Saving…", "جاري الحفظ…") : tr(isAr, "Save for everyone", "حفظ للجميع")}
           </button>
 

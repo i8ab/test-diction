@@ -127,25 +127,31 @@ function EntryCard({
   const actionRadius = touchy ? 12 : 10;
   const iconSize = touchy ? 18 : 16;
 
-  const moreTileStyle = (active) => ({
+  // One row per action, not a grid of tiles. The panel holds between two and
+  // six actions depending on who is signed in, and a two-column grid left the
+  // odd one alone in a half-empty row.
+  const moreTileStyle = (active, extra) => ({
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-    minHeight: touchy ? 56 : 52,
-    padding: "10px 8px",
-    border: "1px solid rgba(var(--border-rgb),0.1)",
-    borderRadius: 12,
+    justifyContent: "flex-start",
+    gap: 10,
+    minHeight: 44,
+    padding: "9px 12px",
+    width: "100%",
+    boxSizing: "border-box",
+    border: "none",
+    borderTop: "1px solid rgba(var(--border-rgb),0.09)",
+    borderRadius: 0,
     background: active
-      ? "color-mix(in srgb, var(--accent-1) 12%, var(--card))"
-      : "var(--card)",
+      ? "color-mix(in srgb, var(--accent-1) 10%, transparent)"
+      : "transparent",
     color: active ? "var(--accent-1)" : "var(--ink)",
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: 700,
-    fontFamily: "var(--font-latin)",
+    textAlign: "start",
     cursor: "pointer",
-    boxShadow: "0 1px 0 rgba(255,255,255,0.2) inset",
+    ...extra,
   });
 
   // Cambridge + speak + chevron: same control *type* as mobile on every device
@@ -623,15 +629,16 @@ function EntryCard({
             className="entry-more-panel"
             style={{
               marginTop: 8,
-              padding: 8,
+              padding: "2px 4px",
               borderRadius: 14,
               background: "color-mix(in srgb, var(--input-bg) 88%, var(--card))",
               border: "1px solid rgba(var(--border-rgb),0.12)",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 6,
+              display: "flex",
+              flexDirection: "column",
+              gap: 0,
               width: "100%",
               boxSizing: "border-box",
+              overflow: "hidden",
               animation: "entryMoreIn 0.2s cubic-bezier(0.22,1,0.36,1) both",
             }}
           >
@@ -657,7 +664,7 @@ function EntryCard({
                 <FlameIcon size={17} />
                 <span>{
                   priority === 3 ? tr(isAr, "High", "عالية")
-                  : priority === 2 ? tr(isAr, "Med", "متوسطة")
+                  : priority === 2 ? tr(isAr, "Medium", "متوسطة")
                   : priority === 1 ? tr(isAr, "Low", "منخفضة")
                   : tr(isAr, "Priority", "أولوية")
                 }</span>
@@ -693,14 +700,13 @@ function EntryCard({
                 type="button"
                 role="menuitem"
                 className="entry-more-tile"
-                style={{
-                  ...moreTileStyle(confirmDel),
-                  color: confirmDel ? "var(--danger)" : "var(--ink)",
-                  borderColor: confirmDel ? "color-mix(in srgb, var(--danger) 40%, transparent)" : "rgba(var(--border-rgb),0.1)",
+                style={moreTileStyle(confirmDel, {
+                  color: confirmDel ? "var(--danger)" : "var(--muted-strong)",
+                  borderTop: "1px solid rgba(var(--border-rgb),0.14)",
                   background: confirmDel
-                    ? "color-mix(in srgb, var(--danger) 12%, var(--card))"
-                    : "var(--card)",
-                }}
+                    ? "color-mix(in srgb, var(--danger) 12%, transparent)"
+                    : "transparent",
+                })}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (confirmDel) { onDelete(entry.id); setMoreOpen(false); setConfirmDel(false); }

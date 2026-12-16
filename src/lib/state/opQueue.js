@@ -22,10 +22,23 @@ function readRaw() {
   }
 }
 
+/**
+ * Write the queue, and say whether it landed.
+ *
+ * This used to swallow every error, so a full localStorage meant the record was
+ * never written while the caller got back a queued-looking op. The change then
+ * lived only in this tab and vanished on the next reload, with nothing in the
+ * diagnostics to show it. A failed write now throws, which is what the two
+ * callers already catch and report as "-op-queue-failed".
+ */
 function writeRaw(list) {
   try {
     localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX)));
-  } catch (_) {}
+    return true;
+  } catch (e) {
+    const msg = (e && e.message) || String(e);
+    throw new Error(`Could not write the durable queue: ${msg}`);
+  }
 }
 
 /** Record a progress change as its own queued operation. */

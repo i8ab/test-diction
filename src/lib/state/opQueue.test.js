@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   enqueueProgressOp,
+  enqueueEntryOps,
   latestOpsByCode,
   opToPatch,
   clearOps,
@@ -59,5 +60,23 @@ describe("durable op queue", () => {
     enqueueProgressOp("A", { studied: ["7"] });
     const reread = JSON.parse(store["twoTongues.opQueue.v1"]);
     expect(reread[0].studied).toEqual(["7"]);
+  });
+});
+
+describe("durable op queue when storage is full", () => {
+  it("throws instead of returning an op it could not store", () => {
+    const realSet = globalThis.localStorage.setItem;
+    globalThis.localStorage.setItem = () => {
+      throw new Error("QuotaExceededError");
+    };
+    try {
+      expect(() => enqueueProgressOp("A", { studied: ["1"] })).toThrow(/durable queue/i);
+      expect(() => enqueueEntryOps({ upserts: [{ id: "e1", word: "x" }] })).toThrow(/durable queue/i);
+    } finally {
+      globalThis.localStorage.setItem = realSet;
+    }
+    // Nothing half-written: the queue is still empty, so a caller that retries
+    // later is not fighting a broken record.
+    expect(readOps()).toEqual([]);
   });
 });

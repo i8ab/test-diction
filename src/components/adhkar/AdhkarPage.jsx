@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { tr } from "../../lib/config/i18n";
 import { INK } from "../../lib/config/theme";
 import { Z_INDEX } from "../../lib/config/zIndex";
@@ -60,6 +60,35 @@ export default function AdhkarPage({ isAr, onClose }) {
   const [tasbih, setTasbih] = useState(loadTasbih);
   const [tasbihOpen, setTasbihOpen] = useState(false);
   const [confirm, setConfirm] = useState(null);
+
+  // Which side of the chips row still hides chips. Computed from the real
+  // scroll position so it also works in RTL, where the overflow runs the
+  // other way.
+  const chipsRef = useRef(null);
+  const [chipCue, setChipCue] = useState({ start: false, end: false });
+  const updateChipCue = useCallback(() => {
+    const el = chipsRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 4) {
+      setChipCue((c) => (c.start || c.end ? { start: false, end: false } : c));
+      return;
+    }
+    const rtl = getComputedStyle(el).direction === "rtl";
+    const left = rtl ? -el.scrollLeft : el.scrollLeft;
+    const next = { start: left > 4, end: left < max - 4 };
+    setChipCue((c) => (c.start === next.start && c.end === next.end ? c : next));
+  }, []);
+  const chipMask = `linear-gradient(to right, ${
+    chipCue.start ? "transparent 0, #000 20px" : "#000 0"
+  }, ${chipCue.end ? "#000 calc(100% - 20px), transparent 100%" : "#000 100%"})`;
+
+  useEffect(() => {
+    updateChipCue();
+    const onResize = () => updateChipCue();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [updateChipCue]);
 
   useBodyScrollLock(!tasbihOpen);
 
@@ -243,6 +272,8 @@ export default function AdhkarPage({ isAr, onClose }) {
 
         {/* Situations: one chip per group, horizontally scrollable. */}
         <div
+          ref={chipsRef}
+          onScroll={updateChipCue}
           className="adhkar-chips"
           role="tablist"
           aria-label={tr(isAr, "Adhkar sections", "أقسام الأذكار")}
@@ -260,6 +291,10 @@ export default function AdhkarPage({ isAr, onClose }) {
             gap: 7,
             marginTop: 10,
             paddingBottom: 4,
+            // A hidden scrollbar with no cue reads as "that is all there is".
+            // The row fades on whichever edge still has chips behind it.
+            WebkitMaskImage: chipCue.start || chipCue.end ? chipMask : "none",
+            maskImage: chipCue.start || chipCue.end ? chipMask : "none",
           }}
         >
           {ADHKAR_GROUPS.map((g, i) => {

@@ -7,6 +7,7 @@ import { isSrsDue } from "../lib/utils/quizHelpers";
 import { SearchIcon, PlusIcon, XIcon, CheckIcon, WifiOffIcon, UndoIcon, ClockIcon, MicIcon, BookIcon } from "./common/Icons";
 import { buildSearchSuggestions, filterSectionEntries, groupEntriesByLetter } from "../lib/utils/entryListUtils";
 import { exportEntriesAsCsv, exportEntriesAsAnkiTsv, downloadTextFile } from "../lib/utils/csvUtils";
+import { words } from "../lib/utils/plural";
 import {
   addEntry,
   editEntry,
@@ -689,7 +690,7 @@ export default function MainView({
     }
     const msg = appIsAr
       ? `حذف كل الكلمات (${count}) في «${scopeLabel}»؟ لا يمكن التراجع.`
-      : `Delete ALL ${count} word(s) in “${scopeLabel}”? This cannot be undone.`;
+      : `Delete ALL ${words(count)} in “${scopeLabel}”? This cannot be undone.`;
     if (!window.confirm(msg)) return;
     const result = await deleteAllWordsInScope({
       section,
@@ -704,7 +705,7 @@ export default function MainView({
     showToast?.(
       tr(
         appIsAr,
-        `Deleted ${result.removed} word(s).`,
+        `Deleted ${words(result.removed)}.`,
         `اتمسح ${result.removed} كلمة.`
       )
     );

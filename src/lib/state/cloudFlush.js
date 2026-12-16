@@ -25,6 +25,7 @@ import {
   PROGRESS_KEYS,
 } from "./storage";
 import { capLogs } from "./logs";
+import { words } from "../utils/plural";
 import { attachXpToAccounts } from "./xp";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
 import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
@@ -606,7 +607,7 @@ export function flushPendingEntries(ctx) {
                   entriesRef.current = restored;
                 }
                 setSaveError(
-                  `Delete didn't go through — ${stillOnServer.length} word(s) are still on the server and are back in the list.`
+                  `Delete didn't go through — ${words(stillOnServer.length)} are still on the server and are back in the list.`
                 );
                 throw new Error("delete_incomplete");
               }

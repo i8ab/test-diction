@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { words } from "../../lib/utils/plural";
 import "./flashcards.css";
 import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS, labelStyle, primaryBtnStyle } from "../../lib/config/theme";
@@ -186,7 +187,7 @@ function FlashcardsModal({ entries, cfg, sectionLabel, studiedIds, favoriteIds, 
               ))}
             </div>
             <p style={{ fontSize: 13, color: "var(--icon-muted)", margin: "0 0 16px" }}>
-              {tr(isAr, `${pool.length} word(s) in this deck.`, `${pool.length} كلمة في المجموعة دي.`)}
+              {tr(isAr, `${words(pool.length)} in this deck.`, `${pool.length} كلمة في المجموعة دي.`)}
             </p>
             {/* Card appearance: color + transparency */}
             <div style={{

@@ -1,3 +1,4 @@
+import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import {
   loadDayAchievements,
@@ -777,9 +778,18 @@ export default function DictionaryApp() {
   // letting the browser navigate away.
   // ---------------------------------------------------------------------
   const isPoppingRef = useRef(false);
+  // The popstate handler is registered once, so it reads the section through a
+  // ref: the value captured at mount would be stale after any section switch.
+  const liveSectionRef = useRef(section);
+  useEffect(() => { liveSectionRef.current = section; }, [section]);
 
   useEffect(() => {
-    window.history.replaceState({ authStage, showAdd: false, showAccount: false, showAdmin: false, section: "en-ar" }, "");
+    // The base entry carries the section the person is actually on. Writing
+    // "en-ar" here made every later back-to-base restore English.
+    window.history.replaceState(
+      { authStage, showAdd: false, showAccount: false, showAdmin: false, section: liveSectionRef.current },
+      ""
+    );
     function onPopState(e) {
       const signedIn = !!loadPersonalCode();
       const state = e.state || {
@@ -787,34 +797,25 @@ export default function DictionaryApp() {
         showAdd: false,
         showAccount: false,
         showAdmin: false,
-        section: "en-ar",
       };
       isPoppingRef.current = true;
-      let nextStage = state.authStage || "intro";
+      const view = resolveHistoryView(state, { signedIn, liveSection: liveSectionRef.current });
       // Ghost history entries from before Sign Out still carry authStage:"in".
-      // Never re-enter the app without a real session — and flatten the entry
-      // so swipe-back does not keep revealing stacked "pages under pages".
-      if ((nextStage === "in" || nextStage === "restoring") && !signedIn) {
-        nextStage = "login";
+      // Flatten the entry so swipe-back does not keep revealing stacked "pages
+      // under pages".
+      if (view.ghost) {
         try {
           window.history.replaceState(
-            { authStage: "login", showAdd: false, showAccount: false, showAdmin: false, section: "en-ar" },
+            { authStage: "login", showAdd: false, showAccount: false, showAdmin: false, section: view.section },
             ""
           );
         } catch (_) {}
       }
-      setAuthStage(nextStage);
-      // Modals only make sense while signed in
-      if (nextStage !== "in") {
-        setShowAdd(false);
-        setShowAccount(false);
-        setShowAdmin(false);
-      } else {
-        setShowAdd(!!state.showAdd);
-        setShowAccount(!!state.showAccount);
-        setShowAdmin(!!state.showAdmin);
-      }
-      setSection(state.section || "en-ar");
+      setAuthStage(view.stage);
+      setShowAdd(view.showAdd);
+      setShowAccount(view.showAccount);
+      setShowAdmin(view.showAdmin);
+      if (view.section && view.section !== liveSectionRef.current) setSection(view.section);
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);

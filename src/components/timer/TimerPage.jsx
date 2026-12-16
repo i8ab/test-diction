@@ -352,14 +352,26 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   // also checked on a plain interval and the moment the tab is shown again.
   useEffect(() => {
     if (!running) return undefined;
+    /**
+     * Recompute the number on screen from the absolute end time.
+     *
+     * The animation frame is the only thing that used to write it, and a
+     * backgrounded or restored page does not always get its frames back: the
+     * session kept running, the end time stayed right, and the display sat on
+     * whatever it had last painted. A stuck number is worse than a late one —
+     * he cannot tell whether the session is running at all — so every path
+     * that can mean "the page is in front again" repaints from the end time.
+     */
     const check = () => {
       const mode = prefsRef.current.mode;
       if (mode !== "countdown" && mode !== "pomodoro") return;
-      const left = (endAtRef.current || 0) - Date.now();
+      const left = Math.max(0, (endAtRef.current || 0) - Date.now());
       if (left <= 0) {
+        setRemainingMs(0);
         finishTimedSegment();
         return;
       }
+      setRemainingMs(left);
       // Keeps the notification shade's progress honest even while throttled.
       updateSessionMedia({ remainingMs: left, durationMs: baseDurationRef.current || 0 });
     };
@@ -370,10 +382,21 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       // The OS drops a wake lock whenever the page is hidden.
       reacquireScreenWakeLockIfWanted().then((held) => setWakeHeld(!!held)).catch(() => {});
     };
+    const onFocus = () => check();
+    const onPageShow = (e) => {
+      // Restored from the back/forward cache: React state is as old as the
+      // snapshot, the end time is not.
+      if (e && e.persisted) check();
+    };
     document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("pageshow", onPageShow);
+    check();
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [running]);
 

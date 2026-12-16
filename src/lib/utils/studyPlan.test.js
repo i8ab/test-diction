@@ -55,7 +55,7 @@ describe("buildStudyPlan", () => {
     const srsDueAt = { w0: now - DAY };
     const r = buildStudyPlan({ entries, studiedIds, srsDueAt, now, dailyTarget: 3, examDate: now + 3 * DAY });
     expect(r.line.en).toContain("1 due");
-    expect(r.line.ar).toContain("1 مستحقة");
+    expect(r.line.ar).toContain("١ مستحقة");
     expect(r.line.en).toContain("3d to the exam");
   });
 });

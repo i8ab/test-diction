@@ -4,6 +4,7 @@ import { INK } from "../../lib/config/theme";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon } from "../common/Icons";
 import { buildStudyPlan } from "../../lib/utils/studyPlan";
+import { num } from "../../lib/utils/formatNum";
 
 /**
  * Today's plan, worked out on the device.
@@ -85,7 +86,7 @@ export default function StudyCoachModal({
           <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
             {plan.daysToExam === null
               ? tr(isAr, "No exam date set", "مفيش تاريخ امتحان متحدد")
-              : tr(isAr, `${plan.daysToExam} days to the exam`, `فاضل ${plan.daysToExam} يوم للامتحان`)}
+              : tr(isAr, `${plan.daysToExam} days to the exam`, `فاضل ${num(plan.daysToExam, true)} يوم للامتحان`)}
           </div>
         </div>
         <button
@@ -138,7 +139,7 @@ export default function StudyCoachModal({
                 color: r.tone,
               }}
             >
-              {r.value} {r.label}
+              {num(r.value, isAr)} {r.label}
             </span>
           ))}
         </div>
@@ -186,7 +187,7 @@ export default function StudyCoachModal({
           {tr(
             isAr,
             `Start a quiz on these ${plan.ids.length} word${plan.ids.length === 1 ? "" : "s"}`,
-            `ابدأ اختبار على ${plan.ids.length} كلمة`
+            `ابدأ اختبار على ${num(plan.ids.length, true)} كلمة`
           )}
         </button>
       </div>

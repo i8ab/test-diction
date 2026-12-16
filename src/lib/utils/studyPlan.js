@@ -6,6 +6,8 @@
  * exam is. It can only plan from words that are already in the dictionary.
  */
 
+import { arDigits } from "./formatNum";
+
 const MIN_PER_WORD = 0.6; // answering one word, roughly, in minutes
 
 /**
@@ -95,7 +97,7 @@ export function buildStudyPlan({
         ? `Today: ${dueInPlan} due + ${weakInPlan} weak + ${freshInPlan} new, about ${minutes} minutes.${examNote}`
         : "Nothing to study yet. Add words or mark a few as studied.",
       ar: picked.length
-        ? `النهارده: ${dueInPlan} مستحقة + ${weakInPlan} ضعيفة + ${freshInPlan} جديدة، حوالي ${minutes} دقيقة.${examNoteAr}`
+        ? arDigits(`النهارده: ${dueInPlan} مستحقة + ${weakInPlan} ضعيفة + ${freshInPlan} جديدة، حوالي ${minutes} دقيقة.${examNoteAr}`)
         : "مفيش حاجة للمذاكرة دلوقتي. ضيف كلمات أو علّم شوية كمتعلمة.",
     },
   };

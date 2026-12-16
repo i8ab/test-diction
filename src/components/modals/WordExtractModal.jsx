@@ -4,6 +4,7 @@ import { INK } from "../../lib/config/theme";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon } from "../common/Icons";
 import { extractWords } from "../../lib/utils/extractWords";
+import { num } from "../../lib/utils/formatNum";
 
 /**
  * Find the words in a piece of text that this dictionary is missing.
@@ -90,7 +91,7 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
       ))}
       {words.length > 40 && (
         <span style={{ fontSize: 12.5, color: "var(--muted)", alignSelf: "center" }}>
-          {tr(isAr, `and ${words.length - 40} more`, `و${words.length - 40} كمان`)}
+          {tr(isAr, `and ${words.length - 40} more`, `و${num(words.length - 40, true)} كمان`)}
         </span>
       )}
     </div>
@@ -174,13 +175,13 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
           <>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
               <span style={chip("rgba(47,158,88,0.12)", "#2f9e58")}>
-                {tr(isAr, `${knownCount} already known`, `${knownCount} تعرفها`)}
+                {tr(isAr, `${knownCount} already known`, `${num(knownCount, true)} تعرفها`)}
               </span>
               <span style={chip("rgba(25,167,206,0.12)", "#0f7f9c")}>
-                {tr(isAr, `${notKnownCount} in the dictionary`, `${notKnownCount} في القاموس`)}
+                {tr(isAr, `${notKnownCount} in the dictionary`, `${num(notKnownCount, true)} في القاموس`)}
               </span>
               <span style={chip("rgba(201,130,26,0.14)", "#8a5a0f")}>
-                {tr(isAr, `${missingCount} missing`, `${missingCount} ناقصة`)}
+                {tr(isAr, `${missingCount} missing`, `${num(missingCount, true)} ناقصة`)}
               </span>
             </div>
 
@@ -290,7 +291,7 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
           {adding
             ? tr(isAr, "Adding…", "بيضيف…")
             : selectedWords.length
-              ? tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${selectedWords.length} كلمة`)
+              ? tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${num(selectedWords.length, true)} كلمة`)
               : tr(isAr, "Pick the words to add", "اختار الكلمات اللي تضيفها")}
         </button>
       </div>

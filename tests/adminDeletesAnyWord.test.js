@@ -177,3 +177,34 @@ describe("who may delete a word", () => {
     expect(db.rows.some((r) => r.data.id === "w-alice")).toBe(false);
   });
 });
+
+describe("the full-record save keeps its own guard", () => {
+  it("an admin's partial full-record save does not sweep other accounts' rows", async () => {
+    // A full-record save lists the dictionary; anything it omits is deleted.
+    // With a partial list that is an accidental wipe, so the ownership guard
+    // stays there even for staff. Deleting on purpose goes through the two
+    // delete scopes, which do let an admin delete anything.
+    const res = await put(
+      {
+        scope: "full",
+        record: {
+          entries: [
+            {
+              id: "w-alice",
+              section: "en-ar",
+              word: "apple",
+              meaning: "تفاحة",
+              addedBy: publicIdOf({ code: ADMIN.code }),
+            },
+          ],
+          accounts: [],
+          logs: [],
+        },
+      },
+      ADMIN.code
+    );
+    expect([200, 409]).toContain(res.statusCode);
+    expect(db.rows.some((r) => r.data.id === "w-cara")).toBe(true);
+    expect(db.rows.some((r) => r.data.id === "w-orphan")).toBe(true);
+  });
+});

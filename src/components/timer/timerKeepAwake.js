@@ -158,6 +158,39 @@ function clearShadeButtons() {
 }
 
 /**
+ * Start the loop, and if the browser refuses to start audio yet — a blocked
+ * autoplay policy, which some browsers apply even to a tap — take the first
+ * chance it offers to start it. A refused play() is the difference between a
+ * session in the shade and nothing at all, so it is never left alone.
+ */
+function playKeepAlive(el) {
+  const attempt = () => {
+    if (!mediaEl || mediaEl !== el) return true; // session moved on
+    const p = safe(() => el.play(), null);
+    if (!p || typeof p.catch !== "function") return true;
+    p.catch(() => {
+      const retry = () => {
+        if (!mediaEl || mediaEl !== el) {
+          detach();
+          return;
+        }
+        const again = safe(() => el.play(), null);
+        if (again && typeof again.catch === "function") again.catch(() => {});
+        detach();
+      };
+      const detach = () => {
+        ["pointerdown", "keydown", "touchend"].forEach((t) => document.removeEventListener(t, retry, true));
+        document.removeEventListener("visibilitychange", retry, true);
+      };
+      ["pointerdown", "keydown", "touchend"].forEach((t) => document.addEventListener(t, retry, true));
+      document.addEventListener("visibilitychange", retry, true);
+    });
+    return true;
+  };
+  safe(attempt);
+}
+
+/**
  * Start the keep-alive loop and the media session for a running section.
  * Called from the Start button, so the browser's autoplay rule is satisfied
  * by the tap that started the session.
@@ -194,8 +227,7 @@ export function startSessionMedia({ durationMs, isAr, album } = {}) {
     el.style.display = "none";
     document.body.appendChild(el);
     mediaEl = el;
-    const p = el.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
+    playKeepAlive(el);
   });
   updateSessionMedia({ remainingMs: total, durationMs: total, force: true });
 }

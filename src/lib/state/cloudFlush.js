@@ -12,6 +12,7 @@ import {
   deleteEntriesBulk,
   invalidateScopedCaches,
   fetchVersionOnly,
+  fetchEntriesOnly,
 } from "./cloudApi";
 import {
   saveOfflineCache,
@@ -567,7 +568,36 @@ export function flushPendingEntries(ctx) {
             // round trip per word, so a delete-all took tens of seconds and a
             // refresh part way through left the rest on the server.
             if (removed.length) {
-              newVersion = await deleteEntriesBulk(removed, newVersion);
+              const del = await deleteEntriesBulk(removed, newVersion);
+              newVersion = del.version;
+              if (del.missing && del.missing.length) {
+                // The screen must not claim a delete the server did not do.
+                // Put the surviving words back and say so plainly, instead of
+                // showing an empty list that refills on the next refresh.
+                const stillThere = new Set(del.missing.map(String));
+                let serverEntries = [];
+                try {
+                  serverEntries = await fetchEntriesOnly({ fresh: true, fields: "full" });
+                } catch (_) {}
+                if (Array.isArray(serverEntries) && serverEntries.length) {
+                  const localKept = (nextEntries || []).filter(
+                    (e) => !stillThere.has(String(e && e.id))
+                  );
+                  const have = new Set(localKept.map((e) => String(e && e.id)));
+                  const restored = [
+                    ...localKept,
+                    ...serverEntries.filter(
+                      (e) => stillThere.has(String(e && e.id)) && !have.has(String(e && e.id))
+                    ),
+                  ];
+                  setEntries(restored);
+                  entriesRef.current = restored;
+                }
+                setSaveError(
+                  `Delete didn't go through — ${del.missing.length} word(s) are still on the server and are back in the list.`
+                );
+                throw new Error("delete_incomplete");
+              }
             }
           }
           // changeCount === 0: nothing to push

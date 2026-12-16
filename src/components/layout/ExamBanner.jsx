@@ -262,8 +262,12 @@ export default function ExamBanner({
           <span style={{ opacity: 0.9 }}>
             {tr(
               isAr,
-              `· ${pace.remaining} left, ${pace.daysLeft} ${pace.daysLeft === 1 ? "day" : "days"}`,
-              `· فاضل ${pace.remaining} كلمة و${pace.daysLeft} ${pace.daysLeft === 1 ? "يوم" : "أيام"}`
+              // Three different scopes share this line: words left in this
+              // section, days until the exam, and words studied today across
+              // every section. Unlabelled, "1 a day to finish · 2 left, 178
+              // days" reads as if finishing takes 178 days.
+              `· ${pace.remaining} words left · ${pace.daysLeft} ${pace.daysLeft === 1 ? "day" : "days"} to the exam`,
+              `· فاضل ${pace.remaining} كلمة · ${pace.daysLeft} ${pace.daysLeft === 1 ? "يوم" : "أيام"} على الامتحان`
             )}
           </span>
           <span style={{ opacity: 0.9, fontWeight: 600 }}>

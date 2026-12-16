@@ -1464,6 +1464,16 @@ html[data-device="mobile"] header .section-tab {
   min-height: 40px;
 }
 
+/*
+ * The header sat flush with the top of the screen (padding-top measured 0px,
+ * nothing in it using env(safe-area-inset-top)), so on a notched phone the
+ * icon row starts under the status bar and reads as clipped. This is additive:
+ * the inset is 0 on devices without a notch.
+ */
+header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 /* Section tabs: distribute evenly across width on tablet / desktop
    (on mobile they already share space via flex:1 from the inline style) */
 .section-tabs-row {

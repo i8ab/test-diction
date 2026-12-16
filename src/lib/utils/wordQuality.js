@@ -180,6 +180,12 @@ export function validateNewWord({ word, meaning, pos, existingWords } = {}) {
   return { ok: true, code: null };
 }
 
+/** A part-of-speech id from a file, or "unclassified" when it is not one. */
+export function normalizePosId(value) {
+  const id = String(value == null ? "" : value).trim().toLowerCase();
+  return POS_IDS.has(id) ? id : "unclassified";
+}
+
 /** The candidates that may not be created, each with its reason. */
 export function rejectedCandidates(candidates, { existingWords } = {}) {
   return (Array.isArray(candidates) ? candidates : [])

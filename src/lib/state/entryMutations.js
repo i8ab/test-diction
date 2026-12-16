@@ -3,11 +3,11 @@
  * Keeps persistEntries + log shape consistent without owning React state.
  */
 import { uid } from "../utils/quizHelpers";
-import { parseCsv } from "../utils/csvUtils";
+import { parseCsv, parseCsvRows, csvHasHeader } from "../utils/csvUtils";
 import { normalizePairs } from "../utils/pairUtils";
 import { makeLogEntry } from "./logs";
 import { tr } from "../config/i18n";
-import { hasText, validateNewWord, rejectionText } from "../utils/wordQuality";
+import { hasText, validateNewWord, rejectionText, normalizePosId } from "../utils/wordQuality";
 import { num } from "../utils/formatNum";
 
 export async function addEntry({
@@ -307,15 +307,23 @@ export async function importEntriesFromCsv({
   setImporting(true);
   try {
     const text = await file.text();
-    const rows = parseCsv(text);
-    let dataRows = rows;
-    if (rows.length && rows[0][0] && rows[0][0].trim().toLowerCase() === "word") {
-      dataRows = rows.slice(1);
-    }
+    // parseCsv gives one object per row, keyed by the file's own header names.
+    // Reading those rows as positional arrays is what made every import fail:
+    // r[0] was undefined for every row, so each row looked like a word with no
+    // meaning and the screen said "No valid rows found in that file."
+    // A file with no header line is still read, by position, so a hand-made
+    // two-column list keeps working.
+    const rows = csvHasHeader(text)
+      ? parseCsv(text)
+      : parseCsvRows(text).map((c) => ({
+          word: c[0] || "",
+          meaning: c[1] || "",
+          definition: c[2] || "",
+        }));
 
     const IMPORT_ROW_CAP = 2000;
-    const truncated = dataRows.length > IMPORT_ROW_CAP;
-    if (truncated) dataRows = dataRows.slice(0, IMPORT_ROW_CAP);
+    const truncated = rows.length > IMPORT_ROW_CAP;
+    const dataRows = truncated ? rows.slice(0, IMPORT_ROW_CAP) : rows;
 
     const existingWords = new Set(
       sectionEntries.map((e) => e.word.trim().toLowerCase())
@@ -325,19 +333,24 @@ export async function importEntriesFromCsv({
     const seenInFile = new Set();
     const newEntries = [];
     for (const r of dataRows) {
-      const word = (r[0] || "").trim();
-      const meaning = (r[1] || "").trim();
+      const word = String(r.word || "").trim();
+      const meaning = String(r.meaning || "").trim();
+      // A column may name the part of speech. A value the app does not know is
+      // not a reason to drop the row: it lands as unclassified, the same as a
+      // row with no type at all.
+      const pos = normalizePosId(r.pos);
       const rowVerdict = validateNewWord({
         word,
         meaning,
-        // A CSV column may name the part of speech; without one the row is
-        // still usable, so the import records it as unclassified rather than
-        // inventing a type it cannot know.
-        pos: (r[3] || "").trim() || "unclassified",
+        pos,
         existingWords,
       });
       if (!rowVerdict.ok) {
-        skippedInvalid++;
+        // A word the section already has is a duplicate, not a bad row, and
+        // saying so is the difference between "already in your dictionary" and
+        // "no valid rows found".
+        if (rowVerdict.code === "duplicate") skippedDuplicate++;
+        else skippedInvalid++;
         continue;
       }
       const key = word.toLowerCase();
@@ -346,27 +359,24 @@ export async function importEntriesFromCsv({
         continue;
       }
       seenInFile.add(key);
+      const pairsOf = (value) =>
+        normalizePairs(
+          (Array.isArray(value) ? value : [])
+            .map((p) => (typeof p === "string" ? p : p && p.word))
+            .filter(Boolean),
+          cfg
+        );
       newEntries.push({
         id: uid(),
         section,
         word,
         meaning,
-        definition: (r[2] || "").trim(),
-        example: "",
-        synonyms: normalizePairs(
-          (r[3] || "")
-            .split(";")
-            .map((s) => s.trim())
-            .filter(Boolean),
-          cfg
-        ),
-        antonyms: normalizePairs(
-          (r[4] || "")
-            .split(";")
-            .map((s) => s.trim())
-            .filter(Boolean),
-          cfg
-        ),
+        pos,
+        definition: String(r.definition || "").trim(),
+        example: String(r.example || "").trim(),
+        examples: Array.isArray(r.examples) ? r.examples.slice(0, 10) : [],
+        synonyms: pairsOf(r.synonyms),
+        antonyms: pairsOf(r.antonyms),
         addedBy: accountCode,
         addedAt: Date.now(),
       });

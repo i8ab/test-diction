@@ -12,6 +12,10 @@ export function exportEntriesAsCsv(entries) {
     "section",
     "word",
     "meaning",
+    // The part of speech travels with the row, so a file this app exports and
+    // the same file imported back keeps the type instead of flattening every
+    // word to unclassified.
+    "pos",
     "definition",
     "example",
     "examples",
@@ -27,6 +31,7 @@ export function exportEntriesAsCsv(entries) {
         e.section,
         e.word,
         e.meaning,
+        e.pos || "",
         e.definition || "",
         e.example || "",
         (e.examples || []).join(" | "),
@@ -56,6 +61,9 @@ export function parseCsv(text) {
     out.push({
       word: row.word || "",
       meaning: row.meaning || "",
+      // The part of speech is a column of its own; dropping it here is why an
+      // exported file came back with every word unclassified.
+      pos: row.pos || "",
       definition: row.definition || "",
       example: row.example || "",
       examples: row.examples
@@ -84,6 +92,26 @@ export function parseCsv(text) {
     });
   }
   return out;
+}
+
+/**
+ * The file's rows by position, for a CSV with no header line.
+ *
+ * parseCsv always reads the first line as column names, so a hand-made file
+ * like "apple,تفاحة" would otherwise lose its first word and import nothing.
+ */
+export function parseCsvRows(text) {
+  const lines = String(text || "")
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .filter((l) => l.trim());
+  return lines.map((line) => splitCsvLine(line).map((cell) => cell.trim()));
+}
+
+/** Whether the first line names the columns, the way this app's export does. */
+export function csvHasHeader(text) {
+  const first = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/)[0] || "";
+  return splitCsvLine(first).some((h) => h.trim().toLowerCase() === "word");
 }
 
 function splitCsvLine(line) {

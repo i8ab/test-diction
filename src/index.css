@@ -4093,14 +4093,16 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
  * same family reads at 9:1 there.
  */
 html[data-device="mobile"] .mobile-bottom-nav .mobile-bottom-nav-item.is-active,
-.mobile-bottom-nav-item.is-active {
-  color: #8FD3E3;
+.mobile-bottom-nav-item.is-active,
+.arc-nav-item.is-active {
+  color: #8FD3E3 !important;
 }
 /*
  * Icon buttons inside an entry card were 40px wide against a 44px minimum.
  * Their height was already right; the width follows now.
  */
 @media (max-width: 640px) {
+  .entry-action-btn--icon,
   .entry-card-controls button {
     min-width: 44px;
   }

@@ -47,12 +47,16 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
   // studied word, not just whatever the last-used time range happened to
   // be — so default the range wide open whenever we're asked to start
   // due-only, instead of the usual "last hour" default.
-  const [rangeKey, setRangeKey] = useState(initialDueOnly ? "all" : "60");
+  // Any time by default: a fresh quiz that opens on "last hour" matches
+  // nothing on a dictionary nobody studied in the last hour.
+  const [rangeKey, setRangeKey] = useState("all");
   const [customMinutes, setCustomMinutes] = useState("120");
   const mode = "mcq"; // quiz is multiple-choice only
   const [dueOnly, setDueOnly] = useState(!!initialDueOnly);
   // "studied" | "not_studied" | "both"
-  const [studiedFilter, setStudiedFilter] = useState("studied");
+  // Not-studied first: a quiz that opens on already-studied words shows
+  // "0 words match" to anyone who has not studied yet.
+  const [studiedFilter, setStudiedFilter] = useState("not_studied");
   // Manual word selection: null = use all matching; Set of ids when picking
   const [wordPickMode, setWordPickMode] = useState(false);
   const [selectedWordIds, setSelectedWordIds] = useState(() => new Set());
@@ -668,6 +672,33 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
             </div>
 
             {startError && <div style={errorStyle} role="alert" aria-live="assertive">{startError}</div>}
+            {matchingEntries.length === 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStudiedFilter("both");
+                  setRangeKey("all");
+                  setDueOnly(false);
+                  setWordPickMode(false);
+                  setSelectedWordIds(new Set());
+                  setStartError("");
+                }}
+                style={{
+                  width: "100%",
+                  marginBottom: 8,
+                  padding: "11px 14px",
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  borderRadius: 12,
+                  cursor: "pointer",
+                  border: "1px solid rgba(var(--border-rgb),0.25)",
+                  background: "var(--card)",
+                  color: "var(--ink)",
+                }}
+              >
+                {tr(isAr, "Reset filters and use every word", "امسح الفلاتر واستخدم كل الكلمات")}
+              </button>
+            )}
             <button type="button" onClick={startQuiz} disabled={matchingEntries.length === 0} style={{ ...primaryBtnStyle, opacity: matchingEntries.length === 0 ? 0.5 : 1, cursor: matchingEntries.length === 0 ? "default" : "pointer" }}>
               <QuizIcon size={16} /> {tr(isAr, "Start quiz", "ابدأ الاختبار")}
             </button>

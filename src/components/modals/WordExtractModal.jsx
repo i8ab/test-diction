@@ -5,6 +5,7 @@ import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon } from "../common/Icons";
 import { extractWords } from "../../lib/utils/extractWords";
 import { num } from "../../lib/utils/formatNum";
+import { hasText } from "../../lib/utils/wordQuality";
 
 /**
  * Find the words in a piece of text that this dictionary is missing.
@@ -20,6 +21,10 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
   const [adding, setAdding] = useState(false);
   // Nothing is chosen for you: the person decides what enters their dictionary.
   const [selected, setSelected] = useState(() => new Set());
+  // Each word being added needs a meaning, typed here. The screen used to add
+  // bare words and leave the meaning for later, which is how the dictionary
+  // collected rows that no quiz could ever ask about.
+  const [meanings, setMeanings] = useState({});
 
   const result = useMemo(() => extractWords(text, entries, section), [text, entries, section]);
 
@@ -36,6 +41,8 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
   const notKnownCount = result.inDictionary.length - knownCount;
   const missingCount = result.missing.length;
   const selectedWords = result.missing.filter((w) => selected.has(w));
+  const needsMeaning = selectedWords.filter((w) => !hasText(meanings[w]));
+  const readyToAdd = selectedWords.length > 0 && needsMeaning.length === 0;
   const allSelected = missingCount > 0 && selectedWords.length === missingCount;
 
   function toggleWord(word) {
@@ -49,10 +56,16 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
 
   async function handleAdd() {
     if (!selectedWords.length || adding) return;
+    // Belt and braces: the button is disabled until every word has a meaning,
+    // and this refuses anyway rather than saving an empty one.
+    if (needsMeaning.length) return;
     setAdding(true);
     try {
-      await onAddWords?.(selectedWords.map((word) => ({ word, section })));
+      await onAddWords?.(
+        selectedWords.map((word) => ({ word, meaning: String(meanings[word] || "").trim(), section }))
+      );
       setSelected(new Set());
+      setMeanings({});
       setText("");
     } finally {
       setAdding(false);
@@ -240,10 +253,69 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
               </section>
             )}
 
+            {selectedWords.length > 0 && (
+              <section style={{ marginTop: 18 }}>
+                <h2 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted)", margin: 0 }}>
+                  {tr(isAr, "What each one means", "معنى كل كلمة")}
+                </h2>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                  {selectedWords.map((w) => (
+                    <label
+                      key={w}
+                      style={{ display: "flex", alignItems: "center", gap: 10 }}
+                    >
+                      <span
+                        style={{
+                          minWidth: 96,
+                          fontSize: 13.5,
+                          fontWeight: 700,
+                          color: INK,
+                          textAlign: isAr ? "right" : "left",
+                        }}
+                      >
+                        {w}
+                      </span>
+                      <input
+                        value={meanings[w] || ""}
+                        onChange={(e) =>
+                          setMeanings((prev) => ({ ...prev, [w]: e.target.value }))
+                        }
+                        dir="auto"
+                        aria-label={tr(isAr, `Meaning of ${w}`, `معنى ${w}`)}
+                        placeholder={tr(isAr, "Meaning", "المعنى")}
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          padding: "8px 10px",
+                          borderRadius: 10,
+                          border: hasText(meanings[w])
+                            ? "1px solid rgba(var(--border-rgb),0.2)"
+                            : "1px solid rgba(201,130,26,0.55)",
+                          background: "var(--card, #fff)",
+                          color: INK,
+                          fontSize: 14,
+                          fontFamily: "inherit",
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+                {needsMeaning.length > 0 && (
+                  <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "#8a5a0f" }}>
+                    {tr(
+                      isAr,
+                      `${needsMeaning.length} still needs a meaning before it can be added.`,
+                      `${num(needsMeaning.length, true)} لسه محتاجة معنى قبل ما تتضاف.`
+                    )}
+                  </p>
+                )}
+              </section>
+            )}
+
             <p style={{ marginTop: 18, fontSize: 12.5, lineHeight: 1.6, color: "var(--muted)" }}>
               {tr(
                 isAr,
-                "It recognises words; it does not invent definitions. A word the dictionary does not have is listed as missing, and you add its meaning yourself.",
+                "It recognises words; it does not invent definitions. A word the dictionary does not have is listed as missing. Pick it, type its meaning, and it enters the dictionary ready to study.",
                 "بيتعرف على الكلمات، ومش بيخترع معاني. أي كلمة مش موجودة في القاموس بتتسجل ناقصة، وإنت اللي تضيف معناها."
               )}
             </p>
@@ -275,23 +347,25 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
         <button
           type="button"
           onClick={handleAdd}
-          disabled={!selectedWords.length || adding}
+          disabled={!readyToAdd || adding}
           style={{
             flex: 1,
             padding: "12px 16px",
             borderRadius: 12,
             border: "none",
-            background: selectedWords.length ? "var(--accent-1)" : "rgba(0,0,0,0.08)",
-            color: selectedWords.length ? "var(--on-accent, #fff)" : "var(--muted)",
+            background: readyToAdd ? "var(--accent-1)" : "rgba(0,0,0,0.08)",
+            color: readyToAdd ? "var(--on-accent, #fff)" : "var(--muted)",
             fontSize: 14.5,
             fontWeight: 800,
-            cursor: selectedWords.length ? "pointer" : "not-allowed",
+            cursor: readyToAdd ? "pointer" : "not-allowed",
           }}
         >
           {adding
             ? tr(isAr, "Adding…", "بيضيف…")
             : selectedWords.length
-              ? tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${num(selectedWords.length, true)} كلمة`)
+              ? needsMeaning.length
+                ? tr(isAr, "Type a meaning for each word", "اكتب معنى كل كلمة")
+                : tr(isAr, `Add ${selectedWords.length} word${selectedWords.length === 1 ? "" : "s"}`, `أضف ${num(selectedWords.length, true)} كلمة`)
               : tr(isAr, "Pick the words to add", "اختار الكلمات اللي تضيفها")}
         </button>
       </div>

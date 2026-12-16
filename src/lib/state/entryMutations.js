@@ -7,6 +7,8 @@ import { parseCsv } from "../utils/csvUtils";
 import { normalizePairs } from "../utils/pairUtils";
 import { makeLogEntry } from "./logs";
 import { tr } from "../config/i18n";
+import { hasText } from "../utils/wordQuality";
+import { num } from "../utils/formatNum";
 
 export async function addEntry({
   newEntry,
@@ -478,9 +480,18 @@ export async function importWordsFromText({
       .map((e) => (e.word || "").trim().toLowerCase())
   );
   const newEntries = [];
+  const skipped = [];
   for (const w of words) {
     const key = (w.word || "").trim().toLowerCase();
     if (!key || existing.has(key)) continue;
+    // A word with no meaning is not an entry: it would sit in the dictionary
+    // with nothing to learn or test. Ask for the meaning instead of saving it
+    // empty - that is how a page of stray tokens once ended up in the shared
+    // dictionary.
+    if (!hasText(w.meaning)) {
+      skipped.push(w.word);
+      continue;
+    }
     existing.add(key);
     newEntries.push({
       id: uid(),
@@ -498,8 +509,21 @@ export async function importWordsFromText({
     });
   }
   if (!newEntries.length) {
-    showToast?.(tr(appIsAr, "No new words to add", "مفيش كلمات جديدة للإضافة"));
+    showToast?.(
+      skipped.length
+        ? tr(appIsAr, "Every new word needs a meaning first", "كل كلمة جديدة محتاجة معنى الأول")
+        : tr(appIsAr, "No new words to add", "مفيش كلمات جديدة للإضافة")
+    );
     return;
+  }
+  if (skipped.length) {
+    showToast?.(
+      tr(
+        appIsAr,
+        `${skipped.length} word(s) skipped: no meaning yet`,
+        `${num(skipped.length, true)} كلمة اتخطت: لسه من غير معنى`
+      )
+    );
   }
   await persistEntries(
     (cur) => [...cur, ...newEntries],

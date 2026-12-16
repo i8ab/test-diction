@@ -1,4 +1,5 @@
 import { getEntrySenses, posLabel } from "./wordTypes";
+import { entryHasMeaning } from "./wordQuality";
 // SRS + quiz helpers shared across Quiz, Stats, MainView, App.
 
 export function uid() {
@@ -181,6 +182,10 @@ export function selectQuizEntries(entries, studiedIds, studiedAt, rangeStart, st
   const set = studiedIds instanceof Set ? studiedIds : new Set(studiedIds || []);
   const pick = selectedIds instanceof Set ? selectedIds : (selectedIds ? new Set(selectedIds) : null);
   return (entries || []).filter((e) => {
+    // A word with no meaning can never make a question: the answer side would
+    // be empty. It stays in the dictionary so a meaning can be added, but it
+    // does not enter a quiz.
+    if (!entryHasMeaning(e)) return false;
     if (pick && !pick.has(e.id)) return false;
     const isStudied = set.has(e.id);
     if (studiedFilter === "studied" && !isStudied) return false;
@@ -350,6 +355,11 @@ function pushPairQuestions(questions, {
 }
 
 export function buildQuiz(matchingEntries, allEntries, mode) {
+  // Guard here as well as in selectQuizEntries: buildQuiz is also called with
+  // lists that were not selected through it (exam mode, cloze, unit quizzes),
+  // and a meaning-less word there would produce a question with no answer.
+  matchingEntries = (matchingEntries || []).filter(entryHasMeaning);
+  allEntries = (Array.isArray(allEntries) ? allEntries : []).filter(entryHasMeaning);
   if (!matchingEntries || matchingEntries.length < 1) return [];
   if (mode === "cloze") return buildClozeQuiz(matchingEntries, allEntries, 25);
   const pool = matchingEntries.length >= 4 ? matchingEntries : allEntries || matchingEntries;

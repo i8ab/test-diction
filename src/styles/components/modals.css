@@ -232,3 +232,16 @@ html[data-modal-style="clear"] .modal-backdrop {
   content-visibility: auto;
   contain-intrinsic-size: auto 72px;
 }
+
+/* ---------- Exam mode header, phone ----------
+   The "How it works" label is the widest control in that header. Under 460px
+   it keeps its book icon and drops the label, the same way the schedule and
+   to-do headers do, so the title and the close button keep their room. */
+@media (max-width: 460px) {
+  .exam-hiw {
+    padding: 6px 8px !important;
+  }
+  .exam-hiw span {
+    display: none;
+  }
+}

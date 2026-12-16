@@ -57,7 +57,7 @@ for (const word of words) {
   const wav = `/tmp/piper-${key}.wav`;
   try {
     execFileSync("sh", ["-c", `printf '%s\\n' ${JSON.stringify(word)} | piper -m ${voicePath} -f ${wav}`], { stdio: "ignore" });
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-codec:a", "libmp3lame", "-b:a", "48k", "-ac", "1", out], { stdio: "ignore" });
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-codec:a", "libmp3lame", "-b:a", "40k", "-ac", "1", out], { stdio: "ignore" });
     made += 1;
   } catch (e) {
     console.error(`failed: ${word}`);

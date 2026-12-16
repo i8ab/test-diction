@@ -1799,6 +1799,38 @@ export default function DictionaryApp() {
     }
   }
 
+  /**
+   * Publish or withdraw the tiny leaderboard card.
+   *
+   * Sharing is opt-in and limited: the card holds counts for one section and
+   * nothing else. Withdrawing writes `null` so the row disappears everywhere,
+   * not just on this device.
+   */
+  async function handleSetLeaderboardSharing({ enabled, card }) {
+    const patch = { shareProgress: Boolean(enabled), leaderboardCard: enabled ? card : null };
+    const nextAccounts = accounts.map((a) =>
+      a.code === accountCode ? { ...a, ...patch } : a
+    );
+    if (typeof setAccounts === "function") setAccounts(nextAccounts);
+    try {
+      if (typeof patchAccountFields !== "function" || !recordVersionRef || !commitRecordVersion) {
+        throw new Error("Account saving is unavailable right now.");
+      }
+      const { version } = await patchAccountFields(
+        accountCode,
+        patch,
+        recordVersionRef.current || 0
+      );
+      commitRecordVersion(version);
+      return { ok: true };
+    } catch (err) {
+      if (typeof setAccounts === "function") setAccounts(accounts);
+      const msg = apiErrorMessage(err, appIsAr);
+      if (typeof showToast === "function") showToast(msg);
+      return { error: msg };
+    }
+  }
+
   function getAdminLifecycleCtx() {
     return {
       accounts,
@@ -1940,6 +1972,7 @@ export default function DictionaryApp() {
       onRecordSrsAnswer={handleRecordSrsAnswer} onSaveQuizResult={handleSaveQuizResult}
       onDictationRoundFinished={handleDictationRoundFinished}
       showAccount={showAccount} onOpenAccount={openAccountModal} onCloseAccount={closeAccountModal} onUpdateOwnAccount={handleUpdateOwnAccount}
+      onSetLeaderboardSharing={handleSetLeaderboardSharing}
       vaultAccounts={vaultAccounts}
       mainAccountCode={mainAccountCode}
       onSwitchAccount={switchToVaultAccount}

@@ -110,3 +110,35 @@ describe("sanitizeAccount", () => {
     expect(containsCredentialFields(sanitizeAccount(ACCOUNT))).toBe(false);
   });
 });
+
+describe("leaderboard sharing", () => {
+  const CARD = { sectionId: "bac-2026", verified: 12, mastered: 3, avgPct: 81, at: 1766000000000 };
+
+  it("publishes nothing when sharing is off", () => {
+    const out = sanitizeAccount({ ...ACCOUNT, leaderboardCard: CARD });
+    expect(out.shareProgress).toBeUndefined();
+    expect(out.leaderboardCard).toBeUndefined();
+  });
+
+  it("publishes only the clamped card when sharing is on", () => {
+    const out = sanitizeAccount({ ...ACCOUNT, shareProgress: true, leaderboardCard: CARD });
+    expect(out.shareProgress).toBe(true);
+    expect(out.leaderboardCard).toEqual(CARD);
+    // The underlying study data still never travels with a public view.
+    expect(out.srsStats).toBeUndefined();
+    expect(out.quizHistory).toBeUndefined();
+    expect(out.code).toBeUndefined();
+  });
+
+  it("drops a card with no section and clamps absurd numbers", () => {
+    const missing = sanitizeAccount({ ...ACCOUNT, shareProgress: true, leaderboardCard: { verified: 4 } });
+    expect(missing.shareProgress).toBeUndefined();
+    const out = sanitizeAccount({
+      ...ACCOUNT,
+      shareProgress: true,
+      leaderboardCard: { sectionId: "s", verified: -9, mastered: 1e12, avgPct: 900, at: "x", extra: "leak" },
+    });
+    expect(out.leaderboardCard).toEqual({ sectionId: "s", verified: 0, mastered: 100000, avgPct: 100, at: null });
+    expect(out.leaderboardCard.extra).toBeUndefined();
+  });
+});

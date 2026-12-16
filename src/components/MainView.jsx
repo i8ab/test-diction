@@ -76,7 +76,7 @@ const WelcomeOnboardingModal = lazy(() => import("./modals/WelcomeOnboardingModa
 export default function MainView({
   name, isAdmin, isTeacher = false, entries, entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
   showAdd, onOpenAdd, onCloseAdd, persistEntries, saveError, onLogout,
-  accounts, accountCode, logs, onClearLogs, studiedIds, studiedAt, onToggleStudied, favoriteIds, onToggleFavorite, showAccount, onOpenAccount, onCloseAccount, onUpdateOwnAccount,
+  accounts, accountCode, logs, onClearLogs, studiedIds, studiedAt, onToggleStudied, favoriteIds, onToggleFavorite, showAccount, onOpenAccount, onCloseAccount, onUpdateOwnAccount, onSetLeaderboardSharing,
   srsBox, srsDueAt, srsStats = {}, wordPriorities = {}, onSetWordPriority, quizHistory, onRecordSrsAnswer, onSaveQuizResult, onDictationRoundFinished,
   siteBanner, onPersistSiteBanner,
   examConfig, onPersistExamConfig,
@@ -1705,6 +1705,7 @@ export default function MainView({
         showAccount={showAccount}
         onCloseAccount={onCloseAccount}
         onUpdateOwnAccount={onUpdateOwnAccount}
+        onSetLeaderboardSharing={onSetLeaderboardSharing}
         onLinkGoogle={onLinkGoogle}
         onUnlinkGoogle={onUnlinkGoogle}
         googleLinkBusy={googleLinkBusy}

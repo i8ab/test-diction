@@ -162,6 +162,7 @@ export default function MainViewOverlays(p) {
     showTextExtract, setShowTextExtract,
     showAiPdfExtract, setShowAiPdfExtract,
     showAccount, onCloseAccount, onUpdateOwnAccount, onLogout,
+    onSetLeaderboardSharing,
     onLinkGoogle, onUnlinkGoogle, googleLinkBusy,
     onLinkFacebook, onUnlinkFacebook, facebookLinkBusy,
     showAdmin, onCloseAdmin, onClearLogs, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onAdminResetPassword,
@@ -330,7 +331,12 @@ export default function MainViewOverlays(p) {
           <LeaderboardModal
             accounts={accounts}
             sectionEntries={sectionEntries}
+            sectionId={section && section.id}
             accountCode={accountCode}
+            onSetLeaderboardSharing={onSetLeaderboardSharing}
+            mySrsStats={srsStats}
+            myQuizHistory={quizHistory}
+            myName={name}
             sectionLabel={cfg.shortLabel}
             isAr={appIsAr}
             cfg={cfg}

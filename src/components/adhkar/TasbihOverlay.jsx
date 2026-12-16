@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { tr } from "../../lib/config/i18n";
 import { INK } from "../../lib/config/theme";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon } from "../common/Icons";
 import { num, headerBtn, hintStyle } from "./adhkarUi";
+import { beadIndexForAngle, signedBeadDelta } from "../../lib/utils/tasbihDrag";
 
 /**
  * How many beads are on the string.
@@ -14,8 +15,8 @@ import { num, headerBtn, hintStyle } from "./adhkarUi";
  * always shows the true total, so the bead ring never has to hold 100 dots.
  */
 const BEADS = 33;
-
-const RING_PADDING = 26;
+const STEP = (Math.PI * 2) / BEADS;
+const RING_PADDING = 22;
 
 function vibrate(pattern) {
   try {
@@ -28,13 +29,19 @@ function vibrate(pattern) {
 /**
  * The electronic tasbih.
  *
- * A string of beads around a legible count: each tap advances the active bead
- * one place, the beads already counted stay filled, and the count itself sits
- * in the middle where it can be read at a glance. Only transform and opacity
- * animate, so a tap never reflows the page.
+ * Two ways to count, both kept:
+ *   - tap the number (and keyboard Enter/Space), one bead per tap;
+ *   - put a thumb on the string and drag round the ring, which is how a real
+ *     misbaha is worked. Every bead the finger passes counts once, with a tick
+ *     of haptic feedback, and the bead under the finger is the enlarged one.
  *
- * The count lives in lib/state/adhkar.js (localStorage) and is written on
- * every tap, so leaving this screen or closing the app does not lose it.
+ * The drag is angular, not a slider: the finger has to travel round the circle,
+ * so it cannot be flicked to jump counts. `touch-action: none` is set on the
+ * ring only, so a vertical swipe on the rest of the screen still scrolls the
+ * page, and a drag that starts on the ring never scrolls it.
+ *
+ * The count lives in lib/state/adhkar.js (localStorage) and is written on every
+ * bead, so leaving this screen or closing the app does not lose it.
  */
 export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onClose, onReset }) {
   const count = Math.max(0, Math.floor(Number(state.count) || 0));
@@ -45,18 +52,24 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
   // The bead that was just counted is the active one; everything up to it in
   // this round is filled. Without a target the string simply keeps going round.
   const inRound = count % BEADS;
-  const activeIndex = count === 0 ? -1 : (count - 1) % BEADS;
+  const countedIndex = count === 0 ? -1 : (count - 1) % BEADS;
   const roundNumber = target > 0 ? Math.floor((count - 1) / BEADS) + 1 : Math.floor(count / BEADS) + 1;
 
+  const [fingerIndex, setFingerIndex] = useState(-1);
+  const [dragging, setDragging] = useState(false);
+  const activeIndex = dragging && fingerIndex >= 0 ? fingerIndex : countedIndex;
+
+  const ringRef = useRef(null);
   const tapRef = useRef(null);
   const wasComplete = useRef(complete);
+  const drag = useRef({ active: false, pointerId: null, lastIdx: -1, dir: 0, counted: 0 });
 
   useEffect(() => {
     tapRef.current?.focus?.();
   }, []);
 
   useEffect(() => {
-    // One longer buzz when the target is reached, not on every tap.
+    // One longer buzz when the target is reached, not on every bead.
     if (complete && !wasComplete.current) vibrate([12, 60, 18]);
     wasComplete.current = complete;
   }, [complete]);
@@ -64,22 +77,75 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
   const beads = useMemo(() => {
     const out = [];
     for (let i = 0; i < BEADS; i++) {
-      // Start at the top and go clockwise, which is how a hand moves round a
-      // string of beads.
-      const angle = (i / BEADS) * Math.PI * 2 - Math.PI / 2;
-      out.push({
-        i,
-        x: 50 + Math.cos(angle) * 50,
-        y: 50 + Math.sin(angle) * 50,
-      });
+      // Start at the top and go clockwise (anti-clockwise in RTL, so the
+      // string runs the way the reader's hand does).
+      const step = (isAr ? -i : i) * STEP;
+      const angle = step - Math.PI / 2;
+      out.push({ i, x: 50 + Math.cos(angle) * 50, y: 50 + Math.sin(angle) * 50 });
     }
     return out;
-  }, []);
+  }, [isAr]);
 
-  function tap() {
-    // The tap haptic belongs to the counter's own handler; this only fires the
-    // longer buzz when the target is reached.
-    onBump();
+  function pointerAngle(e) {
+    const el = ringRef.current;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    return Math.atan2(e.clientY - cy, e.clientX - cx);
+  }
+
+  function indexAt(angle) {
+    return beadIndexForAngle(angle, { isAr, beads: BEADS });
+  }
+
+  function onPointerDown(e) {
+    // The centre is a button: let it handle its own taps and keyboard.
+    if (e.target && e.target.closest && e.target.closest("button")) return;
+    const angle = pointerAngle(e);
+    if (angle === null) return;
+    const idx = indexAt(angle);
+    drag.current = { active: true, pointerId: e.pointerId, lastIdx: idx, dir: 0, counted: 0 };
+    setDragging(true);
+    setFingerIndex(idx);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  }
+
+  function onPointerMove(e) {
+    if (!drag.current.active || e.pointerId !== drag.current.pointerId) return;
+    const angle = pointerAngle(e);
+    if (angle === null) return;
+    const idx = indexAt(angle);
+    const last = drag.current.lastIdx;
+    if (idx === last) return;
+
+    // Signed distance round the ring, shortest way, in beads.
+    const d = signedBeadDelta(last, idx, BEADS);
+
+    // The first movement of a gesture picks the direction, and only beads
+    // passed that way count. Dragging back does not add to the count; it just
+    // moves the finger's bead.
+    if (drag.current.dir === 0) drag.current.dir = Math.sign(d);
+    const forward = Math.sign(d) === drag.current.dir ? Math.abs(d) : 0;
+
+    drag.current.lastIdx = idx;
+    drag.current.counted += forward;
+    setFingerIndex(idx);
+    for (let k = 0; k < forward; k++) onBump();
+  }
+
+  function endDrag(e) {
+    if (!drag.current.active) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.current.pointerId) return;
+    const neverCounted = drag.current.counted === 0;
+    drag.current.active = false;
+    setDragging(false);
+    setFingerIndex(-1);
+    // A press on the string that never crossed a bead is still one bead, so
+    // the ring works like the number under it.
+    if (neverCounted) onBump();
   }
 
   return (
@@ -131,19 +197,31 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: 20,
-          padding: `16px ${RING_PADDING}px`,
+          gap: 16,
+          padding: `14px ${RING_PADDING}px`,
           minHeight: 0,
+          overflowY: "auto",
         }}
       >
         <div
+          ref={ringRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           style={{
             position: "relative",
-            width: "min(86vw, 330px)",
+            width: "min(88vw, 340px)",
             aspectRatio: "1 / 1",
-            maxHeight: "52vh",
+            maxHeight: "48vh",
             margin: "0 auto",
             flexShrink: 0,
+            // Only the string refuses to scroll the page.
+            touchAction: "none",
+            userSelect: "none",
+            WebkitUserSelect: "none",
+            cursor: dragging ? "grabbing" : "grab",
           }}
         >
           {/* The string itself: a thin ring the beads sit on. */}
@@ -160,7 +238,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
           />
 
           {beads.map((b) => {
-            const done = b.i <= activeIndex;
+            const done = b.i <= countedIndex;
             const active = b.i === activeIndex;
             return (
               <span
@@ -170,10 +248,10 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
                   position: "absolute",
                   left: `${b.x}%`,
                   top: `${b.y}%`,
-                  width: active ? 15 : 11,
-                  height: active ? 15 : 11,
-                  marginLeft: active ? -7.5 : -5.5,
-                  marginTop: active ? -7.5 : -5.5,
+                  width: active ? 16 : 11,
+                  height: active ? 16 : 11,
+                  marginLeft: active ? -8 : -5.5,
+                  marginTop: active ? -8 : -5.5,
                   borderRadius: "50%",
                   background: done
                     ? complete && target > 0
@@ -183,9 +261,9 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
                     ? "var(--accent-1)"
                     : "rgba(var(--border-rgb),0.35)",
                   opacity: active ? 1 : done ? 0.92 : 0.55,
-                  transform: active ? "scale(1.35)" : "scale(1)",
+                  transform: active ? "scale(1.3)" : "scale(1)",
                   transformOrigin: "center",
-                  transition: "transform 180ms cubic-bezier(0.34,1.56,0.64,1), opacity 180ms ease, background 180ms ease",
+                  transition: "transform 150ms cubic-bezier(0.34,1.56,0.64,1), opacity 150ms ease, background 150ms ease",
                   boxShadow: active
                     ? "0 0 0 4px color-mix(in srgb, var(--accent-1) 22%, transparent)"
                     : "none",
@@ -199,7 +277,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
           <button
             type="button"
             ref={tapRef}
-            onClick={tap}
+            onClick={() => onBump()}
             aria-label={tr(
               isAr,
               `Count one, currently ${count}${target > 0 ? ` of ${target}` : ""}`,
@@ -207,7 +285,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
             )}
             style={{
               position: "absolute",
-              inset: "17%",
+              inset: "18%",
               borderRadius: "50%",
               border: "none",
               padding: 0,
@@ -226,7 +304,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
             <span
               aria-live="polite"
               style={{
-                fontSize: "clamp(44px, 13vw, 64px)",
+                fontSize: "clamp(40px, 12vw, 60px)",
                 fontWeight: 800,
                 fontFamily: isAr ? "var(--font-arabic, var(--font-latin))" : "var(--font-latin)",
                 lineHeight: 1,
@@ -242,7 +320,7 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
                 : tr(isAr, "no target", "بلا هدف")}
             </span>
 
-            {/* Progress as a scaled line, so nothing reflows on a tap. */}
+            {/* Progress as a scaled line, so nothing reflows on a bead. */}
             <span
               aria-hidden="true"
               style={{
@@ -335,8 +413,8 @@ export default function TasbihOverlay({ isAr, state, onBump, onChangeTarget, onC
         <p style={{ ...hintStyle, textAlign: "center", maxWidth: 340 }}>
           {tr(
             isAr,
-            "Tap the number to count, one bead per tap. Your count is kept if you leave the screen or close the app.",
-            "اضغط على الرقم للعدّ، خرزة مع كل ضغطة. العدّ محفوظ لو خرجت من الصفحة أو قفلت التطبيق."
+            "Tap the number, or put a thumb on the string and drag it round the beads. Every bead counts, and your count is kept if you leave the screen.",
+            "اضغط على الرقم، أو حطّ صباعك على الخيط ولفّه حوالين الخرز. كل خرزة بتتحسب، والعدّ محفوظ لو خرجت من الصفحة."
           )}
         </p>
       </div>

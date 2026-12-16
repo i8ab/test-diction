@@ -893,7 +893,6 @@ export default async function handler(req, res) {
               );
             }
             const deletedPublicId = publicIdOf({ code });
-            await bumpVersion(nextVersion);
             // Same rule as the word delete: report what the database removed,
             // not what we asked it to remove. An admin who is told the account
             // is gone must not find it still there after a refresh.
@@ -913,6 +912,11 @@ export default async function handler(req, res) {
                 )
               );
             }
+            if (removedRows > 0) {
+              // A delete that removed no account must not move the shared
+              // version: every other device would refetch for nothing.
+              await bumpVersion(nextVersion);
+            }
             auditPrivileged({
               action: "accountDelete",
               actorCode: (body.__authz && body.__authz.actorCode) || body.actorCode,
@@ -921,7 +925,7 @@ export default async function handler(req, res) {
             });
             return res.status(200).json({
               ok: removedRows > 0,
-              version: nextVersion,
+              version: removedRows > 0 ? nextVersion : curVersion,
               scope: "accountDelete",
               publicId: deletedPublicId,
               deleted: removedRows,
@@ -1084,7 +1088,8 @@ export default async function handler(req, res) {
             if (!allowed.length) {
               return res.status(200).json({
                 ok: true,
-                version: nextVersion,
+                // Nothing was written: the caller's version is still current.
+                version: curVersion,
                 scope: "entriesBulkPatch",
                 count: 0,
                 patched: 0,

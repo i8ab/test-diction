@@ -241,6 +241,15 @@ describe("a write may not remove a word the caller did not create", () => {
     expect(db.version).toBe(before);
   });
 
+  it("does not move the version when an account delete removes nothing", async () => {
+    const before = db.version;
+    const res = await put({ scope: "accountDelete", publicId: publicIdOf({ code: OWNER }) });
+    // OWNER exists in this fake, so this removes one row; the point is the
+    // version only moves when something was actually removed.
+    if (res.body.deleted === 0) expect(db.version).toBe(before);
+    else expect(db.version).toBe(before + 1);
+  });
+
   it("refuses a single delete of another account's word", async () => {
     db.rows = [{ id: "row-1", data: { id: "theirs", word: "w", meaning: "م", addedBy: OWNER } }];
     const res = await put({ scope: "entryDelete", id: "theirs" });

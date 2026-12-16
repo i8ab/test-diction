@@ -206,17 +206,18 @@ export function AccountRequestsButton({ pendingCount, isAr, onClick }) {
       className="lift-hover touch-target"
       style={{
         position: "relative",
-        width: 36,
-        height: 36,
-        borderRadius: 10,
-        border: "1px solid rgba(var(--border-rgb),0.25)",
-        background: "none",
+        width: 38,
+        height: 38,
+        borderRadius: 12,
+        border: "1px solid rgba(var(--border-rgb),0.22)",
+        background: "color-mix(in srgb, var(--card) 70%, transparent)",
         color: "var(--icon-muted)",
         cursor: "pointer",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         flexShrink: 0,
+        transition: "background 0.15s ease, border-color 0.15s ease, color 0.15s ease",
       }}
     >
       <UsersIcon size={16} />

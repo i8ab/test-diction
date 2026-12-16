@@ -8,6 +8,7 @@ import {
 } from "../../lib/state/goals";
 import { XIcon, FlameIcon, CheckIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
+import "./goals.css";
 import NumberStepper from "../common/NumberStepper";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 
@@ -148,7 +149,7 @@ export default function GoalsPage({
           {tr(isAr, "Pin", "تثبيت")}
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <HowItWorksButton isAr={isAr} guideId="goals" />
+            <HowItWorksButton isAr={isAr} guideId="goals" className="goals-hiw" />
             <button type="button" onClick={onClose} style={headerBtn} aria-label={tr(isAr, "Close", "إغلاق")}>
           <XIcon size={16} />
         </button>

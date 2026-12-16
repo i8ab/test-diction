@@ -1,0 +1,17 @@
+/*
+  Goals screen, phone widths.
+
+  The header is the title and its subtitle, then three controls. The "How it
+  works" label is the widest of the three and on a 390px phone it left the
+  subtitle about 90px, so "Set targets and track today's progress" broke over
+  three lines. Under 460px the button keeps its book icon and drops the label,
+  the same as the schedule, to-do and exam headers.
+*/
+@media (max-width: 460px) {
+  .goals-hiw {
+    padding: 6px 8px !important;
+  }
+  .goals-hiw span {
+    display: none;
+  }
+}

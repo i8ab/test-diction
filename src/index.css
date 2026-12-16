@@ -2718,6 +2718,29 @@ html[data-skin] input[type="search"] {
   text-align: start;
 }
 
+/* The same bug lives one level down. A <span> or <div> holding an English
+   phrase keeps the inherited right-to-left paragraph direction, so its full
+   stop or bracket lands at the wrong end even though the words are in order —
+   measured on the live page: a span ending in "." put the dot at the left
+   edge, and unicode-bidi: plaintext moved it back to the right one. These
+   elements get the direction rule only: text-align is left alone so centred
+   and trailing labels keep their alignment. */
+[dir="rtl"] span,
+[dir="rtl"] div,
+[dir="rtl"] a,
+[dir="rtl"] label,
+[dir="rtl"] button,
+[dir="rtl"] td,
+[dir="rtl"] th,
+[dir="rtl"] dt,
+[dir="rtl"] dd,
+[dir="rtl"] figcaption,
+[dir="rtl"] strong,
+[dir="rtl"] em,
+[dir="rtl"] small {
+  unicode-bidi: plaintext;
+}
+
 /* The goals and to-do floating buttons belong to the desktop layout. When the
    window is phone-width they sit on top of the list and the cards' own "..."
    menu, and the bottom bar already carries both routes, so they step aside. */

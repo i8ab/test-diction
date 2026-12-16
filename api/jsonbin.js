@@ -499,10 +499,18 @@ export default async function handler(req, res) {
           ? keysParam.split(",").map((k) => k.trim()).filter(Boolean)
           : ["site_banner", "exam_config", "academic_units", "unit_structure", "version"];
         const isDefaultKeys = !keysParam;
-        // Global site settings — same for everyone, safe to cache publicly.
+        // Global settings are the same for everyone, but a signed-in reader may
+        // have just changed one: for them this must not come from a shared
+        // cache, or the screen shows the setting from before the save.
+        let settingsSignedIn = false;
+        try {
+          settingsSignedIn = !!sessionFromRequest(req);
+        } catch (_) {}
         res.setHeader(
           "Cache-Control",
-          "public, max-age=10, stale-while-revalidate=30"
+          settingsSignedIn
+            ? "private, no-store, max-age=0, must-revalidate"
+            : "public, max-age=10, stale-while-revalidate=30"
         );
         if (isDefaultKeys) {
           const cachedSettings = await cacheGet("tt:settings:default");

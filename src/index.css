@@ -2737,7 +2737,7 @@ html[data-device="tablet"][data-card-clarity="glass"] .entry-card,
 html[data-device="tablet"][data-card-clarity="glass"] .word-card,
 html[data-device="desktop"][data-card-clarity="glass"] .entry-card,
 html[data-device="desktop"][data-card-clarity="glass"] .word-card {
-  background-color: color-mix(in srgb, var(--card) 72%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card) 92%, transparent) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
 }
@@ -2747,7 +2747,7 @@ html[data-device="tablet"][data-card-clarity="clear"] .entry-card,
 html[data-device="tablet"][data-card-clarity="clear"] .word-card,
 html[data-device="desktop"][data-card-clarity="clear"] .entry-card,
 html[data-device="desktop"][data-card-clarity="clear"] .word-card {
-  background-color: color-mix(in srgb, var(--card) 48%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card) 88%, transparent) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -2826,7 +2826,7 @@ html:not([data-card-clarity]) .word-card {
 /* Cards — glass */
 html[data-card-clarity="glass"] .entry-card,
 html[data-card-clarity="glass"] .word-card {
-  background-color: color-mix(in srgb, var(--card) 72%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card) 92%, transparent) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
   box-shadow:
@@ -2837,8 +2837,10 @@ html[data-card-clarity="glass"] .word-card {
 /* Cards — clear / fully see-through */
 html[data-card-clarity="clear"] .entry-card,
 html[data-card-clarity="clear"] .word-card {
-  /* readable transparent — background-color only so ruled lines survive */
-  background-color: color-mix(in srgb, var(--card) 48%, transparent) !important;
+  /* readable transparent — background-color only so ruled lines survive.
+     48% washed a dark card into grey over a light wallpaper, so its own ink
+     failed contrast; 88% keeps the surface the text was picked for. */
+  background-color: color-mix(in srgb, var(--card) 88%, transparent) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow:

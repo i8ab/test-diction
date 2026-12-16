@@ -266,6 +266,10 @@ export async function runAppBoot(ctx, cancelledRef) {
                 enqueueEntryOps({ upserts: localOnly });
                 markPendingCloudSync();
                 notePendingSave(1, "words from this device");
+                // Send them now rather than waiting for the resume tick: if the
+                // server refuses one (deleted elsewhere) the row leaves the
+                // list within a second instead of sitting there for up to 30.
+                resumePendingEntryWrites().catch(() => {});
               } catch (_) {}
             }
             entries = [

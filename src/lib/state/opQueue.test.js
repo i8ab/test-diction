@@ -6,6 +6,9 @@ import {
   opToPatch,
   clearOps,
   readOps,
+  trimToCap,
+  readDroppedEntries,
+  clearDroppedEntries,
 } from "./opQueue";
 
 const store = {};
@@ -78,5 +81,44 @@ describe("durable op queue when storage is full", () => {
     // Nothing half-written: the queue is still empty, so a caller that retries
     // later is not fighting a broken record.
     expect(readOps()).toEqual([]);
+  });
+});
+
+describe("the cap trims progress before words", () => {
+  const progress = (n) => ({ id: `p${n}`, seq: n, at: 1, code: "A", studied: ["1"] });
+  const word = (n) => ({ id: `e${n}`, kind: "entry", seq: n, at: 1, upserts: [{ id: `w${n}` }] });
+
+  it("drops the oldest progress records and keeps every word write", () => {
+    const list = [...Array.from({ length: 60 }, (_, i) => progress(i)), ...Array.from({ length: 10 }, (_, i) => word(i))];
+    const { kept, droppedProgress, droppedEntries } = trimToCap(list);
+    expect(kept.length).toBe(50);
+    expect(droppedProgress).toBe(20);
+    expect(droppedEntries).toBe(0);
+    expect(kept.filter((o) => o.kind === "entry").length).toBe(10);
+    // The newest progress records are the ones that survive.
+    expect(kept[0].id).toBe("p20");
+  });
+
+  it("keeps word writes even when the queue is full of them", () => {
+    const list = Array.from({ length: 70 }, (_, i) => word(i));
+    const { kept, droppedEntries } = trimToCap(list);
+    expect(kept.length).toBe(50);
+    expect(droppedEntries).toBe(20);
+    expect(kept[0].id).toBe("e20");
+  });
+
+  it("counts a dropped word write so the user can be told", () => {
+    for (let i = 0; i < 52; i++) enqueueEntryOps({ upserts: [{ id: `w${i}`, word: `w${i}` }] });
+    expect(readOps().length).toBe(50);
+    expect(readDroppedEntries()).toBe(2);
+    clearDroppedEntries();
+    expect(readDroppedEntries()).toBe(0);
+  });
+
+  it("does not count anything when the queue fits", () => {
+    enqueueProgressOp("A", { studied: ["1"] });
+    enqueueEntryOps({ upserts: [{ id: "w1", word: "x" }] });
+    expect(readDroppedEntries()).toBe(0);
+    expect(readOps().length).toBe(2);
   });
 });

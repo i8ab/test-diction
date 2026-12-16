@@ -7,11 +7,68 @@
  * drained in sequence order, and the newest record for an account wins - which
  * is why a resume can no longer push an old snapshot over a newer change.
  *
- * Only progress fields live here (studied / favourites / studiedAt). Word
- * add/edit still uses the in-memory entry queue and is not covered yet.
+ * Two kinds of record share this queue: progress (studied / favourites /
+ * studiedAt, newest record per account wins) and word writes (kind: "entry",
+ * an add / edit / delete that has to land exactly once). Both are capped, so
+ * the trim below drops the oldest progress records first: losing an old
+ * progress record costs nothing because a newer one for the same account
+ * carries the whole state, while a dropped word write is data the person
+ * typed. If entry records alone overflow the cap the oldest are still lost,
+ * so the count is recorded and the caller tells the user.
  */
 const KEY = "twoTongues.opQueue.v1";
+const DROPPED_KEY = "twoTongues.opQueue.dropped.v1";
 const MAX = 50;
+
+/** Entry records that had to be dropped to fit the cap, waiting to be reported. */
+export function readDroppedEntries() {
+  try {
+    return Number(localStorage.getItem(DROPPED_KEY) || 0) || 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+export function clearDroppedEntries() {
+  try {
+    localStorage.removeItem(DROPPED_KEY);
+  } catch (_) {}
+}
+
+function noteDroppedEntries(n) {
+  if (!n) return;
+  try {
+    localStorage.setItem(DROPPED_KEY, String(readDroppedEntries() + n));
+  } catch (_) {}
+}
+
+const isEntryRecord = (o) => !!o && o.kind === "entry";
+
+/**
+ * Fit the queue inside MAX.
+ *
+ * Progress records go first, oldest first, because the newest record per
+ * account is the state the server should end in. Word writes are only dropped
+ * when they alone exceed the cap, and each one dropped is counted so the user
+ * can be told instead of losing a word silently.
+ */
+export function trimToCap(list) {
+  const out = Array.isArray(list) ? list.slice() : [];
+  let droppedProgress = 0;
+  let droppedEntries = 0;
+  while (out.length > MAX) {
+    const i = out.findIndex((o) => !isEntryRecord(o));
+    if (i === -1) break;
+    out.splice(i, 1);
+    droppedProgress += 1;
+  }
+  while (out.length > MAX) {
+    const oldest = out.shift();
+    if (isEntryRecord(oldest)) droppedEntries += 1;
+    else droppedProgress += 1;
+  }
+  return { kept: out, droppedProgress, droppedEntries };
+}
 
 function readRaw() {
   try {
@@ -33,7 +90,9 @@ function readRaw() {
  */
 function writeRaw(list) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX)));
+    const { kept, droppedEntries } = trimToCap(list);
+    noteDroppedEntries(droppedEntries);
+    localStorage.setItem(KEY, JSON.stringify(kept));
     return true;
   } catch (e) {
     const msg = (e && e.message) || String(e);

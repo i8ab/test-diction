@@ -5,7 +5,12 @@ import {
   markPendingCloudSync,
 } from "../state/storage";
 import { flushPendingAccounts as flushAccountsCloud, flushPendingEntries as flushEntriesCloud } from "../state/cloudFlush";
-import { enqueueProgressOp, enqueueEntryOps } from "../state/opQueue";
+import {
+  enqueueProgressOp,
+  enqueueEntryOps,
+  readDroppedEntries,
+  clearDroppedEntries,
+} from "../state/opQueue";
 import { diffEntries } from "../state/partialSave";
 import { MAX_SAVE_RETRIES as MAX_SAVE_RETRIES_CONST } from "../state/cloudQueue";
 import { capLogs, makeLogEntry } from "../state/logs";
@@ -168,6 +173,22 @@ export function useCloudPersist({
         if (added.length || updated.length || removed.length) {
           enqueueEntryOps({ upserts: [...added, ...updated], removes: removed });
           markPendingCloudSync();
+          // The queue is capped. Progress records are dropped first, but a
+          // word write can still be lost when entry records alone overflow it,
+          // and losing one silently is data loss: say it out loud.
+          const dropped = readDroppedEntries();
+          if (dropped > 0) {
+            clearDroppedEntries();
+            if (typeof showToast === "function") {
+              showToast(
+                appIsAr
+                  ? `الطابور الأوفلاين امتلأ: ${dropped} تغيير كلمة قديم اتشال قبل ما يوصل للسيرفر.`
+                  : `The offline queue was full: ${dropped} older word change${
+                      dropped === 1 ? "" : "s"
+                    } dropped before reaching the server.`
+              );
+            }
+          }
         }
       }
     } catch (e) {

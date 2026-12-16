@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { tr } from "../lib/config/i18n";
 import { useHistoryBackClose, haptic } from "../lib/utils/useModalDismiss";
+import { confirmAction } from "../lib/utils/confirmAction";
 import { INK, PAPER, CARD, BRASS, errorStyle } from "../lib/config/theme";
 import { getSpeechRecognitionCtor, recognizeSpeech, loadArDialect, loadEnAccent, enAccentLang } from "../lib/utils/speech";
 import { isSrsDue } from "../lib/utils/quizHelpers";
@@ -695,7 +696,16 @@ export default function MainView({
     const msg = appIsAr
       ? `حذف كل الكلمات (${count}) في «${scopeLabel}»؟ لا يمكن التراجع.`
       : `Delete ALL ${words(count)} in “${scopeLabel}”? This cannot be undone.`;
-    if (!window.confirm(msg)) return;
+    // window.confirm was a dead button wherever native dialogs are suppressed:
+    // the answer came back false and nothing was said. The app asks itself now.
+    const ok = await confirmAction({
+      title: appIsAr ? "حذف كل الكلمات" : "Delete all words",
+      message: msg,
+      confirmLabel: appIsAr ? `احذف ${count}` : `Delete ${count}`,
+      isAr: appIsAr,
+      danger: true,
+    });
+    if (!ok) return;
     const result = await deleteAllWordsInScope({
       section,
       unitId: isAcademic ? activeUnitId : null,

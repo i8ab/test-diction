@@ -193,7 +193,27 @@ function inflight(key, fn) {
 }
 
 /** إبطال كاش النطاقات بعد أي كتابة ناجحة */
-let _forceFreshEntries = false;
+// The entries endpoint answers with `public, max-age=10, stale-while-revalidate=30`,
+// so a read just after a write can hand back the list from before it. The flag
+// below makes the next read bypass that cache; the stored marker makes it
+// survive the reload that follows a delete, which is the moment it matters.
+const FRESH_AFTER_WRITE_KEY = "twoTongues.readFreshEntriesAt";
+
+function readFreshAfterWrite() {
+  try {
+    return !!localStorage.getItem(FRESH_AFTER_WRITE_KEY);
+  } catch (_) {
+    return false;
+  }
+}
+
+function clearFreshAfterWrite() {
+  try {
+    localStorage.removeItem(FRESH_AFTER_WRITE_KEY);
+  } catch (_) {}
+}
+
+let _forceFreshEntries = readFreshAfterWrite();
 
 export function invalidateScopedCaches() {
   _scopedCache.clear();
@@ -201,6 +221,9 @@ export function invalidateScopedCaches() {
   // The next entries read must not be served from the HTTP cache either: a
   // write just landed, and the browser can still hold the previous list.
   _forceFreshEntries = true;
+  try {
+    localStorage.setItem(FRESH_AFTER_WRITE_KEY, String(Date.now()));
+  } catch (_) {}
 }
 
 /** إعدادات عامة فقط (بانر + امتحانات + وحدات أكاديمية + version) */
@@ -357,6 +380,10 @@ export async function fetchEntriesOnly({
     }
     const res = await fetch(`/api/jsonbin?${params}`, mustBypass ? NO_STORE : undefined);
     if (!res.ok) throw new Error("fetchEntriesOnly failed");
+    // Only a read that actually answered clears the marker: a failed one leaves
+    // it armed, so the next attempt is fresh too instead of showing the list
+    // from before the write.
+    if (mustBypass) clearFreshAfterWrite();
     const data = await res.json();
     const entries = Array.isArray(data.entries) ? data.entries : [];
     if (usePage) {

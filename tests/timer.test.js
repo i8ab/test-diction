@@ -13,7 +13,8 @@ import {
   TIMER_STATE_KEY,
 } from "../src/components/timer/timerConstants.js";
 import { readPersistedTimer } from "../src/components/timer/timerPersist.js";
-import { nextPomodoroStep } from "../src/components/timer/timerLogic.js";
+import { nextPomodoroStep, owedMinutes, timerWeekSeries } from "../src/components/timer/timerLogic.js";
+import { dayKey } from "../src/lib/state/goals.js";
 
 /**
  * These tests pin the timer's existing behavior. They exist so the page can be
@@ -228,5 +229,104 @@ describe("nextPomodoroStep", () => {
 
   it("never reports a cycle below one", () => {
     expect(nextPomodoroStep({ phase: "work", cycle: 0, totalCycles: 2 }).cycle).toBe(1);
+  });
+});
+
+describe("a session that ends while the page is closed", () => {
+  let store;
+  beforeEach(() => {
+    store = installStorage();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reports a finished session instead of the stale time that was left", () => {
+    const now = Date.now();
+    saveLiveState({
+      mode: "countdown",
+      running: true,
+      remainingMs: 12 * 60000, // what was left at the last save
+      endAt: now - 5 * 60000, // ...but it ran out five minutes ago
+      sessionMs: 25 * 60000,
+      creditedMs: 10 * 60000,
+      pomoPhase: "work",
+      pomoCycle: 1,
+      updatedAt: now,
+    });
+    const st = readPersistedTimer();
+    expect(st.finishedWhileAway).toBe(true);
+    expect(st.running).toBe(false);
+    expect(st.remainingMs).toBe(0);
+    expect(st.plannedMs).toBe(25 * 60000);
+    expect(st.creditedMs).toBe(10 * 60000);
+    expect(st.finishedMode).toBe("countdown");
+  });
+
+  it("still resumes a session that has not ended yet", () => {
+    const now = Date.now();
+    saveLiveState({
+      mode: "countdown",
+      running: true,
+      endAt: now + 60000,
+      sessionMs: 25 * 60000,
+      creditedMs: 0,
+      updatedAt: now,
+    });
+    const st = readPersistedTimer();
+    expect(st.finishedWhileAway).toBeFalsy();
+    expect(st.running).toBe(true);
+    expect(st.remainingMs).toBeGreaterThan(55000);
+  });
+
+  it("ignores a stale state from more than a day ago", () => {
+    const now = Date.now();
+    saveLiveState({
+      mode: "countdown",
+      running: true,
+      remainingMs: 5 * 60000,
+      endAt: now - 48 * 3600 * 1000,
+      sessionMs: 25 * 60000,
+      creditedMs: 0,
+      updatedAt: now,
+    });
+    const st = readPersistedTimer();
+    expect(st.finishedWhileAway).toBeFalsy();
+    expect(st.remainingMs).toBe(5 * 60000);
+  });
+});
+
+describe("owedMinutes", () => {
+  it("credits only what live credit has not already logged", () => {
+    expect(owedMinutes({ plannedMs: 25 * 60000, creditedMs: 10 * 60000 })).toBe(15);
+    expect(owedMinutes({ plannedMs: 25 * 60000, creditedMs: 25 * 60000 })).toBe(0);
+    expect(owedMinutes({ plannedMs: 25 * 60000, creditedMs: 0 })).toBe(25);
+  });
+
+  it("never returns a negative or sub-minute credit", () => {
+    expect(owedMinutes({ plannedMs: 60000, creditedMs: 120000 })).toBe(0);
+    expect(owedMinutes({ plannedMs: 90000, creditedMs: 0 })).toBe(1);
+    expect(owedMinutes({})).toBe(0);
+    expect(owedMinutes({ plannedMs: null, creditedMs: undefined })).toBe(0);
+  });
+});
+
+describe("timerWeekSeries", () => {
+  it("returns seven days ending today, oldest first, using the stored day keys", () => {
+    const now = Date.now();
+    const today = dayKey(now);
+    const series = timerWeekSeries({ [today]: { minutes: 40 } }, now, 7);
+    expect(series).toHaveLength(7);
+    expect(series[6].key).toBe(today);
+    expect(series[6].minutes).toBe(40);
+    expect(series[0].minutes).toBe(0);
+    expect(series[6].dow).toBe(new Date(now).getDay());
+  });
+
+  it("reads plain minute numbers as well as day-stat objects", () => {
+    const now = Date.now();
+    const today = dayKey(now);
+    expect(timerWeekSeries({ [today]: 12 }, now, 7)[6].minutes).toBe(12);
+    expect(timerWeekSeries({}, now, 7).every((d) => d.minutes === 0)).toBe(true);
   });
 });

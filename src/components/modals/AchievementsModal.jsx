@@ -105,8 +105,8 @@ export default function AchievementsModal({
           display: "flex",
           flexDirection: "column",
           background: CARD,
-          borderRadius: 16,
-          padding: "20px 18px 24px",
+          borderRadius: "var(--r-card, 16px)",
+          padding: "var(--card-pad, 20px 20px 24px)",
           boxShadow: "0 20px 50px -12px rgba(0,0,0,0.35)",
         }}
       >

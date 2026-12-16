@@ -232,7 +232,7 @@ export default function WeeklyReportModal({
       <div
         style={{
           width: "100%", maxWidth: 480, background: CARD,
-          borderRadius: 18, padding: "20px 18px 18px",
+          borderRadius: "var(--r-card, 16px)", padding: "var(--card-pad, 20px 20px 24px)",
           border: "1px solid rgba(var(--border-rgb),0.14)",
           boxShadow: "0 24px 56px -16px rgba(0,0,0,0.45)",
           maxHeight: "min(90dvh, 720px)",

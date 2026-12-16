@@ -154,8 +154,8 @@ export default function DashboardPage({
           display: "flex",
           flexDirection: "column",
           background: CARD,
-          borderRadius: 16,
-          padding: "20px 20px 24px",
+          borderRadius: "var(--r-card, 16px)",
+          padding: "var(--card-pad, 20px 20px 24px)",
           boxShadow: "0 20px 50px -12px rgba(0,0,0,0.4)",
           position: "relative",
         }}

@@ -40,7 +40,7 @@ export default function LevelsModal({ accountCode, isAr, onClose }) {
         className="modal-card responsive-modal"
         style={{
           width: "100%", maxWidth: 480, maxHeight: "92dvh", overflow: "hidden", display: "flex", flexDirection: "column",
-          background: CARD, borderRadius: 18, padding: "18px 18px 22px",
+          background: CARD, borderRadius: "var(--r-card, 16px)", padding: "var(--card-pad, 20px 20px 24px)",
           boxShadow: "0 24px 60px -20px rgba(0,0,0,0.45)",
         }}
         onClick={(e) => e.stopPropagation()}
@@ -53,7 +53,7 @@ export default function LevelsModal({ accountCode, isAr, onClose }) {
             }}>
               <TrophyIcon size={18} />
             </div>
-            <div style={{ fontWeight: 700, fontSize: 16, color: INK }}>
+            <div style={{ fontWeight: 700, fontSize: "var(--t-xl, 18px)", color: INK }}>
               {tr(isAr, "Levels & XP", "المستويات والنقاط")}
             </div>
           </div>

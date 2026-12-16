@@ -3963,3 +3963,44 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* ── One scale, used everywhere ─────────────────────────────────────────────
+   The screens had drifted: modal cards were rounded 16, 18 or 20 and padded
+   18/20/22/24/28 differently, buttons were 40 or 51 tall with 10, 12 or 14
+   corners, and the same heading was 16, 18, 19 or 20. Nothing here changes the
+   palette or the overall look - it puts the values the app already leans on
+   into one place so two screens can stop disagreeing about how far apart
+   things sit. New work reads these instead of typing a number. */
+:root {
+  /* corners */
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-card: var(--r-xl);
+  --r-pill: 999px;
+
+  /* spacing, 4px base */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+
+  /* type */
+  --t-xs: 11px;
+  --t-sm: 12px;
+  --t-md: 13px;
+  --t-base: 14px;
+  --t-lg: 16px;
+  --t-xl: 18px;
+  --t-2xl: 22px;
+
+  /* the shared modal card and the shared primary button */
+  --card-pad: var(--s-5) var(--s-5) var(--s-6);
+  --btn-h: 44px;
+  --btn-r: var(--r-lg);
+  --btn-fs: var(--t-base);
+}

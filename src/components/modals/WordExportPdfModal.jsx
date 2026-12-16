@@ -135,8 +135,8 @@ export default function WordExportPdfModal({
           display: "flex",
           flexDirection: "column",
           background: CARD,
-          borderRadius: 18,
-          padding: "18px 16px max(28px, env(safe-area-inset-bottom, 0px))",
+          borderRadius: "var(--r-card, 16px)",
+          padding: "var(--s-5, 20px) var(--s-5, 20px) max(var(--s-6, 24px), env(safe-area-inset-bottom, 0px))",
           boxShadow: "0 20px 50px -12px rgba(0,0,0,0.4)",
           boxSizing: "border-box",
         }}

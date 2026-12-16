@@ -1015,7 +1015,7 @@ export default async function handler(req, res) {
             try {
               await sbFetch(
                 "DELETE",
-                `entries?data->>id=eq.${encodeURIComponent(entryId)}`,
+                `entries?data->>id.eq.${encodeURIComponent(entryId)}`,
                 undefined,
                 { Prefer: "return=minimal" }
               );
@@ -1047,15 +1047,24 @@ export default async function handler(req, res) {
             }
             await bumpVersion(nextVersion);
             let deleted = 0;
-            for (const entryId of ids) {
+            // One DELETE with an or= filter, the same form the existence check
+            // in jsonbinDb uses. The previous per-row filter (data->>id=eq.x)
+            // matched nothing, so every "delete" answered 200 while removing
+            // no rows at all - which is exactly why deleted words came back.
+            const CHUNK = 100;
+            for (let i = 0; i < ids.length; i += CHUNK) {
+              const chunk = ids.slice(i, i + CHUNK);
+              const orFilter = chunk
+                .map((id) => `data->>id.eq.${encodeURIComponent(id)}`)
+                .join(",");
               try {
                 await sbFetch(
                   "DELETE",
-                  `entries?data->>id=eq.${encodeURIComponent(entryId)}`,
+                  `entries?or=(${orFilter})`,
                   undefined,
-                  { Prefer: "return=minimal" }
+                  { Prefer: "return=representation" }
                 );
-                deleted += 1;
+                deleted += chunk.length;
               } catch (_) {}
             }
             await invalidateHotCaches();

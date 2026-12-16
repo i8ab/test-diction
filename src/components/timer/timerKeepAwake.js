@@ -25,6 +25,8 @@
  * the timer.
  */
 
+import { showAppNotification } from "../../lib/utils/appNotify";
+
 let mediaEl = null;
 let mediaUrl = null;
 let wakeLock = null;
@@ -32,7 +34,7 @@ let wakeLockWanted = false;
 
 /** What the shade is describing: the session's length, its language, its name. */
 let session = { totalMin: 0, isAr: false, album: "Bacaloria" };
-/** The minute the metadata was last written for, so we write it once a minute. */
+/** The second the metadata was last written for, so a repeated tick is skipped. */
 let lastShownMinute = null;
 
 function safe(fn, fallback) {
@@ -85,6 +87,11 @@ function keepAliveToneUrl() {
   return URL.createObjectURL(new Blob([keepAliveToneBytes()], { type: "audio/wav" }));
 }
 
+const ARTWORK = [
+  { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+  { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+];
+
 function hasMediaSession() {
   return safe(() => typeof navigator !== "undefined" && "mediaSession" in navigator, false);
 }
@@ -99,11 +106,22 @@ export function sessionTitleText(totalMin, isAr) {
   return isAr ? `جلسة ${mins} دقيقة` : `${mins} min session`;
 }
 
-/** The shade's second line: what is left, to the minute. */
+/**
+ * The shade's second line: what is left, to the second.
+ *
+ * It reads mm:ss (or h:mm:ss past an hour) so the line actually changes every
+ * second — a minute-granular line looks frozen for fifty-nine seconds out of
+ * sixty, which is the complaint that started this.
+ */
 export function sessionRemainingText(remainingMs, isAr) {
-  const mins = Math.max(0, Math.ceil(Math.max(0, Number(remainingMs) || 0) / 60000));
-  if (mins <= 0) return isAr ? "على وشك الخلاص" : "almost done";
-  return isAr ? `باقي ${mins} دقيقة` : `${mins} min left`;
+  const total = Math.max(0, Math.ceil((Number(remainingMs) || 0) / 1000));
+  if (total <= 0) return isAr ? "على وشك الخلاص" : "almost done";
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  const clock = h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+  return isAr ? `باقي ${clock}` : `${clock} left`;
 }
 
 function setSessionMetadata({ title, artist }) {
@@ -115,10 +133,9 @@ function setSessionMetadata({ title, artist }) {
       title: String(title || ""),
       artist: String(artist || ""),
       album: session.album,
-      artwork: [
-        { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      ],
+      // Built once: this metadata object is rebuilt every second while a
+      // session runs, and the artwork list never changes.
+      artwork: ARTWORK,
     });
   });
 }
@@ -237,20 +254,21 @@ export function startSessionMedia({ durationMs, isAr, album } = {}) {
 }
 
 /**
- * Keep the shade's progress in step with the countdown.
+ * Keep the shade's progress and its remaining line in step with the countdown.
  *
- * The position bar is handed to the OS once and it advances by itself, so this
- * only has to correct it — and to rewrite the "12 min left" line, which the OS
- * will not refresh faster than a minute anyway. Writing both every second
- * would put a frozen-looking number in front of him and burn battery for it.
+ * The line is rewritten on every tick, with the same title every time: the
+ * media notification belongs to one session, so replacing its metadata
+ * replaces the text rather than stacking a second notification. The title
+ * carries the session's length, which does not change, so what he reads
+ * ticking is only the second line and the position bar.
  */
 export function updateSessionMedia({ remainingMs, durationMs, force } = {}) {
   if (!hasMediaSession()) return;
   const total = Math.max(1, Number(durationMs) || session.totalMin * 60000 || 1);
   const left = Math.max(0, Math.min(total, Number(remainingMs) || 0));
-  const minute = Math.ceil(left / 60000);
-  if (!force && minute === lastShownMinute) return;
-  lastShownMinute = minute;
+  const second = Math.ceil(left / 1000);
+  if (!force && second === lastShownMinute) return;
+  lastShownMinute = second;
   safe(() => {
     navigator.mediaSession.playbackState = "playing";
     if (typeof navigator.mediaSession.setPositionState === "function") {
@@ -359,9 +377,8 @@ export async function askNotificationPermission() {
  * Tell him the session finished, even when the page is in the background.
  *
  * On Android Chrome a page-created `new Notification()` throws; the only path
- * that works there is the service worker's showNotification, so that is tried
- * first and the page form is kept as the fallback for desktop browsers without
- * an active worker.
+ * that works there is the service worker's showNotification. showAppNotification
+ * owns that rule and this is a caller of it.
  */
 export async function notifySessionComplete({ minutes, sessionMinutes, isAr } = {}) {
   if (!notificationsSupported() || notificationPermission() !== "granted") return false;
@@ -377,16 +394,8 @@ export async function notifySessionComplete({ minutes, sessionMinutes, isAr } = 
     badge: "/icons/icon-192.png",
     data: { url: "/" },
   };
-  const viaWorker = await safe(async () => {
-    if (typeof navigator === "undefined" || !navigator.serviceWorker) return false;
-    const reg = await navigator.serviceWorker.getRegistration();
-    if (!reg || typeof reg.showNotification !== "function") return false;
-    await reg.showNotification(title, options);
-    return true;
-  }, false);
-  if (viaWorker) return true;
-  return safe(() => {
-    new Notification(title, options);
-    return true;
-  }, false);
+  // One rule for raising a notification from the page, shared with the
+  // reminders, so no surface can drift back to the page form that throws on
+  // Android.
+  return showAppNotification(title, options);
 }

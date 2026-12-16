@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { showAppNotification } from "../../lib/utils/appNotify";
 import { tr } from "../../lib/config/i18n";
 import { FlameIcon, XIcon } from "../common/Icons";
 import { pushSupported, buildReminderPayload } from "../../lib/state/push";
@@ -51,8 +52,17 @@ export default function ReminderBanner({
         dueCount: daysSince,
         examDays: examDays != null ? examDays : undefined,
       });
-      new Notification(payload.title, { body: payload.body });
-      localStorage.setItem(REMINDER_NOTIFIED_KEY, todayKey());
+      // Android Chrome throws on a page-created notification, so this goes
+      // through the service worker; the key is only set once one was shown,
+      // so a failed attempt is retried on the next load instead of being
+      // recorded as delivered.
+      showAppNotification(payload.title, { body: payload.body, tag: "bacaloria-reminder", icon: "/icons/icon-192.png" })
+        .then((shown) => {
+          if (shown) {
+            try { localStorage.setItem(REMINDER_NOTIFIED_KEY, todayKey()); } catch (e) {}
+          }
+        })
+        .catch(() => {});
     } catch (e) { /* ignore */ }
   }, [remindersOn, daysSince, isAr, reminderTitle, reminderMessage]);
 

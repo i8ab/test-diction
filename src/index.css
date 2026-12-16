@@ -4085,3 +4085,23 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
 .modal-card h3 {
   font-size: var(--text-lg, 19px);
 }
+
+/* ---------- Palette follow-ups measured on the deployed build ---------- */
+/*
+ * The active bottom-nav item takes the accent as text, but the nav bar itself
+ * is ink: #0F6E86 on #1C1814 measured 3.02:1. The lighter accent from the
+ * same family reads at 9:1 there.
+ */
+html[data-device="mobile"] .mobile-bottom-nav .mobile-bottom-nav-item.is-active,
+.mobile-bottom-nav-item.is-active {
+  color: #8FD3E3;
+}
+/*
+ * Icon buttons inside an entry card were 40px wide against a 44px minimum.
+ * Their height was already right; the width follows now.
+ */
+@media (max-width: 640px) {
+  .entry-card-controls button {
+    min-width: 44px;
+  }
+}

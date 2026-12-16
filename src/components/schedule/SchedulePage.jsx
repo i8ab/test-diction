@@ -20,6 +20,7 @@ import {
   CalendarIcon,
 } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
+import { confirmAction } from "../../lib/utils/confirmAction";
 import {
   loadSchedule,
   saveSchedule,
@@ -440,30 +441,51 @@ export default function SchedulePage({
     setSelectedIds(ids);
   }
 
-  function deleteSelected() {
+  async function deleteSelected() {
     if (!selectedIds.length) return;
     const msg = T(
       `Delete ${selectedIds.length} selected block(s)?`,
       `تمسح ${selectedIds.length} بلوك محددين؟`
     );
-    if (!window.confirm(msg)) return;
+    const ok = await confirmAction({
+      title: T("Delete blocks", "حذف بلوكات"),
+      message: msg,
+      confirmLabel: T(`Delete ${selectedIds.length}`, `احذف ${selectedIds.length}`),
+      isAr,
+      danger: true,
+    });
+    if (!ok) return;
     persist(removeBlocks(schedule, selectedIds));
     setSelectedIds([]);
     setSelectMode(false);
   }
 
-  function deleteAllVisibleToday() {
+  async function deleteAllVisibleToday() {
     const ids = visibleBlocks.filter((b) => !b.isSrs).map((b) => b.id);
     if (!ids.length) return;
-    if (!window.confirm(T(`Delete all ${ids.length} blocks shown today?`, `تمسح كل الـ ${ids.length} بلوك الظاهرين النهاردة؟`))) return;
+    const ok = await confirmAction({
+      title: T("Delete today's blocks", "حذف بلوكات النهاردة"),
+      message: T(`Delete all ${ids.length} blocks shown today?`, `تمسح كل الـ ${ids.length} بلوك الظاهرين النهاردة؟`),
+      confirmLabel: T(`Delete ${ids.length}`, `احذف ${ids.length}`),
+      isAr,
+      danger: true,
+    });
+    if (!ok) return;
     persist(removeBlocks(schedule, ids));
     setSelectedIds([]);
   }
 
-  function applyBulkDaysDelete() {
+  async function applyBulkDaysDelete() {
     if (!bulkDays.length) return;
     const label = bulkDays.map((d) => dayLabel(d, isAr)).join(isAr ? "، " : ", ");
-    if (!window.confirm(T(`Remove blocks on: ${label}?`, `تمسح بلوكات أيام: ${label}؟`))) return;
+    const ok = await confirmAction({
+      title: T("Delete blocks", "حذف بلوكات"),
+      message: T(`Remove blocks on: ${label}?`, `تمسح بلوكات أيام: ${label}؟`),
+      confirmLabel: T("Delete", "حذف"),
+      isAr,
+      danger: true,
+    });
+    if (!ok) return;
     persist(removeBlocksForDays(schedule, bulkDays, bulkMode));
     setBulkDaysOpen(false);
     setBulkDays([]);
@@ -478,13 +500,15 @@ export default function SchedulePage({
     setView("today");
   }
 
-  function resetDefaults() {
-    if (
-      !window.confirm(
-        T("Reset to recommended student schedule?", "ترجع للجدول المقترح للطالب؟")
-      )
-    )
-      return;
+  async function resetDefaults() {
+    const okReset = await confirmAction({
+      title: T("Reset schedule", "إرجاع الجدول"),
+      message: T("Reset to recommended student schedule?", "ترجع للجدول المقترح للطالب؟"),
+      confirmLabel: T("Reset", "إرجاع"),
+      isAr,
+      danger: true,
+    });
+    if (!okReset) return;
     persist(defaultSchedule());
     setCompletions({});
   }
@@ -540,21 +564,23 @@ export default function SchedulePage({
     e.target.value = "";
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const imported = importScheduleData(String(reader.result || ""));
       if (!imported) {
         window.alert(T("This file isn't a valid schedule.", "الملف ده مش جدول صالح."));
         return;
       }
-      if (
-        !window.confirm(
-          T(
-            "Replace your current schedule with the imported one?",
-            "تستبدل جدولك الحالي بالجدول المستورد؟"
-          )
-        )
-      )
-        return;
+      const okImport = await confirmAction({
+        title: T("Import schedule", "استيراد الجدول"),
+        message: T(
+          "Replace your current schedule with the imported one?",
+          "تستبدل جدولك الحالي بالجدول المستورد؟"
+        ),
+        confirmLabel: T("Replace", "استبدال"),
+        isAr,
+        danger: true,
+      });
+      if (!okImport) return;
       persist(imported);
       setShowSettings(false);
     };
@@ -1577,8 +1603,15 @@ export default function SchedulePage({
                 type="button"
                 className="sch-primary-btn"
                 style={{ background: "linear-gradient(135deg,#ef4444,#b91c1c)" }}
-                onClick={() => {
-                  if (window.confirm(T("Clear temporary blocks for this week?", "تمسح البلوكات المؤقتة لهذا الأسبوع؟"))) {
+                onClick={async () => {
+                  const okClear = await confirmAction({
+                    title: T("Clear temporary blocks", "مسح البلوكات المؤقتة"),
+                    message: T("Clear temporary blocks for this week?", "تمسح البلوكات المؤقتة لهذا الأسبوع؟"),
+                    confirmLabel: T("Clear", "مسح"),
+                    isAr,
+                    danger: true,
+                  });
+                  if (okClear) {
                     persist(clearTemporaryBlocks(schedule, "week"));
                     setShowSettings(false);
                   }

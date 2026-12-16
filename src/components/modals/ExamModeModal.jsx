@@ -674,6 +674,20 @@ export default function ExamModeModal({
 
             {startError && <div style={errorStyle} role="alert">{startError}</div>}
 
+            {/* A greyed button with no reason is a puzzle. When it is off, say why. */}
+            {examPoolPreview.length === 0 && (
+              <p
+                role="status"
+                style={{ fontSize: 12, color: "var(--muted-strong)", margin: "10px 0 0", lineHeight: 1.5 }}
+              >
+                {tr(
+                  isAr,
+                  "Nothing to practise yet: no weak or due words. Mark some words as studied, or take a quiz, and they will show up here.",
+                  "مفيش حاجة تتدرب عليها لسه: مفيش كلمات ضعيفة أو مستحقة. علّم كلمات كمدروسة أو اعمل اختبار وهتلاقيها هنا."
+                )}
+              </p>
+            )}
+
             <button
               type="button"
               onClick={startSession}

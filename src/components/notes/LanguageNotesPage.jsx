@@ -17,6 +17,7 @@ import HowItWorksButton from "../common/HowItWorksButton";
 import "./notes.css";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 import { Z_INDEX } from "../../lib/config/zIndex";
+import { confirmAction } from "../../lib/utils/confirmAction";
 
 /**
  * Language Notes — full-screen tool with External / Curriculum sections,
@@ -815,12 +816,15 @@ export default function LanguageNotesPage({
                         })}
                         <button
                           type="button"
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                tr(isAr, "Delete this group?", "تحذف المجموعة دي؟")
-                              )
-                            ) {
+                          onClick={async () => {
+                            const ok = await confirmAction({
+                              title: tr(isAr, "Delete group", "حذف المجموعة"),
+                              message: tr(isAr, "Delete this group?", "تحذف المجموعة دي؟"),
+                              confirmLabel: tr(isAr, "Delete", "حذف"),
+                              isAr,
+                              danger: true,
+                            });
+                            if (ok) {
                               removeGroup(accountCode, active.id, g.id);
                               refresh();
                             }
@@ -848,12 +852,15 @@ export default function LanguageNotesPage({
 
               <button
                 type="button"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      tr(isAr, "Delete this entire note?", "تحذف الملاحظة كلها؟")
-                    )
-                  ) {
+                onClick={async () => {
+                  const ok = await confirmAction({
+                    title: tr(isAr, "Delete note", "حذف الملاحظة"),
+                    message: tr(isAr, "Delete this entire note?", "تحذف الملاحظة كلها؟"),
+                    confirmLabel: tr(isAr, "Delete", "حذف"),
+                    isAr,
+                    danger: true,
+                  });
+                  if (ok) {
                     deleteLanguageNote(accountCode, active.id);
                     setActiveId(null);
                     refresh();

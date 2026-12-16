@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { confirmAction } from "../../lib/utils/confirmAction";
 import { tr, UI_LANGS } from "../../lib/config/i18n";
 import {
   XIcon, SunIcon, MoonIcon, GlobeIcon, PaletteIcon, BellIcon, BellOffIcon,
@@ -570,15 +571,19 @@ export default function SettingsModal({
                                   type="button"
                                   title={T("Remove from this device", "إزالة من هذا الجهاز")}
                                   aria-label={T("Remove from this device", "إزالة من هذا الجهاز")}
-                                  onClick={(e) => {
+                                  onClick={async (e) => {
                                     e.stopPropagation();
                                     const label = va.name || va.username || va.code;
-                                    const ok = window.confirm(
-                                      T(
+                                    const ok = await confirmAction({
+                                      title: T("Remove from this device", "إزالة من هذا الجهاز"),
+                                      message: T(
                                         `Remove "${label}" from the switch list on this device only? The account stays in the database — you can sign in again anytime.`,
                                         `تشيل "${label}" من قائمة التبديل على الجهاز ده بس؟ الحساب مش هيتشال من قاعدة البيانات — تقدر تسجّل دخول بيه في أي وقت.`
-                                      )
-                                    );
+                                      ),
+                                      confirmLabel: T("Remove", "إزالة"),
+                                      isAr,
+                                      danger: true,
+                                    });
                                     if (!ok) return;
                                     onUnlinkVaultAccount(va.code);
                                     setExpandedVaultCode(null);

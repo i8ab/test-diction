@@ -14,6 +14,7 @@ import Checkbox from "../common/Checkbox";
 import UnitScopePicker, { useUnitScope, SectionLessonScopePicker } from "../common/UnitScopePicker";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 
+import { confirmAction } from "../../lib/utils/confirmAction";
 import {
   loadQuizSession,
   saveQuizSession,
@@ -1122,16 +1123,20 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                     {!allAnswered && (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           const left = total - answeredCount;
                           const ask = tr(
                             isAr,
                             `Finish with ${left} unanswered? They will count as not correct.`,
                             `تنهي و${left} سؤال بدون إجابة؟ هيتحسبوا غلط.`
                           );
-                          try {
-                            if (typeof window !== "undefined" && window.confirm && !window.confirm(ask)) return;
-                          } catch (_) {}
+                          const ok = await confirmAction({
+                            title: tr(isAr, "Finish quiz", "إنهاء الاختبار"),
+                            message: ask,
+                            confirmLabel: tr(isAr, "Finish", "إنهاء"),
+                            isAr,
+                          });
+                          if (!ok) return;
                           finishQuiz();
                         }}
                         style={{
@@ -1191,16 +1196,20 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       {!allAnswered && (
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             const left = total - answeredCount;
                             const ask = tr(
                               isAr,
                               `Finish with ${left} unanswered? They will count as not correct.`,
                               `تنهي و${left} سؤال بدون إجابة؟ هيتحسبوا غلط.`
                             );
-                            try {
-                              if (typeof window !== "undefined" && window.confirm && !window.confirm(ask)) return;
-                            } catch (_) {}
+                            const ok = await confirmAction({
+                              title: tr(isAr, "Finish quiz", "إنهاء الاختبار"),
+                              message: ask,
+                              confirmLabel: tr(isAr, "Finish", "إنهاء"),
+                              isAr,
+                            });
+                            if (!ok) return;
                             finishQuiz();
                           }}
                           style={{

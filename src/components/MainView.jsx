@@ -1095,14 +1095,21 @@ export default function MainView({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         if ((academicUnits || []).length <= 1) {
                           showToast?.(tr(appIsAr, "Keep at least one unit.", "لازم تفضل وحدة واحدة على الأقل."));
                           return;
                         }
                         const cur = (academicUnits || []).find((u) => u.id === activeUnitId);
                         if (!cur) return;
-                        if (!window.confirm(tr(appIsAr, `Delete "${cur.name}"? Words stay but lose this unit tag.`, `حذف «${cur.name}»؟ الكلمات هتفضل بس من غير الوحدة دي.`))) return;
+                        const okUnit = await confirmAction({
+                          title: tr(appIsAr, "Delete unit", "حذف الوحدة"),
+                          message: tr(appIsAr, `Delete "${cur.name}"? Words stay but lose this unit tag.`, `حذف «${cur.name}»؟ الكلمات هتفضل بس من غير الوحدة دي.`),
+                          confirmLabel: tr(appIsAr, "Delete", "حذف"),
+                          isAr: appIsAr,
+                          danger: true,
+                        });
+                        if (!okUnit) return;
                         const next = deleteAcademicUnit(academicUnits, activeUnitId);
                         onPersistAcademicUnits(next);
                         onChangeActiveUnitId && onChangeActiveUnitId(next[0]?.id || null);
@@ -1200,14 +1207,21 @@ export default function MainView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           if (normalizedUnitStructure.sections.length <= 1) {
                             showToast?.(tr(appIsAr, "Keep at least one section.", "لازم يفضل سكشن واحد على الأقل."));
                             return;
                           }
                           const cur = normalizedUnitStructure.sections.find((s) => s.id === activeSectionId);
                           if (!cur) return;
-                          if (!window.confirm(tr(appIsAr, `Delete "${sectionDisplayName(cur)}"? Its words stay but lose this section tag.`, `حذف «${sectionDisplayName(cur)}»؟ كلماته هتفضل بس من غير السكشن ده.`))) return;
+                          const okSec = await confirmAction({
+                            title: tr(appIsAr, "Delete section", "حذف السكشن"),
+                            message: tr(appIsAr, `Delete "${sectionDisplayName(cur)}"? Its words stay but lose this section tag.`, `حذف «${sectionDisplayName(cur)}»؟ كلماته هتفضل بس من غير السكشن ده.`),
+                            confirmLabel: tr(appIsAr, "Delete", "حذف"),
+                            isAr: appIsAr,
+                            danger: true,
+                          });
+                          if (!okSec) return;
                           onPersistUnitStructure(deleteStructureSection(normalizedUnitStructure, activeSectionId));
                           setActiveSectionId(null);
                           setActiveLessonId(null);
@@ -1281,12 +1295,19 @@ export default function MainView({
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
                               if (activeSection.lessons.length <= 1) {
                                 showToast?.(tr(appIsAr, "Keep at least one lesson.", "لازم يفضل درس واحد على الأقل."));
                                 return;
                               }
-                              if (!window.confirm(tr(appIsAr, "Delete this lesson? Its words stay but lose this lesson tag.", "حذف الدرس ده؟ كلماته هتفضل بس من غير الدرس ده."))) return;
+                              const okLesson = await confirmAction({
+                                title: tr(appIsAr, "Delete lesson", "حذف الدرس"),
+                                message: tr(appIsAr, "Delete this lesson? Its words stay but lose this lesson tag.", "حذف الدرس ده؟ كلماته هتفضل بس من غير الدرس ده."),
+                                confirmLabel: tr(appIsAr, "Delete", "حذف"),
+                                isAr: appIsAr,
+                                danger: true,
+                              });
+                              if (!okLesson) return;
                               onPersistUnitStructure(deleteStructureLesson(normalizedUnitStructure, activeSectionId, activeLessonId));
                               setActiveLessonId(null);
                             }}

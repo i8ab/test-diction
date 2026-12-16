@@ -4006,3 +4006,31 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   --btn-r: var(--r-lg);
   --btn-fs: var(--t-base);
 }
+
+/* Accessibility sweep: measurable focus ring and phone touch targets.
+
+   The focus ring was 2px of rgba(focus-rgb, 0.45). Composited on the page it
+   comes out rgb(152,215,233), which is 1.59:1 against white - visible in a
+   screenshot, invisible to an eye that is not looking for it, and under the
+   3:1 a focus indicator needs. Even the accent at full strength is 2.81:1, so
+   the ring uses the darker accent, measured at 4.74:1 against white. */
+:where(button, a[href], input, select, textarea, [role="tab"], [role="menuitem"], [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-2, #137d9b) !important;
+  outline-offset: 2px !important;
+}
+
+/* The header controls, the section tabs and the filter chips are 40px tall,
+   under the 44px a thumb needs on a phone. Height only, and only at phone
+   width: the desktop layout keeps its denser 40px row. */
+@media (max-width: 640px) {
+  header button,
+  .brand-mark-badge,
+  .tools-more-btn,
+  .section-tab,
+  .study-filter-row button,
+  .filter-chip-row select,
+  .filter-chip-row button,
+  .toolbar-search-input {
+    min-height: 44px !important;
+  }
+}

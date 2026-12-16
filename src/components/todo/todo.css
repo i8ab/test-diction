@@ -1,0 +1,21 @@
+/*
+  To-do screen, phone widths.
+
+  The header is title + stats, then three controls. The "How it works" label is
+  the widest of them, and on a 390px phone it squeezed the title block until the
+  stats line broke onto a second row. Under 460px the button keeps its icon and
+  the stats line stays on one line with an ellipsis if it ever overflows.
+*/
+@media (max-width: 460px) {
+  .todo-hiw > span {
+    display: none;
+  }
+  .todo-hiw {
+    padding: 6px 8px;
+  }
+  .todo-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

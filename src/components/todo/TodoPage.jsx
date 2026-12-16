@@ -5,6 +5,7 @@ import { Z_INDEX } from "../../lib/config/zIndex";
 import { INK, CARD, BRASS } from "../../lib/config/theme";
 import { XIcon, CheckIcon, PlusIcon, TrashIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
+import "./todo.css";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 
 const TODO_KEY = "twoTongues.todos";
@@ -619,7 +620,7 @@ export default function TodoPage({
           <h1 style={{ margin: 0, fontSize: pad.titleFs + 2, fontWeight: 700, color: INK }}>
             {tr(isAr, "Tasks", "المهام")}
           </h1>
-          <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600, marginTop: 1 }}>
+          <div className="todo-sub" style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600, marginTop: 1 }}>
             {openCount} {tr(isAr, "tasks", "مهام")}
             {workingCount > 0 ? ` · ${workingCount} ${tr(isAr, "working", "شغّال")}` : ""}
             {doneCount > 0 ? ` · ${doneCount} ${tr(isAr, "done", "خلصت")}` : ""}
@@ -629,7 +630,7 @@ export default function TodoPage({
           {tr(isAr, "Pin", "تثبيت")}
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <HowItWorksButton isAr={isAr} guideId="todo" />
+            <HowItWorksButton isAr={isAr} guideId="todo" className="todo-hiw" />
             <button type="button" onClick={onClose} style={headerBtn} aria-label={tr(isAr, "Close", "إغلاق")}>
           <XIcon size={15} />
         </button>

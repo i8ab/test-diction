@@ -1496,7 +1496,11 @@ html[data-device="mobile"] .fab-glow--goals {
 }
 html[data-device="mobile"] .app-container.app-main-row,
 html[data-device="mobile"] .word-list-main {
-  padding-bottom: 8px;
+  /* The two floating buttons sit over the end of the list, and 8px of padding
+     left the last card's actions underneath them: on his phone the green +
+     covered the resilience card's chevron. Reserve the space the buttons
+     actually take so the last card can be read and tapped. */
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Desktop keeps existing styles; ensure FABs spaced */

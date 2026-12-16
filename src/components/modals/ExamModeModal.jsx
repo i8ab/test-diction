@@ -570,15 +570,19 @@ export default function ExamModeModal({
 
 
         {countdownLabel && stage === "setup" && (
+          /* Two facts in one banner. Each is nowrap so a phone wraps between
+             them instead of breaking "16 weak/due" across the middle of the
+             phrase, which is what it used to do. */
           <div style={{
             marginTop: 10, padding: "10px 12px", borderRadius: 8,
             background: examDays != null && examDays <= 7 ? "var(--danger-bg)" : "var(--input-bg)",
             border: `1px solid ${examDays != null && examDays <= 7 ? "var(--danger-border)" : "rgba(var(--border-rgb),0.15)"}`,
             fontSize: 13.5, fontWeight: 600, color: examDays != null && examDays <= 7 ? "var(--danger)" : "var(--muted-strong)",
+            display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 6, rowGap: 2,
           }}>
-            {countdownLabel}
+            <span style={{ whiteSpace: "nowrap" }}>{countdownLabel}</span>
             {examPoolPreview.length > 0 && (
-              <span style={{ fontWeight: 500, marginInlineStart: 6 }}>
+              <span style={{ fontWeight: 500, whiteSpace: "nowrap" }}>
                 · {tr(isAr, `${examPoolPreview.length} weak/due words`, `${examPoolPreview.length} كلمة ضعيفة/مستحقة`)}
               </span>
             )}

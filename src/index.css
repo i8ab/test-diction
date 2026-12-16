@@ -2291,7 +2291,11 @@ html[data-device="mobile"] .entry-action-btn,
   font-size: 12.5px !important;
 }
 .entry-action-bar--compact .entry-action-btn--icon {
-  width: 40px !important;
+  /* 44px, the minimum tap target. The earlier attempt set min-width on the
+     class alone, but .entry-action-btn carries `min-width: 0 !important`, so
+     the 40px width here is what actually decided the size. */
+  width: 44px !important;
+  min-width: 44px !important;
   padding: 0 !important;
 }
 
@@ -4102,7 +4106,6 @@ html[data-device="mobile"] .mobile-bottom-nav .mobile-bottom-nav-item.is-active,
  * Their height was already right; the width follows now.
  */
 @media (max-width: 640px) {
-  .entry-action-btn--icon,
   .entry-card-controls button {
     min-width: 44px;
   }

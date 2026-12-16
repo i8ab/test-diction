@@ -2701,6 +2701,23 @@ html[data-skin] input[type="search"] {
   outline: none !important;
 }
 
+/* English copy inside an RTL screen.
+   The page direction is inherited, so an English sentence in an Arabic screen
+   was laid out as a right-to-left paragraph: its full stop and brackets jumped
+   to the other end ("review .now (due)"). A paragraph now takes its direction
+   from its own first strong character, which leaves Arabic paragraphs exactly
+   as they were and puts English ones back in order. */
+[dir="rtl"] p,
+[dir="rtl"] li,
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] blockquote {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
 /* The goals and to-do floating buttons belong to the desktop layout. When the
    window is phone-width they sit on top of the list and the cards' own "..."
    menu, and the bottom bar already carries both routes, so they step aside. */

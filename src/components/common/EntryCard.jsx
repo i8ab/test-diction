@@ -739,7 +739,7 @@ function EntryCard({
                 onBlur={() => setConfirmDel(false)}
               >
                 <TrashIcon size={16} />
-                <span>{confirmDel ? tr(isAr, "Confirm?", "تأكيد؟") : tr(isAr, "Delete", "حذف")}</span>
+                <span>{confirmDel ? tr(isAr, "Confirm delete", "تأكيد الحذف") : tr(isAr, "Delete", "حذف")}</span>
               </button>
             )}
           </div>

@@ -14,6 +14,8 @@
  * }
  */
 
+import { writeLocal } from "./localWrite";
+
 const KEY_PREFIX = "twoTongues.languageNotes.";
 
 export const NOTE_SECTIONS = {
@@ -52,9 +54,9 @@ export function loadLanguageNotes(accountCode) {
 }
 
 function saveAll(accountCode, list) {
-  try {
-    localStorage.setItem(KEY_PREFIX + accountCode, JSON.stringify(list || []));
-  } catch (_) {}
+  // A note the device refuses to keep is worth saying out loud: the user typed
+  // it and would otherwise find it gone after a reload.
+  return writeLocal(KEY_PREFIX + accountCode, list || [], { label: "notes" });
 }
 
 export function createLanguageNote(

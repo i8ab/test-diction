@@ -1,3 +1,4 @@
+import { writeLocal } from "./localWrite";
 /**
  * Student weekly schedule — recurring + one-off blocks, conflicts, weekly summary.
  * Per-account localStorage.
@@ -407,7 +408,7 @@ export function srsBlocksForDate(dayAchievements, d = new Date()) {
 export function saveSchedule(accountCode, data) {
   try {
     const normalized = normalize({ ...data, updatedAt: Date.now() });
-    localStorage.setItem(KEY_FOR(accountCode), JSON.stringify(normalized));
+    writeLocal(KEY_FOR(accountCode), normalized, { label: "schedule" });
     return normalized;
   } catch (_) {
     return data;
@@ -596,12 +597,11 @@ export function loadCompletions(accountCode) {
 }
 
 export function saveCompletions(accountCode, state) {
-  try {
-    localStorage.setItem(
-      COMPLETION_KEY_FOR(accountCode),
-      JSON.stringify({ byDate: state.byDate || {} })
-    );
-  } catch (_) {}
+  return writeLocal(
+    COMPLETION_KEY_FOR(accountCode),
+    { byDate: state.byDate || {} },
+    { label: "schedule" }
+  );
 }
 
 export function toggleCompletion(accountCode, blockId, d = new Date()) {

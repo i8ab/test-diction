@@ -1,3 +1,5 @@
+import { writeLocal } from "./localWrite";
+
 // Daily / weekly study goals + auto weekly challenges (local per browser).
 
 const GOALS_KEY = "twoTongues.goals";
@@ -30,9 +32,7 @@ function clamp(n, min, max, fallback) {
 }
 
 export function saveGoals(g) {
-  try {
-    localStorage.setItem(GOALS_KEY, JSON.stringify(g));
-  } catch (_) {}
+  return writeLocal(GOALS_KEY, g, { label: "goals" });
 }
 
 export function dayKey(ms = Date.now()) {
@@ -70,7 +70,7 @@ export function loadProgress() {
 
 export function saveProgress(p) {
   try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+    writeLocal(PROGRESS_KEY, p, { label: "goals" });
   } catch (_) {}
 }
 
@@ -283,7 +283,7 @@ export function loadWeeklyChallenge() {
     const idx = Math.abs(hashStr(wk)) % CHALLENGE_POOL.length;
     const challenge = CHALLENGE_POOL[idx];
     const next = { weekKey: wk, challenge, completed: false };
-    localStorage.setItem(CHALLENGE_KEY, JSON.stringify(next));
+    writeLocal(CHALLENGE_KEY, next, { label: "goals" });
     return next;
   } catch (_) {
     return { weekKey: weekKey(), challenge: CHALLENGE_POOL[0], completed: false };
@@ -294,7 +294,7 @@ export function markChallengeCompleted() {
   try {
     const c = loadWeeklyChallenge();
     c.completed = true;
-    localStorage.setItem(CHALLENGE_KEY, JSON.stringify(c));
+    writeLocal(CHALLENGE_KEY, c, { label: "goals" });
   } catch (_) {}
 }
 

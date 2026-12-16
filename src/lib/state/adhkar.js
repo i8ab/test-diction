@@ -13,6 +13,8 @@
  * the screen, closing the tab or reloading the app must not lose them.
  */
 
+import { writeLocal } from "./localWrite";
+
 const PROGRESS_KEY = "twoTongues.adhkarProgress";
 const TASBIH_KEY = "twoTongues.adhkarTasbih";
 const GROUP_KEY = "twoTongues.adhkarGroup";
@@ -33,9 +35,9 @@ function readJson(key, fallback) {
 }
 
 function writeJson(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (_) {}
+  // Through the shared helper, so a device that refuses the write says so
+  // instead of losing the count silently.
+  return writeLocal(key, value, { label: "adhkar" });
 }
 
 /** { [itemId]: count } — only items that have been counted appear here. */

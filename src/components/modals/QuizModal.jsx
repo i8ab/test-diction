@@ -419,6 +419,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
         mode: `${mode}:${quizMode}`,
         score,
         total: questions.length,
+        answered: Math.max(0, answeredCount),
         durationMs: startedAt ? finishedTime - startedAt : 0,
       });
     }
@@ -486,7 +487,19 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
             <button onClick={handleClose} aria-label={tr(isAr, "Close", "إغلاق")} style={{ border: "none", background: "none", cursor: "pointer", color: "var(--icon-muted)", width: 36, height: 36, padding: 0, borderRadius: 10, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, lineHeight: 0 }}><XIcon size={20} /></button>
           </div>
         </div>
-        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}>
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            WebkitOverflowScrolling: "touch",
+            overscrollBehavior: "contain",
+            // The last row (Skip / Finish) used to sit flush against the screen
+            // edge, and under the home indicator on a phone.
+            paddingBottom: "max(12px, env(safe-area-inset-bottom))",
+            boxSizing: "border-box",
+          }}
+        >
 
 
         {stage === "setup" && (
@@ -562,7 +575,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 16, fontSize: 13, color: "var(--muted-strong)" }}>
               <EyeIcon size={14} color="var(--success)" />
               {tr(isAr,
-                `${matchingEntries.length} word${matchingEntries.length === 1 ? "" : "s"} match this selection.`,
+                `${matchingEntries.length} word${matchingEntries.length === 1 ? " matches" : "s match"} this selection.`,
                 `${matchingEntries.length} كلمة مطابقة لهذا الاختيار.`)}
             </div>
             <Checkbox
@@ -1214,9 +1227,34 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                   {score} / {questions.length}
                 </p>
                 <p style={{ fontSize: 14, color: "var(--muted-strong)", margin: "0 0 6px" }}>
-                  {tr(isAr,
-                    `You got ${score} out of ${questions.length} right (${Math.round((score / questions.length) * 100)}%).`,
-                    `أجبت صح على ${score} من ${questions.length} (${Math.round((score / questions.length) * 100)}%).`)}
+                  {(() => {
+                    // A skipped question is not a wrong answer the learner saw.
+                    // Scored against every question it read as "1 out of 16
+                    // right (6%)" after skipping fifteen, which is a lie in his
+                    // own record; the percentage is over what he answered.
+                    const answered = Math.max(0, answeredCount);
+                    const skipped = Math.max(0, questions.length - answered);
+                    const pct = answered > 0 ? Math.round((score / answered) * 100) : 0;
+                    if (skipped > 0 && answered > 0) {
+                      return tr(
+                        isAr,
+                        `You got ${score} of ${answered} answered right (${pct}%). ${skipped} skipped.`,
+                        `أجبت صح على ${score} من ${answered} سؤال جاوبتهم (${pct}%). و${skipped} اتخطّوا.`
+                      );
+                    }
+                    if (skipped > 0) {
+                      return tr(
+                        isAr,
+                        `You answered ${answered} of ${questions.length}. ${skipped} skipped.`,
+                        `جاوبت على ${answered} من ${questions.length}. و${skipped} اتخطّوا.`
+                      );
+                    }
+                    return tr(
+                      isAr,
+                      `You got ${score} out of ${questions.length} right (${pct}%).`,
+                      `أجبت صح على ${score} من ${questions.length} (${pct}%).`
+                    );
+                  })()}
                 </p>
                 <p style={{ fontSize: 13, color: "var(--muted)", margin: "0 0 18px" }}>
                   {tr(isAr, `Time taken: ${formatQuizDuration(quizDurationMs)}`, `الوقت المستغرق لإنهاء الاختبار: ${formatQuizDuration(quizDurationMs)}`)}
@@ -1255,7 +1293,13 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 // Finishing early leaves nothing to review without being a
                 // perfect score; congratulating that reads as a mistake.
                 <p style={{ textAlign: "center", fontSize: 14, color: "var(--muted-strong)", margin: "0 0 18px" }}>
-                  {tr(isAr, "No wrong answers to review.", "مفيش إجابات غلط للمراجعة.")}
+                  {answeredCount < questions.length
+                    ? tr(
+                        isAr,
+                        `${questions.length - answeredCount} skipped, so there is nothing wrong to review.`,
+                        `${questions.length - answeredCount} سؤال اتخطّوا، فمفيش إجابات غلط للمراجعة.`
+                      )
+                    : tr(isAr, "No wrong answers to review.", "مفيش إجابات غلط للمراجعة.")}
                 </p>
               )}
 

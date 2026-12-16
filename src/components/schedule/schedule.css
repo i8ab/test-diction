@@ -67,6 +67,39 @@
   color: var(--muted-strong, #6b6358);
   line-height: 1.35;
 }
+/* Phone: the title and the date each wrapped to two or three lines, pushing
+   the day strip and the first block most of a screen down. The date keeps one
+   line, and "How it works" becomes its icon (its label is still its
+   accessible name and tooltip). */
+@media (max-width: 460px) {
+  .sch-title {
+    font-size: 1.12rem;
+    white-space: nowrap;
+  }
+  .sch-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sch-sub-long {
+    display: none;
+  }
+  .sch-how {
+    padding: 8px !important;
+  }
+  .sch-how span {
+    display: none;
+  }
+}
+
+.sch-sub-short {
+  display: none;
+}
+@media (max-width: 460px) {
+  .sch-sub-short {
+    display: inline;
+  }
+}
 
 .sch-header-actions {
   display: flex;

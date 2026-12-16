@@ -230,6 +230,8 @@ export default function SchedulePage({
 
   const todayLabelLong = dayLabel(today, isAr, false);
   const selectedLabelLong = dayLabel(selectedDay, isAr, false);
+  const todayLabelShort = dayLabel(today, isAr, true);
+  const selectedLabelShort = dayLabel(selectedDay, isAr, true);
 
   const monthMatrix = useMemo(
     () =>
@@ -608,21 +610,34 @@ export default function SchedulePage({
             </span>
             <div>
               <h1 className="sch-title">{T("My Schedule", "جدولي")}</h1>
+              {/* Two wordings for the same line: the long one reads well on a
+                  wide screen, and the short one is what fits on a phone without
+                  running under the header buttons. */}
               <p className="sch-sub">
-                {selectedDay === today
-                  ? T(
-                      `Today is ${todayLabelLong} — ${dateKey(selectedDate)}`,
-                      `النهاردة ${todayLabelLong} — ${dateKey(selectedDate)}`
-                    )
-                  : T(
-                      `${selectedLabelLong} — ${dateKey(selectedDate)}`,
-                      `${selectedLabelLong} — ${dateKey(selectedDate)}`
-                    )}
+                <span className="sch-sub-long">
+                  {selectedDay === today
+                    ? T(
+                        `Today is ${todayLabelLong} — ${dateKey(selectedDate)}`,
+                        `النهاردة ${todayLabelLong} — ${dateKey(selectedDate)}`
+                      )
+                    : T(
+                        `${selectedLabelLong} — ${dateKey(selectedDate)}`,
+                        `${selectedLabelLong} — ${dateKey(selectedDate)}`
+                      )}
+                </span>
+                <span className="sch-sub-short">
+                  {selectedDay === today
+                    ? T(
+                        `Today · ${todayLabelShort} ${dateKey(selectedDate)}`,
+                        `النهاردة · ${todayLabelShort} ${dateKey(selectedDate)}`
+                      )
+                    : `${selectedLabelShort} ${dateKey(selectedDate)}`}
+                </span>
               </p>
             </div>
           </div>
           <div className="sch-header-actions">
-            <HowItWorksButton isAr={isAr} guideId="schedule" />
+            <HowItWorksButton isAr={isAr} guideId="schedule" className="sch-how" />
             <button
               type="button"
               className="sch-icon-btn"

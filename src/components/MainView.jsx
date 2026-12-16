@@ -1509,14 +1509,22 @@ export default function MainView({
           <div dir={isAr ? "rtl" : "ltr"} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, color: INK }}>
               <BookIcon size={14} color={cfg.accent} />
-              {tr(isAr, `${sectionEntries.length} words`, `${sectionEntries.length} الكلمات`)}
+              {tr(
+                isAr,
+                `${sectionEntries.length} ${sectionEntries.length === 1 ? "word" : "words"}`,
+                sectionEntries.length === 1 ? "كلمة واحدة" : `${sectionEntries.length} الكلمات`
+              )}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-accent, #fff)", background: cfg.accent, borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
                 {tr(isAr, `${notStudiedCount} to learn`, `${notStudiedCount} تعلم`)}
               </span>
               <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-accent, #fff)", background: "var(--success)", borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
-                {tr(isAr, `${studiedCount} know`, `${studiedCount} أعرف`)}
+                {tr(
+                  isAr,
+                  `${studiedCount} ${studiedCount === 1 ? "known" : "know"}`,
+                  `${studiedCount} أعرف`
+                )}
               </span>
             </div>
           </div>

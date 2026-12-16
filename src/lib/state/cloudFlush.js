@@ -526,7 +526,14 @@ export function flushPendingEntries(ctx) {
 
         try {
           const baseForDiff = syncBase || curEntries;
-          const { added, updated, removed } = diffEntries(baseForDiff, nextEntries);
+          const diffed = diffEntries(baseForDiff, nextEntries);
+          const added = diffed.added;
+          const updated = diffed.updated;
+          // A delete removes words from the live list before this flush runs, so
+          // the diff above can come back empty even though the person just
+          // deleted everything. The ids each queued op carried are the truth.
+          const fromOps = ops.reduce((acc, o) => acc.concat(o && o.removes ? o.removes : []), []);
+          const removed = Array.from(new Set(diffed.removed.concat(fromOps.map(String))));
           const changeCount = added.length + updated.length + removed.length;
 
           let newVersion = curVersion;

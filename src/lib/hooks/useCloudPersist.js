@@ -153,12 +153,18 @@ export function useCloudPersist({
     snapshotLocalNow();
     // Durable record of the word change itself, so a word added or edited
     // offline survives a reload and lands when the network returns.
+    // Ids this change removed, kept so the flush below does not have to
+    // rediscover them. It cannot: by the time it runs, the live list is already
+    // the optimistic one, so diffing there sees nothing removed and a delete-all
+    // never reached the server.
+    let removedIds = [];
     try {
       // Compare against the list as it was before this change. entriesRef has
       // already been updated above, so reading it here gave an empty diff and
       // the word was never recorded.
       if (Array.isArray(optimistic)) {
         const { added, updated, removed } = diffEntries(base || [], optimistic);
+        removedIds = removed;
         if (added.length || updated.length || removed.length) {
           enqueueEntryOps({ upserts: [...added, ...updated], removes: removed });
           markPendingCloudSync();
@@ -169,7 +175,7 @@ export function useCloudPersist({
       // here means the edit only exists in this tab.
       diag("entry-op-queue-failed", { msg: String((e && e.message) || e).slice(0, 80) });
     }
-    pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null });
+    pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null, removes: removedIds });
     // UI already updated — flush in background so add/edit feels instant.
     flushPendingEntries().catch((e) => {
       const msg = failMsg(e, "Couldn't save words — try again.", "تعذّر حفظ الكلمات — حاول تاني.");

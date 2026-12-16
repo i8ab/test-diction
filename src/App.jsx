@@ -79,6 +79,7 @@ import {
   noteFetchSuccess,
   noteCachedStart,
   noteSaveError,
+  entriesEverLoaded,
 } from "./lib/state/dataStatus";
 
 
@@ -1450,6 +1451,13 @@ export default function DictionaryApp() {
     async function softSync() {
       if (syncGateRef.current.busy) return;
       if (Date.now() - syncGateRef.current.lastAt < 3000) return;
+      // The boot already fetched the dictionary, but it commits the version a
+      // moment later. A sync that lands in that gap sees version 0, decides
+      // everything changed, and pulls the same section list a second time: two
+      // entries requests and a duplicate bootstrap for one load. Wait for the
+      // boot's own load to finish instead. If the boot failed to load anything
+      // there is no version to wait for, so the sync still runs.
+      if (!recordVersionRef.current && entriesEverLoaded()) return;
       syncGateRef.current.busy = true;
       syncGateRef.current.lastAt = Date.now();
       try {

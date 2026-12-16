@@ -34,3 +34,22 @@ describe("cloudFlush bindings", () => {
     expect(calledOnlyViaReexport).toEqual([]);
   });
 });
+
+describe("App.jsx uses dataStatus through its import", () => {
+  it("imports every dataStatus export it calls", () => {
+    const app = readFileSync(
+      fileURLToPath(new URL("../src/App.jsx", import.meta.url)),
+      "utf8"
+    );
+    const statusSrc = readFileSync(
+      fileURLToPath(new URL("../src/lib/state/dataStatus.js", import.meta.url)),
+      "utf8"
+    );
+    const exported = [...statusSrc.matchAll(/export function ([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+    const importBlock = app.slice(app.indexOf('from "./lib/state/dataStatus"') - 400, app.indexOf('from "./lib/state/dataStatus"'));
+    const calledButNotImported = exported.filter(
+      (name) => new RegExp(`\\b${name}\\s*\\(`).test(app) && !new RegExp(`\\b${name}\\b`).test(importBlock)
+    );
+    expect(calledButNotImported).toEqual([]);
+  });
+});

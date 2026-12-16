@@ -331,7 +331,7 @@ export default function MainViewOverlays(p) {
           <LeaderboardModal
             accounts={accounts}
             sectionEntries={sectionEntries}
-            sectionId={section && section.id}
+            sectionId={section}
             accountCode={accountCode}
             onSetLeaderboardSharing={onSetLeaderboardSharing}
             mySrsStats={srsStats}

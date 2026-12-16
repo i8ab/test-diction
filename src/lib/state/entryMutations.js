@@ -287,13 +287,21 @@ export async function undoDeleteEntry({
   clearTimeout(undoTimerRef.current);
   const restored = undoDelete;
   setUndoDelete(null);
+  // The server tombstones a deleted id, so putting the row back under the id it
+  // was deleted with is refused and the flush drops it: the word would show as
+  // restored and then vanish. The row comes back as a new word instead, which
+  // is what the person asked for.
+  const goneId = String((restored.entry && restored.entry.id) || "");
+  const rows = (restored.prevEntries || []).map((e) =>
+    e && String(e.id) === goneId ? { ...e, id: uid() } : e
+  );
   const logEntry = makeLogEntry(
     "word_add",
     `${name} restored "${restored.entry.word}" (${cfg.shortLabel})`,
     name,
     accountCode
   );
-  await persistEntries(restored.prevEntries, logEntry);
+  await persistEntries(rows, logEntry);
 }
 
 export async function importEntriesFromCsv({

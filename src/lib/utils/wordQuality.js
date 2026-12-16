@@ -24,3 +24,146 @@ export function entryHasMeaning(entry) {
 export function wordsWithoutMeaning(words) {
   return (Array.isArray(words) ? words : []).filter((w) => !hasText(w && w.meaning));
 }
+
+/* ---------------------------------------------------------------------------
+ * What may become a dictionary entry.
+ *
+ * The shared dictionary is written by several paths (manual add, text and PDF
+ * extraction, CSV import). A batch of 31 rows once landed with no meaning, no
+ * part of speech and tokens that were never words: page markup, a stylesheet
+ * name, and random ids. Cleaning them up afterwards is not the fix; the fix is
+ * that nothing gets in unless it is a word with a meaning.
+ *
+ * Every rejection carries a code and a sentence the screen can show, because a
+ * row that vanishes without a reason is how the junk arrived unnoticed.
+ * ------------------------------------------------------------------------- */
+
+const POS_IDS = new Set([
+  "noun", "verb", "adjective", "adverb", "preposition", "conjunction",
+  "pronoun", "interjection", "phrase", "other", "unclassified",
+]);
+
+/** Markup, stylesheet and page boilerplate that leaked out of a paste. */
+const MARKUP_WORDS = new Set([
+  "doctype", "html", "head", "body", "script", "style", "div", "span", "class",
+  "id", "css", "tailwindcss", "javascript", "js", "meta", "link", "title",
+  "href", "src", "nbsp", "amp", "quot", "svg", "iframe", "button", "input",
+]);
+
+/** How short a word may be before it stops being one. */
+const MIN_WORD_LENGTH = 2;
+
+// Unicode letters, not a hand-written range: \u0600-\u06FF also covers Arabic
+// punctuation, so "؟" counted as a letter and slipped past the no-letters rule.
+function hasLetter(text) {
+  return /\p{L}/u.test(text);
+}
+
+function isDigitsOnly(text) {
+  return /^[\d\u0660-\u0669]+$/.test(text);
+}
+
+function looksRandom(word) {
+  // Long runs of letters and digits with several digits are ids, not words:
+  // "mxpdj57myeu6oonp", "a3f9c21b".
+  if (!/^[A-Za-z0-9]+$/.test(word)) return false;
+  const digits = (word.match(/\d/g) || []).length;
+  if (word.length >= 12 && digits >= 3) return true;
+  if (word.length >= 8 && digits >= 2 && !/[aeiouAEIOU\u0627\u0648\u064A]/.test(word)) return true;
+  return false;
+}
+
+const REASONS = {
+  empty_word: {
+    en: "This row has no word in it.",
+    ar: "الصف ده مفيهوش كلمة.",
+  },
+  too_short: {
+    en: "A single character is not a word.",
+    ar: "حرف واحد مش كلمة.",
+  },
+  digits_only: {
+    en: "Numbers are not words.",
+    ar: "الأرقام مش كلمات.",
+  },
+  no_letters: {
+    en: "There are no letters in this row.",
+    ar: "مفيش حروف في الصف ده.",
+  },
+  markup: {
+    en: "This is page markup or a stylesheet name, not a word.",
+    ar: "ده كود صفحة أو اسم ستايل، مش كلمة.",
+  },
+  url: {
+    en: "A link is not a word.",
+    ar: "اللينك مش كلمة.",
+  },
+  random_id: {
+    en: "This looks like an id, not a word.",
+    ar: "ده شكله مُعرّف (id)، مش كلمة.",
+  },
+  duplicate: {
+    en: "This word is already in the dictionary.",
+    ar: "الكلمة دي موجودة أصلًا في القاموس.",
+  },
+  no_meaning: {
+    en: "Give the word a meaning before adding it.",
+    ar: "اكتب معنى للكلمة قبل ما تضيفها.",
+  },
+  meaning_is_word: {
+    en: "The meaning cannot be the word itself.",
+    ar: "المعنى ما ينفعش يكون نفس الكلمة.",
+  },
+  invalid_pos: {
+    en: "Pick a part of speech for this word.",
+    ar: "اختار نوع الكلمة (اسم، فعل، صفة...).",
+  },
+};
+
+export function rejectionText(code, isAr) {
+  const r = REASONS[code];
+  if (!r) return isAr ? "الصف ده اتجاهل." : "This row was skipped.";
+  return isAr ? r.ar : r.en;
+}
+
+/**
+ * Whether a candidate may be created, and why not when it may not.
+ *
+ * `existingWords` is the set of headwords already in the same scope, lowercased
+ * by the caller's own rule, so a duplicate is caught before it is written
+ * rather than after.
+ */
+export function validateNewWord({ word, meaning, pos, existingWords } = {}) {
+  const rawWord = String(word == null ? "" : word).trim();
+  const rawMeaning = String(meaning == null ? "" : meaning).trim();
+
+  if (!rawWord) return { ok: false, code: "empty_word" };
+  if (!hasLetter(rawWord)) {
+    return { ok: false, code: isDigitsOnly(rawWord) ? "digits_only" : "no_letters" };
+  }
+  if (rawWord.length < MIN_WORD_LENGTH) return { ok: false, code: "too_short" };
+  if (/<\/?[A-Za-z]|&[a-zA-Z]+;|```|^#{1,6}\s/.test(rawWord)) return { ok: false, code: "markup" };
+  if (/:\/\//.test(rawWord)) return { ok: false, code: "url" };
+  if (MARKUP_WORDS.has(rawWord.toLowerCase())) return { ok: false, code: "markup" };
+  if (looksRandom(rawWord)) return { ok: false, code: "random_id" };
+
+  if (!rawMeaning) return { ok: false, code: "no_meaning" };
+  if (rawMeaning.toLowerCase() === rawWord.toLowerCase()) {
+    return { ok: false, code: "meaning_is_word" };
+  }
+
+  if (!pos || !POS_IDS.has(String(pos))) return { ok: false, code: "invalid_pos" };
+
+  if (existingWords && typeof existingWords.has === "function") {
+    if (existingWords.has(rawWord.toLowerCase())) return { ok: false, code: "duplicate" };
+  }
+
+  return { ok: true, code: null };
+}
+
+/** The candidates that may not be created, each with its reason. */
+export function rejectedCandidates(candidates, { existingWords } = {}) {
+  return (Array.isArray(candidates) ? candidates : [])
+    .map((c) => ({ candidate: c, verdict: validateNewWord({ ...c, existingWords }) }))
+    .filter((x) => !x.verdict.ok);
+}

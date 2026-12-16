@@ -689,7 +689,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 {tr(isAr, "Reset filters and use every word", "امسح الفلاتر واستخدم كل الكلمات")}
               </button>
             )}
-            <button type="button" onClick={startQuiz} disabled={matchingEntries.length === 0} style={{ ...primaryBtnStyle, opacity: matchingEntries.length === 0 ? 0.5 : 1, cursor: matchingEntries.length === 0 ? "default" : "pointer" }}>
+            <button type="button" onClick={startQuiz} disabled={matchingEntries.length === 0} className="modal-sticky-action" style={{ ...primaryBtnStyle, opacity: matchingEntries.length === 0 ? 0.5 : 1, cursor: matchingEntries.length === 0 ? "default" : "pointer" }}>
               <QuizIcon size={16} /> {tr(isAr, "Start quiz", "ابدأ الاختبار")}
             </button>
           </div>

@@ -245,3 +245,20 @@ html[data-modal-style="clear"] .modal-backdrop {
     display: none;
   }
 }
+
+/*
+ * Primary action at the end of a scrolling modal body.
+ *
+ * A long sheet (add a word, set up a quiz) puts its main button after the
+ * fields, which on a phone is past the fold of the scroll area: reachable by
+ * scrolling, invisible to someone who does not know to scroll, and hidden
+ * again by the keyboard. Anything that sits at the bottom of a scrolling body
+ * and is the point of the sheet carries this class, so only the fields move.
+ */
+.modal-sticky-action {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-top: 10px;
+  box-shadow: 0 -10px 18px -12px rgba(20, 16, 12, 0.45);
+}

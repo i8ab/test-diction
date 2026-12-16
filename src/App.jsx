@@ -72,6 +72,7 @@ import {
   defaultAcademicUnits,
 } from "./lib/state/academicUnits";
 import { getTodayTimerMinutes } from "./lib/state/goals";
+import { getBootUnitStructure, isBootSettled, subscribeBoot } from "./lib/state/bootPayload";
 import { useUnitStructure } from "./lib/hooks/useUnitStructure";
 import {
   loadAccountVault, upsertVaultAccount, removeVaultAccount, clearAccountVault,
@@ -314,11 +315,22 @@ export default function DictionaryApp() {
   // Academic unit). Fetched independently of the main boot sequence — it's
   // small, rarely changes, and safe to lag behind by a few seconds on first
   // load (falls back to the local cache / built-in default instantly).
+  // The boot payload already carries the unit structure. This hook used to
+  // fetch it again on mount because the value never reached it; it starts from
+  // the boot answer now and only fetches when the boot carried none (or never
+  // arrived), which is the case that has to keep working for a device with an
+  // empty cache or no connection.
+  const [bootReady, setBootReady] = useState(() => isBootSettled());
+  useEffect(() => subscribeBoot(() => setBootReady(true)), []);
   const {
     structure: unitStructure,
     persist: persistUnitStructure,
     refresh: refreshUnitStructure,
-  } = useUnitStructure({ autoFetch: true });
+  } = useUnitStructure({
+    autoFetch: true,
+    initialStructure: bootReady ? getBootUnitStructure() : null,
+    bootSettled: bootReady,
+  });
   const [accountCode, setAccountCode] = useState(
     () => initialOffline?.usableAccount?.code || ""
   );

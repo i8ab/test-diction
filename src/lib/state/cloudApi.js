@@ -242,6 +242,9 @@ export async function fetchBootstrap({ fresh = false } = {}) {
     const data = await res.json();
     scopedSet("bootstrap", data);
     seedCachesFromBootstrap(data);
+    // Hand the answer over so the unit-structure hook can start from it
+    // instead of fetching the same value again (see bootPayload.js).
+    noteBootPayload(data);
     return data;
   });
 }

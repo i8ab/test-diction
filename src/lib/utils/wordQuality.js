@@ -48,6 +48,16 @@ const MARKUP_WORDS = new Set([
   "doctype", "html", "head", "body", "script", "style", "div", "span", "class",
   "id", "css", "tailwindcss", "javascript", "js", "meta", "link", "title",
   "href", "src", "nbsp", "amp", "quot", "svg", "iframe", "button", "input",
+  // Tokens a whole scraped page left in the dictionary: HTML attributes,
+  // CSS properties and values, script calls, font and CDN names. Only tokens
+  // that cannot be a dictionary word go here — "content", "add" and "special"
+  // are real English words and stay addable.
+  "lang", "dir", "charset", "utf", "viewport", "rel", "stylesheet", "import",
+  "translatey", "queryselectorall", "foreach", "classlist", "getelementbyid",
+  "onclick", "nextpage", "currentpage", "playsong", "vercel", "googleapis",
+  "jsdelivr", "framer", "motion", "poppins", "pikwizard", "pngall", "wp",
+  "fav", "px", "vh", "sm", "md", "xl", "mx", "mt", "mb", "py", "bg", "br",
+  "sans", "serif", "swap", "thisforuuuu", "tailwind",
 ]);
 
 /** How short a word may be before it stops being one. */
@@ -132,6 +142,9 @@ export function looksLikeWordCandidate(word) {
   if (!hasLetter(w)) return false;
   if (isDigitsOnly(w)) return false;
   if (MARKUP_WORDS.has(w.toLowerCase())) return false;
+  // camelCase is how a script call or a CSS property is spelled; a dictionary
+  // word is not (translateY, querySelectorAll, getElementById, playSong).
+  if (/^[a-z]+[A-Z]/.test(w)) return false;
   if (/<|>|&[a-zA-Z]+;|\/|```/.test(w)) return false;
   if (looksRandom(w)) return false;
   // A Latin fragment with no vowel is a piece of something, not a word.

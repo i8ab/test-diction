@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { entryHasMeaning, hasText, wordsWithoutMeaning } from "../src/lib/utils/wordQuality.js";
+import { entryHasMeaning, hasText, wordsWithoutMeaning, looksLikeWordCandidate } from "../src/lib/utils/wordQuality.js";
 import { buildQuiz, selectQuizEntries } from "../src/lib/utils/quizHelpers.js";
 
 const bare = { id: "j1", word: "DOCTYPE", section: "en-ar", meaning: "", pos: "" };
@@ -38,4 +38,24 @@ describe("a word without a meaning", () => {
   it("is named by the add guard", () => {
     expect(wordsWithoutMeaning([bare, real, spaced]).map((w) => w.id)).toEqual(["j1", "j2"]);
   });
+});
+
+describe("a scraped page does not become vocabulary", () => {
+  const junk = [
+    "lang", "dir", "charset", "UTF", "viewport", "translateY",
+    "querySelectorAll", "getElementById", "classList", "forEach",
+    "onclick", "playSong", "nextPage", "stylesheet", "px", "bg", "vercel",
+    "jsdelivr", "Poppins",
+  ];
+  for (const w of junk) {
+    it(`refuses ${w}`, () => {
+      expect(looksLikeWordCandidate(w)).toBe(false);
+    });
+  }
+  const words = ["content", "special", "add", "remove", "text", "alert", "hello", "الغرفة", "beautiful"];
+  for (const w of words) {
+    it(`still accepts ${w}`, () => {
+      expect(looksLikeWordCandidate(w)).toBe(true);
+    });
+  }
 });

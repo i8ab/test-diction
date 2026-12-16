@@ -103,7 +103,10 @@ export default function DhikrCard({
             minWidth: 0,
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
+            // Label and count belong together: at opposite ends of a wide
+            // button the count read as a separate number floating far from the
+            // thing it counts. The fill behind still shows progress.
+            justifyContent: "flex-start",
             gap: 10,
             padding: "11px 14px",
             borderRadius: 12,

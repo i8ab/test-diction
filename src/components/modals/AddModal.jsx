@@ -750,12 +750,21 @@ const ADDM_CSS = `
   color: #ff9a9a; font-size: 13px; font-weight: 600;
 }
 .addm-submit {
+  /* The save button sits at the end of a long form (word, type, meaning,
+     definitions, sentences, synonyms, antonyms, notes), so on a phone it was
+     355px below the fold of a scrolling body: the primary action on the main
+     way words get added needed a scroll to find, and the keyboard hid it
+     again. It sticks to the bottom of the scroll area now and only the fields
+     scroll past it. */
+  position: sticky; bottom: 0; z-index: 2;
   margin-top: 16px; width: 100%;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   border: none; cursor: pointer; border-radius: 16px;
   color: var(--on-accent, #fff); font-weight: 800; font-size: 15px;
   padding: 14px 16px;
-  box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--addm-accent, #5b8def) 65%, transparent);
+  box-shadow:
+    0 12px 28px -10px color-mix(in srgb, var(--addm-accent, var(--accent-1)) 65%, transparent),
+    0 -10px 18px -12px rgba(20, 16, 12, 0.45);
   transition: filter 0.15s, transform 0.12s;
 }
 .addm-submit:hover:not(:disabled) { filter: brightness(1.08); }

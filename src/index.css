@@ -3832,6 +3832,23 @@ html[data-night-study="1"] .section-tab {
   color: var(--icon-muted) !important;
 }
 
+/*
+ * An unselected section tab needs to hold on any header the person's accent
+ * produces, not only on the default one. A fixed grey label measured 8.56:1 on
+ * the default dark header but sits on the accent-tinted header for anyone with
+ * a custom accent (his is green), where a mid-tone surface drops it under
+ * 4.5:1. White on its own dark chip does not depend on what is behind it:
+ * ~18:1 on the dark header, ~12:1 over the teal accent, ~6.5:1 over a light
+ * green. That is the same lesson as the bottom-nav label, applied so it cannot
+ * recur whatever accent he picks next.
+ */
+html[data-theme="dark"] .section-tab:not([aria-selected="true"]):not(.is-active),
+html[data-theme="night"] .section-tab:not([aria-selected="true"]):not(.is-active),
+html[data-night-study="1"] .section-tab:not([aria-selected="true"]):not(.is-active) {
+  color: #ffffff !important;
+  background: rgba(12, 10, 8, 0.42);
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    ON-ACCENT text — never white-on-white / white-on-yellow
    --on-accent is set in JS from accent luminance (storage.js).

@@ -174,18 +174,18 @@ export default function GoalsPage({
         <Section title={tr(isAr, "Today", "النهاردة")}>
           <Metric
             label={tr(isAr, "Words studied", "كلمات اتدرست")}
-            value={dailyWordsDone} max={goals.dailyWords} color={cfg?.accent || BRASS}
+            value={dailyWordsDone} max={goals.dailyWords} color={cfg?.accent || BRASS} isAr={isAr}
           />
           <Metric
             label={tr(isAr, "Timer minutes", "دقائق المؤقّت")}
-            value={timerMins} max={goals.dailyMinutes}
+            value={timerMins} max={goals.dailyMinutes} isAr={isAr}
           />
         </Section>
 
         <Section title={tr(isAr, "This week", "هذا الأسبوع")}>
           <Metric
             label={tr(isAr, "Words", "كلمات")}
-            value={weeklyWordsDone} max={goals.weeklyWords}
+            value={weeklyWordsDone} max={goals.weeklyWords} isAr={isAr}
           />
           <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 6 }}>
             {/* "0 quiz(zes) finished" was the old wording. English and Arabic
@@ -273,12 +273,23 @@ function Section({ title, children }) {
   );
 }
 
-function Metric({ label, value, max, color }) {
+function Metric({ label, value, max, color, isAr }) {
+  // A target is a target: 12 of 5 reads as a bug, so once it is passed the
+  // number stops at the target and the line says it was reached.
+  const reached = max > 0 && value >= max;
+  const shown = reached ? max : value;
   return (
     <div style={{ marginBottom: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4, color: INK }}>
         <span>{label}</span>
-        <span style={{ fontWeight: 700 }}>{value}/{max}</span>
+        <span style={{ fontWeight: 700 }}>
+          {shown}/{max}
+          {reached ? (
+            <span style={{ marginInlineStart: 6, fontWeight: 600, color: "var(--success)" }}>
+              {tr(isAr, "reached", "اتحقق")}
+            </span>
+          ) : null}
+        </span>
       </div>
       <ProgressBar value={value} max={max} color={color} />
     </div>

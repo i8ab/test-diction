@@ -14,6 +14,7 @@ import {
 import { exportLanguageNotesPdf } from "../../lib/utils/languageNotesPdf";
 import { XIcon, PlusIcon, BookIcon, ChevronIcon, TrashIcon, CheckIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
+import "./notes.css";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 import { Z_INDEX } from "../../lib/config/zIndex";
 
@@ -235,7 +236,7 @@ export default function LanguageNotesPage({
             <BookIcon size={18} color={BRASS} />
             {active ? active.name : tr(isAr, "Language Notes", "ملاحظات اللغة")}
           </h2>
-          <HowItWorksButton isAr={isAr} guideId="languageNotes" />
+          <HowItWorksButton isAr={isAr} guideId="languageNotes" className="notes-hiw" />
           {typeof onMinimize === "function" && (
             <button
               type="button"

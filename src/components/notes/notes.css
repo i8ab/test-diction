@@ -1,0 +1,17 @@
+/*
+  Language notes header, phone widths.
+
+  The header is the title, then "How it works" and close. The label is the
+  widest control there, and at 390px it took over half the row, so the title had
+  to share what was left. Under 460px it keeps the book icon and drops the
+  label, the same as the schedule, to-do, exam and goals headers: one header
+  pattern across the app rather than five.
+*/
+@media (max-width: 460px) {
+  .notes-hiw {
+    padding: 6px 8px !important;
+  }
+  .notes-hiw span {
+    display: none;
+  }
+}

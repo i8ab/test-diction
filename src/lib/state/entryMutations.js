@@ -262,7 +262,10 @@ export async function deleteAllWordsInScope({
         }`,
         name,
         accountCode
-      )
+      ),
+    // The person counted these rows and pressed the confirmation: the delete
+    // goes whole, at any size, without waiting for a dictionary load.
+    { explicitDelete: true }
   );
   return { removed: toRemove.length };
 }

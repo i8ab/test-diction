@@ -35,7 +35,15 @@ export const SMALL_DELETE_MAX = 20;
 /**
  * Whether this pass may delete at all, and with which ids.
  *
- * Two refusals, both learned the hard way:
+ * `explicit` marks a delete the person asked for on the screen: the delete-all
+ * confirmation, or a multi-select delete. Those are sent whole, at any size and
+ * without a load requirement: the confirmation counted the rows the person was
+ * looking at and they pressed it. On 2026-12-16 the cap refused a real
+ * delete-all of 216 words, so the words stayed and the screen said nothing had
+ * been deleted. That is what this split fixes.
+ *
+ * Two refusals stay, and they now cover only the delete the client works out by
+ * itself (diffing the live list against the last synced one):
  *   - `loaded` false means the dictionary was never read from the server in
  *     this session (a cold boot, or a load that fell back to the saved copy).
  *     The diff against the last synced list then looks like "every word was
@@ -44,7 +52,7 @@ export const SMALL_DELETE_MAX = 20;
  *   - Above MAX_BULK_DELETE nothing is sent either, so no single bug can turn
  *     into a whole-table delete.
  */
-export function planBulkDelete({ loaded, ids } = {}) {
+export function planBulkDelete({ loaded, ids, explicit = false } = {}) {
   const list = Array.from(
     new Set(
       (Array.isArray(ids) ? ids : [])
@@ -53,6 +61,9 @@ export function planBulkDelete({ loaded, ids } = {}) {
     )
   );
   if (!list.length) return { ids: [], refused: null };
+  // A delete the person asked for: no cap, no load requirement, whatever the
+  // size. The confirmation on screen is the evidence the words were there.
+  if (explicit) return { ids: list, refused: null };
   if (list.length > MAX_BULK_DELETE) return { ids: [], refused: "over-cap" };
   // The load requirement guards against the wipe seen in production: a diff of
   // the whole dictionary against an empty local list, which is always large.

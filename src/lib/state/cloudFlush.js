@@ -555,9 +555,27 @@ export function flushPendingEntries(ctx) {
             // removed", and sending that is how one bad load empties the shared
             // dictionary in a single request. Small deletes are exempt: a
             // person removing a few words must not be told to reload first.
+            // Ids that came from a delete the person asked for (the delete-all
+            // confirmation, a multi-select delete) are marked by the op that
+            // carried them. They go whole, with no cap and no load requirement.
+            // Everything else in `plan.removed` is the diff this client worked
+            // out by itself, and keeps both guards.
+            const explicitIds = new Set();
+            for (const o of ops) {
+              if (o && o.explicitDelete) {
+                for (const id of o.removes || []) explicitIds.add(String(id));
+              }
+            }
+            const explicitRemoveIds = plan.removed.filter((id) => explicitIds.has(String(id)));
+            const diffedRemoveIds = plan.removed.filter((id) => !explicitIds.has(String(id)));
+            const explicitPlan = planBulkDelete({
+              loaded: true,
+              ids: explicitRemoveIds,
+              explicit: true,
+            });
             const deletePlan = planBulkDelete({
               loaded: entriesEverLoaded(),
-              ids: plan.removed,
+              ids: diffedRemoveIds,
             });
             if (deletePlan.refused) {
               noteSaveError({
@@ -570,11 +588,17 @@ export function flushPendingEntries(ctx) {
                     : "The dictionary was not loaded from the server, so nothing was deleted.",
               });
             }
-            if (deletePlan.ids.length) {
+            const deleteIds = [...explicitPlan.ids, ...deletePlan.ids];
+            if (deleteIds.length) {
               // One request for the whole removal list. Deleting one by one was
               // a round trip per word, so a delete-all took tens of seconds and
-              // a refresh part way through left the rest on the server.
-              const del = await deleteEntriesBulk(deletePlan.ids, newVersion);
+              // a refresh part way through left the rest on the server. The
+              // request is marked explicit when any of it came from the person:
+              // the diff half has already been capped above, so nothing reaches
+              // the server unbounded except the delete they confirmed.
+              const del = await deleteEntriesBulk(deleteIds, newVersion, {
+                explicit: explicitPlan.ids.length > 0,
+              });
               newVersion = del.version;
               // A refused id is a word that is still on the server, exactly
               // like a missing one: the server will not delete a row another

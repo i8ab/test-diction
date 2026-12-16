@@ -142,7 +142,12 @@ export function useCloudPersist({
     return appIsAr ? fallbackAr : fallbackEn;
   }
 
-  const persistEntries = useCallback(async (entriesFn, logEntryFn) => {
+  const persistEntries = useCallback(async (entriesFn, logEntryFn, opts = {}) => {
+    // A delete the person asked for on screen (delete-all confirmation,
+    // multi-select) is marked here and carried by the op all the way to the
+    // request, so the guards that protect against a self-computed diff delete
+    // do not refuse it.
+    const explicitDelete = !!(opts && opts.explicitDelete === true);
     const base = entriesRef.current;
     const optimistic = typeof entriesFn === "function" ? entriesFn(base) : entriesFn;
     setEntries(optimistic);
@@ -171,7 +176,7 @@ export function useCloudPersist({
         const { added, updated, removed } = diffEntries(base || [], optimistic);
         removedIds = removed;
         if (added.length || updated.length || removed.length) {
-          enqueueEntryOps({ upserts: [...added, ...updated], removes: removed });
+          enqueueEntryOps({ upserts: [...added, ...updated], removes: removed, explicitDelete });
           markPendingCloudSync();
           // The queue is capped. Progress records are dropped first, but a
           // word write can still be lost when entry records alone overflow it,
@@ -196,7 +201,7 @@ export function useCloudPersist({
       // here means the edit only exists in this tab.
       diag("entry-op-queue-failed", { msg: String((e && e.message) || e).slice(0, 80) });
     }
-    pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null, removes: removedIds });
+    pendingEntryOpsRef.current.push({ fn: entriesFn, logFn: logEntryFn || null, removes: removedIds, explicitDelete });
     // UI already updated — flush in background so add/edit feels instant.
     flushPendingEntries().catch((e) => {
       const msg = failMsg(e, "Couldn't save words — try again.", "تعذّر حفظ الكلمات — حاول تاني.");

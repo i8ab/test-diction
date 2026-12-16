@@ -677,17 +677,21 @@ export async function patchEntriesBulk(entries, expectedVersion) {
  * remainder on the server. The server applies the whole list in one version
  * bump, so from the user's side the delete either lands or it does not.
  */
-export async function deleteEntriesBulk(ids, expectedVersion) {
-  // Last line of defence, independent of the caller: no single request may
-  // carry more ids than the client cap, whatever produced the list.
+export async function deleteEntriesBulk(ids, expectedVersion, { explicit = false } = {}) {
+  // Last line of defence, independent of the caller, for the delete the client
+  // computes by itself: no single request may carry more ids than the client
+  // cap, whatever produced the list. A delete the person asked for is exempt -
+  // it goes whole at any size, and the server's own ceiling is the only limit
+  // (it answers a visible 400 when even that is passed).
   const requested = Array.isArray(ids) ? ids.length : 0;
-  if (requested > MAX_BULK_DELETE) {
+  if (!explicit && requested > MAX_BULK_DELETE) {
     throw new Error(
       `Refusing a bulk delete of ${requested} words (cap ${MAX_BULK_DELETE}).`
     );
   }
   const list = Array.isArray(ids) ? ids.map((id) => String(id)) : [];
-  if (!list.length) return { version: expectedVersion, requested: 0, deleted: 0, missing: [] };
+  if (!list.length)
+    return { version: expectedVersion, requested: 0, deleted: 0, missing: [], refusedNotMine: [] };
   const data = await putScoped({ scope: "entriesDeleteMany", ids: list }, expectedVersion);
   // The server answers with what it actually removed. A caller that ignores
   // `missing` will show a delete that did not happen, which is how words came
@@ -697,6 +701,9 @@ export async function deleteEntriesBulk(ids, expectedVersion) {
     requested: typeof data.requested === "number" ? data.requested : list.length,
     deleted: typeof data.deleted === "number" ? data.deleted : list.length,
     missing: Array.isArray(data.missing) ? data.missing : [],
+    // Ids the server would not remove because another account created them.
+    // The caller has to see these: they are still on the server.
+    refusedNotMine: Array.isArray(data.refusedNotMine) ? data.refusedNotMine.map(String) : [],
   };
 }
 

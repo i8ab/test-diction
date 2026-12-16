@@ -167,7 +167,7 @@ export function opToPatch(op) {
 // idempotent, so re-draining an unconfirmed record is safe.
 // ---------------------------------------------------------------------------
 
-export function enqueueEntryOps({ upserts, removes }) {
+export function enqueueEntryOps({ upserts, removes, explicitDelete = false }) {
   const up = Array.isArray(upserts) ? upserts.filter((e) => e && e.id != null) : [];
   const rm = Array.isArray(removes) ? removes.filter((id) => id != null).map(String) : [];
   if (!up.length && !rm.length) return null;
@@ -175,7 +175,12 @@ export function enqueueEntryOps({ upserts, removes }) {
   const seq = list.length ? Number(list[list.length - 1].seq || 0) + 1 : 1;
   const op = { id: `eop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, kind: "entry", seq, at: Date.now() };
   if (up.length) op.upserts = up;
-  if (rm.length) op.removes = rm;
+  if (rm.length) {
+    op.removes = rm;
+    // Kept with the durable record: a delete-all resumed after a reload is
+    // still the delete the person confirmed, and must not be refused then.
+    if (explicitDelete === true) op.explicitDelete = true;
+  }
   list.push(op);
   writeRaw(list);
   return op;

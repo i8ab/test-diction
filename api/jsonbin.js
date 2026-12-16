@@ -1197,7 +1197,10 @@ export default async function handler(req, res) {
             if (!ids.length) {
               return res.status(400).json(badRequestPayload("entriesDeleteMany requires ids"));
             }
-            const MAX_DELETE = 500;
+            // A ceiling far above any real dictionary, so a genuine delete-all
+            // always fits. It is not a policy limit: a caller that passes it
+            // gets a visible 400 naming the number, never a partial delete.
+            const MAX_DELETE = 20000;
             if (ids.length > MAX_DELETE) {
               return res.status(400).json(
                 badRequestPayload(`entriesDeleteMany accepts at most ${MAX_DELETE} ids per request`)

@@ -95,3 +95,43 @@ describe("small deletes do not need a loaded dictionary", () => {
     expect(plan.refused).toBe("over-cap");
   });
 });
+
+/**
+ * The other half of the 2026-12-16 report: a person with 216 words pressed
+ * delete-all and nothing was deleted, because the cap above refused the list
+ * outright. A delete they asked for on screen is not the same thing as the
+ * diff the client works out by itself, and neither guard may touch it.
+ */
+describe("a delete the person asked for", () => {
+  it("sends the whole 216-word delete-all, with no cap and no load", () => {
+    const ids = Array.from({ length: 216 }, (_, i) => `w${i}`);
+    const plan = planBulkDelete({ loaded: false, ids, explicit: true });
+    expect(plan.refused).toBeNull();
+    expect(plan.ids).toHaveLength(216);
+  });
+
+  it("has no ceiling at any size", () => {
+    const ids = Array.from({ length: 5000 }, (_, i) => `w${i}`);
+    const plan = planBulkDelete({ loaded: false, ids, explicit: true });
+    expect(plan.refused).toBeNull();
+    expect(plan.ids).toHaveLength(5000);
+  });
+
+  it("still drops blanks, nulls and duplicates", () => {
+    const plan = planBulkDelete({ loaded: false, ids: ["a", "a", "", null, "b"], explicit: true });
+    expect(plan.ids).toEqual(["a", "b"]);
+  });
+
+  it("sends nothing for an empty list", () => {
+    const plan = planBulkDelete({ loaded: false, ids: [], explicit: true });
+    expect(plan.ids).toEqual([]);
+    expect(plan.refused).toBeNull();
+  });
+
+  it("leaves the diff-computed delete guarded: no load, no send", () => {
+    const diffed = diffEntries(baseline, []);
+    const plan = planBulkDelete({ loaded: false, ids: diffed.removed, explicit: false });
+    expect(plan.refused).toBe("dictionary-not-loaded");
+    expect(plan.ids).toEqual([]);
+  });
+});

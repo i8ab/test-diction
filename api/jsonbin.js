@@ -1023,7 +1023,7 @@ export default async function handler(req, res) {
             try {
               await sbFetch(
                 "DELETE",
-                `entries?data->>id.eq.${encodeURIComponent(entryId)}`,
+                `entries?or=(data->>id.eq.${encodeURIComponent(entryId)})`,
                 undefined,
                 { Prefer: "return=minimal" }
               );

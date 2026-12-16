@@ -238,11 +238,25 @@ export async function dictationRoundFinished({ accountCode, persistAccounts }) {
   } catch (_) {}
 }
 
+/**
+ * Whether a finished session was perfect.
+ *
+ * The quiz screen sends `score`, the exam screen sends `correct`, and this used
+ * to read only `correct`, so a perfect quiz never counted as one and the
+ * achievement it should have granted never appeared.
+ */
+export function isPerfectQuiz(result) {
+  if (!result) return false;
+  const total = Number(result.total) || 0;
+  const correct = Number(result.correct != null ? result.correct : result.score) || 0;
+  return total >= 5 && correct === total;
+}
+
 export async function saveQuizResult({ result, accountCode, persistAccounts }) {
   try {
     try {
       const sid = (result && (result.id || result.sessionId || result.at)) || Date.now();
-      const perfect = result && result.total >= 5 && result.correct === result.total;
+      const perfect = isPerfectQuiz(result);
       grantQuizSession(accountCode, String(sid), {
         perfect,
         questionCount: result && result.total,

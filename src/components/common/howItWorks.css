@@ -1,0 +1,20 @@
+/*
+  "How it works" on a phone.
+ *
+ * The label is the widest control in every one of these headers, and on a 390px
+ * screen it was squeezing the title on the schedule, to-do, exam, goals, notes,
+ * calendar, settings, quiz, flashcards, leaderboard, challenge and lists
+ * screens. The icon, its aria-label and its title stay, so the control is still
+ * there and still named for a screen reader.
+ *
+ * This lives on the shared component so every header behaves the same way; the
+ * per-screen classes that came before it still work and simply repeat the rule.
+ */
+@media (max-width: 460px) {
+  .hiw-btn {
+    padding: 6px 8px !important;
+  }
+  .hiw-btn > span {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { BookIcon, XIcon } from "./Icons";
+import "./howItWorks.css";
 import { tr } from "../../lib/config/i18n";
 
 /**
@@ -205,7 +206,7 @@ export default function HowItWorksButton({
     <>
       <button
         type="button"
-        className={className}
+        className={`hiw-btn${className ? ` ${className}` : ""}`}
         onClick={handleOpen}
         onMouseDown={(e) => {
           e.stopPropagation();

@@ -120,6 +120,25 @@ const REASONS = {
   },
 };
 
+/**
+ * Whether a token could be a dictionary word at all, used by the extractor so
+ * that page markup and id fragments are never offered as words to add. Stricter
+ * than validateNewWord in one way: it has no meaning or part of speech to look
+ * at, so it can only judge the token itself.
+ */
+export function looksLikeWordCandidate(word) {
+  const w = String(word == null ? "" : word).trim();
+  if (!w || w.length < MIN_WORD_LENGTH) return false;
+  if (!hasLetter(w)) return false;
+  if (isDigitsOnly(w)) return false;
+  if (MARKUP_WORDS.has(w.toLowerCase())) return false;
+  if (/<|>|&[a-zA-Z]+;|\/|```/.test(w)) return false;
+  if (looksRandom(w)) return false;
+  // A Latin fragment with no vowel is a piece of something, not a word.
+  if (/^[A-Za-z]+$/.test(w) && w.length >= 3 && !/[aeiouyAEIOUY]/.test(w)) return false;
+  return true;
+}
+
 export function rejectionText(code, isAr) {
   const r = REASONS[code];
   if (!r) return isAr ? "الصف ده اتجاهل." : "This row was skipped.";

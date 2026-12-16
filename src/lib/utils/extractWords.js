@@ -1,3 +1,5 @@
+import { looksLikeWordCandidate } from "./wordQuality";
+
 /**
  * Word extraction from pasted text, with no network call and no model.
  *
@@ -70,7 +72,13 @@ export function lookupForms(word) {
  * apostrophes (so "don't" stays one word), drops digits and punctuation.
  */
 export function tokenizeText(text) {
-  const found = String(text || "").match(/[\p{L}\p{M}]+(?:['\u2019][\p{L}\p{M}]+)*/gu);
+  // Long runs of letters and digits are ids from a page dump, not words. Cut
+  // them out whole: splitting one leaves fragments like "mxpdj", "myeu", "oonp"
+  // that look like words to everything downstream.
+  const withoutIds = String(text || "").replace(/[A-Za-z0-9]{12,}/g, (m) =>
+    /[A-Za-z]/.test(m) && /\d/.test(m) ? " " : m
+  );
+  const found = withoutIds.match(/[\p{L}\p{M}]+(?:['\u2019][\p{L}\p{M}]+)*/gu);
   if (!found) return [];
   return found.filter((w) => w.replace(ARABIC_MARKS, "").length > 1);
 }
@@ -100,6 +108,9 @@ export function extractWords(text, entries, section) {
   const seen = new Set();
   for (const token of tokens) {
     if (STOPWORDS.has(normalizeWord(token))) continue;
+    // Markup, stylesheet names and fragments are not vocabulary; offering them
+    // is how a page dump turned into junk rows in the shared dictionary.
+    if (!looksLikeWordCandidate(token)) continue;
     const forms = lookupForms(token);
     const key = forms[0];
     if (!key || seen.has(key)) continue;

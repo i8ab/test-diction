@@ -61,3 +61,23 @@ describe("extractWords", () => {
     expect(r.missing).toEqual(["مدرسة"]);
   });
 });
+
+describe("the extractor does not offer junk as vocabulary", () => {
+  it("drops page markup, stylesheet names and id fragments from a page dump", () => {
+    const text =
+      "She stayed resilient and concise. <!DOCTYPE html> html tailwindcss mxpdj57myeu6oonp rtl meta";
+    const res = extractWords(text, [], "en-ar");
+    for (const junk of ["DOCTYPE", "html", "tailwindcss", "rtl", "meta", "mxpdj", "myeu", "oonp"]) {
+      expect(res.missing.map((w) => w.toLowerCase())).not.toContain(junk.toLowerCase());
+    }
+    expect(res.missing.map((w) => w.toLowerCase())).toContain("stayed");
+  });
+
+  it("still finds ordinary words on both sides", () => {
+    const res = extractWords("resilient students revise quietly مذاكرة", [], "en-ar");
+    const missing = res.missing.map((w) => w.toLowerCase());
+    expect(missing).toContain("resilient");
+    expect(missing).toContain("students");
+    expect(missing).toContain("مذاكرة");
+  });
+});

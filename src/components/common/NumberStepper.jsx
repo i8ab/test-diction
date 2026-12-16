@@ -61,12 +61,6 @@ export default function NumberStepper({
       style={{
         display: "inline-flex",
         alignItems: "stretch",
-        // A number control is not text: minus stays on the left and plus on
-        // the right even inside a right-to-left block. Without this the
-        // dictation setup, which inherits rtl from the Arabic section, drew
-        // plus on the left - the opposite of every other screen, so a tap on
-        // "the left button" increased the number.
-        direction: "ltr",
         width,
         height: 36,
         borderRadius: 10,

@@ -10,7 +10,7 @@ import HowItWorksButton from "../common/HowItWorksButton";
 import InlineHowItWorks from "../common/InlineHowItWorks";
 import UnitScopePicker, { useUnitScope, SectionLessonScopePicker } from "../common/UnitScopePicker";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
-import { loadExamConfigCache, daysUntilActiveExam, formatExamCountdown } from "../../lib/state/exam";
+import { loadExamDate, daysUntilExam, formatExamCountdown } from "../../lib/state/exam";
 import {
   loadExamSession,
   saveExamSession,
@@ -144,21 +144,13 @@ export default function ExamModeModal({
     clearSectionLessonScope,
   } = useUnitScope(academicUnits, activeUnitId, entries, unitStructure);
 
-  // Same source and same arithmetic as the banner, so the two screens
-  // cannot disagree about how long is left.
-  const examDays = daysUntilActiveExam(loadExamConfigCache());
+  const examDays = daysUntilExam(loadExamDate());
   const countdownLabel = formatExamCountdown(examDays, isAr);
 
   const examPoolPreview = useMemo(
     () => selectExamPool(unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt, 200),
     [unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt]
   );
-  const poolSize = examPoolPreview.length;
-  // A size the pool cannot fill is a promise the screen cannot keep: offering
-  // 30 words when six are available read as a broken setting. The chips only
-  // show sizes that exist, and a small pool gets one "All N" chip instead.
-  const sizeChoices = [10, 15, 20, 30].filter((n) => n <= poolSize);
-  const effectiveLimit = poolSize > 0 ? Math.min(limit, poolSize) : limit;
 
   function handleClose() {
     clearExamSession();
@@ -207,7 +199,7 @@ export default function ExamModeModal({
   }
 
   function startSession() {
-    const selectedPool = selectExamPool(unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt, effectiveLimit);
+    const selectedPool = selectExamPool(unitFilteredEntries, studiedIds, srsDueAt, srsBox, studiedAt, limit);
     if (!selectedPool.length) {
       setStartError(tr(isAr,
         "No weak or due words yet. Study a few words first, then come back for exam practice.",
@@ -275,7 +267,7 @@ export default function ExamModeModal({
       }
     }
     // Cap to ~limit * modes but not crazy long
-    const capped = mixed.slice(0, Math.max(effectiveLimit, Math.min(mixed.length, effectiveLimit * quizModes.length)));
+    const capped = mixed.slice(0, Math.max(limit, Math.min(mixed.length, limit * quizModes.length)));
     if (!capped.length) {
       setStartError(tr(isAr,
         "Couldn't build questions from these words.",
@@ -646,24 +638,11 @@ export default function ExamModeModal({
 
             <label style={labelStyle}>{tr(isAr, "How many words", "عدد الكلمات")}</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
-              {poolSize === 0 ? (
-                <span style={{ fontSize: 13, color: "var(--muted-strong)" }}>
-                  {tr(isAr, "No words to practise right now.", "مفيش كلمات للتمرين دلوقتي.")}
-                </span>
-              ) : (
-                <>
-                  {sizeChoices.map((n) => (
-                    <button key={n} type="button" onClick={() => setLimit(n)} style={chipStyle(effectiveLimit === n)}>
-                      {n}
-                    </button>
-                  ))}
-                  {poolSize < 10 && (
-                    <button type="button" onClick={() => setLimit(poolSize)} style={chipStyle(effectiveLimit === poolSize)}>
-                      {tr(isAr, `All ${poolSize}`, `الكل ${poolSize}`)}
-                    </button>
-                  )}
-                </>
-              )}
+              {[10, 15, 20, 30].map((n) => (
+                <button key={n} type="button" onClick={() => setLimit(n)} style={chipStyle(limit === n)}>
+                  {n}
+                </button>
+              ))}
             </div>
 
             <label style={{ ...labelStyle, marginTop: 14 }}>{tr(isAr, "Question types (pick one or more)", "أنواع الأسئلة (اختار واحد أو أكتر)")}</label>
@@ -713,7 +692,6 @@ export default function ExamModeModal({
               type="button"
               onClick={startSession}
               disabled={examPoolPreview.length === 0}
-              className="modal-sticky-action"
               style={{
                 ...primaryBtnStyle,
                 opacity: examPoolPreview.length === 0 ? 0.5 : 1,
@@ -807,7 +785,7 @@ export default function ExamModeModal({
                     </div>
                   </div>
                   {phase === "prompt" ? (
-                    <button type="button" onClick={() => setPhase("revealed")} style={primaryBtnStyle}>
+                    <button type="button" onClick={() => setPhase("revealed")} className="modal-sticky-action" style={primaryBtnStyle}>
                       {tr(isAr, "Show meaning", "أظهر المعنى")}
                     </button>
                   ) : (

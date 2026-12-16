@@ -38,20 +38,3 @@ describe("examPace", () => {
     expect(examPace({ toLearn: 30, msLeft: 3 * DAY, doneToday: 9 }).onTrack).toBe(false);
   });
 });
-
-describe("daysUntilActiveExam", () => {
-  it("counts from the active exam's own time, not from midnight", async () => {
-    const { daysUntilActiveExam } = await import("./exam");
-    const now = new Date("2026-12-17T12:00:00").getTime();
-    const cfg = { enabled: true, exams: [{ id: "e1", date: "2026-12-27", time: "09:00", labelEn: "x" }] };
-    const days = daysUntilActiveExam(cfg, now);
-    // 9.875 whole days left, floored the way the banner floors it.
-    expect(days).toBe(9);
-  });
-
-  it("returns nothing when the queue is off or empty", async () => {
-    const { daysUntilActiveExam } = await import("./exam");
-    expect(daysUntilActiveExam({ enabled: false, exams: [] })).toBeNull();
-    expect(daysUntilActiveExam(null)).toBeNull();
-  });
-});

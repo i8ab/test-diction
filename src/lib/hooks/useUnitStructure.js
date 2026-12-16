@@ -31,37 +31,8 @@ import { fetchSettings, patchSettings } from "../state/cloudApi";
  * @param {{ bootValue?: any }} opts
  * @returns {"seed"|"fetch"}
  */
-/**
- * Seed from the boot payload, or fetch?
- *
- * The structure carries no version, so a boot answer can be older than what
- * this device already holds (a stale edge copy, or an answer cached from an
- * earlier session). Seeding it blindly overwrote the newer local copy and the
- * app showed sections that had already been renamed or added. The boot value
- * is used when it is all we have or when it carries at least as much as the
- * cache; otherwise the cache stays and the hook fetches.
- */
-export function decideMountFetch({ bootValue, cachedValue = null } = {}) {
-  if (bootValue == null) return "fetch";
-  const bootCount = countLessons(bootValue);
-  const cachedCount = countLessons(cachedValue);
-  // A value we cannot count (or an empty one) is not evidence of an older
-  // structure: the normaliser fills the defaults, so seed as before.
-  if (bootCount === 0) return "seed";
-  // Only refuse when the boot copy is demonstrably poorer than this device's.
-  if (cachedCount > bootCount) return "fetch";
-  return "seed";
-}
-
-/** Sections and lessons, so "richer" means the structure that lost nothing. */
-export function countLessons(structure) {
-  const sections = structure && Array.isArray(structure.sections) ? structure.sections : [];
-  let n = 0;
-  for (const s of sections) {
-    const lessons = s && Array.isArray(s.lessons) ? s.lessons : [];
-    n += 1 + lessons.length;
-  }
-  return n;
+export function decideMountFetch({ bootValue } = {}) {
+  return bootValue != null ? "seed" : "fetch";
 }
 
 /**
@@ -206,7 +177,7 @@ export function useUnitStructure({
   useEffect(() => {
     if (!autoFetch) return;
     if (!bootSettled) return;
-    if (decideMountFetch({ bootValue: initialStructure, cachedValue: loadUnitStructureCache() }) === "seed") {
+    if (decideMountFetch({ bootValue: initialStructure }) === "seed") {
       if (seededRef.current) return;
       seededRef.current = true;
       const normalized = normalizeUnitStructure(initialStructure);

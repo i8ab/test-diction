@@ -239,7 +239,7 @@ function FlashcardsModal({ entries, cfg, sectionLabel, studiedIds, favoriteIds, 
             </div>
             {/* أزرار الإجراءات — عمودي مع مسافة مريحة عشان متلزقش */}
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 4 }}>
-              <button type="button" onClick={startDeck} disabled={pool.length === 0} className="btn-shine modal-sticky-action"
+              <button type="button" onClick={startDeck} disabled={pool.length === 0} className="btn-shine"
                 style={{
                   ...primaryBtnStyle,
                   marginTop: 0,
@@ -317,7 +317,7 @@ function FlashcardsModal({ entries, cfg, sectionLabel, studiedIds, favoriteIds, 
               {tr(isAr, `You knew ${knewCount} and are still learning ${learningCount}.`, `كنت عارف ${knewCount} ولسه بتتعلّم ${learningCount}.`)}
             </p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <button type="button" onClick={startDeck} className="btn-shine" style={{ ...primaryBtnStyle, width: "auto", padding: "11px 22px" }}>
+              <button type="button" onClick={startDeck} className="btn-shine modal-sticky-action" style={{ ...primaryBtnStyle, width: "auto", padding: "11px 22px" }}>
                 {tr(isAr, "Review again", "راجع تاني")}
               </button>
               <button type="button" onClick={() => setDeck(null)}

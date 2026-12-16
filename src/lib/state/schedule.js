@@ -78,9 +78,6 @@ export function todayIndex() {
 }
 
 /** Local calendar date YYYY-MM-DD */
-// Day key convention: PADDED and 1-BASED month (2026-12-17). Most other
-// stores (progress, XP, quiz, timer, calendar) use an unpadded 0-based month
-// instead; keep a store on one convention and never compare across them.
 export function dateKey(d = new Date()) {
   const x = d instanceof Date ? d : new Date(d);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;

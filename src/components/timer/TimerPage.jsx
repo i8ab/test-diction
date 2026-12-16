@@ -4,7 +4,7 @@ import "./timer.css";
 import { tr } from "../../lib/config/i18n";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { XIcon, ClockIcon } from "../common/Icons";
-import { nextPomodoroStep, owedMinutes, timerWeekSeries } from "./timerLogic";
+import { nextPomodoroStep } from "./timerLogic";
 import HowItWorksButton from "../common/HowItWorksButton";
 import NumberStepper from "../common/NumberStepper";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
@@ -14,9 +14,6 @@ import {
   getLast24hTimerMinutes,
   getTodayTimerMinutes,
   pickPomoHealthTip,
-  loadGoals,
-  loadTimerDayStats,
-  dayKey,
 } from "../../lib/state/goals";
 import { loadXp, isThemeUnlocked, themeUnlockLevel } from "../../lib/state/xp";
 import {
@@ -63,8 +60,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   const [elapsedMs, setElapsedMs] = useState(boot.elapsedMs);
   const [showSettings, setShowSettings] = useState(false);
   const [doneFlash, setDoneFlash] = useState(false);
-  const [justFinishedMin, setJustFinishedMin] = useState(0); // >0 → show the completion card
-  const [finishedAway, setFinishedAway] = useState(false); // the session ended while the page was closed
   // Pomodoro: phase work | break | idle-between (waiting for user to confirm next section)
   const [pomoPhase, setPomoPhase] = useState(boot.pomoPhase || "work"); // work | break
   const [pomoCycle, setPomoCycle] = useState(boot.pomoCycle || 1); // 1-based
@@ -73,68 +68,8 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   const [sessionLog, setSessionLog] = useState(() => getRecentTimerSessions());
   const [todayTotalMin, setTodayTotalMin] = useState(() => getTodayTimerMinutes());
   const [last24hMin, setLast24hMin] = useState(() => getLast24hTimerMinutes());
-  // Last 7 days of study minutes + the daily goal, for the progress strip.
-  const week = useMemo(() => timerWeekSeries(loadTimerDayStats(), Date.now(), 7), [todayTotalMin, last24hMin]);
-  const dailyGoalMin = useMemo(() => {
-    const g = loadGoals();
-    return g.enabled === false ? 0 : g.dailyMinutes;
-  }, []);
   const pomoPhaseRef = useRef(boot.pomoPhase || "work");
   const pomoCycleRef = useRef(boot.pomoCycle || 1);
-
-  // A countdown that ran out while the page was closed still counts: credit what
-  // is still owed, show the completion card, then clear the flag so a reload
-  // cannot credit it a second time.
-  const awayHandledRef = useRef(false);
-  useEffect(() => {
-    if (awayHandledRef.current || !boot.finishedWhileAway) return;
-    awayHandledRef.current = true;
-    const plannedMin = Math.round((boot.plannedMs || 0) / 60000);
-    const owed = owedMinutes({ plannedMs: boot.plannedMs, creditedMs: boot.creditedMs });
-    if (owed > 0) {
-      logTimerSession({
-        minutes: owed,
-        mode: boot.finishedMode === "pomodoro" ? "pomodoro" : "countdown",
-        phase: boot.finishedMode === "pomodoro" ? boot.finishedPhase : null,
-        cycle: boot.finishedMode === "pomodoro" ? boot.finishedCycle : null,
-      });
-      refreshTimerLog();
-    }
-    setJustFinishedMin(Math.max(owed, plannedMin));
-    setFinishedAway(true);
-    setRemainingMs(0);
-    setDoneFlash(true);
-    setTimeout(() => setDoneFlash(false), 2500);
-    if (boot.finishedMode === "pomodoro") {
-      const step = nextPomodoroStep({
-        phase: boot.finishedPhase || "work",
-        cycle: boot.finishedCycle || 1,
-        totalCycles: prefsRef.current.pomoCycles,
-      });
-      if (step.awaiting === "work") {
-        pomoCycleRef.current = step.cycle;
-        setPomoCycle(step.cycle);
-      }
-      setPomoAwaiting(step.awaiting);
-    }
-    try {
-      saveLiveState({
-        mode: prefsRef.current.mode,
-        running: false,
-        remainingMs: 0,
-        elapsedMs: 0,
-        endAt: null,
-        startedAt: null,
-        accumulated: 0,
-        pomoPhase: pomoPhaseRef.current,
-        pomoCycle: pomoCycleRef.current,
-        sessionMs: 0,
-        creditedMs: 0,
-        updatedAt: Date.now(),
-      });
-    } catch (_) {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   function refreshTimerLog() {
     setSessionLog(getRecentTimerSessions());
@@ -235,63 +170,9 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       accumulated: accumulatedRef.current,
       pomoPhase: pomoPhaseRef.current,
       pomoCycle: pomoCycleRef.current,
-      sessionMs: sessionDurationRef.current,
-      creditedMs: creditedMsRef.current,
       updatedAt: Date.now(),
     });
   }, [prefs, running, remainingMs, elapsedMs]);
-
-  /** Guard so the rAF tick, the interval and a tab becoming visible cannot all finish one session. */
-  const finishGuardRef = useRef(false);
-
-  /**
-   * End of a timed section. Called from the animation frame while the tab is in
-   * front, and from the interval / visibility check below when it is not —
-   * requestAnimationFrame stops in a background tab, so the alarm would only
-   * ring once the phone was unlocked again.
-   */
-  function finishTimedSegment() {
-    if (finishGuardRef.current) return;
-    finishGuardRef.current = true;
-    runningRef.current = false;
-    setRunning(false);
-    setDoneFlash(true);
-    playAlarmSound(prefsRef.current.alarmId, prefsRef.current.alarmVolume);
-    try {
-      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([120, 80, 120]);
-    } catch (_) {}
-    try { ambientRef.current && ambientRef.current.stop(); } catch {}
-    ambientRef.current = null;
-    try {
-      // Credit any remaining whole minutes from this run (partial sessions already flushed live)
-      const doneMin = Math.round((sessionDurationRef.current || 0) / 60000);
-      endCreditClock();
-      sessionDurationRef.current = 0;
-      creditedMsRef.current = 0;
-      if (doneMin > 0) setJustFinishedMin(doneMin);
-    } catch (_) {}
-    endAtRef.current = null;
-    setTimeout(() => setDoneFlash(false), 2500);
-    broadcastState({ running: false, remainingMs: 0, display: "00:00" });
-
-    // Pomodoro: never auto-start next section, wait for user confirm.
-    // The sequencing itself is pure and tested (timerLogic.js).
-    if (prefsRef.current.mode === "pomodoro") {
-      const step = nextPomodoroStep({
-        phase: pomoPhaseRef.current,
-        cycle: pomoCycleRef.current,
-        totalCycles: prefsRef.current.pomoCycles,
-      });
-      if (step.awaiting === "break") {
-        setPomoTip(pickPomoHealthTip("break"));
-      } else if (step.awaiting === "work") {
-        pomoCycleRef.current = step.cycle;
-        setPomoCycle(step.cycle);
-        setPomoTip(pickPomoHealthTip("work"));
-      }
-      setPomoAwaiting(step.awaiting);
-    }
-  }
 
   // Tick loop
   useEffect(() => {
@@ -310,7 +191,38 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
           setRemainingMs(left);
         }
         if (left <= 0) {
-          finishTimedSegment();
+          runningRef.current = false;
+          setRunning(false);
+          setDoneFlash(true);
+          playAlarmSound(prefsRef.current.alarmId, prefsRef.current.alarmVolume);
+          try { ambientRef.current && ambientRef.current.stop(); } catch {}
+          ambientRef.current = null;
+          try {
+            // Credit any remaining whole minutes from this run (partial sessions already flushed live)
+            endCreditClock();
+            sessionDurationRef.current = 0;
+          } catch (_) {}
+          endAtRef.current = null;
+          setTimeout(() => setDoneFlash(false), 2500);
+          broadcastState({ running: false, remainingMs: 0, display: "00:00" });
+
+          // Pomodoro: never auto-start next section, wait for user confirm.
+          // The sequencing itself is pure and tested (timerLogic.js).
+          if (prefs.mode === "pomodoro") {
+            const step = nextPomodoroStep({
+              phase: pomoPhaseRef.current,
+              cycle: pomoCycleRef.current,
+              totalCycles: prefsRef.current.pomoCycles,
+            });
+            if (step.awaiting === "break") {
+              setPomoTip(pickPomoHealthTip("break"));
+            } else if (step.awaiting === "work") {
+              pomoCycleRef.current = step.cycle;
+              setPomoCycle(step.cycle);
+              setPomoTip(pickPomoHealthTip("work"));
+            }
+            setPomoAwaiting(step.awaiting);
+          }
           return;
         }
       } else {
@@ -327,26 +239,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, [running, prefs.mode, broadcastState]);
-
-  // A backgrounded tab gets no animation frames, so the end of a session is
-  // also checked on a plain interval and the moment the tab is shown again.
-  useEffect(() => {
-    if (!running) return undefined;
-    const check = () => {
-      const mode = prefsRef.current.mode;
-      if (mode !== "countdown" && mode !== "pomodoro") return;
-      if ((endAtRef.current || 0) - Date.now() <= 0) finishTimedSegment();
-    };
-    const id = setInterval(check, 1000);
-    const onVis = () => {
-      if (document.visibilityState === "visible") check();
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [running]);
 
   // Live credit: every 60s while running
   useEffect(() => {
@@ -536,8 +428,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   }
 
   const sessionDurationRef = useRef(0); // planned length of current segment
-  /** Minutes of this segment already credited to goals (so an away-finish credits only the rest). */
-  const creditedMsRef = useRef(Number(boot.creditedMs) || 0);
   /** Full duration this segment started from — Reset restores this without killing the bubble. */
   const baseDurationRef = useRef(0);
   /**
@@ -554,7 +444,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       const mins = Math.floor(delta / 60000);
       if (mins <= 0) return;
       lastCreditAtRef.current = lastCreditAtRef.current + mins * 60000;
-      creditedMsRef.current += mins * 60000;
       const mode = prefsRef.current?.mode || prefs.mode;
       const phase = pomoPhaseRef.current || null;
       const cycle = pomoCycleRef.current || null;
@@ -588,10 +477,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     setErrorMsg("");
     setDoneFlash(false);
     setPomoAwaiting(null);
-    setJustFinishedMin(0);
-    setFinishedAway(false);
-    creditedMsRef.current = 0;
-    finishGuardRef.current = false;
     if (prefs.mode === "countdown") {
       const total = remainingMs > 0 ? remainingMs : parseHms(hours, mins, secs);
       if (total <= 0) {
@@ -637,8 +522,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
         accumulated: accumulatedRef.current,
         pomoPhase: pomoPhaseRef.current,
         pomoCycle: pomoCycleRef.current,
-        sessionMs: sessionDurationRef.current,
-        creditedMs: creditedMsRef.current,
         updatedAt: Date.now(),
       });
     } catch (_) {}
@@ -667,8 +550,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       endAtRef.current = Date.now() + total;
       // Logged as break session; goals only count work minutes
       sessionDurationRef.current = total;
-      creditedMsRef.current = 0;
-      finishGuardRef.current = false;
       runningRef.current = true;
       setRunning(true);
       setShowSettings(false);
@@ -684,8 +565,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       setRemainingMs(total);
       endAtRef.current = Date.now() + total;
       sessionDurationRef.current = total;
-      creditedMsRef.current = 0;
-      finishGuardRef.current = false;
       runningRef.current = true;
       setRunning(true);
       setShowSettings(false);
@@ -718,10 +597,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
     setElapsedMs(0);
     setDoneFlash(false);
     setPomoAwaiting(null);
-    setJustFinishedMin(0);
-    setFinishedAway(false);
-    creditedMsRef.current = 0;
-    finishGuardRef.current = false;
     stopAmbient();
     endCreditClock();
 
@@ -1335,48 +1210,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
           )}
         </div>
 
-        {justFinishedMin > 0 && !pomoAwaiting && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 10,
-              width: "100%",
-              maxWidth: 420,
-              padding: "8px 10px",
-              borderRadius: 10,
-              background: "rgba(0,0,0,0.22)",
-              border: "1px solid rgba(255,255,255,0.14)",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 1, textAlign: "start" }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>
-                {finishedAway
-                  ? tr(
-                      isAr,
-                      `Session finished while you were away · ${justFinishedMin} min logged`,
-                      `الجلسة خلصت وانت مش فاتح · اتسجل ${justFinishedMin} د`
-                    )
-                  : tr(isAr, `Session complete · ${justFinishedMin} min`, `الجلسة خلصت · ${justFinishedMin} د`)}
-              </span>
-              <span style={{ fontSize: 11, opacity: 0.7 }}>
-                {dailyGoalMin > 0
-                  ? tr(isAr, `Today ${todayTotalMin} of ${dailyGoalMin} min`, `النهارده ${todayTotalMin} من ${dailyGoalMin} د`)
-                  : tr(isAr, `Today ${todayTotalMin} min`, `النهارده ${todayTotalMin} د`)}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={start}
-              style={{ ...btnPrimary, padding: "6px 12px", fontSize: 12, whiteSpace: "nowrap" }}
-            >
-              {tr(isAr, "Start again", "ابدأ تاني")}
-            </button>
-          </div>
-        )}
-
-        {doneFlash && !pomoAwaiting && justFinishedMin === 0 && (
+        {doneFlash && !pomoAwaiting && (
           <div style={{ fontSize: 18, fontWeight: 700, opacity: 0.95 }}>
             {tr(isAr, "Time's up!", "انتهى الوقت!")}
           </div>
@@ -1450,88 +1284,6 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
               })}
             </ul>
           )}
-          <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.10)" }}>
-            {(() => {
-              const CHART_H = 44;
-              // Headroom above the goal so a day that beat it visibly crosses the line.
-              const peak = Math.max(dailyGoalMin * 1.25, Math.max(0, ...week.map((x) => x.minutes)) * 1.08, 30);
-              const labels = isAr ? ["ح", "ن", "ث", "ر", "خ", "ج", "س"] : ["S", "M", "T", "W", "T", "F", "S"];
-              const goalY = dailyGoalMin > 0 ? Math.round(CHART_H - (Math.min(1, dailyGoalMin / peak) * CHART_H)) : null;
-              const todayKey = week[week.length - 1]?.key;
-              return (
-                <>
-                  <div style={{ position: "relative", height: CHART_H }}>
-                    {goalY !== null && (
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          position: "absolute",
-                          insetInline: 0,
-                          top: goalY,
-                          borderTop: "1px dashed rgba(255,255,255,0.28)",
-                          pointerEvents: "none",
-                        }}
-                      />
-                    )}
-                    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", height: "100%" }}>
-                      {week.map((d) => {
-                        const h = d.minutes > 0 ? Math.max(3, Math.round(Math.min(1, d.minutes / peak) * CHART_H)) : 2;
-                        const isToday = d.key === todayKey;
-                        const hit = dailyGoalMin > 0 && d.minutes >= dailyGoalMin;
-                        return (
-                          <div
-                            key={d.key}
-                            title={`${labels[d.dow]} · ${d.minutes} ${tr(isAr, "min", "د")}`}
-                            style={{
-                              width: 12,
-                              height: h,
-                              borderRadius: 3,
-                              background: hit
-                                ? "rgba(255,255,255,0.92)"
-                                : d.minutes > 0
-                                ? "rgba(255,255,255,0.42)"
-                                : "rgba(255,255,255,0.16)",
-                              boxShadow: isToday ? "0 0 0 1px rgba(255,255,255,0.45)" : "none",
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
-                    {week.map((d) => {
-                      const isToday = d.key === week[week.length - 1]?.key;
-                      return (
-                        <span
-                          key={d.key}
-                          style={{
-                            width: 12,
-                            textAlign: "center",
-                            fontSize: 9,
-                            lineHeight: 1,
-                            opacity: isToday ? 0.95 : 0.55,
-                            fontWeight: isToday ? 700 : 500,
-                          }}
-                        >
-                          {labels[d.dow]}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </>
-              );
-            })()}
-            {dailyGoalMin > 0 && (
-              <div style={{ marginTop: 5, display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, opacity: 0.8 }}>
-                <span>
-                  {tr(isAr, "Daily goal", "هدف اليوم")}: {dailyGoalMin} {tr(isAr, "min", "د")}
-                </span>
-                <span style={{ fontWeight: 700 }}>
-                  {Math.min(100, Math.round((todayTotalMin / dailyGoalMin) * 100))}%
-                </span>
-              </div>
-            )}
-          </div>
           </div>
         )}
 

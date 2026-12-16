@@ -1,8 +1,5 @@
 import { loadLiveState } from "./timerConstants";
 
-/** A finished session older than this is treated as stale, not as credit. */
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /**
  * Read any in-progress timer from localStorage BEFORE the first paint.
  * This is the critical path for refresh: useState initializers must not
@@ -30,31 +27,13 @@ export function readPersistedTimer() {
   if (typeof live.pomoPhase === "string") base.pomoPhase = live.pomoPhase;
   if (typeof live.pomoCycle === "number" && live.pomoCycle > 0) base.pomoCycle = live.pomoCycle;
 
-  base.creditedMs = Math.max(0, Number(live.creditedMs) || 0);
   const isTimed = live.mode === "countdown" || live.mode === "pomodoro" || !live.mode;
-  const liveEndAt = Number(live.endAt) || 0;
-  // Only a timer that was still running can have finished on its own: a paused
-  // one keeps whatever time was left, stale endAt or not.
-  const endedAway =
-    isTimed && live.running === true && liveEndAt > 0 && liveEndAt <= Date.now() && Date.now() - liveEndAt < DAY_MS;
-  if (isTimed && liveEndAt > Date.now()) {
+  if (isTimed && live.endAt && Number(live.endAt) > Date.now()) {
     // Still running toward an absolute end time — resume automatically
-    const left = Math.max(0, liveEndAt - Date.now());
+    const left = Math.max(0, Number(live.endAt) - Date.now());
     base.remainingMs = left;
     base.running = true;
-    base.endAt = liveEndAt;
-  } else if (endedAway) {
-    // The countdown ran out while the page was closed. Report a finished
-    // session (not the stale time left) so the minutes still get credited.
-    base.remainingMs = 0;
-    base.running = false;
-    base.endAt = null;
-    base.finishedWhileAway = true;
-    base.finishedAt = liveEndAt;
-    base.plannedMs = Math.max(0, Number(live.sessionMs) || 0);
-    base.finishedMode = live.mode || "countdown";
-    base.finishedPhase = typeof live.pomoPhase === "string" ? live.pomoPhase : null;
-    base.finishedCycle = Number(live.pomoCycle) || null;
+    base.endAt = Number(live.endAt);
   } else if (live.mode === "stopwatch" && live.running) {
     const acc = Number(live.accumulated) || 0;
     const started = Number(live.startedAt) || Date.now();

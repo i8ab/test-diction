@@ -85,7 +85,6 @@ export default function MainView({
   examConfig, onPersistExamConfig,
   academicUnits = [], activeUnitId = null, onChangeActiveUnitId, onPersistAcademicUnits,
   unitStructure = null, onPersistUnitStructure, onRefreshUnitStructure,
-  onTodosChange = null,
   showAdmin, onOpenAdmin, onCloseAdmin, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onAdminResetPassword, onApproveRequest, onRejectRequest,
   toast, showToast, theme, onToggleTheme, onChangeTheme, accentTheme, onChangeAccent,
   skin = "classic", onChangeSkin = null,
@@ -2009,7 +2008,6 @@ export default function MainView({
       closeTodo={closeTodo}
       setTodoBubble={setTodoBubble}
       openTodo={openTodo}
-      onTodosChange={onTodosChange}
       showGoals={showGoals}
       showLanguageNotes={showLanguageNotes}
       goalsBubble={goalsBubble}

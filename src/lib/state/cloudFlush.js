@@ -28,7 +28,6 @@ import {
 import { capLogs } from "./logs";
 import { words } from "../utils/plural";
 import { attachXpToAccounts } from "./xp";
-import { attachTodosToAccounts } from "./todosSync";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
 import { CONFLICT_ATTEMPTS, conflictDelayMs, nextFlushDelayMs } from "./writeBackoff";
 import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
@@ -209,7 +208,6 @@ export function flushPendingAccounts(ctx) {
 
         try {
           nextAccounts = attachXpToAccounts(nextAccounts, accountCode);
-          nextAccounts = attachTodosToAccounts(nextAccounts, accountCode);
           if (pendingRemoveCodesRef.current.size) {
             const drop = pendingRemoveCodesRef.current;
             nextAccounts = nextAccounts.filter((a) => a && a.code && !drop.has(String(a.code)));
@@ -363,7 +361,6 @@ export function flushPendingAccounts(ctx) {
             }
             try {
               mergedAccounts = attachXpToAccounts(mergedAccounts, accountCode);
-              mergedAccounts = attachTodosToAccounts(mergedAccounts, accountCode);
             } catch (_) {}
             setAccounts(mergedAccounts);
             accountsRef.current = mergedAccounts;

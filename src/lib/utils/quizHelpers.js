@@ -20,9 +20,6 @@ export function shuffleArray(arr) {
 }
 
 /** Local calendar day key: "YYYY-M-D" (month is 0-based like Date#getMonth). */
-// Day key convention: UNPADDED and 0-BASED month (2026-11-17 is 17 Dec
-// 2026). To-do dates, achievements and the schedule use the padded 1-based
-// form instead; keep a store on one convention and never compare across them.
 export function dateKey(ms = Date.now()) {
   const d = new Date(ms);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;

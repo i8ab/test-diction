@@ -13,7 +13,7 @@ import {
   grantFavorite,
   grantStreakBonus,
 } from "./xp";
-import { getTodayTimerMinutes } from "./goals";
+import { getTodayTimerMinutes, getTotalTimerMinutes } from "./goals";
 import {
   srsLevelFromStats,
   computeStreak,
@@ -68,7 +68,7 @@ export function applyProgressAchievements(account, accountCode, dictationRounds)
     return unlockAchievements(account, {
       streak: computeStreak(account.studiedAt || {}),
       srsBox: box,
-      timerMinutesTotal: getTodayTimerMinutes(),
+      timerMinutesTotal: getTotalTimerMinutes(),
       dictationRounds: rounds,
     });
   } catch (_) {

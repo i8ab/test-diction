@@ -111,6 +111,23 @@ export function addTimerMinutes(mins) {
   saveProgress(p);
 }
 
+/**
+ * All study minutes this device has recorded, across every day.
+ *
+ * The focus-time achievement ladder says "accumulated study minutes", but it
+ * was fed today's minutes, which reset to zero at midnight: a student studying
+ * thirty minutes a day could never reach the thirty-minute level.
+ */
+export function getTotalTimerMinutes() {
+  const stats = loadTimerDayStats();
+  let total = 0;
+  for (const row of Object.values(stats || {})) {
+    const m = row && typeof row === "object" ? Number(row.minutes) : Number(row);
+    if (Number.isFinite(m) && m > 0) total += Math.floor(m);
+  }
+  return total;
+}
+
 export function getTodayTimerMinutes() {
   const p = loadProgress();
   return p.timerMinutesByDay[dayKey()] || 0;

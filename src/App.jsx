@@ -73,7 +73,7 @@ import {
   saveActiveAcademicUnitId,
   defaultAcademicUnits,
 } from "./lib/state/academicUnits";
-import { getTodayTimerMinutes } from "./lib/state/goals";
+import { getTodayTimerMinutes, getTotalTimerMinutes } from "./lib/state/goals";
 import { useUnitStructure } from "./lib/hooks/useUnitStructure";
 import {
   loadAccountVault, upsertVaultAccount, removeVaultAccount, clearAccountVault,
@@ -591,7 +591,7 @@ export default function DictionaryApp() {
           {
             streak: computeStreak(acct.studiedAt || {}),
             srsBox: box,
-            timerMinutesTotal: getTodayTimerMinutes(),
+            timerMinutesTotal: getTotalTimerMinutes(),
             dictationRounds,
           },
           { notify: false }

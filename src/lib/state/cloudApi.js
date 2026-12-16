@@ -635,7 +635,13 @@ export async function patchAccountFields(code, patch, expectedVersion) {
 /** Create/update a single dictionary entry — does not rewrite the whole list. */
 export async function patchEntry(entry, expectedVersion) {
   const data = await putScoped({ scope: "entryPatch", entry }, expectedVersion);
-  return typeof data.version === "number" ? data.version : expectedVersion + 1;
+  return {
+    version: typeof data.version === "number" ? data.version : expectedVersion + 1,
+    // "deleted" means this id was deleted on the server. Sending it back is a
+    // stale device trying to resurrect a word, so it is refused and the caller
+    // must drop it instead of retrying forever.
+    skipped: data && data.skipped ? String(data.skipped) : "",
+  };
 }
 
 /**

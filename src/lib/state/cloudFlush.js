@@ -2,6 +2,7 @@
  * Coalesced flush of pending account/entry ops to the cloud record.
  * `ctx` holds the live refs + setters from App so behavior stays identical.
  */
+import { planEntryFlush } from "./entryFlushPlan.js";
 import {
   SaveConflictError,
   saveAccountsOnly,
@@ -540,34 +541,17 @@ export function flushPendingEntries(ctx) {
 
           let newVersion = curVersion;
           if (changeCount > 0) {
-            // Always granular: never rewrite the whole dictionary just to
-            // add/update a batch of words. Small batches go one-by-one
-            // (entryPatch); anything above GRANULAR_ENTRY_LIMIT is paged
-            // through entriesBulkPatch, 100 words per request (server cap),
-            // so importing 400-500 words is a handful of requests instead
-            // of one giant payload or hundreds of sequential round trips.
-            const upserts = [...added, ...updated];
-            if (upserts.length <= GRANULAR_ENTRY_LIMIT) {
-              for (const e of upserts) {
-                newVersion = await patchEntry(e, newVersion);
-              }
-            } else {
-              const BULK_PAGE_SIZE = 100;
-              for (let i = 0; i < upserts.length; i += BULK_PAGE_SIZE) {
-                const page = upserts.slice(i, i + BULK_PAGE_SIZE);
-                newVersion = await patchEntriesBulk(page, newVersion);
-                // Small pacing gap between pages so a big import (e.g. 500
-                // words = 5 pages) can't blow through the server's
-                // write-rate limit the way one-request-per-word used to.
-                if (i + BULK_PAGE_SIZE < upserts.length) {
-                  await new Promise((r) => setTimeout(r, 250));
-                }
-              }
-            }
-            // One request for the whole removal list. Deleting one by one was a
-            // round trip per word, so a delete-all took tens of seconds and a
-            // refresh part way through left the rest on the server.
+            // Deletes go FIRST. A word that was removed must not be sent back
+            // in the same pass: the upsert would recreate it, and then the
+            // delete would have to chase it again. This is also the order a
+            // resumed queue replays in, so a delete always wins over an add
+            // for the same id that was queued earlier.
+            const plan = planEntryFlush({ added, updated, removed });
+            const removedSet = new Set(plan.removed);
             if (removed.length) {
+              // One request for the whole removal list. Deleting one by one was
+              // a round trip per word, so a delete-all took tens of seconds and
+              // a refresh part way through left the rest on the server.
               const del = await deleteEntriesBulk(removed, newVersion);
               newVersion = del.version;
               if (del.missing && del.missing.length) {
@@ -598,6 +582,42 @@ export function flushPendingEntries(ctx) {
                 );
                 throw new Error("delete_incomplete");
               }
+            }
+
+            // Never re-send a word this pass just deleted, and never re-send
+            // one that is gone on the server (the server refuses those with
+            // skipped: "deleted").
+            const upserts = plan.upserts;
+            const refusedIds = [];
+            if (upserts.length <= GRANULAR_ENTRY_LIMIT) {
+              for (const e of upserts) {
+                const res = await patchEntry(e, newVersion);
+                newVersion = res.version;
+                if (res.skipped === "deleted") refusedIds.push(String(e.id));
+              }
+            } else {
+              const BULK_PAGE_SIZE = 100;
+              for (let i = 0; i < upserts.length; i += BULK_PAGE_SIZE) {
+                const page = upserts.slice(i, i + BULK_PAGE_SIZE);
+                newVersion = await patchEntriesBulk(page, newVersion);
+                // Small pacing gap between pages so a big import (e.g. 500
+                // words = 5 pages) can't blow through the server's
+                // write-rate limit the way one-request-per-word used to.
+                if (i + BULK_PAGE_SIZE < upserts.length) {
+                  await new Promise((r) => setTimeout(r, 250));
+                }
+              }
+            }
+            if (refusedIds.length) {
+              // These words were deleted elsewhere. The server refused them, so
+              // drop them here instead of retrying: this device was holding a
+              // stale copy, and showing them would promise a save that will
+              // never happen.
+              const gone = new Set(refusedIds);
+              const kept = (nextEntries || []).filter((e) => !gone.has(String(e && e.id)));
+              setEntries(kept);
+              entriesRef.current = kept;
+              nextEntries = kept;
             }
           }
           // changeCount === 0: nothing to push

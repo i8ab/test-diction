@@ -785,7 +785,7 @@ export async function resumePendingEntryWrites() {
   for (const op of ops) {
     try {
       for (const e of op.upserts || []) {
-        ver = await withVersionRetry((v) => patchEntry(e, v));
+        ver = await withVersionRetry(async (v) => (await patchEntry(e, v)).version);
       }
       if ((op.removes || []).length) {
         const ids = op.removes.slice();

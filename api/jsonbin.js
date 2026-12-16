@@ -67,8 +67,11 @@ import {
   patchEntryByWordId,
   bulkUpsertEntriesPartial,
   saveFullRecord,
-  buildConflictPayload
+  buildConflictPayload,
+  loadEntryTombstones,
+  saveEntryTombstones
 } from "../lib/jsonbinDb.js";
+import { addTombstones, isTombstoned, partitionTombstoned } from "../lib/entryTombstones.js";
 
 /**
  * Resolve the account a privileged single-account write targets.
@@ -960,6 +963,22 @@ export default async function handler(req, res) {
               );
             }
             const payload = { ...entry, id: entryId };
+            // A deleted word stays deleted. Devices keep their own copy of the
+            // shared dictionary, so a device that still holds this word can
+            // send it straight back through this path with its old id. That
+            // write is valid against the current version, so the version check
+            // cannot stop it - the tombstone can.
+            const tombstones = await loadEntryTombstones();
+            if (isTombstoned(entryId, tombstones)) {
+              return res.status(200).json({
+                ok: true,
+                version: nextVersion,
+                scope: "entryPatch",
+                id: entryId,
+                updated: false,
+                skipped: "deleted",
+              });
+            }
             await bumpVersion(nextVersion);
             // Prefer in-place UPDATE; insert only if the word does not exist yet.
             let patched = false;
@@ -1011,10 +1030,24 @@ export default async function handler(req, res) {
                 badRequestPayload(`entriesBulkPatch accepts at most ${MAX_BULK} entries per request`)
               );
             }
+            const tombstones = await loadEntryTombstones();
+            const { allowed, refused } = partitionTombstoned(entries, tombstones);
+            const refusedIds = refused.map((e) => String(e.id));
+            if (!allowed.length) {
+              return res.status(200).json({
+                ok: true,
+                version: nextVersion,
+                scope: "entriesBulkPatch",
+                count: 0,
+                patched: 0,
+                inserted: 0,
+                skipped: refusedIds.slice(0, 200),
+              });
+            }
             await bumpVersion(nextVersion);
             let result;
             try {
-              result = await bulkUpsertEntriesPartial(entries);
+              result = await bulkUpsertEntriesPartial(allowed);
             } catch (e) {
               const payload = await buildConflictPayload("entriesBulkPatch", {
                 message: "Bulk save failed: " + (e && e.message ? e.message : String(e)),
@@ -1026,9 +1059,10 @@ export default async function handler(req, res) {
               ok: true,
               version: nextVersion,
               scope: "entriesBulkPatch",
-              count: entries.length,
+              count: allowed.length,
               patched: result.patched,
               inserted: result.inserted,
+              skipped: refusedIds.slice(0, 200),
             });
           }
 
@@ -1059,6 +1093,17 @@ export default async function handler(req, res) {
                   "Delete failed: " + (e && e.message ? e.message : String(e))
                 )
               );
+            }
+            if (removed > 0) {
+              try {
+                await saveEntryTombstones(
+                  addTombstones(await loadEntryTombstones(), [entryId])
+                );
+              } catch (_) {
+                // The row is already gone. A tombstone we could not write only
+                // leaves the old re-add hole open for this one word; it must
+                // not turn a successful delete into an error.
+              }
             }
             await invalidateHotCaches();
             return res.status(200).json({
@@ -1122,6 +1167,20 @@ export default async function handler(req, res) {
                 }
               } catch (err) {
                 for (const id of chunk) missing.push(String(id));
+              }
+            }
+            // Record every id that really went away, so a device that still
+            // holds these words cannot push them back. Ids that were already
+            // absent get a tombstone too: that is the state we want to keep.
+            const goneIds = ids.filter((id) => !missing.includes(id));
+            if (goneIds.length) {
+              try {
+                await saveEntryTombstones(
+                  addTombstones(await loadEntryTombstones(), goneIds)
+                );
+              } catch (_) {
+                // Same reasoning as the single delete: the rows are gone, and
+                // failing here would report a failed delete that did happen.
               }
             }
             await invalidateHotCaches();

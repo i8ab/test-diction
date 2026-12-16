@@ -23,3 +23,17 @@ describe("a finished quiz reaches the server", () => {
     expect(merged.quizHistory).toHaveLength(1);
   });
 });
+
+describe("the stored quiz list comes back to the client", () => {
+  it("travels with the account row's private progress", async () => {
+    const { sanitizeAccount } = await import("../../../lib/accountSanitize.js");
+    const row = {
+      publicId: "abc",
+      username: "u",
+      quizHistory: [{ id: "a", at: 1 }],
+      achievements: ["quiz_1"],
+    };
+    const sent = sanitizeAccount(row, { includePrivateProgress: true });
+    expect(sent.quizHistory).toHaveLength(1);
+  });
+});

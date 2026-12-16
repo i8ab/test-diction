@@ -4,6 +4,8 @@
  * We combine it with a real probe against our own API.
  */
 
+import { fetchBootstrap } from "./cloudApi";
+
 const PROBE_URL = "/api/jsonbin?scope=version&_t=";
 
 /**
@@ -12,6 +14,22 @@ const PROBE_URL = "/api/jsonbin?scope=version&_t=";
 export async function probeCloudReachable(timeoutMs = 6000) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return false;
+  }
+  // Ride on the boot request when one is running or cached: the boot path
+  // already asks this API, and a second opinion about the same number is a
+  // round trip the load does not need. Any answer, even an error status, means
+  // the network path works, which is all this probe is for.
+  try {
+    const boot = await Promise.race([
+      fetchBootstrap(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("probe_timeout")), timeoutMs)
+      ),
+    ]);
+    if (boot && typeof boot === "object") return true;
+  } catch (_) {
+    // No boot answer: fall through to the plain probe, which can tell a
+    // server error apart from no network at all.
   }
   const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;

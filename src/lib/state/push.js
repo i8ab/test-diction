@@ -198,6 +198,48 @@ async function getCurrentSubscription(reg) {
   }
 }
 
+/** What the last successful POST to /api/push-subscribe sent, per account. */
+const POSTED_KEY = "twoTongues.pushPosted.";
+
+/**
+ * A stable description of one subscribe POST: the endpoint and the prefs.
+ * Same string means the server already holds exactly this.
+ */
+export function pushFingerprint(sub, prefs = {}) {
+  const endpoint = (sub && (sub.endpoint || (sub.toJSON && sub.toJSON().endpoint))) || "";
+  return JSON.stringify({ endpoint: String(endpoint), prefs: prefsFromObject(prefs) });
+}
+
+/**
+ * Whether this load may skip the POST.
+ *
+ * A load that changes nothing sends nothing. `force` is the escape hatch the
+ * re-subscribe path uses, and the repair path for a server that lost the
+ * subscription is that same forced call.
+ */
+export function shouldSkipPushPost(accountCode, fingerprint, force = false) {
+  if (force) return false;
+  return pushAlreadyPosted(accountCode, fingerprint);
+}
+
+/** Record that this subscription and prefs are on the server. */
+export function markPushPosted(accountCode, fingerprint) {
+  if (!accountCode || !fingerprint) return;
+  try {
+    localStorage.setItem(POSTED_KEY + String(accountCode), fingerprint);
+  } catch (_) {}
+}
+
+/** Whether this exact subscription and prefs were already posted. */
+export function pushAlreadyPosted(accountCode, fingerprint) {
+  if (!accountCode || !fingerprint) return false;
+  try {
+    return localStorage.getItem(POSTED_KEY + String(accountCode)) === fingerprint;
+  } catch (_) {
+    return false;
+  }
+}
+
 function prefsFromObject(prefs = {}) {
   let intervalHours = DEFAULT_INTERVAL_HOURS;
   if (typeof prefs.intervalHours === "number" && ALLOWED_INTERVAL_HOURS.includes(prefs.intervalHours)) {
@@ -357,6 +399,22 @@ export async function subscribeToPush(accountCode, prefs = {}, options = {}) {
       ...prefsFromObject(prefs),
     };
 
+    // The reminders hook calls this on every load. Posting an unchanged
+    // subscription and prefs again buys nothing and costs a round trip, so a
+    // load that changes nothing sends nothing. `force` is the escape hatch the
+    // re-subscribe path uses, and a server that lost the subscription is
+    // repaired by that same path.
+    const fingerprint = pushFingerprint(sub, prefs);
+    if (shouldSkipPushPost(accountCode, fingerprint, force)) {
+      return {
+        ok: true,
+        skipped: true,
+        subscription: sub,
+        prefs: payload,
+        deviceCount: null,
+      };
+    }
+
     let r;
     try {
       r = await withTimeout(
@@ -389,6 +447,7 @@ export async function subscribeToPush(accountCode, prefs = {}, options = {}) {
 
     try {
       localStorage.setItem(SUB_KEY + accountCode, JSON.stringify(sub.toJSON()));
+      localStorage.setItem(POSTED_KEY + String(accountCode), fingerprint);
     } catch (_) {}
 
     // Let the Service Worker repair the subscription by itself if the

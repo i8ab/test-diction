@@ -1,7 +1,8 @@
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { tr } from "../../lib/config/i18n";
 import { computeStreak } from "../../lib/utils/quizHelpers";
 import WordExtractModal from "../modals/WordExtractModal";
+import StudyCoachModal from "../modals/StudyCoachModal";
 import { importWordsFromList, importWordsFromText, importWordsFromAi } from "../../lib/state/entryMutations";
 import { grantSmartCard, grantConversation, grantExtract } from "../../lib/state/xp";
 import { setWordNote } from "../../lib/state/wordNotes";
@@ -183,6 +184,9 @@ export default function MainViewOverlays(p) {
 
   // Academic: practice/exam tools can span multiple units (not only the active one)
   const isAcademic = section === "academic";
+  // Set by the study coach: a quiz restricted to the words it picked.
+  const [coachIds, setCoachIds] = useState(null);
+
   const practiceEntries = isAcademic
     ? (entries || []).filter((e) => e.section === "academic")
     : sectionEntries;
@@ -246,7 +250,7 @@ export default function MainViewOverlays(p) {
         )}
         {showQuiz && (
           <QuizModal
-            entries={practiceEntries}
+            entries={coachIds ? practiceEntries.filter((e) => coachIds.includes(e.id)) : practiceEntries}
             sectionLabel={cfg.shortLabel}
             studiedIds={studiedIds}
             studiedAt={studiedAt}
@@ -257,7 +261,7 @@ export default function MainViewOverlays(p) {
             academicUnits={practiceUnits}
             activeUnitId={practiceActiveUnitId}
             unitStructure={practiceUnitStructure}
-            onClose={() => { setShowQuiz(false); setQuizDueOnly(false); }}
+            onClose={() => { setShowQuiz(false); setQuizDueOnly(false); setCoachIds(null); }}
             onRecordSrsAnswer={onRecordSrsAnswer}
             onSaveQuizResult={onSaveQuizResult}
           />
@@ -715,6 +719,26 @@ export default function MainViewOverlays(p) {
               },
             })
           }
+        />
+      </Suspense>
+    )}
+
+    {showTutorChat && (
+      <Suspense fallback={null}>
+        <StudyCoachModal
+          entries={practiceEntries}
+          studiedIds={studiedIds}
+          srsDueAt={srsDueAt}
+          srsBox={srsBox}
+          examDate={(examConfig && examConfig.exams && examConfig.exams[0] && examConfig.exams[0].date) || (examConfig && examConfig.date) || null}
+          dailyTarget={p.dailyTarget}
+          isAr={appIsAr}
+          onClose={() => setShowTutorChat(false)}
+          onStartQuiz={(ids) => {
+            setCoachIds(ids);
+            setQuizDueOnly(false);
+            setShowQuiz(true);
+          }}
         />
       </Suspense>
     )}

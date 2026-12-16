@@ -108,6 +108,32 @@ const FAILURES = [
 ];
 
 async function main() {
+  const urlArg = process.argv.find((a) => a.startsWith("--url="));
+  if (urlArg) {
+    // Check a deployed URL instead of dist/: same assertions, no build.
+    const url = urlArg.slice("--url=".length);
+    const html = await dumpDom(url);
+    if (!html || html.length < 200) {
+      console.error("boot-smoke: FAIL — the browser returned no document");
+      process.exit(1);
+    }
+    const text = visibleText(html);
+    for (const f of FAILURES) {
+      const m = text.match(f.test);
+      if (m) {
+        console.error(`boot-smoke: FAIL (${url}) — ${f.why}: "${m[0]}"`);
+        process.exit(1);
+      }
+    }
+    const rootMatch = html.match(/<div id="root"[^>]*>([\s\S]*?)<\/div>\s*<script/i) || html.match(/<div id="root"[^>]*>([\s\S]*)/i);
+    const rootContent = rootMatch ? rootMatch[1].replace(/\s+/g, "") : "";
+    if (rootContent.length < 20) {
+      console.error(`boot-smoke: FAIL (${url}) — the app root is empty`);
+      process.exit(1);
+    }
+    console.log(`boot-smoke: PASS (${url}) — rendered ${text.length} characters of app, no startup error`);
+    return;
+  }
   const noBuild = process.argv.includes("--no-build");
   if (!noBuild) {
     const code = await run("npm", ["run", "build"], { cwd: ROOT });

@@ -212,6 +212,17 @@ describe("a write may not remove a word the caller did not create", () => {
     expect(db.rows).toHaveLength(54);
   });
 
+  it("does not bump the version when every id is refused", async () => {
+    db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
+    const before = db.version;
+    const res = await put({ scope: "entriesDeleteMany", ids: ownerWords().map((e) => e.id) });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.deleted).toBe(0);
+    expect(res.body.version).toBe(before);
+    // Nothing changed, so the shared version stays where it was.
+    expect(db.version).toBe(before);
+  });
+
   it("refuses a single delete of another account's word", async () => {
     db.rows = [{ id: "row-1", data: { id: "theirs", word: "w", meaning: "م", addedBy: OWNER } }];
     const res = await put({ scope: "entryDelete", id: "theirs" });

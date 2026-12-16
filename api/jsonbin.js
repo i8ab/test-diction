@@ -1187,7 +1187,6 @@ export default async function handler(req, res) {
                 badRequestPayload(`entriesDeleteMany accepts at most ${MAX_DELETE} ids per request`)
               );
             }
-            await bumpVersion(nextVersion);
             // A delete removes only rows this caller created. The shared
             // dictionary holds everyone's words, so an id list that arrived
             // from a stale or foreign device must not be able to remove
@@ -1209,6 +1208,23 @@ export default async function handler(req, res) {
               if (rowBelongsTo(owners.get(id), actor)) mine.push(id);
               else refusedNotMine.push(id);
             }
+            if (!mine.length) {
+              // Nothing this caller may delete. Bumping the version here made
+              // every other device refetch the whole dictionary for a request
+              // that changed nothing, so answer without touching it.
+              return res.status(200).json({
+                ok: false,
+                // The version the client sent is still the current one: nothing
+                // was written.
+                version: Number(body.expectedVersion) || 0,
+                scope: "entriesDeleteMany",
+                requested: ids.length,
+                deleted: 0,
+                missing: [],
+                refusedNotMine: refusedNotMine.slice(0, 200),
+              });
+            }
+            await bumpVersion(nextVersion);
             let deleted = 0;
             const missing = [];
             // One DELETE with an or= filter, the same form the existence check

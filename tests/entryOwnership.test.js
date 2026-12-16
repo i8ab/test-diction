@@ -24,7 +24,7 @@ const OWNER_ROW = { code: OWNER, username: "own", name: "Own", role: "user", sta
 
 let db;
 function resetDb() {
-  db = { version: 9, tombstones: [], snapshots: [], rows: [], writes: [] };
+  db = { version: 9, tombstones: [], snapshots: [], rows: [], writes: [], failEntryRead: false, failDeletes: false, entryReads: 0, failEntryReadFrom: 0 };
 }
 
 function router(method, url, body) {
@@ -63,6 +63,12 @@ function router(method, url, body) {
   if (path === "accounts" && method === "POST") return null;
 
   if (path === "entries" && method === "GET") {
+    db.entryReads += 1;
+    // failEntryReadFrom: fail from the Nth entries read on. The first read is
+    // loadRecord's, the second is the save's own owner lookup.
+    if (db.failEntryRead || (db.failEntryReadFrom && db.entryReads >= db.failEntryReadFrom)) {
+      throw new Error("synthetic read failure");
+    }
     const filter = params.get("data->>id") || "";
     if (filter) {
       const id = filter.replace("eq.", "");
@@ -83,6 +89,7 @@ function router(method, url, body) {
     return null;
   }
   if (path === "entries" && method === "DELETE") {
+    if (db.failDeletes) throw new Error("synthetic delete failure");
     const or = params.get("or") || "";
     const ids = [...or.matchAll(/data->>id\.eq\.([^,)]+)/g)].map((m) => decodeURIComponent(m[1]));
     const hit = db.rows.filter((r) => ids.includes(String(r.data.id)));
@@ -244,6 +251,41 @@ describe("a write may not remove a word the caller did not create", () => {
     expect(db.snapshots[0].count).toBe(2);
     expect(db.snapshots[0].entries.map((e) => e.id).sort()).toEqual(["mine1", "theirs"]);
     expect(db.snapshots[0].reason).toBe("bulk-delete");
+  });
+
+  it("refuses a full-record save when the dictionary could not be read", async () => {
+    // An unreadable table is not an empty table: inserting would duplicate it.
+    db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
+    // The handler's own record read succeeds; the save's owner read fails.
+    db.failEntryReadFrom = 2;
+    const res = await put({
+      entries: [{ id: "new1", word: "x", meaning: "س", addedBy: DEVICE }],
+      accounts: [DEVICE_ROW, OWNER_ROW].map(({ passwordHash, ...a }) => a),
+      logs: [],
+    });
+    expect(res.statusCode).toBe(503);
+    expect(res.body.error).toBe("entry_read_failed");
+    expect(res.body.retryable).toBe(true);
+    // Nothing was inserted: the table still holds exactly the original rows.
+    expect(db.rows).toHaveLength(54);
+    expect(db.writes.filter((w) => w.kind === "insert")).toHaveLength(0);
+  });
+
+  it("reports a word it could not remove instead of looking successful", async () => {
+    db.rows = [
+      { id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: DEVICE } },
+      { id: "row-2", data: { id: "mine2", word: "b", meaning: "ب", addedBy: DEVICE } },
+    ];
+    db.failDeletes = true;
+    const res = await put({
+      entries: [{ id: "mine1", word: "a", meaning: "أ", addedBy: DEVICE }],
+      accounts: [DEVICE_ROW, OWNER_ROW].map(({ passwordHash, ...a }) => a),
+      logs: [],
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.failedDeletes).toBe(1);
+    // The row that could not be removed is still there, and the save says so.
+    expect(db.rows.map((r) => r.data.id).sort()).toEqual(["mine1", "mine2"]);
   });
 
   it("lets a device delete the rows it created", async () => {

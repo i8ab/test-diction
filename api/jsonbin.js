@@ -1677,8 +1677,9 @@ export default async function handler(req, res) {
           version: nextVersion,
         };
 
+        let entriesSync = null;
         try {
-          await saveFullRecord(payload, nextVersion, { actorCode: body.actorCode });
+          entriesSync = await saveFullRecord(payload, nextVersion, { actorCode: body.actorCode });
         } catch (saveErr) {
           if (saveErr && saveErr.code === "EMPTY_ENTRIES_WIPE_BLOCKED") {
             return res.status(409).json({
@@ -1688,9 +1689,26 @@ export default async function handler(req, res) {
               ...current,
             });
           }
+          if (saveErr && saveErr.code === "ENTRY_READ_FAILED") {
+            // The dictionary could not be read, so nothing was written. Say so
+            // and let the client retry; inserting would have duplicated it.
+            return res.status(503).json({
+              error: "entry_read_failed",
+              message: saveErr.message,
+              retryable: true,
+              version: current.version,
+            });
+          }
           throw saveErr;
         }
-        return res.status(200).json({ ok: true, version: nextVersion });
+        return res.status(200).json({
+          ok: true,
+          version: nextVersion,
+          // What the word sync did, so a save that kept or failed to remove
+          // rows is not reported as clean.
+          keptNotMine: entriesSync && entriesSync.keptNotMine ? entriesSync.keptNotMine.length : 0,
+          failedDeletes: entriesSync && entriesSync.failedDeletes ? entriesSync.failedDeletes.length : 0,
+        });
       } finally {
         if (useLock && heldLocks) await releaseScopeLocks(heldLocks);
       }

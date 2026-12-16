@@ -159,6 +159,8 @@ describe("a deleted word stays deleted", () => {
     const res = await put({ scope: "entryPatch", entry: { id: "w1", word: "back", meaning: "رجوع" } });
     expect(res.statusCode).toBe(200);
     expect(res.body.skipped).toBe("deleted");
+    // A refused write must report the version that is actually current.
+    expect(res.body.version).toBe(db.version);
     expect(res.body.updated).toBe(false);
     expect(db.rows).toHaveLength(0);
     expect(db.writes.filter((w) => w.kind === "insert" || w.kind === "patch")).toHaveLength(0);

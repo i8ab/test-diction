@@ -1016,7 +1016,11 @@ export default async function handler(req, res) {
             if (isTombstoned(entryId, tombstones)) {
               return res.status(200).json({
                 ok: true,
-                version: nextVersion,
+                // Nothing was written, so the version is still the one the
+                // caller sent. Answering nextVersion here made the client
+                // adopt a version the server never reached, and its next write
+                // then failed the version check for no reason.
+                version: curVersion,
                 scope: "entryPatch",
                 id: entryId,
                 updated: false,

@@ -296,21 +296,33 @@ function EntryCard({
             {entry.word}
           </span>
           {dueLabel && (
+            // A review-due marker, not a second badge competing with the part
+            // of speech: a dot and a word, in the app's own accent instead of
+            // the system red and blue pills it used to borrow.
             <span
               style={{
-                fontSize: 10,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                fontSize: 11,
                 fontWeight: 700,
-                padding: "2px 7px",
-                borderRadius: 999,
-                background: dueNow ? "rgba(255,59,48,0.15)" : "rgba(91,141,239,0.15)",
-                color: dueNow ? "#ff3b30" : "#5b8def",
-                border: dueNow ? "1px solid rgba(255,59,48,0.35)" : "1px solid rgba(91,141,239,0.35)",
+                color: dueNow ? "var(--accent-1)" : "var(--muted)",
                 lineHeight: 1.3,
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
               title={tr(isAr, "Next review", "المراجعة القادمة")}
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: 999,
+                  flexShrink: 0,
+                  background: dueNow ? "var(--accent-1)" : "rgba(var(--border-rgb),0.45)",
+                }}
+              />
               {dueNow ? (isAr ? "الآن" : "Now") : dueLabel}
             </span>
           )}

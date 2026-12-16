@@ -11,6 +11,7 @@ import {
 } from "../../lib/state/exam";
 import { selectExamPool } from "../../lib/utils/quizHelpers";
 import { FlameIcon, CalendarIcon } from "../common/Icons";
+import { pickOnAccentColor, hexToRgb } from "../../lib/state/storage";
 
 /**
  * Exam countdown banner — shows the *active* exam from the queue.
@@ -118,6 +119,13 @@ export default function ExamBanner({
   if (!active) return null;
 
   const accent = active.color || cfg.color || "#e85d04";
+  // The card's own colour decides its text colour. It used to inherit
+  // --on-accent, which is picked against the app accent, not against a colour
+  // someone chose for this exam: white on the teal #2a9d8f is 3.32:1.
+  const onAccent =
+    typeof accent === "string" && /^#[0-9a-fA-F]{6}$/.test(accent)
+      ? pickOnAccentColor(hexToRgb(accent))
+      : "var(--on-accent, #fff)";
   const label = isAr
     ? (active.labelAr || active.labelEn || "الامتحان")
     : (active.labelEn || active.labelAr || "Exam");
@@ -134,10 +142,10 @@ export default function ExamBanner({
         minWidth: 44, textAlign: "center", padding: "6px 4px",
         background: "rgba(255,255,255,0.14)", borderRadius: 8,
       }}>
-        <div style={{ fontSize: 18, fontWeight: 800, color: "#fff", fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>
+        <div style={{ fontSize: 18, fontWeight: 800, color: onAccent, fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>
           {String(value).padStart(2, "0")}
         </div>
-        <div style={{ fontSize: 9.5, fontWeight: 700, color: "rgba(255,255,255,0.85)", marginTop: 2, letterSpacing: "0.02em" }}>
+        <div style={{ fontSize: 9.5, fontWeight: 700, color: onAccent, opacity: 0.85, marginTop: 2, letterSpacing: "0.02em" }}>
           {isAr ? unitAr : unitEn}
         </div>
       </div>
@@ -157,7 +165,7 @@ export default function ExamBanner({
         background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
         border: `1px solid ${accent}`,
         boxShadow: `0 8px 24px -10px ${accent}99`,
-        color: "var(--on-accent, #fff)",
+        color: onAccent,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -188,7 +196,7 @@ export default function ExamBanner({
             onClick={onOpenExamSettings}
             style={{
               padding: "5px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.35)",
-              background: "rgba(255,255,255,0.15)", color: "#111", fontWeight: 600, fontSize: 11.5, cursor: "pointer",
+              background: "rgba(255,255,255,0.15)", color: onAccent, fontWeight: 600, fontSize: 11.5, cursor: "pointer",
             }}
           >
             {tr(isAr, "Edit", "تعديل")}
@@ -286,7 +294,7 @@ export default function ExamBanner({
             style={{
               marginInlineStart: "auto",
               padding: "7px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.4)",
-              background: "rgba(255,255,255,0.2)", color: "#fff", fontWeight: 700, fontSize: 12.5, cursor: "pointer",
+              background: "rgba(255,255,255,0.2)", color: onAccent, fontWeight: 700, fontSize: 12.5, cursor: "pointer",
               display: "inline-flex", alignItems: "center", gap: 5,
             }}
           >

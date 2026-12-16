@@ -122,7 +122,9 @@ export const SKIN_PRESETS = {
     },
     cardShadow: "0 8px 28px -16px rgba(20,108,148,0.28)",
     btnStyle: "lift",
-    preview: { paper: "#FAFDFE", card: "#FFFFFF", ink: "#146C94", accent: "#19A7CE" },
+    // The skin's preview accent is what the accent code actually applies
+    // (see useAppPreferences), so the palette's primary lives here too.
+    preview: { paper: "#FAF7F1", card: "#FFFFFF", ink: "#1E1A15", accent: "#0F6E86" },
   },
   paper: {
     id: "paper",
@@ -426,7 +428,7 @@ export const SKIN_PRESETS = {
   },
 };
 
-function hexToRgb(hex) {
+export function hexToRgb(hex) {
   const h = String(hex || "").replace("#", "");
   if (h.length !== 6) return null;
   const n = parseInt(h, 16);
@@ -457,7 +459,7 @@ function contrastRatio(l1, l2) {
  * against white text, since white only clears 4.5:1 against backgrounds
  * with L <= ~0.18.
  */
-function pickOnAccentColor(rgb) {
+export function pickOnAccentColor(rgb) {
   const L = relativeLuminance(rgb);
   const whiteContrast = contrastRatio(L, 1);
   const blackContrast = contrastRatio(L, 0);

@@ -1,4 +1,5 @@
 import { noteFetchFailure, noteFetchSuccess } from "./dataStatus";
+import { MAX_BULK_DELETE } from "./entryFlushPlan.js";
 /* =========================================================================
    SHARED CLOUD STORAGE — via /api/jsonbin (Vercel serverless proxy → Supabase)
    -------------------------------------------------------------------------
@@ -668,6 +669,14 @@ export async function patchEntriesBulk(entries, expectedVersion) {
  * bump, so from the user's side the delete either lands or it does not.
  */
 export async function deleteEntriesBulk(ids, expectedVersion) {
+  // Last line of defence, independent of the caller: no single request may
+  // carry more ids than the client cap, whatever produced the list.
+  const requested = Array.isArray(ids) ? ids.length : 0;
+  if (requested > MAX_BULK_DELETE) {
+    throw new Error(
+      `Refusing a bulk delete of ${requested} words (cap ${MAX_BULK_DELETE}).`
+    );
+  }
   const list = Array.isArray(ids) ? ids.map((id) => String(id)) : [];
   if (!list.length) return { version: expectedVersion, requested: 0, deleted: 0, missing: [] };
   const data = await putScoped({ scope: "entriesDeleteMany", ids: list }, expectedVersion);

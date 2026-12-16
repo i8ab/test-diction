@@ -18,6 +18,11 @@ const state = {
   // happened since the last failure.
   staleAccount: false,
   staleEntries: false,
+  // The dictionary was read from the server at least once since this page
+  // booted. A delete must never run before this is true: without a real load,
+  // the local list is not evidence that anything was deleted, and diffing
+  // against the last synced copy would read as "all words removed".
+  entriesLoaded: false,
   staleAt: 0,
   // Writes waiting for the server to confirm.
   pending: 0,
@@ -61,6 +66,11 @@ export function getDataStatus() {
   return state;
 }
 
+/** Has the dictionary been read from the server since this page booted? */
+export function entriesEverLoaded() {
+  return state.entriesLoaded === true;
+}
+
 /** A load path could not reach the server and is showing the saved copy. */
 export function noteFetchFailure(kind, detail) {
   const key = kind === "account" ? "staleAccount" : "staleEntries";
@@ -74,6 +84,7 @@ export function noteFetchFailure(kind, detail) {
 /** A load path got a fresh answer; that half of the screen is current again. */
 export function noteFetchSuccess(kind) {
   const key = kind === "account" ? "staleAccount" : "staleEntries";
+  if (kind === "entries") state.entriesLoaded = true;
   diag("status.fetchOk", { kind, wasStale: !!state[key] });
   if (!state[key]) return;
   state[key] = false;

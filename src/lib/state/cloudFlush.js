@@ -2,7 +2,7 @@
  * Coalesced flush of pending account/entry ops to the cloud record.
  * `ctx` holds the live refs + setters from App so behavior stays identical.
  */
-import { planEntryFlush } from "./entryFlushPlan.js";
+import { planEntryFlush, planBulkDelete } from "./entryFlushPlan.js";
 import {
   SaveConflictError,
   saveAccountsOnly,
@@ -29,7 +29,7 @@ import { attachXpToAccounts } from "./xp";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
 import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
-import { notePendingSave, noteSaveError, clearSaveError } from "./dataStatus";
+import { notePendingSave, noteSaveError, clearSaveError, entriesEverLoaded } from "./dataStatus";
 
 /** Skip extra version RTT when we fetched very recently (409 path still corrects). */
 let _lastVersionFetchAt = 0;
@@ -548,11 +548,31 @@ export function flushPendingEntries(ctx) {
             // for the same id that was queued earlier.
             const plan = planEntryFlush({ added, updated, removed });
             const removedSet = new Set(plan.removed);
-            if (removed.length) {
+            // A delete only runs on a dictionary this session actually read.
+            // After a cold boot or a load that fell back to the saved copy, the
+            // diff against the last synced list reads as "every word removed",
+            // and sending that is how one bad load empties the shared
+            // dictionary in a single request. Refuse, say so, keep the words.
+            const deletePlan = planBulkDelete({
+              loaded: entriesEverLoaded(),
+              ids: plan.removed,
+            });
+            if (deletePlan.refused) {
+              noteSaveError({
+                scope: "entries",
+                kind: deletePlan.refused,
+                status: 0,
+                message:
+                  deletePlan.refused === "over-cap"
+                    ? "Too many words to delete in one go — nothing was deleted."
+                    : "The dictionary was not loaded from the server, so nothing was deleted.",
+              });
+            }
+            if (deletePlan.ids.length) {
               // One request for the whole removal list. Deleting one by one was
               // a round trip per word, so a delete-all took tens of seconds and
               // a refresh part way through left the rest on the server.
-              const del = await deleteEntriesBulk(removed, newVersion);
+              const del = await deleteEntriesBulk(deletePlan.ids, newVersion);
               newVersion = del.version;
               if (del.missing && del.missing.length) {
                 // The screen must not claim a delete the server did not do.

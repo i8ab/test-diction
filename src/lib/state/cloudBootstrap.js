@@ -270,7 +270,11 @@ export async function runAppBoot(ctx, cancelledRef) {
                 // server refuses one (deleted elsewhere) the row leaves the
                 // list within a second instead of sitting there for up to 30.
                 resumePendingEntryWrites().catch(() => {});
-              } catch (_) {}
+              } catch (e) {
+                // The device's own words could not be queued: say so instead of
+                // letting the next cache write drop them in silence.
+                diag("boot.localOnly.queue.fail", { msg: String((e && e.message) || e).slice(0, 120) });
+              }
             }
             entries = [
               ...mergeSectionEntries(offlineEntries, sectionEntries, primarySection),
@@ -311,7 +315,9 @@ export async function runAppBoot(ctx, cancelledRef) {
         // added offline stays visible until it lands, a deleted one stays gone.
         try {
           rec = { ...rec, entries: overlayQueuedEntries(rec.entries || []) };
-        } catch (_) {}
+        } catch (e) {
+          diag("boot.overlay.fail", { msg: String((e && e.message) || e).slice(0, 120) });
+        }
         rec = await ensureMigratedAccounts(rec, migrationDoneRef);
 
         // If user reloaded while a studied/favorite save was still in flight,
@@ -756,7 +762,9 @@ export async function resumePendingProgressPush(personalCode) {
   let offline = null;
   try {
     offline = loadOfflineMeta() || loadOfflineCache();
-  } catch (_) {}
+  } catch (e) {
+    diag("resume.push.offline.fail", { msg: String((e && e.message) || e).slice(0, 120) });
+  }
   if (!offline || !Array.isArray(offline.accounts)) return { ok: false, reason: "no-offline" };
   const selfCode = personalCode || loadPersonalCode();
   const off = offline.accounts.find((a) => a && String(a.code) === String(selfCode));
@@ -812,7 +820,9 @@ function pruneRefusedLocalRows(ids) {
       removed = n;
       if (n) saveOfflineCache({ ...cache, entries: kept });
     }
-  } catch (_) {}
+  } catch (e) {
+    diag("prune.cache.fail", { msg: String((e && e.message) || e).slice(0, 120) });
+  }
   try {
     window.dispatchEvent(new CustomEvent("twoTongues:entriesPruned", { detail: { ids: drop } }));
   } catch (_) {}
@@ -921,7 +931,11 @@ export async function resumePendingEntryWrites() {
   if (done.length) {
     try {
       clearEntryOps(done);
-    } catch (_) {}
+    } catch (e) {
+      // The records stay in the queue and replay later, which is safe, but a
+      // storage that cannot be written is worth seeing.
+      diag("resume.entry.clear.fail", { msg: String((e && e.message) || e).slice(0, 120) });
+    }
   }
   const left = entryOps().length;
   if (!left && !latestOpsByCode().size) clearPendingCloudSync();

@@ -31,6 +31,7 @@ import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
 import { notePendingSave, noteSaveError, clearSaveError, entriesEverLoaded } from "./dataStatus";
 import {
+  progressPatchFromAccount,
   noteProgressConfirmed,
   forgetProgressBaseline,
 } from "./progressPatch";
@@ -60,7 +61,8 @@ async function refreshVersionIfStale(curVersion, commitRecordVersion) {
  * The studied/favorites/studiedAt diffing lives in progressPatch.js so it can
  * be tested on its own; re-exported here because the boot push imports it.
  */
-export { progressPatchFromAccount } from "./progressPatch";
+// Re-exported for the boot push, which imports it from this module.
+export { progressPatchFromAccount };
 
 // A background flush can lose a race at load (session still settling, a
 // transient network blip) and succeed on the next attempt. Reporting the

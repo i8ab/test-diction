@@ -74,7 +74,6 @@ import {
   defaultAcademicUnits,
 } from "./lib/state/academicUnits";
 import { getTodayTimerMinutes } from "./lib/state/goals";
-import { getBootUnitStructure, isBootSettled, subscribeBoot } from "./lib/state/bootPayload";
 import { useUnitStructure } from "./lib/hooks/useUnitStructure";
 import {
   loadAccountVault, upsertVaultAccount, removeVaultAccount, clearAccountVault,
@@ -317,22 +316,19 @@ export default function DictionaryApp() {
   // Academic unit). Fetched independently of the main boot sequence — it's
   // small, rarely changes, and safe to lag behind by a few seconds on first
   // load (falls back to the local cache / built-in default instantly).
-  // The boot payload already carries the unit structure. This hook used to
-  // fetch it again on mount because the value never reached it; it starts from
-  // the boot answer now and only fetches when the boot carried none (or never
-  // arrived), which is the case that has to keep working for a device with an
-  // empty cache or no connection.
-  const [bootReady, setBootReady] = useState(() => isBootSettled());
-  useEffect(() => subscribeBoot(() => setBootReady(true)), []);
+  // The hook can be handed a structure to start from (initialStructure with
+  // bootSettled, see useUnitStructure and bootPayload.js) and it is tested for
+  // that case, but nothing wires it up on purpose. The unit structure carries
+  // no version, so the only way to order the boot copy against this device's
+  // cached copy is to count sections, and counting cannot tell two equally
+  // sized structures apart. A stale boot answer would then be shown and cached
+  // over a newer one. One saved request is not worth that. If a version ever
+  // lands on the structure, the wiring is two arguments on this call.
   const {
     structure: unitStructure,
     persist: persistUnitStructure,
     refresh: refreshUnitStructure,
-  } = useUnitStructure({
-    autoFetch: true,
-    initialStructure: bootReady ? getBootUnitStructure() : null,
-    bootSettled: bootReady,
-  });
+  } = useUnitStructure({ autoFetch: true });
   const [accountCode, setAccountCode] = useState(
     () => initialOffline?.usableAccount?.code || ""
   );

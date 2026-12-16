@@ -194,6 +194,23 @@ export function attachTodosToAccounts(accounts, code) {
   });
 }
 
+
+/** Record a delete so no other device can send the task back. */
+export function addTodoTombstone(code, id, at = Date.now()) {
+  if (!id) return;
+  const state = loadLocalTodoState(code);
+  const list = state.deleted.filter((d) => String(d.id) !== String(id));
+  list.push({ id: String(id), at });
+  const cutoff = at - TOMBSTONE_TTL_MS;
+  state.deleted = list.filter((d) => Number(d.at) > cutoff).slice(-500);
+  saveLocalTodoState(code, state);
+}
+
+/** True when this device has already recorded that task as deleted. */
+export function isTodoDeleted(code, id) {
+  return loadLocalTodoState(code).deleted.some((d) => String(d.id) === String(id));
+}
+
 /**
  * True when this device holds something the cloud copy does not: a task the
  * server is missing, a newer edit, or a delete it has not heard about yet.

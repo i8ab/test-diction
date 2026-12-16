@@ -104,3 +104,25 @@ describe("todos and the account record", () => {
     expect(accounts[0].todosDeleted).toEqual([{ id: "a", at: NOW + 500 }]);
   });
 });
+
+describe("what actually leaves the device", () => {
+  let store;
+  beforeEach(() => {
+    store = installStorage();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("puts the list into the progress patch that is sent to the account", async () => {
+    const { PROGRESS_KEYS } = await import("./storage.js");
+    expect(PROGRESS_KEYS).toContain("todos");
+    expect(PROGRESS_KEYS).toContain("todosDeleted");
+    saveLocalTodoState("CODE", { todos: [task("a", 10)], deleted: [] });
+    const accounts = attachTodosToAccounts([{ code: "CODE" }], "CODE");
+    const { progressPatchFromAccount } = await import("./cloudFlush.js");
+    const patch = progressPatchFromAccount(accounts[0]);
+    expect(patch.todos.map((t) => t.id)).toEqual(["a"]);
+    expect(patch.todosDeleted).toEqual([]);
+  });
+});

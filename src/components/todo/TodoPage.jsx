@@ -8,9 +8,10 @@ import HowItWorksButton from "../common/HowItWorksButton";
 import "./todo.css";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 import { closeStaleRunning, dueLabel, isOverdue, dueRank } from "./todoTime";
+import { todoKey, addTodoTombstone } from "../../lib/state/todosSync";
 
 const TODO_KEY = "twoTongues.todos";
-const TODO_KEY_FOR = (code) => (code ? `twoTongues.todos.${code}` : TODO_KEY);
+const TODO_KEY_FOR = (code) => todoKey(code);
 /** Last moment this page was open with a task on Working. */
 const TODO_SEEN_FOR = (code) => (code ? `twoTongues.todoSeen.${code}` : "twoTongues.todoSeen");
 
@@ -202,6 +203,7 @@ export default function TodoPage({
   onBubbleChange,
   initialBubble = false,
   accountCode = "",
+  onTodosChange = null,
 }) {
   const pad = useScreenPad();
   const [todos, setTodos] = useState(() => loadTodosFresh(accountCode));
@@ -238,9 +240,27 @@ export default function TodoPage({
     }
   }, [accountCode]);
 
-  // Persist exclusively to localStorage (no cloud / database upload)
+  // The list is written to this device first, then handed to the account save
+  // (debounced) so a second device gets it and a stale one cannot overwrite it.
+  const syncRef = useRef(onTodosChange);
+  syncRef.current = onTodosChange;
+  const lastSavedRef = useRef(null);
   useEffect(() => {
     saveTodosLocal(todos, accountCode);
+    const signature = JSON.stringify(todos);
+    // The first render is the list as loaded, not an edit: the account load
+    // already uploaded anything this device holds that the account does not.
+    if (lastSavedRef.current === null) {
+      lastSavedRef.current = signature;
+      return undefined;
+    }
+    if (lastSavedRef.current === signature) return undefined;
+    lastSavedRef.current = signature;
+    if (!accountCode || !syncRef.current) return undefined;
+    const id = setTimeout(() => {
+      try { syncRef.current?.(); } catch (_) {}
+    }, 800);
+    return () => clearTimeout(id);
   }, [todos, accountCode]);
 
   useEffect(() => {
@@ -447,6 +467,9 @@ export default function TodoPage({
   }
 
   function removeTodo(id) {
+    // A delete has to be tellable to the account, or the next sync brings the
+    // task back from a device that still has it.
+    addTodoTombstone(accountCode, id);
     setTodos((prev) => prev.filter((t) => t.id !== id));
     if (expandedId === id) setExpandedId(null);
   }
@@ -527,6 +550,7 @@ export default function TodoPage({
   }
 
   function clearDone() {
+    for (const t of todos) if (t.done) addTodoTombstone(accountCode, t.id);
     setTodos((prev) => prev.filter((t) => !t.done));
   }
 
@@ -1025,8 +1049,8 @@ export default function TodoPage({
               <div>
                 {tr(
                   isAr,
-                  "Type a task above and tap Add. It is kept in this browser, on this device.",
-                  "اكتب مهمة فوق ودوس إضافة. بتتحفظ في المتصفح ده على الجهاز ده."
+                  "Type a task above and tap Add. It is saved to your account, so it is on your other devices too.",
+                  "اكتب مهمة فوق ودوس إضافة. بتتحفظ في حسابك، فهتلاقيها على أجهزتك التانية."
                 )}
               </div>
             </li>

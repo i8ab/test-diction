@@ -62,6 +62,7 @@ import {
 import { srsLevelFromStats, computeStreak, entryLevel } from "./lib/utils/quizHelpers";
 import { unlockAchievements } from "./lib/state/achievements";
 import { grantDailyOpen, loadXp, hydrateXpFromCloud, attachXpToAccounts } from "./lib/state/xp";
+import { hydrateTodosFromCloud, attachTodosToAccounts, todosDifferFromCloud } from "./lib/state/todosSync";
 import { loadExamConfigCache, saveExamConfigCache, normalizeExamConfig, defaultExamConfig } from "./lib/state/exam";
 import {
   loadAcademicUnitsCache,
@@ -541,6 +542,36 @@ export default function DictionaryApp() {
       : setTimeout(run, 2500);
     return () => { cancelled = true; typeof cancelIdleCallback === "function" ? cancelIdleCallback(id) : clearTimeout(id); };
   }, [accountCode, accountsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // To-dos: merge the account copy into this device on load, then push when
+  // this device holds something the account does not. The first run after this
+  // ships uploads whatever is already here.
+  useEffect(() => {
+    if (!accountCode || accountCode === "guest" || !accountsLoaded) return;
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      const acct = accounts.find((a) => a.code === accountCode);
+      try {
+        hydrateTodosFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted);
+        if (todosDifferFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted)) {
+          persistAccounts((cur) => attachTodosToAccounts(cur, accountCode));
+        }
+      } catch (_) {}
+    };
+    const id = typeof requestIdleCallback === "function"
+      ? requestIdleCallback(run, { timeout: 6000 })
+      : setTimeout(run, 2500);
+    return () => {
+      cancelled = true;
+      typeof cancelIdleCallback === "function" ? cancelIdleCallback(id) : clearTimeout(id);
+    };
+  }, [accountCode, accountsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const syncTodos = useCallback(() => {
+    if (!accountCode || accountCode === "guest") return;
+    Promise.resolve(persistAccounts((cur) => attachTodosToAccounts(cur, accountCode))).catch(() => {});
+  }, [accountCode, persistAccounts]);
 
   // Silent backfill: this is maintenance work, not part of the first render.
   // Run it when the browser is idle so login and the dictionary stay responsive.
@@ -2072,6 +2103,7 @@ export default function DictionaryApp() {
   return (
     <Suspense fallback={<AppLoadingFallback />}>
     <MainView
+      onTodosChange={syncTodos}
       name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} entriesLoaded={entriesLoaded} loadError={loadError}
       isOffline={isOffline} offlineCachedAt={offlineCachedAt}
       deviceMode={deviceMode} onChangeDeviceMode={setDeviceMode} uiScale={uiScale} onChangeUiScale={setUiScale}

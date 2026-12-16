@@ -18,7 +18,7 @@ export default function ToolShell({
   deviceMode,
   showTimer, timerBubble, closeTimer, setTimerBubble,
   showCalendar, calendarBubble, closeCalendar, setCalendarBubble,
-  showTodo, todoBubble, closeTodo, setTodoBubble, openTodo,
+  showTodo, todoBubble, closeTodo, setTodoBubble, openTodo, onTodosChange,
   showGoals, goalsBubble, closeGoals, setGoalsBubble, openGoals,
   showDayAchievements, dayAchievementsBubble, closeDayAchievements, setDayAchievementsBubble,
   showLanguageNotes, languageNotesBubble, closeLanguageNotes, setLanguageNotesBubble,
@@ -64,6 +64,7 @@ export default function ToolShell({
             initialBubble={todoBubble}
             onClose={closeTodo}
             onBubbleChange={setTodoBubble}
+            onTodosChange={onTodosChange}
           />
         </Suspense>
       )}

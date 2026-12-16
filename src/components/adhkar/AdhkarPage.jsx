@@ -231,10 +231,18 @@ export default function AdhkarPage({ isAr, onClose }) {
           aria-label={tr(isAr, "Adhkar sections", "أقسام الأذكار")}
           style={{
             display: "flex",
-            flexWrap: "wrap",
+            // One scrolling row, not a block that wraps. The stylesheet already
+            // hid the scrollbar and called this a sideways strip; with wrap on
+            // it became four rows and pushed the first dhikr most of a screen
+            // down on a phone.
+            flexWrap: "nowrap",
+            overflowX: "auto",
+            overflowY: "hidden",
+            WebkitOverflowScrolling: "touch",
+            scrollbarWidth: "none",
             gap: 7,
             marginTop: 10,
-            paddingBottom: 2,
+            paddingBottom: 4,
           }}
         >
           {ADHKAR_GROUPS.map((g, i) => {

@@ -693,10 +693,14 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
               : tr(isAr, `${totalMin} min session`, `جلسة ${totalMin} د`),
           durationMs: totalMs,
         });
-        requestScreenWakeLock().then((held) => setWakeHeld(!!held)).catch(() => {});
       } catch (_) {}
       // Asked on the tap that starts a session, never on load.
       askNotificationPermission().catch(() => {});
+    }
+    // The screen is its own promise with its own switch: holding it awake
+    // costs battery, so it never happens because the background session is on.
+    if (prefs.keepScreenOn === true) {
+      requestScreenWakeLock().then((held) => setWakeHeld(!!held)).catch(() => {});
     }
     // Persist immediately so a refresh mid-second keeps the correct endAt
     try {
@@ -864,7 +868,15 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   }
 
   function applyDuration() {
-    applyNewDuration(parseHms(hours, mins, secs));
+    const total = parseHms(hours, mins, secs);
+    // A zero-length session stops the moment it starts. Refuse it here rather
+    // than apply a duration the timer cannot run.
+    if (!total) {
+      setErrorMsg(tr(isAr, "Set a duration first.", "حدد مدة أولاً."));
+      return;
+    }
+    setErrorMsg("");
+    applyNewDuration(total);
   }
 
   /** Apply current pomodoro phase length (study or break) — works while running. */
@@ -876,6 +888,24 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
         : Math.max(1, Number(prefs.pomoWorkMin) || 25);
     applyNewDuration(mins * 60 * 1000);
   }
+
+  // The duration steppers open on the length the session is actually using,
+  // not on whatever they happened to hold: a sheet reading 0:00 beside a
+  // running 20-minute session says nothing true about the session.
+  useEffect(() => {
+    if (!showSettings) return;
+    if (prefs.mode !== "countdown") return;
+    const ms =
+      (running ? sessionDurationRef.current : 0) ||
+      baseDurationRef.current ||
+      sessionDurationRef.current ||
+      remainingMs ||
+      0;
+    if (!ms) return;
+    setHours(Math.floor(ms / 3600000));
+    setMins(Math.floor((ms % 3600000) / 60000));
+    setSecs(Math.floor((ms % 60000) / 1000));
+  }, [showSettings, prefs.mode, running, remainingMs]);
 
   function updatePref(patch) {
     setPrefs((p) => ({ ...p, ...patch }));
@@ -1779,8 +1809,8 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
                   <span style={{ fontSize: 12, color: muted, lineHeight: 1.5 }}>
                     {tr(
                       isAr,
-                      "Keeps the countdown and its alert on time when you switch away, and holds the screen on.",
-                      "بيخلّي العدّاد والتنبيه في وقتهم لو خرجت من الصفحة، وبيخلّي الشاشة منوّرة."
+                      "Keeps the countdown and its alert on time when you switch away, and shows the session in your notifications.",
+                      "بيخلّي العدّاد والتنبيه في وقتهم لو خرجت من الصفحة، وبيظهر الجلسة في الإشعارات."
                     )}
                   </span>
                 </span>
@@ -1810,12 +1840,80 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
                   />
                 </span>
               </button>
-              {running && prefs.keepAwake !== false ? (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.keepScreenOn === true}
+                onClick={() => {
+                  const next = prefs.keepScreenOn !== true;
+                  updatePref({ keepScreenOn: next });
+                  if (next) {
+                    requestScreenWakeLock().then((held) => setWakeHeld(!!held)).catch(() => {});
+                  } else {
+                    releaseScreenWakeLock();
+                    setWakeHeld(false);
+                  }
+                }}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  marginTop: 10,
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  border: `1px solid ${panelBorder}`,
+                  background: panelBg,
+                  color: prefs.textColor,
+                  cursor: "pointer",
+                  textAlign: "start",
+                }}
+              >
+                <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>
+                    {tr(isAr, "Keep the screen on", "خلّي الشاشة منوّرة")}
+                  </span>
+                  <span style={{ fontSize: 12, color: muted, lineHeight: 1.5 }}>
+                    {tr(
+                      isAr,
+                      "Stops the screen sleeping while a session runs. Uses more battery.",
+                      "بيمنع الشاشة إنها تنام أثناء الجلسة. بيستهلك بطارية أكتر."
+                    )}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flexShrink: 0,
+                    width: 44,
+                    height: 26,
+                    borderRadius: 999,
+                    background: prefs.keepScreenOn === true ? "var(--accent-1)" : "rgba(var(--border-rgb),0.28)",
+                    position: "relative",
+                    transition: "background 160ms ease",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: 3,
+                      insetInlineStart: prefs.keepScreenOn === true ? 21 : 3,
+                      width: 20,
+                      height: 20,
+                      borderRadius: "50%",
+                      background: "#fff",
+                      transition: "inset-inline-start 160ms ease",
+                    }}
+                  />
+                </span>
+              </button>
+              {prefs.keepScreenOn === true ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                   <span style={{ fontSize: 12, color: muted }}>
                     {wakeHeld
                       ? tr(isAr, "Screen is being held on", "الشاشة منوّرة بفضل الجلسة")
-                      : tr(isAr, "Background session is on", "الجلسة شغّالة في الخلفية")}
+                      : tr(isAr, "Screen will be held on when a session runs", "الشاشة هتفضل منوّرة أثناء الجلسة")}
                   </span>
                   {wakeHeld ? (
                     <button
@@ -2073,7 +2171,12 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
                     />
                     <span style={{ fontSize: 11, opacity: 0.7 }}>{tr(isAr, "Seconds", "ثوانٍ")}</span>
                   </div>
-                  <button type="button" onClick={applyDuration} style={{ ...btnGhost, marginInlineStart: 8 }}>
+                  <button
+                    type="button"
+                    onClick={applyDuration}
+                    disabled={!parseHms(hours, mins, secs)}
+                    style={{ ...btnGhost, marginInlineStart: 8, opacity: parseHms(hours, mins, secs) ? 1 : 0.5 }}
+                  >
                     {tr(isAr, "Apply", "تطبيق")}
                   </button>
                 </div>

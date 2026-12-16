@@ -319,6 +319,7 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
             </p>
           </>
         ) : (
+          <>
           <p style={{ marginTop: 14, fontSize: 13, lineHeight: 1.6, color: "var(--muted)" }}>
             {tr(
               isAr,
@@ -326,12 +327,36 @@ export default function WordExtractModal({ section, entries, studiedIds, isAr, o
               "مفيش حاجة بتخرج من الجهاز. الكلمات بتتقارن بالقاموس اللي عندك أصلًا."
             )}
           </p>
+          {text.trim() ? (
+            <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--muted-strong)" }}>
+              {(() => {
+                const wordsInText = text.trim().split(/\s+/).filter(Boolean).length;
+                return tr(
+                  isAr,
+                  `${wordsInText} words in this text`,
+                  `${num(wordsInText, true)} كلمة في النص ده`
+                );
+              })()}
+            </p>
+          ) : null}
+          {/* An empty dictionary is the normal case for a new list, and the
+              button goes dead for a reason the page never named. */}
+          {text.trim() && missingCount === 0 && result.inDictionary.length === 0 ? (
+            <p style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--muted-strong)", lineHeight: 1.55 }}>
+              {tr(
+                isAr,
+                "None of these words are in your dictionary yet, so there is nothing to add from this text.",
+                "مفيش ولا كلمة من النص ده موجودة في قاموسك، فمفيش حاجة تتضاف منه."
+              )}
+            </p>
+          ) : null}
+          </>
         )}
       </div>
 
       <div
         style={{
-          position: "absolute",
+          position: "sticky",
           left: 0,
           right: 0,
           bottom: 0,

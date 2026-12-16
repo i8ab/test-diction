@@ -429,7 +429,7 @@ export default function DictationModal({
                 </button>
               )}
               {!answered ? (
-                <button type="button" onClick={check} style={{ ...primaryBtnStyle, marginTop: 0, flex: 1 }}>
+                <button type="button" onClick={check} className="modal-sticky-action" style={{ ...primaryBtnStyle, marginTop: 0, flex: 1 }}>
                   <CheckIcon size={16} /> {tr(isAr, "Check", "تحقق")}
                 </button>
               ) : (

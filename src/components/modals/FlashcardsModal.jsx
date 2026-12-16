@@ -317,7 +317,7 @@ function FlashcardsModal({ entries, cfg, sectionLabel, studiedIds, favoriteIds, 
               {tr(isAr, `You knew ${knewCount} and are still learning ${learningCount}.`, `كنت عارف ${knewCount} ولسه بتتعلّم ${learningCount}.`)}
             </p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <button type="button" onClick={startDeck} className="btn-shine" style={{ ...primaryBtnStyle, width: "auto", padding: "11px 22px" }}>
+              <button type="button" onClick={startDeck} className="btn-shine modal-sticky-action" style={{ ...primaryBtnStyle, width: "auto", padding: "11px 22px" }}>
                 {tr(isAr, "Review again", "راجع تاني")}
               </button>
               <button type="button" onClick={() => setDeck(null)}

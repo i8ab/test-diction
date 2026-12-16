@@ -309,7 +309,7 @@ export default function ConversationModal({
               }}>
                 {tr(isAr, "Again", "مرة أخرى")}
               </button>
-              <button type="button" onClick={onClose} style={{ ...primaryBtnStyle, marginTop: 0, flex: 1 }}>
+              <button type="button" onClick={onClose} className="modal-sticky-action" style={{ ...primaryBtnStyle, marginTop: 0, flex: 1 }}>
                 {tr(isAr, "Done", "تم")}
               </button>
             </div>

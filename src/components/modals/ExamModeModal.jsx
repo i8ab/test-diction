@@ -785,7 +785,7 @@ export default function ExamModeModal({
                     </div>
                   </div>
                   {phase === "prompt" ? (
-                    <button type="button" onClick={() => setPhase("revealed")} style={primaryBtnStyle}>
+                    <button type="button" onClick={() => setPhase("revealed")} className="modal-sticky-action" style={primaryBtnStyle}>
                       {tr(isAr, "Show meaning", "أظهر المعنى")}
                     </button>
                   ) : (

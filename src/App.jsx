@@ -78,6 +78,7 @@ import {
   noteFetchFailure,
   noteFetchSuccess,
   noteCachedStart,
+  noteSaveError,
 } from "./lib/state/dataStatus";
 
 
@@ -449,17 +450,9 @@ export default function DictionaryApp() {
     // beforeunload, which disables the back/forward cache in most browsers.
     window.addEventListener("pagehide", snap);
     document.addEventListener("visibilitychange", onVis);
-    // The status bar's Retry button asks for the same pass, without a reload.
-    const onRetry = () => {
-      try {
-        softSync();
-      } catch (_) {}
-    };
-    window.addEventListener("twoTongues:retrySync", onRetry);
     return () => {
       window.removeEventListener("pagehide", snap);
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("twoTongues:retrySync", onRetry);
     };
   }, []);
 
@@ -1711,6 +1704,23 @@ export default function DictionaryApp() {
       if (document.visibilityState === "visible") softSync();
     }
     document.addEventListener("visibilitychange", onVis);
+    // The status bar's Retry button asks for this same pass, without a reload.
+    // It used to be wired from a different effect, where softSync is not in
+    // scope: the handler threw a ReferenceError into a catch, so Retry did
+    // nothing at all and said nothing about it.
+    const onRetryRequest = () => {
+      try {
+        softSync();
+      } catch (e) {
+        noteSaveError({
+          scope: "retry",
+          status: 0,
+          kind: "retry-failed",
+          message: e && e.message ? e.message : String(e),
+        });
+      }
+    };
+    window.addEventListener("twoTongues:retrySync", onRetryRequest);
     // Every 20s + on tab focus — version check is cheap; full pull only on change
     const interval = setInterval(softSync, 90000);
     softSync();
@@ -1718,6 +1728,7 @@ export default function DictionaryApp() {
       cancelled = true;
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("twoTongues:retrySync", onRetryRequest);
     };
   }, [authStage, accountCode]);
 

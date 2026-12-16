@@ -119,47 +119,60 @@ async function playBlob(blob) {
   return true;
 }
 
-/** Play Cambridge MP3 for an English word/phrase. Returns true if playback started. */
+/** Slug used for our own pre-generated clips, one file per accent. */
+function clipSlug(text) {
+  return String(text)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Play the pronunciation for an English word.
+ *
+ * Order: our own pre-generated clip (a plain static file, cached by the service
+ * worker, so a classroom pressing play costs nothing and needs no network after
+ * the first listen), then the device's own voice. It no longer calls the
+ * unofficial Cambridge proxy or any other external speech service, and a word
+ * with no clip still gets a pronunciation instead of a dead button.
+ */
 export async function playCambridgeAudio(text, accent) {
   if (!text || typeof window === "undefined") return false;
   const word = String(text).trim();
   if (!word || /[\u0600-\u06FF]/.test(word)) return false;
   const acc = accent === "uk" ? "uk" : "us";
-  // Always request the full string; API maps spaces → hyphens and rejects headword-only for phrases.
-  const candidates = [word];
-  const hyphenated = word.replace(/\s+/g, "-").replace(/-+/g, "-");
-  if (hyphenated !== word) candidates.push(hyphenated);
-
+  const slug = clipSlug(word);
   stopAllSpeech();
-  for (const q of candidates) {
-    const url =
-      "/api/cambridge-audio?word=" +
-      encodeURIComponent(q) +
-      "&accent=" +
-      encodeURIComponent(acc);
+
+  if (slug) {
     try {
-      if (await playCambridgeUrl(url)) return true;
+      if (await playCambridgeUrl("/audio/" + slug + "-" + acc + ".mp3")) return true;
     } catch (_) {
-      /* try next candidate */
+      /* no clip for this word — fall through to the device voice */
     }
   }
-  return false;
+
+  const lang = acc === "uk" ? "en-GB" : "en-US";
+  return speakBrowser(word, lang);
 }
 
-/** Play full-string audio via /api/tts (Google Translate TTS proxy). Returns true if started. */
+/**
+ * Speak a full string with the device's own voice.
+ *
+ * This used to proxy Google Translate TTS. That is an unofficial endpoint with
+ * a per-IP cap, which a classroom hits immediately, and it needs the network on
+ * every play. The device voice is free, has no cap and works offline; the price
+ * is that the voice differs from phone to phone, which the UI states.
+ */
 async function playGoogleTts(text, langHint) {
   if (!text || typeof window === "undefined") return false;
   const q = String(text).trim().slice(0, 200);
   if (!q) return false;
   const isAr = /[\u0600-\u06FF]/.test(q) || String(langHint || "").toLowerCase().startsWith("ar");
-  const lang = isAr ? "ar" : "en";
-  const url =
-    "/api/tts?text=" + encodeURIComponent(q) + "&lang=" + encodeURIComponent(lang);
-  try {
-    return await playCambridgeUrl(url); // same fetch+Audio path; validates audio/* body
-  } catch (_) {
-    return false;
-  }
+  return speakBrowser(q, isAr ? "ar-SA" : "en-US");
 }
 
 function speakBrowser(text, lang) {
@@ -187,7 +200,7 @@ function speakBrowser(text, lang) {
 
 /**
  * Speak a word or phrase.
- * English chain: Cambridge → /api/tts (full string) → browser speechSynthesis.
+ * English chain: our own clip → the device voice.
  * Never truncates multi-word phrases. Never treats partial Cambridge success as OK.
  * @param {string} text
  * @param {"ltr"|"rtl"|string} dir

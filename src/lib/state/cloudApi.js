@@ -643,6 +643,21 @@ export async function patchEntriesBulk(entries, expectedVersion) {
   return typeof data.version === "number" ? data.version : expectedVersion + 1;
 }
 
+/**
+ * Delete many entries in ONE request.
+ *
+ * Deleting them one at a time was a round trip per word, so "delete all" on a
+ * real dictionary took tens of seconds and a refresh part way through left the
+ * remainder on the server. The server applies the whole list in one version
+ * bump, so from the user's side the delete either lands or it does not.
+ */
+export async function deleteEntriesBulk(ids, expectedVersion) {
+  const list = Array.isArray(ids) ? ids.map((id) => String(id)) : [];
+  if (!list.length) return expectedVersion;
+  const data = await putScoped({ scope: "entriesDeleteMany", ids: list }, expectedVersion);
+  return typeof data.version === "number" ? data.version : expectedVersion + 1;
+}
+
 /** Delete a single dictionary entry by id. */
 export async function deleteEntryRemote(id, expectedVersion) {
   const data = await putScoped({ scope: "entryDelete", id }, expectedVersion);

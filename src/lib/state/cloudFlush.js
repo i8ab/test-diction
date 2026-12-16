@@ -9,6 +9,7 @@ import {
   patchEntry,
   patchEntriesBulk,
   deleteEntryRemote,
+  deleteEntriesBulk,
   fetchVersionOnly,
 } from "./cloudApi";
 import {
@@ -554,8 +555,11 @@ export function flushPendingEntries(ctx) {
                 }
               }
             }
-            for (const id of removed) {
-              newVersion = await deleteEntryRemote(id, newVersion);
+            // One request for the whole removal list. Deleting one by one was a
+            // round trip per word, so a delete-all took tens of seconds and a
+            // refresh part way through left the rest on the server.
+            if (removed.length) {
+              newVersion = await deleteEntriesBulk(removed, newVersion);
             }
           }
           // changeCount === 0: nothing to push

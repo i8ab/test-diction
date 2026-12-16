@@ -15,6 +15,7 @@ import {
   SaveConflictError,
   patchEntry,
   deleteEntryRemote,
+  deleteEntriesBulk,
 } from "./cloudApi";
 import {
   loadOfflineCache,
@@ -786,8 +787,9 @@ export async function resumePendingEntryWrites() {
       for (const e of op.upserts || []) {
         ver = await withVersionRetry((v) => patchEntry(e, v));
       }
-      for (const id of op.removes || []) {
-        ver = await withVersionRetry((v) => deleteEntryRemote(id, v));
+      if ((op.removes || []).length) {
+        const ids = op.removes.slice();
+        ver = await withVersionRetry((v) => deleteEntriesBulk(ids, v));
       }
       done.push(op.id);
     } catch (e) {

@@ -761,6 +761,7 @@ export default async function handler(req, res) {
           scoped === "entryPatch" ||
           scoped === "entriesBulkPatch" ||
           scoped === "entryDelete" ||
+          scoped === "entriesDeleteMany" ||
           scoped === "settingsPatch" ||
           scoped === "accounts" ||
           scoped === "logsReplace"
@@ -1025,6 +1026,45 @@ export default async function handler(req, res) {
               version: nextVersion,
               scope: "entryDelete",
               id: entryId,
+            });
+          }
+
+          if (scoped === "entriesDeleteMany") {
+            // One request for a bulk delete. Sending them one at a time meant a
+            // delete-all of 55 words was 55 sequential round trips (about 45
+            // seconds), and a refresh part way through left the rest on the
+            // server with nothing queued to finish them.
+            const rawIds = Array.isArray(body.ids) ? body.ids : [];
+            const ids = rawIds.map((id) => String(id || "").trim()).filter(Boolean);
+            if (!ids.length) {
+              return res.status(400).json(badRequestPayload("entriesDeleteMany requires ids"));
+            }
+            const MAX_DELETE = 500;
+            if (ids.length > MAX_DELETE) {
+              return res.status(400).json(
+                badRequestPayload(`entriesDeleteMany accepts at most ${MAX_DELETE} ids per request`)
+              );
+            }
+            await bumpVersion(nextVersion);
+            let deleted = 0;
+            for (const entryId of ids) {
+              try {
+                await sbFetch(
+                  "DELETE",
+                  `entries?data->>id=eq.${encodeURIComponent(entryId)}`,
+                  undefined,
+                  { Prefer: "return=minimal" }
+                );
+                deleted += 1;
+              } catch (_) {}
+            }
+            await invalidateHotCaches();
+            return res.status(200).json({
+              ok: true,
+              version: nextVersion,
+              scope: "entriesDeleteMany",
+              requested: ids.length,
+              deleted,
             });
           }
 

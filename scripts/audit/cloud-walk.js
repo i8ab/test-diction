@@ -14,6 +14,9 @@
  *   - a control it cannot find is recorded BLOCKED, never as a failure, because
  *     that is a gap in this script rather than in the app.
  */
+// Two chunks: run with window.__walkChunk = 1 then 2. Each pass stays well under
+// execute-js's 30-second synchronous cap.
+const CHUNK = (typeof window !== "undefined" && window.__walkChunk) || 1;
 const rows = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (s) => (s || "").replace(/\s+/g, " ").trim();
@@ -27,16 +30,20 @@ const closeAny = async () => {
 const screenText = () => norm(document.body.innerText).slice(0, 400);
 
 // Tools are reached from the header "More" panel; open it once and read the list.
-const more = byLabel(/^(more|المزيد)$/i);
-if (!more) { return { error: "no More button", text: screenText() }; }
-more.click();
-await sleep(600);
+const more = CHUNK === 1 ? byLabel(/^(more|المزيد)$/i) : null;
+if (!more && CHUNK === 1) { return { error: "no More button", text: screenText() }; }
+if (more) {
+  more.click();
+  await sleep(600);
+}
 const toolButtons = buttons().map((b) => norm(b.textContent)).filter((t) => t && t.length < 40);
-rows.push({ screen: "More panel", status: toolButtons.length > 3 ? "PASS" : "FAIL", cause: toolButtons.length > 3 ? "" : "More panel listed " + toolButtons.length + " items", seen: toolButtons.slice(0, 30) });
-await closeAny();
+if (CHUNK === 1) {
+  rows.push({ screen: "More panel", status: toolButtons.length > 3 ? "PASS" : "FAIL", cause: toolButtons.length > 3 ? "" : "More panel listed " + toolButtons.length + " items", seen: toolButtons.slice(0, 40) });
+  await closeAny();
+}
 
 // Each tool: open it, wait, check that something rendered, close it.
-const tools = [
+const allTools = [
   [/words|كلمات/i, "word list"],
   [/quiz|اختبار/i, "quiz"],
   [/exam|امتحان/i, "exam"],
@@ -53,6 +60,7 @@ const tools = [
   [/settings|إعدادات/i, "settings"],
   [/account|حساب/i, "account"],
 ];
+const tools = CHUNK === 1 ? allTools.slice(0, 8) : allTools.slice(8);
 for (const [re, name] of tools) {
   const opener = byLabel(/^(more|المزيد)$/i);
   if (opener) {

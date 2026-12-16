@@ -1035,26 +1035,11 @@ export default function TodoPage({
                           }}
                         />
                       )}
-                      {t.done ? (
-                        <CheckIcon size={hasSubs ? 14 : 12} style={{ position: "relative", zIndex: 1 }} />
-                      ) : hasSubs ? (
-                        <span
-                          style={{
-                            position: "relative",
-                            zIndex: 1,
-                            fontSize: batteryFill >= 100 ? 10 : 9,
-                            fontWeight: 800,
-                            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-                            color: batteryFill >= 45 ? "#fff" : "var(--ink)",
-                            lineHeight: 1,
-                            letterSpacing: "-0.02em",
-                            textShadow: batteryFill >= 45 ? "0 0 2px rgba(0,0,0,0.25)" : "none",
-                            pointerEvents: "none",
-                          }}
-                        >
-                          {batteryFill}%
-                        </span>
-                      ) : null}
+                      {/* The fill alone carries the progress. The percentage
+                          used to be printed inside this 28px box and spilled
+                          over the edge of the fill, and the row already prints
+                          "1/3" beside the title and the % in the aria-label. */}
+                      {t.done && <CheckIcon size={hasSubs ? 14 : 12} style={{ position: "relative", zIndex: 1 }} />}
                     </button>
 
 

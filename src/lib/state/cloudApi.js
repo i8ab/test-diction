@@ -1,5 +1,6 @@
 import { noteFetchFailure, noteFetchSuccess } from "./dataStatus";
 import { MAX_BULK_DELETE } from "./entryFlushPlan.js";
+import { noteBootPayload } from "./bootPayload";
 /* =========================================================================
    SHARED CLOUD STORAGE — via /api/jsonbin (Vercel serverless proxy → Supabase)
    -------------------------------------------------------------------------

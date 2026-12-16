@@ -1658,6 +1658,14 @@ export default function MainView({
         filtered={filtered}
         query={query}
         studyFilter={studyFilter}
+        filtersActive={
+          posFilter !== "all" || dateFilter !== "all" || studyFilter !== "all"
+        }
+        onClearFilters={() => {
+          setPosFilter("all");
+          setDateFilter("all");
+          setStudyFilter("all");
+        }}
         onOpenAdd={onOpenAdd}
         flatSorted={flatSorted}
         totalWords={Array.isArray(sectionEntries) ? sectionEntries.length : undefined}

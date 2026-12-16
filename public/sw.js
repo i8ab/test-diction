@@ -52,7 +52,7 @@ const ADHKAR_CHUNK_FILE = "__ADHKAR_CHUNK__";
 const ADHKAR_CHUNK = ADHKAR_CHUNK_FILE.startsWith("__") ? "" : `/assets/${ADHKAR_CHUNK_FILE}`;
 const EXTRA_PRECACHE = ADHKAR_CHUNK ? [ADHKAR_CHUNK] : [];
 // Static images/icons change rarely — cache-first with background refresh.
-const STATIC_EXT = /\.(?:webp|png|jpg|jpeg|gif|svg|ico|woff2?)$/i;
+const STATIC_EXT = /\.(?:webp|png|jpg|jpeg|gif|svg|ico|woff2?|mp3|m4a|wav)$/i;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

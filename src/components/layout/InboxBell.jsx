@@ -228,6 +228,9 @@ export default function InboxBell({
   const [items, setItems] = useState(() => loadInbox(accountCode));
   const [unread, setUnread] = useState(() => unreadCount(accountCode));
   const [syncing, setSyncing] = useState(false);
+  // "Clear all" wiped the inbox on a single tap, sitting at the same weight
+  // as "Mark all read". It now asks, and reads as the destructive one.
+  const [confirmClear, setConfirmClear] = useState(false);
   const syncTimerRef = useRef(null);
 
   const refresh = useCallback(() => {
@@ -556,11 +559,11 @@ export default function InboxBell({
                       flex: 1,
                       minHeight: 36,
                       borderRadius: 10,
-                      border: "1px solid rgba(var(--border-rgb),0.2)",
-                      background: "var(--input-bg)",
-                      color: "var(--ink)",
+                      border: "1px solid transparent",
+                      background: "transparent",
+                      color: "var(--muted-strong, var(--ink))",
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: "pointer",
                     }}
                   >
@@ -568,20 +571,31 @@ export default function InboxBell({
                   </button>
                   <button
                     type="button"
-                    onClick={onClearAll}
+                    onClick={() => {
+                      if (!confirmClear) {
+                        setConfirmClear(true);
+                        return;
+                      }
+                      setConfirmClear(false);
+                      onClearAll();
+                    }}
                     style={{
                       flex: 1,
                       minHeight: 36,
                       borderRadius: 10,
-                      border: "1px solid rgba(var(--border-rgb),0.2)",
-                      background: "var(--input-bg)",
-                      color: "var(--danger, #e5484d)",
+                      border: `1px solid ${
+                        confirmClear ? "var(--danger, #e5484d)" : "rgba(var(--border-rgb),0.2)"
+                      }`,
+                      background: confirmClear ? "var(--danger, #e5484d)" : "var(--input-bg)",
+                      color: confirmClear ? "#fff" : "var(--danger, #e5484d)",
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
                   >
-                    {T("Clear all", "مسح الكل")}
+                    {confirmClear
+                      ? T("Tap again to clear", "دوس تاني للمسح")
+                      : T("Clear all", "مسح الكل")}
                   </button>
                 </div>
               )}

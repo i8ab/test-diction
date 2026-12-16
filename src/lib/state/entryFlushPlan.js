@@ -29,6 +29,9 @@ export function planEntryFlush({ added = [], updated = [], removed = [] } = {}) 
  */
 export const MAX_BULK_DELETE = 200;
 
+/** Deletes up to this many ids never need a successful load first. */
+export const SMALL_DELETE_MAX = 20;
+
 /**
  * Whether this pass may delete at all, and with which ids.
  *
@@ -50,7 +53,14 @@ export function planBulkDelete({ loaded, ids } = {}) {
     )
   );
   if (!list.length) return { ids: [], refused: null };
-  if (!loaded) return { ids: [], refused: "dictionary-not-loaded" };
   if (list.length > MAX_BULK_DELETE) return { ids: [], refused: "over-cap" };
+  // The load requirement guards against the wipe seen in production: a diff of
+  // the whole dictionary against an empty local list, which is always large.
+  // Applying it to every delete meant a person deleting one word could be told
+  // nothing was deleted until the dictionary reloaded, so it now covers only
+  // deletes above SMALL_DELETE_MAX.
+  if (list.length > SMALL_DELETE_MAX && !loaded) {
+    return { ids: [], refused: "dictionary-not-loaded" };
+  }
   return { ids: list, refused: null };
 }

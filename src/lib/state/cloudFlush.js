@@ -549,11 +549,12 @@ export function flushPendingEntries(ctx) {
             // for the same id that was queued earlier.
             const plan = planEntryFlush({ added, updated, removed });
             const removedSet = new Set(plan.removed);
-            // A delete only runs on a dictionary this session actually read.
-            // After a cold boot or a load that fell back to the saved copy, the
-            // diff against the last synced list reads as "every word removed",
-            // and sending that is how one bad load empties the shared
-            // dictionary in a single request. Refuse, say so, keep the words.
+            // A big delete only runs on a dictionary this session actually
+            // read. After a cold boot or a load that fell back to the saved
+            // copy, the diff against the last synced list reads as "every word
+            // removed", and sending that is how one bad load empties the shared
+            // dictionary in a single request. Small deletes are exempt: a
+            // person removing a few words must not be told to reload first.
             const deletePlan = planBulkDelete({
               loaded: entriesEverLoaded(),
               ids: plan.removed,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planBulkDelete, MAX_BULK_DELETE } from "../src/lib/state/entryFlushPlan.js";
+import { planBulkDelete, MAX_BULK_DELETE, SMALL_DELETE_MAX } from "../src/lib/state/entryFlushPlan.js";
 import { diffEntries } from "../src/lib/state/partialSave.js";
 
 /**
@@ -65,5 +65,33 @@ describe("planBulkDelete", () => {
   it("treats a missing ids argument as an empty list", () => {
     expect(planBulkDelete({ loaded: true }).ids).toEqual([]);
     expect(planBulkDelete().ids).toEqual([]);
+  });
+});
+
+describe("small deletes do not need a loaded dictionary", () => {
+  it("lets one word go even when the load never happened", () => {
+    const plan = planBulkDelete({ loaded: false, ids: ["w1"] });
+    expect(plan.refused).toBeNull();
+    expect(plan.ids).toEqual(["w1"]);
+  });
+
+  it("lets a handful go, up to the small-delete limit", () => {
+    const ids = Array.from({ length: SMALL_DELETE_MAX }, (_, i) => `w${i}`);
+    const plan = planBulkDelete({ loaded: false, ids });
+    expect(plan.refused).toBeNull();
+    expect(plan.ids).toHaveLength(SMALL_DELETE_MAX);
+  });
+
+  it("still refuses one past the small-delete limit without a load", () => {
+    const ids = Array.from({ length: SMALL_DELETE_MAX + 1 }, (_, i) => `w${i}`);
+    const plan = planBulkDelete({ loaded: false, ids });
+    expect(plan.refused).toBe("dictionary-not-loaded");
+    expect(plan.ids).toEqual([]);
+  });
+
+  it("keeps the cap above the small-delete limit", () => {
+    const ids = Array.from({ length: MAX_BULK_DELETE + 1 }, (_, i) => `w${i}`);
+    const plan = planBulkDelete({ loaded: true, ids });
+    expect(plan.refused).toBe("over-cap");
   });
 });

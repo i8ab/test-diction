@@ -29,24 +29,19 @@
   font-size: 13px;
   line-height: 1;
   user-select: none;
-  animation: genderFloat 2.8s ease-in-out infinite;
 }
-.gender-badge.male {
-  color: #93c5fd;
-  background: rgba(37, 99, 235, 0.18);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  animation: genderFloat 2.8s ease-in-out infinite, genderGlowMale 2.4s ease-in-out infinite;
-}
+/* A badge states a fact. It used to float, glow and spin forever, which pulled
+   the eye on every screen it appeared on; it now sits still and uses the app's
+   own accent instead of a system blue and pink. */
+.gender-badge.male,
 .gender-badge.female {
-  color: #f9a8d4;
-  background: rgba(219, 39, 119, 0.16);
-  border: 1px solid rgba(236, 72, 153, 0.35);
-  animation: genderFloat 2.8s ease-in-out infinite, genderGlowFemale 2.4s ease-in-out infinite;
+  color: var(--accent-1);
+  background: color-mix(in srgb, var(--accent-1) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-1) 30%, transparent);
 }
 .gender-badge .gender-symbol {
   display: inline-flex;
   font-size: 15px;
-  animation: genderSpinSoft 3.2s ease-in-out infinite;
 }
 .gender-pick {
   display: flex;
@@ -73,21 +68,17 @@
 .gender-pick-btn:hover {
   transform: translateY(-2px);
 }
-.gender-pick-btn.selected.male {
-  border-color: rgba(59, 130, 246, 0.7);
-  background: rgba(37, 99, 235, 0.15);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15), 0 8px 20px -10px rgba(59, 130, 246, 0.45);
-  color: #93c5fd;
-}
+/* The chosen option is the app's accent, the same as every other choice in the
+   app. The blue and pink glows read as a browser focus ring, not a selection. */
+.gender-pick-btn.selected.male,
 .gender-pick-btn.selected.female {
-  border-color: rgba(236, 72, 153, 0.7);
-  background: rgba(219, 39, 119, 0.14);
-  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15), 0 8px 20px -10px rgba(236, 72, 153, 0.45);
-  color: #f9a8d4;
+  border-color: var(--accent-1);
+  background: color-mix(in srgb, var(--accent-1) 12%, var(--card, #fff));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-1) 22%, transparent);
+  color: var(--accent-1);
 }
 .gender-pick-btn .gender-symbol {
   font-size: 20px;
-  animation: genderSpinSoft 3.2s ease-in-out infinite;
 }
 
 /* Small screens: stack gender pick vertically */

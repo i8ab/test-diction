@@ -3,7 +3,7 @@ import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS, labelStyle, inputStyle, errorStyle, primaryBtnStyle } from "../../lib/config/theme";
 import { XIcon, CheckIcon, LoaderIcon, KeyIcon, UserIcon, EyeIcon, EyeOffIcon, EditIcon, CalendarIcon } from "../common/Icons";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
-import { GenderBadge, GenderPicker } from "../common/GenderUI";
+import { GenderPicker } from "../common/GenderUI";
 import { birthDateInputMin, birthDateInputMax, validateBirthDate } from "../../lib/utils/authUtils";
 import {
   BAC_TRACKS,
@@ -651,11 +651,9 @@ function AccountModal({
             </div>
           )}
 
-          {gender ? (
-            <div style={{ marginTop: 2 }}>
-              <GenderBadge gender={gender} isAr={isAr} />
-            </div>
-          ) : null}
+          {/* No gender chip here: the picker below already shows the choice,
+              and the chip was a second, unlabelled statement of the same fact
+              sitting between the level card and the photo button. */}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
             <button
               type="button"

@@ -692,6 +692,7 @@ export default function ExamModeModal({
               type="button"
               onClick={startSession}
               disabled={examPoolPreview.length === 0}
+              className="modal-sticky-action"
               style={{
                 ...primaryBtnStyle,
                 opacity: examPoolPreview.length === 0 ? 0.5 : 1,
@@ -785,7 +786,7 @@ export default function ExamModeModal({
                     </div>
                   </div>
                   {phase === "prompt" ? (
-                    <button type="button" onClick={() => setPhase("revealed")} className="modal-sticky-action" style={primaryBtnStyle}>
+                    <button type="button" onClick={() => setPhase("revealed")} style={primaryBtnStyle}>
                       {tr(isAr, "Show meaning", "أظهر المعنى")}
                     </button>
                   ) : (

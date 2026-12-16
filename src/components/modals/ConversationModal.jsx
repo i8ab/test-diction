@@ -203,9 +203,17 @@ export default function ConversationModal({
                   onClick={() => start(s.id)}
                   style={{
                     display: "flex", alignItems: "center", gap: 12, padding: "14px 14px",
-                    borderRadius: 12, border: "1px solid rgba(var(--border-rgb),0.15)",
-                    background: "var(--input-bg)", cursor: studied.length < 2 ? "not-allowed" : "pointer",
-                    opacity: studied.length < 2 ? 0.5 : 1, textAlign: "start",
+                    borderRadius: 12,
+                    // Pale at 50% looked the same as an enabled row on this card,
+                    // so a locked row also loses its colour and gets a dashed edge.
+                    border: studied.length < 2
+                      ? "1px dashed rgba(var(--border-rgb),0.35)"
+                      : "1px solid rgba(var(--border-rgb),0.15)",
+                    background: "var(--input-bg)",
+                    cursor: studied.length < 2 ? "not-allowed" : "pointer",
+                    opacity: studied.length < 2 ? 0.45 : 1,
+                    filter: studied.length < 2 ? "grayscale(1)" : "none",
+                    textAlign: "start",
                   }}
                 >
                   <span style={{ fontSize: 24 }}>{s.icon}</span>

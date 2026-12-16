@@ -46,6 +46,7 @@ import { diag } from "./diag";
 import { progressPatchFromAccount } from "./cloudFlush";
 import { latestOpsByCode, opsForCode, opToPatch, clearOps, entryOps, clearEntryOps, overlayQueuedEntries, enqueueEntryOps } from "./opQueue";
 import { localOnlyRows } from "./localOnlyEntries";
+import { addRefusedIds, readRefusedIds } from "./refusedEntryIds";
 import { normalizeExamConfig } from "./exam";
 import { normalizeAcademicUnits } from "./academicUnits";
 import { ensureMigratedAccounts } from "./authFlow";
@@ -251,11 +252,14 @@ export async function runAppBoot(ctx, cancelledRef) {
                 for (const id of op.removes || []) pendingRemoves.add(String(id));
               }
             } catch (_) {}
+            // Ids the server already refused (a word deleted elsewhere) are
+            // not offered again, or every load would queue them forever.
+            const refused = new Set(readRefusedIds());
             const localOnly = localOnlyRows(
               offlineEntries,
               sectionEntries,
               primarySection
-            ).filter((e) => !pendingRemoves.has(String(e.id)));
+            ).filter((e) => !pendingRemoves.has(String(e.id)) && !refused.has(String(e.id)));
             if (localOnly.length) {
               try {
                 enqueueEntryOps({ upserts: localOnly });
@@ -819,7 +823,17 @@ export async function resumePendingEntryWrites() {
   for (const op of ops) {
     try {
       for (const e of op.upserts || []) {
-        ver = await withVersionRetry(async (v) => (await patchEntry(e, v)).version);
+        let skipped = "";
+        ver = await withVersionRetry(async (v) => {
+          const res = await patchEntry(e, v);
+          skipped = res && res.skipped ? String(res.skipped) : "";
+          return res.version;
+        });
+        // The server refused it as deleted elsewhere: remember that so the
+        // next load does not queue the same row again.
+        if (skipped === "deleted") {
+          try { addRefusedIds([e.id]); } catch (_) {}
+        }
       }
       if ((op.removes || []).length) {
         const ids = op.removes.slice();

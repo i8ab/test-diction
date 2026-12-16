@@ -57,7 +57,9 @@ export default function EntryFiltersBar({
       )}
       <div
         className={`study-filter-row mobile-filters-panel${mobileFiltersOpen ? " is-open" : ""}`}
-        style={{ display: "flex", gap: 10, marginTop: 10 }}
+        /* Eight chips do not fit one desktop row, and nowrap cut the last one
+           ("All") at the container's edge. They wrap instead. */
+        style={{ display: "flex", flexWrap: "wrap", rowGap: 8, gap: 10, marginTop: 10 }}
       >
         {filters.map((f) => {
           const active = studyFilter === f.key;

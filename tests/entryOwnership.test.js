@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import crypto from "node:crypto";
+import { publicIdOf } from "../lib/accountSanitize.js";
 
 const SUPABASE = "https://synthetic.supabase.test";
 process.env.SUPABASE_URL = SUPABASE;
@@ -206,6 +207,17 @@ describe("a write may not remove a word the caller did not create", () => {
     const res = await put({ scope: "entryDelete", id: "theirs" });
     expect(res.statusCode).toBe(403);
     expect(db.rows).toHaveLength(1);
+  });
+
+  it("treats a row stamped with the caller's publicId as the caller's own", async () => {
+    // What the browser actually writes: it only ever holds the publicId.
+    const publicId = publicIdOf({ code: DEVICE });
+    expect(publicId).not.toBe("");
+    db.rows = [{ id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: publicId } }];
+    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1"] });
+    expect(res.body.deleted).toBe(1);
+    expect(res.body.refusedNotMine).toEqual([]);
+    expect(db.rows).toHaveLength(0);
   });
 
   it("refuses a row with no creator stamp too, so legacy rows are never swept", async () => {

@@ -135,6 +135,28 @@ async function loadLiveEntryIds() {
   return ids;
 }
 
+
+/**
+ * Does this row belong to the caller?
+ *
+ * `addedBy` is written by the browser, and the browser only ever holds the
+ * account's publicId - never the code. The session carries the code. So a row
+ * is the caller's when `addedBy` matches either form. Comparing only the code
+ * refused every delete a real user made of their own word.
+ */
+function rowBelongsTo(addedBy, actorCode) {
+  const owner = String(addedBy || "");
+  if (!owner) return false;
+  const actor = String(actorCode || "");
+  if (!actor) return false;
+  if (owner === actor) return true;
+  try {
+    return owner === publicIdOf({ code: actor });
+  } catch (_) {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   const rid = requestId(req);
   applyCors(req, res);
@@ -1155,8 +1177,7 @@ export default async function handler(req, res) {
             const mine = [];
             const refusedNotMine = [];
             for (const id of ids) {
-              const owner = owners.get(id) || "";
-              if (actor && owner === actor) mine.push(id);
+              if (rowBelongsTo(owners.get(id), actor)) mine.push(id);
               else refusedNotMine.push(id);
             }
             let deleted = 0;

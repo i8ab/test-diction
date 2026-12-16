@@ -138,7 +138,7 @@ export function loadTimerSessionLog() {
     const list = JSON.parse(raw);
     const pruned = pruneLog(Array.isArray(list) ? list : []);
     if (pruned.length !== (list || []).length) {
-      try { localStorage.setItem(TIMER_LOG_KEY, JSON.stringify(pruned)); } catch (_) {}
+      writeLocal(TIMER_LOG_KEY, pruned, { label: "goals" });
     }
     return pruned;
   } catch (_) {
@@ -147,9 +147,9 @@ export function loadTimerSessionLog() {
 }
 
 function saveTimerSessionLog(list) {
-  try {
-    localStorage.setItem(TIMER_LOG_KEY, JSON.stringify(pruneLog(list)));
-  } catch (_) {}
+  // Study minutes are the user's record of work done; a refused write is said
+  // out loud like the rest, not swallowed.
+  return writeLocal(TIMER_LOG_KEY, pruneLog(list), { label: "goals" });
 }
 
 /** Sessions still within the last 24 hours (newest first). */
@@ -174,9 +174,7 @@ export function loadTimerDayStats() {
 }
 
 function saveTimerDayStats(stats) {
-  try {
-    localStorage.setItem(TIMER_DAY_STATS_KEY, JSON.stringify(stats || {}));
-  } catch (_) {}
+  return writeLocal(TIMER_DAY_STATS_KEY, stats || {}, { label: "goals" });
 }
 
 export function getTimerStatsForDay(key) {

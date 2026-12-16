@@ -114,9 +114,7 @@ export function loadAdhkarGroup(fallback) {
 }
 
 export function saveAdhkarGroup(id) {
-  try {
-    if (id) localStorage.setItem(GROUP_KEY, id);
-  } catch (_) {}
+  if (id) writeLocal(GROUP_KEY, id, { label: "adhkar" });
 }
 
 export function loadAdhkarTextSize() {
@@ -129,7 +127,5 @@ export function loadAdhkarTextSize() {
 }
 
 export function saveAdhkarTextSize(size) {
-  try {
-    localStorage.setItem(SIZE_KEY, String(size));
-  } catch (_) {}
+  return writeLocal(SIZE_KEY, String(size), { label: "adhkar" });
 }

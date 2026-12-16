@@ -17,7 +17,8 @@ const { getDataStatus, clearSaveError } = await import("../src/lib/state/dataSta
 const { saveTasbih } = await import("../src/lib/state/adhkar.js");
 const { createLanguageNote } = await import("../src/lib/state/languageNotes.js");
 const { saveCompletions } = await import("../src/lib/state/schedule.js");
-const { saveGoals } = await import("../src/lib/state/goals.js");
+const { saveGoals, addTimerMinutes } = await import("../src/lib/state/goals.js");
+const { saveAdhkarTextSize } = await import("../src/lib/state/adhkar.js");
 
 beforeEach(() => {
   failing = false;
@@ -35,6 +36,8 @@ describe("every local tool surfaces a failed save", () => {
     ["notes", () => createLanguageNote("A", { name: "Unit 3", description: "" })],
     ["schedule", () => saveCompletions("A", { byDate: {} })],
     ["goals", () => saveGoals({ dailyWords: 10, dailyMinutes: 20, weeklyWords: 60, enabled: true })],
+    ["goals", () => addTimerMinutes(5)],
+    ["adhkar", () => saveAdhkarTextSize(24)],
   ];
 
   for (const [scope, run] of cases) {

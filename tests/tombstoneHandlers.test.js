@@ -181,7 +181,7 @@ describe("a deleted word stays deleted", () => {
       { id: "row-1", data: { id: "w1", word: "a", meaning: "أ", addedBy: ADMIN.code } },
       { id: "row-2", data: { id: "w2", word: "b", meaning: "ب", addedBy: ADMIN.code } },
     ];
-    const res = await put({ scope: "entriesDeleteMany", ids: ["w1", "w2"] });
+    const res = await put({ scope: "entriesDeleteMany", ids: ["w1", "w2"], intent: "user" });
     expect(res.statusCode).toBe(200);
     expect(res.body.deleted).toBe(2);
     expect(res.body.missing).toEqual([]);
@@ -206,7 +206,7 @@ describe("a deleted word stays deleted", () => {
   it("the delete, then the stale add, then a reload: the word is gone", async () => {
     db.rows = [{ id: "row-1", data: { id: "w1", word: "junk", meaning: "", addedBy: ADMIN.code } }];
     // 1. delete it
-    const del = await put({ scope: "entriesDeleteMany", ids: ["w1"] });
+    const del = await put({ scope: "entriesDeleteMany", ids: ["w1"], intent: "user" });
     expect(del.body.deleted).toBe(1);
     // 2. a stale device pushes the same id back
     const back = await put({ scope: "entryPatch", entry: { id: "w1", word: "junk", meaning: "" } });

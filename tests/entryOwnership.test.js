@@ -217,6 +217,38 @@ describe("a write may not remove a word the caller did not create", () => {
     expect(db.rows).toHaveLength(54);
   });
 
+  it("refuses a bulk delete that would empty the dictionary when no person asked", async () => {
+    db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
+    const before = db.version;
+    const res = await put({
+      scope: "entriesDeleteMany",
+      ids: ownerWords().map((e) => e.id),
+      intent: "sync",
+    });
+    // A boot-time diff sees an empty list and asks to delete everything.
+    expect(res.statusCode).toBe(400);
+    expect(db.rows).toHaveLength(54);
+    expect(db.version).toBe(before);
+  });
+
+  it("allows the same delete when a person asked for it", async () => {
+    db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
+    const res = await put({
+      scope: "entriesDeleteMany",
+      ids: ownerWords().map((e) => e.id),
+      intent: "user",
+    });
+    expect(res.statusCode).toBe(200);
+    expect(db.rows).toHaveLength(0);
+  });
+
+  it("never refuses a person deleting their only remaining word", async () => {
+    db.rows = [{ id: "row-1", data: { id: "solo1", word: "solo", meaning: "لوحده", addedBy: DEVICE } }];
+    const res = await put({ scope: "entriesDeleteMany", ids: ["solo1"], intent: "user" });
+    expect(res.statusCode).toBe(200);
+    expect(db.rows).toHaveLength(0);
+  });
+
   it("does not bump the version when every id is refused", async () => {
     db.rows = ownerWords().map((data, i) => ({ id: `row-${i + 1}`, data }));
     const before = db.version;
@@ -270,7 +302,7 @@ describe("a write may not remove a word the caller did not create", () => {
     const publicId = publicIdOf({ code: DEVICE });
     expect(publicId).not.toBe("");
     db.rows = [{ id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: publicId } }];
-    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1"] });
+    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1"], intent: "user" });
     expect(res.body.deleted).toBe(1);
     expect(res.body.refusedNotMine).toEqual([]);
     expect(db.rows).toHaveLength(0);
@@ -278,7 +310,7 @@ describe("a write may not remove a word the caller did not create", () => {
 
   it("refuses a row with no creator stamp too, so legacy rows are never swept", async () => {
     db.rows = [{ id: "row-1", data: { id: "legacy", word: "old", meaning: "قديم" } }];
-    const res = await put({ scope: "entriesDeleteMany", ids: ["legacy"] }, USER);
+    const res = await put({ scope: "entriesDeleteMany", ids: ["legacy"], intent: "user" }, USER);
     expect(res.body.deleted).toBe(0);
     expect(res.body.refusedNotMine).toEqual(["legacy"]);
     expect(db.rows).toHaveLength(1);
@@ -289,7 +321,7 @@ describe("a write may not remove a word the caller did not create", () => {
       { id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: DEVICE } },
       { id: "row-2", data: { id: "theirs", word: "b", meaning: "ب", addedBy: OWNER } },
     ];
-    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1"] });
+    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1"], intent: "user" });
     expect(res.body.deleted).toBe(1);
     expect(Array.isArray(db.snapshots)).toBe(true);
     expect(db.snapshots).toHaveLength(1);
@@ -339,7 +371,7 @@ describe("a write may not remove a word the caller did not create", () => {
       { id: "row-1", data: { id: "mine1", word: "a", meaning: "أ", addedBy: DEVICE } },
       { id: "row-2", data: { id: "mine2", word: "b", meaning: "ب", addedBy: DEVICE } },
     ];
-    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1", "mine2"] });
+    const res = await put({ scope: "entriesDeleteMany", ids: ["mine1", "mine2"], intent: "user" });
     expect(res.body.deleted).toBe(2);
     expect(res.body.refusedNotMine).toEqual([]);
     expect(db.rows).toHaveLength(0);

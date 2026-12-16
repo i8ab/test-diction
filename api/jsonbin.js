@@ -1283,8 +1283,10 @@ export default async function handler(req, res) {
             // another account's words. Rows with no `addedBy` belong to
             // nobody and are refused too.
             const actor = String(body.actorCode || "");
+            let totalRows = 0;
             {
               const allRows = await sbFetch("GET", "entries?select=data");
+              totalRows = Array.isArray(allRows) ? allRows.length : 0;
               await saveEntrySnapshot(
                 sbFetch,
                 (allRows || []).map((r) => r && r.data).filter(Boolean),
@@ -1301,6 +1303,23 @@ export default async function handler(req, res) {
             for (const id of ids) {
               if (staff || rowBelongsTo(owners.get(id), actor)) mine.push(id);
               else refusedNotMine.push(id);
+            }
+            // The server is the last line of defence for the whole dictionary.
+            // A device that boots before its words load can compute a delete of
+            // every row it sees, and four times today that emptied a populated
+            // dictionary. A delete that would remove every row is refused unless
+            // the request says a person asked for it: the delete-all
+            // confirmation and a word the person deleted both carry that. A
+            // person removing their only remaining word is therefore never
+            // refused, and a diff this client worked out by itself can never
+            // empty the collection.
+            const personAsked = body.intent === "user" || body.allowEmpty === true;
+            if (totalRows > 0 && mine.length >= totalRows && !personAsked) {
+              return res.status(400).json(
+                badRequestPayload(
+                  "refusing to delete every word: this delete was not asked for by a person"
+                )
+              );
             }
             if (!mine.length) {
               // Nothing this caller may delete. Bumping the version here made

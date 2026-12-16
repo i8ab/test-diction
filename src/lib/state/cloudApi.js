@@ -719,7 +719,13 @@ export async function deleteEntriesBulk(ids, expectedVersion, { explicit = false
   const list = Array.isArray(ids) ? ids.map((id) => String(id)) : [];
   if (!list.length)
     return { version: expectedVersion, requested: 0, deleted: 0, missing: [], refusedNotMine: [] };
-  const data = await putScoped({ scope: "entriesDeleteMany", ids: list }, expectedVersion);
+  // intent tells the server a person asked for this delete. Without it, a
+  // request that would empty the collection is refused, which is what stops a
+  // boot-time diff from wiping the shared dictionary.
+  const data = await putScoped(
+    { scope: "entriesDeleteMany", ids: list, intent: explicit === true ? "user" : "sync" },
+    expectedVersion
+  );
   // The server answers with what it actually removed. A caller that ignores
   // `missing` will show a delete that did not happen, which is how words came
   // back after a refresh.

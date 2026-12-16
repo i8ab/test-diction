@@ -5,6 +5,7 @@ import { WORD_TYPES } from "../../lib/utils/wordTypes";
  * Study status chips + POS / date / sort controls for the dictionary list.
  */
 export default function EntryFiltersBar({
+  hideMobileToggle = false,
   cfg,
   isAr,
   studyFilter,
@@ -37,6 +38,7 @@ export default function EntryFiltersBar({
 
   return (
     <>
+      {!hideMobileToggle && (
       <div className="mobile-filters-toggle-wrap" style={{ marginTop: 10 }}>
         <button
           type="button"
@@ -52,6 +54,7 @@ export default function EntryFiltersBar({
           </span>
         </button>
       </div>
+      )}
       <div
         className={`study-filter-row mobile-filters-panel${mobileFiltersOpen ? " is-open" : ""}`}
         style={{ display: "flex", gap: 10, marginTop: 10 }}

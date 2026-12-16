@@ -1605,6 +1605,56 @@ html[data-theme="night"] .entry-card .entry-meaning-text {
 /* Mobile action strip handled via .entry-action-bar / .entry-action-btn (see below) */
 
 
+/* ---------- Two disclosures, one row ----------
+   "Filters & sort" and "Jump to a letter" were two full-width bars stacked
+   above the list. On a 390px screen that was ~100px of chrome before the first
+   word, so the list started three quarters of the way down. They are now two
+   chips in one row, and the list starts a whole card higher. */
+.list-chip-row {
+  display: none;
+}
+@media (max-width: 700px) {
+  .list-chip-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+}
+html[data-device="mobile"] .list-chip-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.list-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--border-rgb), 0.2);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.list-chip[aria-expanded="true"] {
+  border-color: var(--accent-1, #7cc4ff);
+  background: color-mix(in srgb, var(--accent-1, #7cc4ff) 12%, var(--card));
+}
+.list-chip-caret {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
 /* ===== Mobile app polish ===== */
 html[data-device="mobile"] .toolbar-add-word {
   display: none !important;

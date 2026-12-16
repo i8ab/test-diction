@@ -261,6 +261,9 @@ export default function MainView({
 
   const [showQuiz, setShowQuiz] = useState(() => restored.tool === "quiz");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  // On a phone both disclosures sit in one row above the list: two chips
+  // instead of two full-width bars, which is a whole word card of screen.
+  const [letterRailOpen, setLetterRailOpen] = useState(false);
   const [mobileNavTab, setMobileNavTab] = useState("words");
   const [navTabKeysForFab, setNavTabKeysForFab] = useState(() => loadNavTabKeys());
 
@@ -1556,7 +1559,29 @@ export default function MainView({
             </div>
           )}
         </div>
+        <div className="list-chip-row">
+          <button
+            type="button"
+            className="list-chip"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            aria-expanded={mobileFiltersOpen}
+          >
+            {tr(isAr, "Filters & sort", "فلاتر وترتيب")}
+            {posFilter !== "all" || dateFilter !== "all" || studyFilter !== "all" ? " · ●" : ""}
+            <span className="list-chip-caret" aria-hidden="true">{mobileFiltersOpen ? "▴" : "▾"}</span>
+          </button>
+          <button
+            type="button"
+            className="list-chip"
+            onClick={() => setLetterRailOpen((v) => !v)}
+            aria-expanded={letterRailOpen}
+          >
+            {tr(isAr, "Jump to a letter", "انتقل لحرف")}
+            <span className="list-chip-caret" aria-hidden="true">{letterRailOpen ? "▴" : "▾"}</span>
+          </button>
+        </div>
         <EntryFiltersBar
+          hideMobileToggle
           cfg={cfg}
           isAr={isAr}
           studyFilter={studyFilter}
@@ -1591,6 +1616,9 @@ export default function MainView({
       </div>
 
       <WordListPanel
+        railOpen={letterRailOpen}
+        onRailOpenChange={setLetterRailOpen}
+        hideRailToggle
         cfg={cfg}
         section={section}
         isAr={isAr}

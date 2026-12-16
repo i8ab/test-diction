@@ -11,6 +11,9 @@ import EmptyState from "./EmptyState";
  * independent from the words list scroll.
  */
 export default function WordListPanel({
+  railOpen: railOpenProp,
+  onRailOpenChange,
+  hideRailToggle = false,
   cfg,
   section,
   isAr,
@@ -102,10 +105,19 @@ export default function WordListPanel({
   // On a phone the letter strip wrapped to four rows and pushed the first word
   // most of a screen down. It starts folded to a single bar there, and open on
   // the wider layouts where it costs nothing.
-  const [railOpen, setRailOpen] = useState(() => {
+  //
+  // On a phone the toggle now sits in the shared chip row above the list, next
+  // to "Filters & sort", so this panel takes that state from its parent when it
+  // is given (railOpen !== undefined) and only owns it otherwise.
+  const [ownRailOpen, setOwnRailOpen] = useState(() => {
     if (typeof window === "undefined") return true;
     return window.innerWidth > 700;
   });
+  const railControlled = typeof railOpenProp === "boolean";
+  const railOpen = railControlled ? railOpenProp : ownRailOpen;
+  const setRailOpen = railControlled && typeof onRailOpenChange === "function"
+    ? onRailOpenChange
+    : setOwnRailOpen;
 
   return (
     <div className="app-container app-main-row">
@@ -124,6 +136,7 @@ export default function WordListPanel({
         style={{ "--letter-accent": cfg.accent }}
         onScroll={enableCircularRail ? handleRailScroll : undefined}
       >
+        {!hideRailToggle && (
         <button
           type="button"
           className="letter-rail-toggle"
@@ -137,6 +150,7 @@ export default function WordListPanel({
             {railOpen ? "▴" : "▾"}
           </span>
         </button>
+        )}
         {railLetters.map((l, i) => {
           const hasWords = availableLetters.has(l);
           const key = enableCircularRail ? `${l}-${i}` : l;

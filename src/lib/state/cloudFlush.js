@@ -375,7 +375,12 @@ export function flushPendingAccounts(ctx) {
               pendingAccountOpsRef.current = [...ops, ...pendingAccountOpsRef.current];
             }
             markPendingCloudSync();
-            setSaveError("Save conflict — progress kept locally. Retrying…");
+            // A conflict that the client is already resolving is not news the
+            // person can act on. "Save conflict" reads as loss to someone who
+            // cannot tell it apart from a real one, so the retrying state says
+            // only that it is retrying. The state that does not resolve has its
+            // own words below.
+            setSaveError("Saving again…");
             try {
               saveOfflineCache({
                 entries: entriesRef.current,
@@ -450,7 +455,9 @@ export function flushPendingAccounts(ctx) {
             const isOutage = !failure.status || failure.status >= 500;
             reportFlushFailure(
               setSaveError,
-              isOutage ? "Couldn't save — check your connection and try again." : ""
+              isOutage
+                ? "Couldn't reach the server. Your changes are saved on this device and it will keep trying."
+                : ""
             );
             // One attempt per pass. Retrying a dead network ten times in a row
             // re-renders the app ten times for nothing and was enough to take

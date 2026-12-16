@@ -40,6 +40,10 @@ async function assertWriteOk(res, fallback = "save failed") {
   const err = new Error(msg);
   err.status = res.status;
   err.payload = data;
+  // Retry-After is the server telling us when it will listen again; a retry
+  // before then only burns another slot in the same window.
+  const retryAfter = Number(res.headers && res.headers.get && res.headers.get("Retry-After"));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) err.retryAfter = retryAfter;
   throw err;
 }
 

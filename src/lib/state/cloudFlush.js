@@ -29,6 +29,7 @@ import { capLogs } from "./logs";
 import { words } from "../utils/plural";
 import { attachXpToAccounts } from "./xp";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
+import { CONFLICT_ATTEMPTS, conflictDelayMs, nextFlushDelayMs } from "./writeBackoff";
 import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
 import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
 import { notePendingSave, noteSaveError, clearSaveError, entriesEverLoaded } from "./dataStatus";
@@ -101,6 +102,8 @@ let lastFlushError = null;
  * becomes a tight loop and the renderer eventually dies. Back off instead.
  */
 const FLUSH_BACKOFF_MS = 4000;
+// A rate limit answer moves the next attempt past its window (see writeBackoff).
+let _flushBackoffMs = FLUSH_BACKOFF_MS;
 let _flushRetryTimer = null;
 let _lastFlushFailedAt = 0;
 export function getLastFlushError() {
@@ -150,14 +153,14 @@ export function flushPendingAccounts(ctx) {
   } = ctx;
 
   return enqueueSave(async () => {
-    if (Date.now() - _lastFlushFailedAt < FLUSH_BACKOFF_MS) {
+    if (Date.now() - _lastFlushFailedAt < _flushBackoffMs) {
       if (!_flushRetryTimer) {
         _flushRetryTimer = setTimeout(() => {
           _flushRetryTimer = null;
           try {
             flushPendingAccounts(ctx);
           } catch (_) {}
-        }, FLUSH_BACKOFF_MS);
+        }, _flushBackoffMs);
       }
       return;
     }
@@ -185,7 +188,9 @@ export function flushPendingAccounts(ctx) {
       // a base so marking word2 never drops word1.
       const batchBaseAccounts = curAccounts;
 
-      for (let attempt = 0; attempt <= MAX_SAVE_RETRIES; attempt++) {
+      // A conflict converges once the fresh version is used; ten attempts at
+      // 50ms each only spent the write budget (see writeBackoff).
+      for (let attempt = 0; attempt <= CONFLICT_ATTEMPTS; attempt++) {
         let nextLogs = curLogs;
         // Always compose from ops (absolute toggles are idempotent). Never save
         // a bare optimistic snapshot — that was why only the first studied word stuck.
@@ -295,12 +300,13 @@ export function flushPendingAccounts(ctx) {
           // The server has this work: drop the durable records it covers.
           try { clearOps(queuedIds); } catch (_) {}
           clearFlushFailure();
+          _flushBackoffMs = FLUSH_BACKOFF_MS;
           clearSaveError();
           notePendingSave(-1);
           setSaveError("");
           break;
         } catch (e) {
-          if (e instanceof SaveConflictError && attempt < MAX_SAVE_RETRIES) {
+          if (e instanceof SaveConflictError && attempt < CONFLICT_ATTEMPTS) {
             // Prefer server accounts (full rows from conflict payload) then
             // re-apply our account ops on the next loop iteration.
             curEntries = e.fresh.entries || curEntries;
@@ -318,7 +324,7 @@ export function flushPendingAccounts(ctx) {
             logsRef.current = curLogs;
             siteBannerRef.current = curBanner;
             commitRecordVersion(curVersion);
-            await new Promise((r) => setTimeout(r, 50 * (attempt + 1)));
+            await new Promise((r) => setTimeout(r, conflictDelayMs(attempt)));
             continue;
           }
           if (e instanceof SaveConflictError && e.fresh) {
@@ -422,6 +428,9 @@ export function flushPendingAccounts(ctx) {
               pendingAccountOpsRef.current = [...ops, ...pendingAccountOpsRef.current];
             }
             const failure = recordFlushError(e, "accounts");
+            // A rate limit names its own window: waiting four seconds and
+            // knocking again is what kept a burst starved for the rest of it.
+            _flushBackoffMs = nextFlushDelayMs(e, FLUSH_BACKOFF_MS);
             _lastFlushFailedAt = Date.now();
             // A 404 means the server does not know this account at all. Retrying
             // it ten times is what hid a silent data-loss bug; stop and say so.

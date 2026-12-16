@@ -7,7 +7,7 @@ import { parseCsv } from "../utils/csvUtils";
 import { normalizePairs } from "../utils/pairUtils";
 import { makeLogEntry } from "./logs";
 import { tr } from "../config/i18n";
-import { hasText } from "../utils/wordQuality";
+import { hasText, validateNewWord, rejectionText } from "../utils/wordQuality";
 import { num } from "../utils/formatNum";
 
 export async function addEntry({
@@ -28,6 +28,27 @@ export async function addEntry({
   categoryId = null,
 }) {
   const key = (newEntry.word || "").trim().toLowerCase();
+  // Nothing is written unless it is a word with a meaning and a part of speech.
+  // The rejection says why, on the screen the word was typed on: a row that
+  // disappears without a reason is how junk reached the shared dictionary.
+  // The add form treats the part of speech as optional, so a word typed without
+  // one is stored as "unclassified": every row then carries a valid pos id, and
+  // the only thing that can block the write is a word that is not a word or a
+  // row with no meaning.
+  const candidatePos =
+    newEntry.pos ||
+    (newEntry.senses && newEntry.senses[0] && newEntry.senses[0].pos) ||
+    "unclassified";
+  const verdict = validateNewWord({
+    word: newEntry.word,
+    meaning: newEntry.meaning || (newEntry.senses && newEntry.senses[0] && newEntry.senses[0].meaning),
+    pos: candidatePos,
+  });
+  if (!verdict.ok) {
+    const reason = rejectionText(verdict.code, appIsAr);
+    if (typeof showToast === "function") showToast(reason);
+    return { rejected: verdict.code, reason };
+  }
   const isAcademic = section === "academic";
   const effectiveUnitId = isAcademic ? (newEntry.unitId || unitId || null) : null;
   const effectiveSectionId = isAcademic ? (newEntry.sectionId || sectionId || null) : null;
@@ -48,6 +69,7 @@ export async function addEntry({
   }
 
   const newRow = {
+    pos: candidatePos,
     ...newEntry,
     id: uid(),
     section,
@@ -302,7 +324,16 @@ export async function importEntriesFromCsv({
     for (const r of dataRows) {
       const word = (r[0] || "").trim();
       const meaning = (r[1] || "").trim();
-      if (!word || !meaning) {
+      const rowVerdict = validateNewWord({
+        word,
+        meaning,
+        // A CSV column may name the part of speech; without one the row is
+        // still usable, so the import records it as unclassified rather than
+        // inventing a type it cannot know.
+        pos: (r[3] || "").trim() || "unclassified",
+        existingWords,
+      });
+      if (!rowVerdict.ok) {
         skippedInvalid++;
         continue;
       }
@@ -367,8 +398,8 @@ export async function importEntriesFromCsv({
       notes.push(
         tr(
           isAr,
-          `${skippedInvalid} row(s) skipped (missing word/meaning)`,
-          `${skippedInvalid} صف اتجاهل (ناقص كلمة/معنى)`
+          `${skippedInvalid} row(s) skipped (not a word, no meaning, or no part of speech)`,
+          `${skippedInvalid} صف اتجاهل (مش كلمة، أو ناقص معنى، أو نوع الكلمة)`
         )
       );
     }
@@ -481,15 +512,23 @@ export async function importWordsFromText({
   );
   const newEntries = [];
   const skipped = [];
+  const skippedReasons = new Map();
   for (const w of words) {
     const key = (w.word || "").trim().toLowerCase();
     if (!key || existing.has(key)) continue;
-    // A word with no meaning is not an entry: it would sit in the dictionary
-    // with nothing to learn or test. Ask for the meaning instead of saving it
-    // empty - that is how a page of stray tokens once ended up in the shared
-    // dictionary.
-    if (!hasText(w.meaning)) {
+    // The same rule the manual add uses, at the door the extractor writes
+    // through: a word with no meaning, a row with no valid part of speech, or a
+    // token that was never a word (page markup, a stylesheet name, an id) is
+    // refused here rather than cleaned up out of the shared dictionary later.
+    const verdict = validateNewWord({
+      word: w.word,
+      meaning: w.meaning,
+      pos: w.pos || "unclassified",
+      existingWords: existing,
+    });
+    if (!verdict.ok) {
       skipped.push(w.word);
+      skippedReasons.set(verdict.code, (skippedReasons.get(verdict.code) || 0) + 1);
       continue;
     }
     existing.add(key);
@@ -501,7 +540,7 @@ export async function importWordsFromText({
       definition: "",
       example: "",
       examples: [],
-      pos: "",
+      pos: w.pos || "unclassified",
       synonyms: [],
       antonyms: [],
       addedBy: accountCode,
@@ -517,11 +556,17 @@ export async function importWordsFromText({
     return;
   }
   if (skipped.length) {
+    // Say which rule refused them, not just that something was dropped.
+    const why = Array.from(skippedReasons.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([code, n]) => `${n}× ${rejectionText(code, appIsAr)}`)
+      .join(" ");
     showToast?.(
       tr(
         appIsAr,
-        `${skipped.length} word(s) skipped: no meaning yet`,
-        `${num(skipped.length, true)} كلمة اتخطت: لسه من غير معنى`
+        `${skipped.length} word(s) skipped. ${why}`,
+        `${num(skipped.length, true)} كلمة اتخطت. ${why}`
       )
     );
   }

@@ -617,7 +617,7 @@ export default function TodoPage({
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: pad.titleFs + 2, fontWeight: 700, color: INK }}>
+          <h1 style={{ margin: 0, fontFamily: "'Fraunces', serif", fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em", color: INK }}>
             {tr(isAr, "Tasks", "المهام")}
           </h1>
           <div className="todo-sub" style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600, marginTop: 1 }}>

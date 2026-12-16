@@ -152,7 +152,7 @@ export default function GoalsPage({
         borderBottom: "1px solid rgba(var(--border-rgb),0.12)", flexWrap: "wrap",
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: INK }}>
+          <h1 style={{ margin: 0, fontFamily: "'Fraunces', serif", fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em", color: INK }}>
             {tr(isAr, "Study goals", "أهداف المذاكرة")}
           </h1>
           <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>

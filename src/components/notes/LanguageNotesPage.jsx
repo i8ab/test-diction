@@ -223,8 +223,9 @@ export default function LanguageNotesPage({
             id="lang-notes-title"
             style={{
               fontFamily: "'Fraunces', serif",
-              fontSize: 18,
+              fontSize: 19,
               fontWeight: 600,
+              letterSpacing: "-0.02em",
               color: INK,
               margin: 0,
               flex: 1,

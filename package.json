@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.1.6",
   "type": "module",
-  "description": "Bacaloria Community — all bandwidth optimizations applied (images + self-hosted fonts + SW)",
+  "description": "Bacaloria Community \u2014 all bandwidth optimizations applied (images + self-hosted fonts + SW)",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/asyncify-css.mjs && node scripts/precache-adhkar.mjs && node scripts/preload-route-chunk.mjs",
@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint:structure": "node scripts/check-large-files.mjs",
-    "e2e": "node scripts/dev/e2e-smoke.mjs"
+    "e2e": "node scripts/dev/e2e-smoke.mjs",
+    "smoke": "node scripts/dev/boot-smoke.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.5.1",

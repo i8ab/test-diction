@@ -565,11 +565,6 @@ export default function DictionaryApp() {
     };
   }, [accountCode, accountsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const syncTodos = useCallback(() => {
-    if (!accountCode || accountCode === "guest") return;
-    Promise.resolve(persistAccounts((cur) => attachTodosToAccounts(cur, accountCode))).catch(() => {});
-  }, [accountCode, persistAccounts]);
-
   // Silent backfill: this is maintenance work, not part of the first render.
   // Run it when the browser is idle so login and the dictionary stay responsive.
   useEffect(() => {
@@ -1027,6 +1022,15 @@ export default function DictionaryApp() {
     showToast,
     appIsAr,
   });
+
+  // Handing the to-do list to the account save. It lives here, after the save
+  // hook, because a useCallback's dependency array is read while the component
+  // body is still running: naming persistAccounts before the hook has declared
+  // it threw "cannot access before initialization" and the app never booted.
+  const syncTodos = useCallback(() => {
+    if (!accountCode || accountCode === "guest") return;
+    Promise.resolve(persistAccounts((cur) => attachTodosToAccounts(cur, accountCode))).catch(() => {});
+  }, [accountCode, persistAccounts]);
 
   // Auto-clearing stale log entries used to run once per app load, right
   // after the logs arrived from the server — but that meant EVERY device/

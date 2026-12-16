@@ -192,9 +192,14 @@ function inflight(key, fn) {
 }
 
 /** إبطال كاش النطاقات بعد أي كتابة ناجحة */
+let _forceFreshEntries = false;
+
 export function invalidateScopedCaches() {
   _scopedCache.clear();
   invalidateRecordCache();
+  // The next entries read must not be served from the HTTP cache either: a
+  // write just landed, and the browser can still hold the previous list.
+  _forceFreshEntries = true;
 }
 
 /** إعدادات عامة فقط (بانر + امتحانات + وحدات أكاديمية + version) */
@@ -344,7 +349,12 @@ export async function fetchEntriesOnly({
       params.set("limit", String(Math.min(Number(limit) || 40, 200)));
       if (after) params.set("after", String(after));
     }
-    const res = await fetch(`/api/jsonbin?${params}`, fresh ? NO_STORE : undefined);
+    const mustBypass = fresh || _forceFreshEntries;
+    if (mustBypass) {
+      params.set("_t", String(Date.now()));
+      _forceFreshEntries = false;
+    }
+    const res = await fetch(`/api/jsonbin?${params}`, mustBypass ? NO_STORE : undefined);
     if (!res.ok) throw new Error("fetchEntriesOnly failed");
     const data = await res.json();
     const entries = Array.isArray(data.entries) ? data.entries : [];

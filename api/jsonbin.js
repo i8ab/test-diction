@@ -344,12 +344,20 @@ export default async function handler(req, res) {
       }
 
       if (scope === "entries") {
-        // Dictionary entries change rarely (admin edits only) and are the
-        // same for every visitor, so — unlike account/version — this can be
-        // cached publicly (CDN + browser) for a short window.
+        // A signed-in reader gets the truth: no shared cache, no browser cache.
+        // The ten-second public cache is what resurrected deleted words in the
+        // list right after a delete, and a wrong list after a save is the most
+        // damaging thing this app can show. Anonymous readers still get the
+        // short public cache, since they cannot change anything.
+        let signedInReader = false;
+        try {
+          signedInReader = !!sessionFromRequest(req);
+        } catch (_) {}
         res.setHeader(
           "Cache-Control",
-          "public, max-age=10, stale-while-revalidate=30"
+          signedInReader
+            ? "private, no-store, max-age=0, must-revalidate"
+            : "public, max-age=10, stale-while-revalidate=30"
         );
         // section: en-ar | ar-ar | academic
         // fields=light → list-sized objects (bandwidth)

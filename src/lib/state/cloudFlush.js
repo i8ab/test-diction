@@ -10,6 +10,7 @@ import {
   patchEntriesBulk,
   deleteEntryRemote,
   deleteEntriesBulk,
+  invalidateScopedCaches,
   fetchVersionOnly,
 } from "./cloudApi";
 import {
@@ -588,6 +589,9 @@ export function flushPendingEntries(ctx) {
           clearPendingCloudSync();
           clearFlushFailure();
           setSaveError("");
+          // The write landed: drop every cached read so the next screen shows
+          // what the server now holds instead of the list from before the save.
+          try { invalidateScopedCaches(); } catch (_) {}
           break;
         } catch (e) {
           if (e instanceof SaveConflictError && attempt < MAX_SAVE_RETRIES) {

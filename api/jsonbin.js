@@ -1063,6 +1063,7 @@ export default async function handler(req, res) {
             }
             await bumpVersion(nextVersion);
             let deleted = 0;
+            const missing = [];
             // One DELETE with an or= filter, the same form the existence check
             // in jsonbinDb uses. The previous per-row filter (data->>id=eq.x)
             // matched nothing, so every "delete" answered 200 while removing
@@ -1074,22 +1075,42 @@ export default async function handler(req, res) {
                 .map((id) => `data->>id.eq.${encodeURIComponent(id)}`)
                 .join(",");
               try {
-                await sbFetch(
+                const rows = await sbFetch(
                   "DELETE",
                   `entries?or=(${orFilter})`,
                   undefined,
                   { Prefer: "return=representation" }
                 );
-                deleted += chunk.length;
-              } catch (_) {}
+                // Count what actually came back. The old code added the chunk
+                // size without looking, so a filter that matched nothing still
+                // reported success and the client cleared its queue: the words
+                // stayed on the server and came back on the next refresh.
+                const removed = Array.isArray(rows) ? rows.length : 0;
+                deleted += removed;
+                if (removed < chunk.length) {
+                  const removedIds = new Set(
+                    (rows || []).map((r) => String((r && r.data && r.data.id) || r.id || ""))
+                  );
+                  for (const id of chunk) {
+                    if (!removedIds.has(String(id))) missing.push(String(id));
+                  }
+                }
+              } catch (err) {
+                for (const id of chunk) missing.push(String(id));
+              }
             }
             await invalidateHotCaches();
+            // `deleted` is what actually came back from the database, and
+            // `missing` names the ids that did not. A 200 with missing ids is
+            // deliberate: the client decides whether to retry, and the screen
+            // must not report a delete the server did not perform.
             return res.status(200).json({
-              ok: true,
+              ok: missing.length === 0,
               version: nextVersion,
               scope: "entriesDeleteMany",
               requested: ids.length,
               deleted,
+              missing: missing.slice(0, 200),
             });
           }
 

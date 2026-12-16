@@ -663,9 +663,17 @@ export async function patchEntriesBulk(entries, expectedVersion) {
  */
 export async function deleteEntriesBulk(ids, expectedVersion) {
   const list = Array.isArray(ids) ? ids.map((id) => String(id)) : [];
-  if (!list.length) return expectedVersion;
+  if (!list.length) return { version: expectedVersion, requested: 0, deleted: 0, missing: [] };
   const data = await putScoped({ scope: "entriesDeleteMany", ids: list }, expectedVersion);
-  return typeof data.version === "number" ? data.version : expectedVersion + 1;
+  // The server answers with what it actually removed. A caller that ignores
+  // `missing` will show a delete that did not happen, which is how words came
+  // back after a refresh.
+  return {
+    version: typeof data.version === "number" ? data.version : expectedVersion + 1,
+    requested: typeof data.requested === "number" ? data.requested : list.length,
+    deleted: typeof data.deleted === "number" ? data.deleted : list.length,
+    missing: Array.isArray(data.missing) ? data.missing : [],
+  };
 }
 
 /** Delete a single dictionary entry by id. */

@@ -789,7 +789,15 @@ export async function resumePendingEntryWrites() {
       }
       if ((op.removes || []).length) {
         const ids = op.removes.slice();
-        ver = await withVersionRetry((v) => deleteEntriesBulk(ids, v));
+        ver = await withVersionRetry(async (v) => {
+          const res = await deleteEntriesBulk(ids, v);
+          // A delete the server did not fully perform must not be treated as
+          // done: throwing keeps the durable op so a later flush retries it.
+          if (res.missing && res.missing.length) {
+            throw Object.assign(new Error("delete_incomplete"), { status: 409 });
+          }
+          return res.version;
+        });
       }
       done.push(op.id);
     } catch (e) {

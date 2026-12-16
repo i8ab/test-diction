@@ -160,12 +160,20 @@ describe("a settings read that fires before the boot still shares it", () => {
   it("asks the settings route for a key the boot payload does not carry", async () => {
     global.fetch.mockImplementation(async (url) => {
       if (String(url).includes("scope=bootstrap")) return res(200, BOOT);
-      return res(200, { siteBanner: { text: "hi" } });
+      return res(200, { some_future_key: "hi" });
     });
-    const settings = await fetchSettings("site_banner");
+    const settings = await fetchSettings("some_future_key");
     expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(String(global.fetch.mock.calls[1][0])).toContain("scope=settings");
-    expect(settings).toEqual({ siteBanner: { text: "hi" } });
+    expect(settings).toEqual({ some_future_key: "hi" });
+  });
+
+  it("answers a null setting from the boot instead of asking again", async () => {
+    global.fetch.mockResolvedValue(res(200, { ...BOOT, unitStructure: null }));
+    const settings = await fetchSettings("unit_structure,version");
+    expect(settings.unitStructure).toBeNull();
+    expect(settings.version).toBe(42);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("a version read before the boot shares it too", async () => {

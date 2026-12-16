@@ -4030,7 +4030,13 @@ html[data-device="mobile"] .letter-rail--collapsed .letter-rail-btn {
   .study-filter-row button,
   .filter-chip-row select,
   .filter-chip-row button,
-  .toolbar-search-input {
+  .toolbar-search-input,
+  .list-chip {
     min-height: 44px !important;
+  }
+  /* Icon-only header controls are square: 44 wide as well, or the thumb still
+     misses them even though the row is tall enough. */
+  header button {
+    min-width: 44px !important;
   }
 }

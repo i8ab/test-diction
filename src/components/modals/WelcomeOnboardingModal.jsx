@@ -560,12 +560,12 @@ const CSS = `
   width: 100%; max-width: 460px; max-height: min(92dvh, 760px);
   border-radius: 28px; overflow: hidden; position: relative;
   display: flex; flex-direction: column;
-  background: linear-gradient(165deg, rgba(22,28,40,0.98) 0%, rgba(12,16,24,0.99) 100%);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--card);
+  border: 1px solid rgba(var(--border-rgb), 0.22);
   box-shadow:
-    0 0 0 1px rgba(255,255,255,0.04),
-    0 40px 100px -24px rgba(0,0,0,0.75),
-    0 0 80px -30px rgba(80,140,255,0.4);
+    0 0 0 1px rgba(var(--border-rgb), 0.06),
+    0 40px 100px -24px rgba(20,16,12,0.35),
+    0 0 80px -30px color-mix(in srgb, var(--accent-1) 28%, transparent);
   transition: transform 0.5s cubic-bezier(.22,1,.36,1), opacity 0.4s ease;
 }
 .wel-sheet-off { transform: translateY(36px) scale(0.92); opacity: 0; }
@@ -574,12 +574,12 @@ const CSS = `
 .wel-glow {
   position: absolute; top: -100px; left: 50%; width: 320px; height: 200px;
   transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(ellipse, rgba(90,140,255,0.35), transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent-1) 22%, transparent), transparent 70%);
   animation: welPulse 5s ease-in-out infinite;
 }
 .wel-glow-2 {
   top: auto; bottom: -80px; width: 260px; height: 140px;
-  background: radial-gradient(ellipse, rgba(124,58,237,0.22), transparent 70%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 70%);
   animation-delay: 1.5s;
 }
 @keyframes welPulse {
@@ -588,7 +588,7 @@ const CSS = `
 }
 
 .wel-progress-track {
-  height: 3px; background: rgba(255,255,255,0.06); flex-shrink: 0;
+  height: 3px; background: rgba(var(--border-rgb), 0.12); flex-shrink: 0;
 }
 .wel-progress-bar {
   height: 100%;
@@ -607,12 +607,12 @@ const CSS = `
 .wel-close {
   position: absolute; top: 14px; inset-inline-end: 14px;
   width: 36px; height: 36px; border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.65);
+  border: 1px solid rgba(var(--border-rgb), 0.18);
+  background: transparent; color: var(--muted-strong);
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   z-index: 2; transition: background 0.2s, color 0.2s;
 }
-.wel-close:hover { background: rgba(255,255,255,0.12); color: var(--on-accent, #fff); }
+.wel-close:hover { background: rgba(var(--border-rgb), 0.12); color: var(--ink); }
 
 .wel-kicker {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -642,7 +642,7 @@ const CSS = `
   display: flex; align-items: center; justify-content: center;
   font-size: 22px; color: #fff;
   background: linear-gradient(145deg, rgba(90,140,255,0.35), rgba(124,58,237,0.28));
-  border: 1px solid rgba(255,255,255,0.14);
+  border: 1px solid rgba(var(--border-rgb), 0.18);
   box-shadow: 0 12px 32px -10px rgba(80,140,255,0.55);
   animation: welFloat 4s ease-in-out infinite;
 }
@@ -667,12 +667,12 @@ const CSS = `
 }
 
 .wel-lead {
-  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.45);
+  font-size: 13px; font-weight: 600; color: var(--muted-strong);
   margin-bottom: 6px;
 }
 .wel-title {
   margin: 0; font-size: 26px; font-weight: 800;
-  letter-spacing: -0.03em; line-height: 1.2; color: #f2f5fa;
+  letter-spacing: -0.03em; line-height: 1.2; color: var(--ink);
 }
 
 .wel-body {
@@ -711,8 +711,8 @@ const CSS = `
 .wel-dev-card {
   padding: 14px;
   border-radius: 16px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  border: 1px solid rgba(var(--border-rgb), 0.18);
   position: relative;
 }
 .wel-dev-card-top {
@@ -740,7 +740,7 @@ const CSS = `
   margin-bottom: 2px;
 }
 .wel-dev-name {
-  font-size: 16px; font-weight: 800; color: #f2f5fa;
+  font-size: 16px; font-weight: 800; color: var(--ink);
   letter-spacing: -0.02em; line-height: 1.25;
 }
 .wel-dev-divider {
@@ -755,7 +755,7 @@ const CSS = `
   gap: 12px; font-size: 12.5px;
 }
 .wel-dev-k {
-  color: rgba(255,255,255,0.4); font-weight: 600; flex-shrink: 0;
+  color: var(--muted); font-weight: 600; flex-shrink: 0;
 }
 .wel-dev-v {
   color: rgba(242,245,250,0.9); font-weight: 600; text-align: end;
@@ -789,12 +789,12 @@ const CSS = `
 
 .wel-foot {
   padding: 12px 22px 18px; flex-shrink: 0;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(var(--border-rgb), 0.12);
   background: linear-gradient(180deg, transparent, rgba(0,0,0,0.2));
 }
 .wel-chapter-meta {
   display: flex; justify-content: space-between; align-items: center;
-  font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.4);
+  font-size: 12px; font-weight: 600; color: var(--muted);
   margin-bottom: 10px; letter-spacing: 0.02em;
 }
 .wel-chapter-nav {
@@ -804,11 +804,11 @@ const CSS = `
   border: none; background: transparent; cursor: pointer;
   width: 26px; height: 26px; padding: 0;
   font-size: 12px; font-weight: 700;
-  color: rgba(255,255,255,0.28);
+  color: var(--muted);
   display: flex; align-items: center; justify-content: center;
   transition: color 0.2s ease;
 }
-.wel-chapter-link:hover { color: rgba(255,255,255,0.7); }
+.wel-chapter-link:hover { color: var(--ink); }
 .wel-chapter-link.is-done { color: rgba(126,182,255,0.65); }
 .wel-chapter-link.is-on {
   color: var(--on-accent, #fff);
@@ -827,7 +827,7 @@ const CSS = `
 }
 .wel-hint {
   margin: 8px 0 0; font-size: 13px; line-height: 1.5;
-  color: rgba(255,255,255,0.4); font-style: italic; text-align: center;
+  color: var(--muted); font-style: italic; text-align: center;
 }
 
 .wel-actions { display: flex; gap: 10px; }
@@ -838,8 +838,8 @@ const CSS = `
 }
 .wel-btn:active { transform: scale(0.98); }
 .wel-btn-ghost {
-  flex: 1; border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.75);
+  flex: 1; border: 1px solid rgba(var(--border-rgb), 0.18);
+  background: transparent; color: var(--ink);
 }
 .wel-btn-primary {
   flex: 1.6; border: none; color: var(--on-accent, #fff);

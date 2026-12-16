@@ -23,6 +23,16 @@ import {
  * Optional session countdown timer.
  * In-progress session is restored after same-tab refresh.
  */
+/** The "more questions this way" marks at the ends of the number strip. */
+const moreQuestionsStyle = {
+  flexShrink: 0,
+  fontSize: 13,
+  fontWeight: 700,
+  color: "var(--muted)",
+  lineHeight: 1,
+  padding: "0 1px",
+};
+
 export default function ExamModeModal({
   entries,
   studiedIds,
@@ -808,12 +818,22 @@ export default function ExamModeModal({
                 ? selected
                 : (selected ? [selected] : []);
               // Number strip window around current (same as quiz)
-              const windowSize = 9;
+              // Nine chips plus gaps come to more than the modal's inner width
+              // on a phone, and the strip then wrapped onto a second row. Seven
+              // fit with room, and the window is centred on the current question
+              // either way, so the current chip cannot leave the row.
+              const narrowStrip =
+                typeof window !== "undefined" &&
+                typeof window.matchMedia === "function" &&
+                window.matchMedia("(max-width: 460px)").matches;
+              const windowSize = narrowStrip ? 7 : 9;
               let startNum = Math.max(1, (index + 1) - Math.floor(windowSize / 2));
               let endNum = Math.min(total, startNum + windowSize - 1);
               if (endNum - startNum + 1 < windowSize) startNum = Math.max(1, endNum - windowSize + 1);
               const numberStrip = [];
               for (let n = startNum; n <= endNum; n++) numberStrip.push(n);
+              const moreBefore = startNum > 1;
+              const moreAfter = endNum < total;
 
               const letters = isAr
                 ? ["أ", "ب", "ج", "د", "هـ"]
@@ -983,8 +1003,13 @@ export default function ExamModeModal({
                   <div style={{ marginTop: "auto", paddingTop: 8 }}>
                     <div style={{
                       display: "flex", justifyContent: "center", alignItems: "center",
-                      gap: 6, marginBottom: 14, flexWrap: "wrap",
+                      gap: 4, marginBottom: 14, flexWrap: "nowrap",
                     }}>
+                      {moreBefore && (
+                        <span aria-hidden="true" style={moreQuestionsStyle}>
+                          …
+                        </span>
+                      )}
                       {numberStrip.map((n) => {
                         const i = n - 1;
                         const isCurrent = i === index;
@@ -1025,6 +1050,11 @@ export default function ExamModeModal({
                           </button>
                         );
                       })}
+                      {moreAfter && (
+                        <span aria-hidden="true" style={moreQuestionsStyle}>
+                          …
+                        </span>
+                      )}
                     </div>
 
                     {/* Actions — same logic as quiz */}

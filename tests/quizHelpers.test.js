@@ -124,4 +124,21 @@ describe("quizQuestionLabel", () => {
   it("keeps the Arabic form with the tag in brackets", () => {
     expect(quizQuestionLabel("mcq", true, "adjective")).toContain("صفة");
   });
+
+  it("drops the placeholder class instead of calling the word unclassified", () => {
+    expect(quizQuestionLabel("mcq", false, "unclassified")).toBe("Choose the correct meaning");
+    expect(quizQuestionLabel("sentence_completion", false, "Unclassified")).toBe(
+      "Choose: complete the sentence with the suitable word"
+    );
+    expect(quizQuestionLabel("open_define", true, "unclassified")).toBe(
+      "اكتب معنى الكلمة بأسلوبك"
+    );
+  });
+
+  it("labels a meaning-to-word question as a word choice, not a sentence gap", () => {
+    expect(quizQuestionLabel("reverse_meaning", false, "")).toBe(
+      "Choose the word that matches this meaning"
+    );
+    expect(quizQuestionLabel("reverse_meaning", true, "")).toContain("اختر الكلمة");
+  });
 });

@@ -618,7 +618,9 @@ export function quizQuestionLabel(modeOrType, isAr, pos, multi = false) {
   let base;
   const t = modeOrType || "mcq";
   // Every choice-based question is explicitly labeled "اختر" / "Choose"
-  if (t === "cloze" || t === "sentence_completion") {
+  if (t === "reverse_meaning") {
+    base = isAr ? "اختر الكلمة اللي معناها اللي فوق" : "Choose the word that matches this meaning";
+  } else if (t === "cloze" || t === "sentence_completion") {
     base = isAr ? "اختر: أكمل الجملة بالكلمة المناسبة" : "Choose: complete the sentence with the suitable word";
   } else if (t === "typing") {
     base = isAr ? "اكتب المعنى" : "Type the meaning";
@@ -640,7 +642,10 @@ export function quizQuestionLabel(modeOrType, isAr, pos, multi = false) {
     // Default for any remaining choice question
     base = isAr ? "اختر الإجابة الصحيحة" : "Choose the correct answer";
   }
-  if (!pos) return base;
+  // "unclassified" is the app's own placeholder for a word whose class was
+  // never set. Saying "choose the meaning — as an unclassified" reads as if
+  // the word were a class of its own, so it stays out of the label.
+  if (!pos || /^unclassified$/i.test(String(pos).trim())) return base;
   const tag = posLabel(pos, isAr);
   if (!tag) return base;
   if (isAr) return `${base} — (${tag})`;
@@ -875,7 +880,10 @@ export function buildBaccalaureateQuiz(matchingEntries, allEntries, opts = {}) {
         mcq.push({
           ...q,
           mode: "mcq",
-          type: "sentence_completion",
+          // With no usable example there is no sentence to complete: the stem
+          // is the meaning and the options are words, so it gets its own type
+          // and its own label instead of the cloze wording.
+          type: q.clozeFallback || !q.clozeSentence ? "reverse_meaning" : "sentence_completion",
           options,
           multi: false,
           selectCount: 1,

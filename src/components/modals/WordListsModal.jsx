@@ -144,11 +144,21 @@ export default function WordListsModal({
         {/* Import by code */}
         <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, background: "var(--input-bg)", border: "1px solid rgba(var(--border-rgb),0.14)" }}>
           <div style={{ ...labelStyle, marginTop: 0 }}>{tr(isAr, "Import shared list", "استيراد قائمة مشاركة")}</div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          {/* The field's only name used to be its placeholder, which vanishes
+              the moment someone types. It has a real label now. */}
+          <label
+            htmlFor="wordlist-share-code"
+            style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--muted-strong)", margin: "6px 0 4px" }}
+          >
+            {tr(isAr, "Share code", "كود المشاركة")}
+          </label>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
             <input
+              id="wordlist-share-code"
               value={shareCodeInput}
               onChange={(e) => setShareCodeInput(e.target.value.toUpperCase())}
-              placeholder={tr(isAr, "Share code", "كود المشاركة")}
+              placeholder={tr(isAr, "Paste the code", "الصق الكود")}
+              aria-label={tr(isAr, "Share code", "كود المشاركة")}
               style={{ ...inputStyle, flex: 1, margin: 0 }}
             />
             <button type="button" onClick={handleLoadShare} style={{ ...primaryBtnStyle, marginTop: 0, width: "auto", padding: "10px 14px" }}>

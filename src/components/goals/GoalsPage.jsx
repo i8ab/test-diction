@@ -134,7 +134,7 @@ export default function GoalsPage({
         </div>
         <ProgressBar value={dailyWordsDone} max={goals.dailyWords} color={cfg?.accent || BRASS} />
         <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 8, display: "flex", alignItems: "center", gap: 4 }}>
-          <FlameIcon size={12} style={{ color: "#e85d04" }} />
+          <FlameIcon size={12} style={{ color: "var(--accent-2)" }} />
           {streak} {tr(isAr, "day streak", "يوم متتالي")}
         </div>
       </div>
@@ -198,7 +198,8 @@ export default function GoalsPage({
                   ? tr(isAr, `${quizzesThisWeek} quizzes finished`, `${quizzesThisWeek} اختبارات اتعملت`)
                   : tr(isAr, `${quizzesThisWeek} quizzes finished`, `${quizzesThisWeek} اختبار اتعمل`)}
             {" · "}
-            <FlameIcon size={12} style={{ color: "#e85d04", verticalAlign: -2 }} /> {streak} {tr(isAr, "streak", "سلسلة")}
+            <FlameIcon size={12} style={{ color: "var(--accent-2)", verticalAlign: -2 }} />{" "}
+            {tr(isAr, `${streak} day streak`, `${streak} يوم متتالي`)}
           </div>
         </Section>
 

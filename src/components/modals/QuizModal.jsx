@@ -218,10 +218,13 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
         mcqLimit: 12,
         openLimit: 5,
         includeCloze: true,
+        // Wrong answers for a family question come from the whole dictionary,
+        // so a quiz built from one word still has three words to choose between.
+        distractorEntries: entries,
       });
       built = pack.all || [];
     } else {
-      built = buildQuiz(matchingEntries, unitFilteredEntries, mode) || [];
+      built = buildQuiz(matchingEntries, unitFilteredEntries, mode, entries) || [];
     }
     if (!built.length) {
       setStartError(tr(isAr,

@@ -405,7 +405,7 @@ function pushPairQuestions(questions, {
   }
 }
 
-export function buildQuiz(matchingEntries, allEntries, mode) {
+export function buildQuiz(matchingEntries, allEntries, mode, distractorEntries = null) {
   // Guard here as well as in selectQuizEntries: buildQuiz is also called with
   // lists that were not selected through it (exam mode, cloze, unit quizzes),
   // and a meaning-less word there would produce a question with no answer.
@@ -422,6 +422,16 @@ export function buildQuiz(matchingEntries, allEntries, mode) {
   // Every word the pool holds, plus every family member it names, so a family
   // question can be answered against a real choice of words.
   const allWords = [];
+  // The words a family question can offer as wrong answers come from the whole
+  // dictionary when it is handed to us, not only from the selection: a quiz of
+  // one word has no other word in it to be wrong with, and that used to drop
+  // the family question silently.
+  const distractorSource = Array.isArray(distractorEntries) && distractorEntries.length ? distractorEntries : pool;
+  for (const e of distractorSource) {
+    const w = String((e && e.word) || "").trim();
+    if (w) allWords.push(w);
+    for (const m of familyMembers(e)) allWords.push(m.word);
+  }
   for (const e of pool) {
     const w = String((e && e.word) || "").trim();
     if (w) allWords.push(w);
@@ -939,6 +949,7 @@ export function buildBaccalaureateQuiz(matchingEntries, allEntries, opts = {}) {
     mcqLimit = 12,
     openLimit = 6,
     includeCloze = true,
+    distractorEntries = null,
   } = opts;
   if (!matchingEntries || matchingEntries.length < 1) {
     return { mcq: [], open: [], all: [] };
@@ -949,7 +960,7 @@ export function buildBaccalaureateQuiz(matchingEntries, allEntries, opts = {}) {
   // questions off the end of their group — they were built and then thrown
   // away, which is why the type looked like it did not exist. Two slots are
   // held for them when the selection has any.
-  const built = buildQuiz(matchingEntries, allEntries, "mcq");
+  const built = buildQuiz(matchingEntries, allEntries, "mcq", distractorEntries);
   const familyQs = built.filter((q) => q.type === "family").slice(0, 2);
   const otherQs = built.filter((q) => q.type !== "family");
   const mcq = shuffle([

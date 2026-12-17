@@ -105,3 +105,43 @@ describe("the family question on the default quiz path", () => {
     expect(["مرن", "بمرونة"]).toContain(fam[0].familyMeaning);
   });
 });
+
+describe("a quiz built from one word that carries a family", () => {
+  // Exactly what he saw: the selection is one word with a family, so the quiz
+  // has no other word in it to be a wrong answer. The family question was
+  // dropped silently because it could not find three distractors inside the
+  // selection. The whole dictionary supplies them now.
+  const dictionary = [
+    { id: "1", word: "resilience", meaning: "قدرة على التعافي", pos: "noun", section: "en-ar", family: [{ id: "f1", word: "resilient", pos: "adjective", meaning: "مرن" }] },
+    { id: "2", word: "apple", meaning: "تفاحة", pos: "noun", section: "en-ar" },
+    { id: "3", word: "river", meaning: "نهر", pos: "noun", section: "en-ar" },
+    { id: "4", word: "stone", meaning: "حجر", pos: "noun", section: "en-ar" },
+    { id: "5", word: "window", meaning: "شباك", pos: "noun", section: "en-ar" },
+  ];
+  const selection = [dictionary[0]];
+
+  it("asks about the family even though the selection holds one word", () => {
+    const pack = buildBaccalaureateQuiz(selection, selection, {
+      mcqLimit: 12,
+      openLimit: 5,
+      includeCloze: true,
+      distractorEntries: dictionary,
+    });
+    const fam = (pack.all || []).filter((q) => q.type === "family");
+    expect(fam.length).toBe(1);
+    expect(fam[0].correct).toBe("resilient");
+    expect(fam[0].options.length).toBe(4);
+    expect(pack.mcq.some((q) => q.type === "family")).toBe(true);
+  });
+
+  it("still builds the written question beside it", () => {
+    const pack = buildBaccalaureateQuiz(selection, selection, {
+      mcqLimit: 12,
+      openLimit: 5,
+      includeCloze: true,
+      distractorEntries: dictionary,
+    });
+    expect(pack.open.some((q) => q.type === "open_define")).toBe(true);
+    expect(pack.all.length).toBeGreaterThanOrEqual(2);
+  });
+});

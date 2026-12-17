@@ -252,9 +252,12 @@ export function planBookSeed({ entries, unitIdByNumber, accountCode, version, ov
   for (const have of current.values()) {
     if (have.addedBy !== BOOK_ADDED_BY) continue;
     if (desiredIds.has(have.id)) continue;
+    // A book entry the dataset no longer prints is stale, whatever it says: it
+    // came from an older dataset, and leaving it behind is how a unit ended up
+    // counting 383 while its lessons counted 364. His own edit or delete is
+    // recorded in the overlay, so that is the only thing that protects an entry
+    // here - not a fingerprint that an older dataset could never match.
     if (edited[have.id] || deleted[have.id]) continue;
-    const was = state.hashes[have.id];
-    if (was && was !== fingerprint(have)) continue; // edited: keep his copy
     remove.push(have.id);
   }
 

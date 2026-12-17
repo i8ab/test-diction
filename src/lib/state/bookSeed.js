@@ -278,6 +278,24 @@ export function markBookSeeded({ accountCode, desired, version, state }) {
   writeState(accountCode, next);
 }
 
+/**
+ * The book's entries as the app shows them: built from the book data that ships
+ * with the app, with his own edits and deletes laid on top. Nothing here is
+ * written to his store, which is what keeps the book out of his account payload.
+ */
+export function deriveBookEntries({ unitIdByNumber, overlay } = {}) {
+  const built = buildBookEntries({ unitIdByNumber });
+  const edited = (overlay && overlay.edited) || {};
+  const deleted = (overlay && overlay.deleted) || {};
+  const out = [];
+  for (const e of built) {
+    if (deleted[e.id]) continue;
+    const patch = edited[e.id];
+    out.push(patch ? { ...e, ...patch } : e);
+  }
+  return out;
+}
+
 /** The dataset's own version, so a new file is recognised as a new run. */
 export function bookVersion() {
   return Number(book.version) || 0;

@@ -30,6 +30,11 @@ function write(accountCode, state) {
   try {
     localStorage.setItem(`${KEY}:${accountCode || "guest"}`, JSON.stringify(state));
   } catch (_) {}
+  // The derived book list rebuilds itself when this fires, so a delete or an
+  // edit shows up on the next render instead of the next load.
+  try {
+    window.dispatchEvent(new CustomEvent("twoTongues:bookOverlayChanged"));
+  } catch (_) {}
 }
 
 export function isBookWordEdited(id, accountCode) {

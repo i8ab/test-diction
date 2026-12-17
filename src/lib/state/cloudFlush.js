@@ -553,7 +553,10 @@ export function flushPendingEntries(ctx) {
 
         try {
           const baseForDiff = syncBase || curEntries;
-          const diffed = diffEntries(baseForDiff, nextEntries);
+          // The book's words are rebuilt on load, so they are never part of a
+          // save: sending 1658 of them is what made the write time out.
+          const onlyMine = (list) => (Array.isArray(list) ? list.filter((e) => e && e.addedBy !== "book") : list);
+          const diffed = diffEntries(onlyMine(baseForDiff), onlyMine(nextEntries));
           const added = diffed.added;
           const updated = diffed.updated;
           // A delete removes words from the live list before this flush runs, so

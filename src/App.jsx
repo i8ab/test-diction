@@ -1,6 +1,6 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
-import { planBookSeed, markBookSeeded, bookVersion } from "./lib/state/bookSeed";
+import { deriveBookEntries } from "./lib/state/bookSeed";
 import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
@@ -1040,56 +1040,42 @@ export default function DictionaryApp() {
   // code. Only what is missing is written, and an id is remembered once it has
   // been written, so a word he edits keeps his edit and a word he deletes does
   // not come back on the next load.
-  const bookSeedRunningRef = useRef(false);
+  // The book's words are his words, but they do not live in his account payload:
+  // they are rebuilt from the book data that ships with the app, with his own
+  // edits and deletes on top. That keeps his payload the size it was and makes a
+  // corrected dataset a rebuild instead of a rewrite.
+  const [bookOverlayVersion, setBookOverlayVersion] = useState(0);
   useEffect(() => {
-    if (bookSeedRunningRef.current) return;
-    if (!entriesLoaded) return;
-    if (!Array.isArray(academicUnits) || !academicUnits.length) return;
-    if (!accountCode || accountCode === "guest") return;
+    const bump = () => setBookOverlayVersion((v) => v + 1);
+    window.addEventListener("twoTongues:bookOverlayChanged", bump);
+    return () => window.removeEventListener("twoTongues:bookOverlayChanged", bump);
+  }, []);
+  // One-time cleanup: earlier builds wrote the book's entries into his store,
+  // which is what made the save time out. They are derived now, so any copy
+  // still in the store is a stale duplicate and is removed once. Only the ids
+  // are sent, so the request is small.
+  const bookCleanupRef = useRef(false);
+  useEffect(() => {
+    if (bookCleanupRef.current) return;
+    if (!entriesLoaded || !accountCode || accountCode === "guest") return;
+    const stored = (entriesRef.current || []).filter((e) => e && e.addedBy === "book");
+    if (!stored.length) return;
+    bookCleanupRef.current = true;
     try {
-      const version = bookVersion();
-      const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
-      const { desired, add, update, remove, state } = planBookSeed({
-        entries: entriesRef.current,
-        unitIdByNumber,
-        accountCode,
-        version,
-        overlay: readBookOverlay(accountCode),
-      });
-      markBookSeeded({ accountCode, desired, version, state });
-      if (!add.length && !update.length && !remove.length) return;
-      bookSeedRunningRef.current = true;
-      const byId = new Map(desired.map((e) => [e.id, e]));
-      const refreshIds = new Set([...add, ...update].map((e) => e.id));
-      Promise.resolve(
-        persistEntries(
-          (cur) => {
-            const gone = new Set(remove);
-            const next = [];
-            const have = new Set();
-            for (const e of cur || []) {
-              if (gone.has(e.id)) continue;
-              const want = byId.get(e.id);
-              if (want && e.addedBy === "book" && refreshIds.has(e.id)) {
-                next.push({ ...want, addedAt: e.addedAt || want.addedAt });
-                have.add(e.id);
-              } else {
-                next.push(e);
-                have.add(e.id);
-              }
-            }
-            for (const a of add) if (!have.has(a.id)) next.push(a);
-            return next;
-          },
-          () => null
-        )
-      ).finally(() => {
-        bookSeedRunningRef.current = false;
-      });
+      persistEntries(
+        (cur) => (cur || []).filter((e) => e && e.addedBy !== "book"),
+        () => null
+      );
     } catch (_) {
-      bookSeedRunningRef.current = false;
+      bookCleanupRef.current = false;
     }
-  }, [entries, entriesLoaded, academicUnits, accountCode, persistEntries]);
+  }, [entriesLoaded, accountCode, persistEntries]);
+
+  const bookEntries = useMemo(() => {
+    if (!Array.isArray(academicUnits) || !academicUnits.length) return [];
+    const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
+    return deriveBookEntries({ unitIdByNumber, overlay: readBookOverlay(accountCode) });
+  }, [academicUnits, accountCode, bookOverlayVersion]);
 
   // Handing the to-do list to the account save. It lives here, after the save
   // hook, because a useCallback's dependency array is read while the component
@@ -2195,7 +2181,7 @@ export default function DictionaryApp() {
     <MainView
       onTodosChange={syncTodos}
       onElMoasserChange={syncElMoasser}
-      name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} entriesLoaded={entriesLoaded} loadError={loadError}
+      name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} bookEntries={bookEntries} entriesLoaded={entriesLoaded} loadError={loadError}
       isOffline={isOffline} offlineCachedAt={offlineCachedAt}
       deviceMode={deviceMode} onChangeDeviceMode={setDeviceMode} uiScale={uiScale} onChangeUiScale={setUiScale}
       section={section} onChangeSection={changeSection} query={query} setQuery={setQuery}

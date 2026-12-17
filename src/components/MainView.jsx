@@ -61,6 +61,7 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
 import { bookLessonPlan, BOOK_ADDED_BY } from "../lib/state/bookSeed";
+import { readBookOverlay } from "../lib/state/bookOverlay";
 import { markBookWordEdited, markBookWordDeleted } from "../lib/state/bookOverlay";
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
@@ -80,7 +81,7 @@ import useDebouncedValue from "../lib/hooks/useDebouncedValue";
 const WelcomeOnboardingModal = lazy(() => import("./modals/WelcomeOnboardingModal"));
 
 export default function MainView({
-  name, isAdmin, isTeacher = false, entries, entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
+  name, isAdmin, isTeacher = false, entries: ownEntries, bookEntries = [], entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
   showAdd, onOpenAdd, onCloseAdd, persistEntries, saveError, onLogout,
   accounts, accountCode, logs, onClearLogs, studiedIds, studiedAt, onToggleStudied, favoriteIds, onToggleFavorite, showAccount, onOpenAccount, onCloseAccount, onUpdateOwnAccount, onSetLeaderboardSharing,
   srsBox, srsDueAt, srsStats = {}, wordPriorities = {}, onSetWordPriority, quizHistory, onRecordSrsAnswer, onSaveQuizResult, onDictationRoundFinished,
@@ -192,6 +193,16 @@ export default function MainView({
     categoryId: activeCategoryId,
   });
   const isAr = typeof appIsAr === "boolean" ? appIsAr : sectionIsAr;
+
+  // His words and the book's, in one list: the book's entries are rebuilt from
+  // the book data on load, never stored in his payload, and an entry he already
+  // owns wins over the book's copy of the same id.
+  const entries = useMemo(() => {
+    const own = Array.isArray(ownEntries) ? ownEntries : [];
+    if (!Array.isArray(bookEntries) || !bookEntries.length) return own;
+    const ownIds = new Set(own.map((e) => e.id));
+    return [...own, ...bookEntries.filter((e) => !ownIds.has(e.id))];
+  }, [ownEntries, bookEntries]);
 
   const studiedCount = useMemo(
     () => (sectionEntries || []).filter((e) => studiedIds && typeof studiedIds.has === "function" && studiedIds.has(e.id)).length,

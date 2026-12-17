@@ -13,6 +13,7 @@
       "words": [
         {
           "word": "absolute word",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -49,6 +50,7 @@
         },
         {
           "word": "bias",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -94,6 +96,7 @@
         },
         {
           "word": "biased",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -132,6 +135,7 @@
         },
         {
           "word": "biased language",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -151,6 +155,7 @@
         },
         {
           "word": "comparison",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -167,6 +172,7 @@
         },
         {
           "word": "evaluative",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -195,6 +201,7 @@
         },
         {
           "word": "fast-changing",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -211,6 +218,7 @@
         },
         {
           "word": "hedging word",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -245,6 +253,7 @@
         },
         {
           "word": "highlight-reel effect",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -302,6 +311,7 @@
         },
         {
           "word": "intensifier",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -365,6 +375,7 @@
         },
         {
           "word": "neutral language",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -397,6 +408,7 @@
         },
         {
           "word": "psychiatry",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -413,6 +425,7 @@
         },
         {
           "word": "reshape (d)",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -429,6 +442,7 @@
         },
         {
           "word": "rhetorical question",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -471,6 +485,7 @@
         },
         {
           "word": "social",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -487,6 +502,7 @@
         },
         {
           "word": "self-esteem",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -503,6 +519,7 @@
         },
         {
           "word": "self-image",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -519,6 +536,7 @@
         },
         {
           "word": "acquaintance",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -535,6 +553,7 @@
         },
         {
           "word": "celebrity",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -551,6 +570,7 @@
         },
         {
           "word": "behavioral",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -567,6 +587,7 @@
         },
         {
           "word": "construct (ed)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -583,6 +604,7 @@
         },
         {
           "word": "convincing",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -599,6 +621,7 @@
         },
         {
           "word": "decade",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -615,6 +638,7 @@
         },
         {
           "word": "dissatisfaction",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -631,6 +655,7 @@
         },
         {
           "word": "expectation",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -647,6 +672,7 @@
         },
         {
           "word": "filtered",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -663,6 +689,7 @@
         },
         {
           "word": "formation",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -679,6 +706,7 @@
         },
         {
           "word": "gap",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -695,6 +723,7 @@
         },
         {
           "word": "image-based",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -711,6 +740,7 @@
         },
         {
           "word": "individual",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -727,6 +757,7 @@
         },
         {
           "word": "influencer",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -743,6 +774,7 @@
         },
         {
           "word": "imply (ied)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -759,6 +791,7 @@
         },
         {
           "word": "instinctively",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adv",
@@ -775,6 +808,7 @@
         },
         {
           "word": "mechanism",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -791,6 +825,7 @@
         },
         {
           "word": "media literacy",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -807,6 +842,7 @@
         },
         {
           "word": "pressure",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -823,6 +859,7 @@
         },
         {
           "word": "psychological",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -839,6 +876,7 @@
         },
         {
           "word": "publish (ed)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -855,6 +893,7 @@
         },
         {
           "word": "selective",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -871,6 +910,7 @@
         },
         {
           "word": "sensitive",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -887,6 +927,7 @@
         },
         {
           "word": "social media platforms",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "",
@@ -903,6 +944,7 @@
         },
         {
           "word": "statistic",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -919,6 +961,7 @@
         },
         {
           "word": "symptom",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -935,6 +978,7 @@
         },
         {
           "word": "teenager / adolescent",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -951,6 +995,7 @@
         },
         {
           "word": "traditional media",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -967,6 +1012,7 @@
         },
         {
           "word": "transform (ed)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -983,6 +1029,7 @@
         },
         {
           "word": "unrealistic",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -999,6 +1046,7 @@
         },
         {
           "word": "version",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -1015,6 +1063,7 @@
         },
         {
           "word": "viewer",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -1031,6 +1080,7 @@
         },
         {
           "word": "evaluative adjective",
+          "type": "Definitions",
           "senses": [
             {
               "pos": "n",
@@ -1066,6 +1116,7 @@
         },
         {
           "word": "social comparison",
+          "type": "Definitions",
           "senses": [
             {
               "pos": "n",
@@ -1101,6 +1152,7 @@
         },
         {
           "word": "absolute",
+          "type": "Synonyms",
           "senses": [
             {
               "pos": "adj",
@@ -1137,6 +1189,7 @@
         },
         {
           "word": "hedging",
+          "type": "Synonyms",
           "senses": [
             {
               "pos": "n",
@@ -1181,6 +1234,7 @@
         },
         {
           "word": "neutral",
+          "type": "Synonyms",
           "senses": [
             {
               "pos": "adj",
@@ -1209,6 +1263,7 @@
         },
         {
           "word": "create — unrealistic expectations",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1225,6 +1280,7 @@
         },
         {
           "word": "draw — ... into the topic",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1241,6 +1297,7 @@
         },
         {
           "word": "inspire — healthy habits",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1257,6 +1314,7 @@
         },
         {
           "word": "play — a major role",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1273,6 +1331,7 @@
         },
         {
           "word": "report — symptoms",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1289,6 +1348,7 @@
         },
         {
           "word": "reshape — self-image",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1305,6 +1365,7 @@
         },
         {
           "word": "shape — how ... think",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1321,6 +1382,7 @@
         },
         {
           "word": "treat — ... as a complete picture",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -1337,6 +1399,7 @@
         },
         {
           "word": "a false image of reality",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1353,6 +1416,7 @@
         },
         {
           "word": "highly curated stages",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1369,6 +1433,7 @@
         },
         {
           "word": "perfectly balanced diet",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1385,6 +1450,7 @@
         },
         {
           "word": "identity formation",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1401,6 +1467,7 @@
         },
         {
           "word": "image-based platforms",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1417,6 +1484,7 @@
         },
         {
           "word": "low self-esteem",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1433,6 +1501,7 @@
         },
         {
           "word": "no excuses",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1449,6 +1518,7 @@
         },
         {
           "word": "contribution to",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1465,6 +1535,7 @@
         },
         {
           "word": "warrant guidelines for",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -1481,6 +1552,7 @@
         },
         {
           "word": "be linked to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1497,6 +1569,7 @@
         },
         {
           "word": "compare (...) to/with",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1513,6 +1586,7 @@
         },
         {
           "word": "draw (...) into",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1529,6 +1603,7 @@
         },
         {
           "word": "fail at",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1545,6 +1620,7 @@
         },
         {
           "word": "present ... as",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1561,6 +1637,7 @@
         },
         {
           "word": "reshape (...) into",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1577,6 +1654,7 @@
         },
         {
           "word": "start with",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1593,6 +1671,7 @@
         },
         {
           "word": "transform from",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1609,6 +1688,7 @@
         },
         {
           "word": "transform into",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1625,6 +1705,7 @@
         },
         {
           "word": "treat ... as",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1641,6 +1722,7 @@
         },
         {
           "word": "tend to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1657,6 +1739,7 @@
         },
         {
           "word": "wake (...) up",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -1673,6 +1756,7 @@
         },
         {
           "word": "absolutely",
+          "type": "Language Notes: absolute word",
           "senses": [
             {
               "pos": "adv",
@@ -1689,6 +1773,7 @@
         },
         {
           "word": "absolutism",
+          "type": "Language Notes: absolute word",
           "senses": [
             {
               "pos": "n",
@@ -1705,6 +1790,7 @@
         },
         {
           "word": "unbiased",
+          "type": "Language Notes: bias",
           "senses": [
             {
               "pos": "adj",
@@ -1721,6 +1807,7 @@
         },
         {
           "word": "evaluate",
+          "type": "Language Notes: evaluative adjective",
           "senses": [
             {
               "pos": "v",
@@ -1737,6 +1824,7 @@
         },
         {
           "word": "evaluation",
+          "type": "Language Notes: evaluative adjective",
           "senses": [
             {
               "pos": "n",
@@ -1753,6 +1841,7 @@
         },
         {
           "word": "hedge",
+          "type": "Language Notes: hedging word",
           "senses": [
             {
               "pos": "v",
@@ -1769,6 +1858,7 @@
         },
         {
           "word": "hedged",
+          "type": "Language Notes: hedging word",
           "senses": [
             {
               "pos": "adj",
@@ -1785,6 +1875,7 @@
         },
         {
           "word": "highlight",
+          "type": "Language Notes: highlight-reel effect",
           "senses": [
             {
               "pos": "v",
@@ -1809,6 +1900,7 @@
         },
         {
           "word": "highlighted",
+          "type": "Language Notes: highlight-reel effect",
           "senses": [
             {
               "pos": "adj",
@@ -1825,6 +1917,7 @@
         },
         {
           "word": "intense",
+          "type": "Language Notes: intensifier",
           "senses": [
             {
               "pos": "adj",
@@ -1841,6 +1934,7 @@
         },
         {
           "word": "intensify",
+          "type": "Language Notes: intensifier",
           "senses": [
             {
               "pos": "v",
@@ -1857,6 +1951,7 @@
         },
         {
           "word": "neutrality",
+          "type": "Language Notes: neutral language",
           "senses": [
             {
               "pos": "n",
@@ -1873,6 +1968,7 @@
         },
         {
           "word": "neutralize",
+          "type": "Language Notes: neutral language",
           "senses": [
             {
               "pos": "v",
@@ -1889,6 +1985,7 @@
         },
         {
           "word": "rhetoric",
+          "type": "Language Notes: rhetorical question",
           "senses": [
             {
               "pos": "n",
@@ -1905,6 +2002,7 @@
         },
         {
           "word": "rhetorical",
+          "type": "Language Notes: rhetorical question",
           "senses": [
             {
               "pos": "adj",
@@ -1921,6 +2019,7 @@
         },
         {
           "word": "rhetorically",
+          "type": "Language Notes: rhetorical question",
           "senses": [
             {
               "pos": "adv",
@@ -1937,6 +2036,7 @@
         },
         {
           "word": "compare",
+          "type": "Language Notes: social comparison",
           "senses": [
             {
               "pos": "v",
@@ -1953,6 +2053,7 @@
         },
         {
           "word": "comparable",
+          "type": "Language Notes: social comparison",
           "senses": [
             {
               "pos": "adj",
@@ -2880,6 +2981,7 @@
       "words": [
         {
           "word": "measurable",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -2921,6 +3023,7 @@
         },
         {
           "word": "mindfulness",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -2971,6 +3074,7 @@
         },
         {
           "word": "nutritionist",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3001,6 +3105,7 @@
         },
         {
           "word": "well-being",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3059,6 +3164,7 @@
         },
         {
           "word": "process(ed)",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n-v",
@@ -3075,6 +3181,7 @@
         },
         {
           "word": "processed food",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3122,6 +3229,7 @@
         },
         {
           "word": "sedentary",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3175,6 +3283,7 @@
         },
         {
           "word": "underestimated",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3225,6 +3334,7 @@
         },
         {
           "word": "absorb (ed)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -3241,6 +3351,7 @@
         },
         {
           "word": "academic performance",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3257,6 +3368,7 @@
         },
         {
           "word": "anxiety",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3273,6 +3385,7 @@
         },
         {
           "word": "balanced diet",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3289,6 +3402,7 @@
         },
         {
           "word": "boost (ed)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -3305,6 +3419,7 @@
         },
         {
           "word": "brain development",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3321,6 +3436,7 @@
         },
         {
           "word": "caffeine",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3337,6 +3453,7 @@
         },
         {
           "word": "chemical",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3353,6 +3470,7 @@
         },
         {
           "word": "competitive",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3369,6 +3487,7 @@
         },
         {
           "word": "concentration",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3385,6 +3504,7 @@
         },
         {
           "word": "conscious",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3401,6 +3521,7 @@
         },
         {
           "word": "consume (d)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -3417,6 +3538,7 @@
         },
         {
           "word": "consumption",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3433,6 +3555,7 @@
         },
         {
           "word": "cope with",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v + prep",
@@ -3449,6 +3572,7 @@
         },
         {
           "word": "deliberate",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3465,6 +3589,7 @@
         },
         {
           "word": "depression",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3481,6 +3606,7 @@
         },
         {
           "word": "emotional control",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3497,6 +3623,7 @@
         },
         {
           "word": "emotional resilience",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3513,6 +3640,7 @@
         },
         {
           "word": "endorphin",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3529,6 +3657,7 @@
         },
         {
           "word": "fatigue",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3545,6 +3674,7 @@
         },
         {
           "word": "foundation",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3561,6 +3691,7 @@
         },
         {
           "word": "healthy fat",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3577,6 +3708,7 @@
         },
         {
           "word": "hormone",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3593,6 +3725,7 @@
         },
         {
           "word": "intake",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3609,6 +3742,7 @@
         },
         {
           "word": "junk food",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3625,6 +3759,7 @@
         },
         {
           "word": "largely",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adv",
@@ -3641,6 +3776,7 @@
         },
         {
           "word": "lean protein",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3657,6 +3793,7 @@
         },
         {
           "word": "lifestyle",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3673,6 +3810,7 @@
         },
         {
           "word": "loneliness",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3689,6 +3827,7 @@
         },
         {
           "word": "maintain (ed)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -3705,6 +3844,7 @@
         },
         {
           "word": "mental health",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3721,6 +3861,7 @@
         },
         {
           "word": "meditation",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3737,6 +3878,7 @@
         },
         {
           "word": "moderate",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3753,6 +3895,7 @@
         },
         {
           "word": "mood",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3769,6 +3912,7 @@
         },
         {
           "word": "non-judgmental",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3785,6 +3929,7 @@
         },
         {
           "word": "perception",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3801,6 +3946,7 @@
         },
         {
           "word": "physical activity",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3817,6 +3963,7 @@
         },
         {
           "word": "quality",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3833,6 +3980,7 @@
         },
         {
           "word": "recovery",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3849,6 +3997,7 @@
         },
         {
           "word": "reduce (d)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -3865,6 +4014,7 @@
         },
         {
           "word": "reduction",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3881,6 +4031,7 @@
         },
         {
           "word": "release (d)",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -3897,6 +4048,7 @@
         },
         {
           "word": "screen-based",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -3913,6 +4065,7 @@
         },
         {
           "word": "self-confidence",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3929,6 +4082,7 @@
         },
         {
           "word": "sleep routine",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3945,6 +4099,7 @@
         },
         {
           "word": "stress",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3961,6 +4116,7 @@
         },
         {
           "word": "survey",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3977,6 +4133,7 @@
         },
         {
           "word": "target",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -3993,6 +4150,7 @@
         },
         {
           "word": "boost mood",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4009,6 +4167,7 @@
         },
         {
           "word": "cope with life's pressures",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4025,6 +4184,7 @@
         },
         {
           "word": "limit intake of processed foods",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4041,6 +4201,7 @@
         },
         {
           "word": "release endorphins",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4057,6 +4218,7 @@
         },
         {
           "word": "require eight to ten hours of sleep",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4073,6 +4235,7 @@
         },
         {
           "word": "shape identity and sense of self",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4089,6 +4252,7 @@
         },
         {
           "word": "support brain development",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -4105,6 +4269,7 @@
         },
         {
           "word": "a regular bedtime routine",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4121,6 +4286,7 @@
         },
         {
           "word": "be conscious of",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4137,6 +4303,7 @@
         },
         {
           "word": "daily activity levels",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4153,6 +4320,7 @@
         },
         {
           "word": "well-documented benefits",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4169,6 +4337,7 @@
         },
         {
           "word": "mindful consumption",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4185,6 +4354,7 @@
         },
         {
           "word": "pay attention to",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4201,6 +4371,7 @@
         },
         {
           "word": "physical recovery",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4217,6 +4388,7 @@
         },
         {
           "word": "quality time",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4233,6 +4405,7 @@
         },
         {
           "word": "screen-based habits",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4249,6 +4422,7 @@
         },
         {
           "word": "sense of self",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "expression",
@@ -4265,6 +4439,7 @@
         },
         {
           "word": "consist of",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4281,6 +4456,7 @@
         },
         {
           "word": "count towards",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4297,6 +4473,7 @@
         },
         {
           "word": "fail to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4313,6 +4490,7 @@
         },
         {
           "word": "fill with",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4329,6 +4507,7 @@
         },
         {
           "word": "lead to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4345,6 +4524,7 @@
         },
         {
           "word": "limit to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4361,6 +4541,7 @@
         },
         {
           "word": "move from",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4377,6 +4558,7 @@
         },
         {
           "word": "set up",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4393,6 +4575,7 @@
         },
         {
           "word": "support (someone) with",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4409,6 +4592,7 @@
         },
         {
           "word": "tend to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "v + prep",
@@ -4425,6 +4609,7 @@
         },
         {
           "word": "measure",
+          "type": "Language Notes: measurable",
           "senses": [
             {
               "pos": "v",
@@ -4441,6 +4626,7 @@
         },
         {
           "word": "measurement",
+          "type": "Language Notes: measurable",
           "senses": [
             {
               "pos": "n",
@@ -4457,6 +4643,7 @@
         },
         {
           "word": "mind",
+          "type": "Language Notes: mindfulness",
           "senses": [
             {
               "pos": "n",
@@ -4473,6 +4660,7 @@
         },
         {
           "word": "mindful",
+          "type": "Language Notes: mindfulness",
           "senses": [
             {
               "pos": "adj",
@@ -4489,6 +4677,7 @@
         },
         {
           "word": "nutrition",
+          "type": "Language Notes: nutritionist",
           "senses": [
             {
               "pos": "n",
@@ -4505,6 +4694,7 @@
         },
         {
           "word": "nutritional",
+          "type": "Language Notes: nutritionist",
           "senses": [
             {
               "pos": "adj",
@@ -4521,6 +4711,7 @@
         },
         {
           "word": "process",
+          "type": "Language Notes: processed food",
           "senses": [
             {
               "pos": "v",
@@ -4537,6 +4728,7 @@
         },
         {
           "word": "processed",
+          "type": "Language Notes: processed food",
           "senses": [
             {
               "pos": "adj",
@@ -4553,6 +4745,7 @@
         },
         {
           "word": "processing",
+          "type": "Language Notes: processed food",
           "senses": [
             {
               "pos": "n",
@@ -4569,6 +4762,7 @@
         },
         {
           "word": "sedentariness",
+          "type": "Language Notes: sedentary",
           "senses": [
             {
               "pos": "n",
@@ -4585,6 +4779,7 @@
         },
         {
           "word": "underestimate",
+          "type": "Language Notes: underestimated",
           "senses": [
             {
               "pos": "v",
@@ -4601,6 +4796,7 @@
         },
         {
           "word": "underestimation",
+          "type": "Language Notes: underestimated",
           "senses": [
             {
               "pos": "n",
@@ -4617,6 +4813,7 @@
         },
         {
           "word": "well",
+          "type": "Language Notes: well-being",
           "senses": [
             {
               "pos": "adj/adv",
@@ -4633,6 +4830,7 @@
         },
         {
           "word": "wellness",
+          "type": "Language Notes: well-being",
           "senses": [
             {
               "pos": "n",
@@ -5550,6 +5748,7 @@
       "words": [
         {
           "word": "agency",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5592,6 +5791,7 @@
         },
         {
           "word": "disempowering",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -5642,6 +5842,7 @@
         },
         {
           "word": "locus of control",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5690,6 +5891,7 @@
         },
         {
           "word": "nudge",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5744,6 +5946,7 @@
         },
         {
           "word": "resilience",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5794,6 +5997,7 @@
         },
         {
           "word": "self-efficacy",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5837,6 +6041,7 @@
         },
         {
           "word": "structural barrier",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5889,6 +6094,7 @@
         },
         {
           "word": "abandon",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -5905,6 +6111,7 @@
         },
         {
           "word": "accessible",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -5921,6 +6128,7 @@
         },
         {
           "word": "adolescent",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5937,6 +6145,7 @@
         },
         {
           "word": "advocate",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -5953,6 +6162,7 @@
         },
         {
           "word": "affordable",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -5969,6 +6179,7 @@
         },
         {
           "word": "attribute",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -5985,6 +6196,7 @@
         },
         {
           "word": "background",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6001,6 +6213,7 @@
         },
         {
           "word": "behavior",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6017,6 +6230,7 @@
         },
         {
           "word": "brand",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6033,6 +6247,7 @@
         },
         {
           "word": "campaign",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6049,6 +6264,7 @@
         },
         {
           "word": "capacity",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6065,6 +6281,7 @@
         },
         {
           "word": "central",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6081,6 +6298,7 @@
         },
         {
           "word": "challenge",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6097,6 +6315,7 @@
         },
         {
           "word": "community",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6113,6 +6332,7 @@
         },
         {
           "word": "confidence",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6129,6 +6349,7 @@
         },
         {
           "word": "context",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6145,6 +6366,7 @@
         },
         {
           "word": "demonstrate",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6161,6 +6383,7 @@
         },
         {
           "word": "determine",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6177,6 +6400,7 @@
         },
         {
           "word": "economic",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6193,6 +6417,7 @@
         },
         {
           "word": "exert",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -6209,6 +6434,7 @@
         },
         {
           "word": "external",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6225,6 +6451,7 @@
         },
         {
           "word": "facility",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6241,6 +6468,7 @@
         },
         {
           "word": "factor",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6257,6 +6485,7 @@
         },
         {
           "word": "force",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6273,6 +6502,7 @@
         },
         {
           "word": "freedom",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6289,6 +6519,7 @@
         },
         {
           "word": "genuine",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6305,6 +6536,7 @@
         },
         {
           "word": "healthy choice",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6321,6 +6553,7 @@
         },
         {
           "word": "impressionable",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6337,6 +6570,7 @@
         },
         {
           "word": "individual",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6353,6 +6587,7 @@
         },
         {
           "word": "influence",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6369,6 +6604,7 @@
         },
         {
           "word": "internal",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6385,6 +6621,7 @@
         },
         {
           "word": "introduce",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6401,6 +6638,7 @@
         },
         {
           "word": "journal",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6417,6 +6655,7 @@
         },
         {
           "word": "landmark study",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6433,6 +6672,7 @@
         },
         {
           "word": "limited income",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6449,6 +6689,7 @@
         },
         {
           "word": "maintain",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -6465,6 +6706,7 @@
         },
         {
           "word": "manage",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6481,6 +6723,7 @@
         },
         {
           "word": "measure",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6497,6 +6740,7 @@
         },
         {
           "word": "neighborhood",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6513,6 +6757,7 @@
         },
         {
           "word": "outcome",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6529,6 +6774,7 @@
         },
         {
           "word": "outside force",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6545,6 +6791,7 @@
         },
         {
           "word": "ownership",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6561,6 +6808,7 @@
         },
         {
           "word": "peer pressure",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6577,6 +6825,7 @@
         },
         {
           "word": "philosopher",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6593,6 +6842,7 @@
         },
         {
           "word": "policy",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6609,6 +6859,7 @@
         },
         {
           "word": "preference",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6625,6 +6876,7 @@
         },
         {
           "word": "prioritize",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6641,6 +6893,7 @@
         },
         {
           "word": "proponent",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6657,6 +6910,7 @@
         },
         {
           "word": "psychology",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6673,6 +6927,7 @@
         },
         {
           "word": "public health",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6689,6 +6944,7 @@
         },
         {
           "word": "purpose",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6705,6 +6961,7 @@
         },
         {
           "word": "responsibility",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6721,6 +6978,7 @@
         },
         {
           "word": "restrict",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -6737,6 +6995,7 @@
         },
         {
           "word": "restriction",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6753,6 +7012,7 @@
         },
         {
           "word": "socioeconomic",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -6769,6 +7029,7 @@
         },
         {
           "word": "sociology",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6785,6 +7046,7 @@
         },
         {
           "word": "struggle",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -6801,6 +7063,7 @@
         },
         {
           "word": "target",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -6817,6 +7080,7 @@
         },
         {
           "word": "willpower",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -6833,6 +7097,7 @@
         },
         {
           "word": "structural barriers",
+          "type": "Definitions",
           "senses": [
             {
               "pos": "n",
@@ -6849,6 +7114,7 @@
         },
         {
           "word": "abandon responsibility",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6865,6 +7131,7 @@
         },
         {
           "word": "attribute choices to outside forces",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6881,6 +7148,7 @@
         },
         {
           "word": "build confidence",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6897,6 +7165,7 @@
         },
         {
           "word": "determine outcomes",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6913,6 +7182,7 @@
         },
         {
           "word": "exert pressure",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6929,6 +7199,7 @@
         },
         {
           "word": "make healthy living possible",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6945,6 +7216,7 @@
         },
         {
           "word": "maintain healthy behaviours",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6961,6 +7233,7 @@
         },
         {
           "word": "prioritize fresh vegetables",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6977,6 +7250,7 @@
         },
         {
           "word": "remove individual freedom",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -6993,6 +7267,7 @@
         },
         {
           "word": "reshape the environment",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -7009,6 +7284,7 @@
         },
         {
           "word": "restrict genuine choice",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -7025,6 +7301,7 @@
         },
         {
           "word": "target teenagers",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -7041,6 +7318,7 @@
         },
         {
           "word": "a sense of purpose",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7057,6 +7335,7 @@
         },
         {
           "word": "at the heart of",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7073,6 +7352,7 @@
         },
         {
           "word": "either-or choice",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7089,6 +7369,7 @@
         },
         {
           "word": "external forces",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7105,6 +7386,7 @@
         },
         {
           "word": "genuine choice",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7121,6 +7403,7 @@
         },
         {
           "word": "internal locus of control",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7137,6 +7420,7 @@
         },
         {
           "word": "public health policies",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7153,6 +7437,7 @@
         },
         {
           "word": "shared responsibility",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7169,6 +7454,7 @@
         },
         {
           "word": "socioeconomic background",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7185,6 +7471,7 @@
         },
         {
           "word": "take control of",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7201,6 +7488,7 @@
         },
         {
           "word": "taking ownership",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7217,6 +7505,7 @@
         },
         {
           "word": "well-lived life",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -7233,6 +7522,7 @@
         },
         {
           "word": "attribute .... to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7249,6 +7539,7 @@
         },
         {
           "word": "be responsible for",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7265,6 +7556,7 @@
         },
         {
           "word": "believe in",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7281,6 +7573,7 @@
         },
         {
           "word": "belong to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7297,6 +7590,7 @@
         },
         {
           "word": "build ... into",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7313,6 +7607,7 @@
         },
         {
           "word": "grow up",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7329,6 +7624,7 @@
         },
         {
           "word": "refer to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7345,6 +7641,7 @@
         },
         {
           "word": "relate to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7361,6 +7658,7 @@
         },
         {
           "word": "restrict ... to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -7377,6 +7675,7 @@
         },
         {
           "word": "agent",
+          "type": "Language Notes: agency",
           "senses": [
             {
               "pos": "n",
@@ -7393,6 +7692,7 @@
         },
         {
           "word": "agentive",
+          "type": "Language Notes: agency",
           "senses": [
             {
               "pos": "adj",
@@ -7409,6 +7709,7 @@
         },
         {
           "word": "empower",
+          "type": "Language Notes: disempowering",
           "senses": [
             {
               "pos": "v",
@@ -7425,6 +7726,7 @@
         },
         {
           "word": "empowerment",
+          "type": "Language Notes: disempowering",
           "senses": [
             {
               "pos": "n",
@@ -7441,6 +7743,7 @@
         },
         {
           "word": "control",
+          "type": "Language Notes: locus of control",
           "senses": [
             {
               "pos": "n/v",
@@ -7457,6 +7760,7 @@
         },
         {
           "word": "controlled",
+          "type": "Language Notes: locus of control",
           "senses": [
             {
               "pos": "adj",
@@ -7473,6 +7777,7 @@
         },
         {
           "word": "nudging",
+          "type": "Language Notes: nudge",
           "senses": [
             {
               "pos": "n",
@@ -7489,6 +7794,7 @@
         },
         {
           "word": "resilient",
+          "type": "Language Notes: resilience",
           "senses": [
             {
               "pos": "adj",
@@ -7505,6 +7811,7 @@
         },
         {
           "word": "resiliently",
+          "type": "Language Notes: resilience",
           "senses": [
             {
               "pos": "adv",
@@ -7521,6 +7828,7 @@
         },
         {
           "word": "efficacy",
+          "type": "Language Notes: self-efficacy",
           "senses": [
             {
               "pos": "n",
@@ -7537,6 +7845,7 @@
         },
         {
           "word": "effective",
+          "type": "Language Notes: self-efficacy",
           "senses": [
             {
               "pos": "adj",
@@ -7553,6 +7862,7 @@
         },
         {
           "word": "structure",
+          "type": "Language Notes: structural barrier",
           "senses": [
             {
               "pos": "n",
@@ -7569,6 +7879,7 @@
         },
         {
           "word": "structural",
+          "type": "Language Notes: structural barrier",
           "senses": [
             {
               "pos": "adj",
@@ -7585,6 +7896,7 @@
         },
         {
           "word": "barrier",
+          "type": "Language Notes: structural barrier",
           "senses": [
             {
               "pos": "n",
@@ -8674,6 +8986,7 @@
       "words": [
         {
           "word": "collectivist",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -8729,6 +9042,7 @@
         },
         {
           "word": "counseling",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -8762,6 +9076,7 @@
         },
         {
           "word": "decisive",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -8828,6 +9143,7 @@
         },
         {
           "word": "individualistic",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -8874,6 +9190,7 @@
         },
         {
           "word": "interact",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -8916,6 +9233,7 @@
         },
         {
           "word": "rank",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -8974,6 +9292,7 @@
         },
         {
           "word": "rural",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9014,6 +9333,7 @@
         },
         {
           "word": "targeted",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9062,6 +9382,7 @@
         },
         {
           "word": "urban",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9109,6 +9430,7 @@
         },
         {
           "word": "variable",
+          "type": "Key Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9157,6 +9479,7 @@
         },
         {
           "word": "academic",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9173,6 +9496,7 @@
         },
         {
           "word": "adopt",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -9189,6 +9513,7 @@
         },
         {
           "word": "availability",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9205,6 +9530,7 @@
         },
         {
           "word": "average",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9221,6 +9547,7 @@
         },
         {
           "word": "commonly",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adv",
@@ -9237,6 +9564,7 @@
         },
         {
           "word": "conclude",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -9253,6 +9581,7 @@
         },
         {
           "word": "control",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "led) (v",
@@ -9269,6 +9598,7 @@
         },
         {
           "word": "cope",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -9285,6 +9615,7 @@
         },
         {
           "word": "draw - drew - drawn",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -9301,6 +9632,7 @@
         },
         {
           "word": "examine",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -9317,6 +9649,7 @@
         },
         {
           "word": "gather",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -9333,6 +9666,7 @@
         },
         {
           "word": "governate",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9349,6 +9683,7 @@
         },
         {
           "word": "household",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9365,6 +9700,7 @@
         },
         {
           "word": "identify",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ied) (v",
@@ -9381,6 +9717,7 @@
         },
         {
           "word": "institution",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9397,6 +9734,7 @@
         },
         {
           "word": "insufficient",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9413,6 +9751,7 @@
         },
         {
           "word": "manage",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "d) (v",
@@ -9429,6 +9768,7 @@
         },
         {
           "word": "meaningfully",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adv",
@@ -9445,6 +9785,7 @@
         },
         {
           "word": "nationwide",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9461,6 +9802,7 @@
         },
         {
           "word": "participant",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9477,6 +9819,7 @@
         },
         {
           "word": "peer",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9493,6 +9836,7 @@
         },
         {
           "word": "performance",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9509,6 +9853,7 @@
         },
         {
           "word": "primary",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9525,6 +9870,7 @@
         },
         {
           "word": "quality",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9541,6 +9887,7 @@
         },
         {
           "word": "rely",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ied) (v",
@@ -9557,6 +9904,7 @@
         },
         {
           "word": "report",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "ed) (v",
@@ -9573,6 +9921,7 @@
         },
         {
           "word": "respondent",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9589,6 +9938,7 @@
         },
         {
           "word": "sample",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9605,6 +9955,7 @@
         },
         {
           "word": "seek - sought",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "v",
@@ -9621,6 +9972,7 @@
         },
         {
           "word": "significant",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adj",
@@ -9637,6 +9989,7 @@
         },
         {
           "word": "universally",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "adv",
@@ -9653,6 +10006,7 @@
         },
         {
           "word": "value",
+          "type": "Important Vocabulary",
           "senses": [
             {
               "pos": "n",
@@ -9669,6 +10023,7 @@
         },
         {
           "word": "adopt coping strategies",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9685,6 +10040,7 @@
         },
         {
           "word": "control for academic performance variables",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9701,6 +10057,7 @@
         },
         {
           "word": "draw from urban and rural schools",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9717,6 +10074,7 @@
         },
         {
           "word": "examine coping strategies",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9733,6 +10091,7 @@
         },
         {
           "word": "gather data",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9749,6 +10108,7 @@
         },
         {
           "word": "identify primary sources of stress",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9765,6 +10125,7 @@
         },
         {
           "word": "manage stress",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9781,6 +10142,7 @@
         },
         {
           "word": "offer counseling",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9797,6 +10159,7 @@
         },
         {
           "word": "rank academic pressure first",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9813,6 +10176,7 @@
         },
         {
           "word": "rely on individual coping strategies",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9829,6 +10193,7 @@
         },
         {
           "word": "report stress levels",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9845,6 +10210,7 @@
         },
         {
           "word": "seek emotional support",
+          "type": "Verbal Collocations",
           "senses": [
             {
               "pos": "",
@@ -9861,6 +10227,7 @@
         },
         {
           "word": "at least",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9877,6 +10244,7 @@
         },
         {
           "word": "even after",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9893,6 +10261,7 @@
         },
         {
           "word": "in contrast",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9909,6 +10278,7 @@
         },
         {
           "word": "moderate to high levels",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9925,6 +10295,7 @@
         },
         {
           "word": "on average",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9941,6 +10312,7 @@
         },
         {
           "word": "primary sources of stress",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9957,6 +10329,7 @@
         },
         {
           "word": "a significant gap in access",
+          "type": "Expressions & Idioms",
           "senses": [
             {
               "pos": "",
@@ -9973,6 +10346,7 @@
         },
         {
           "word": "be drawn from",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -9989,6 +10363,7 @@
         },
         {
           "word": "be followed by",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -10005,6 +10380,7 @@
         },
         {
           "word": "drop to",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -10021,6 +10397,7 @@
         },
         {
           "word": "rely on",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -10037,6 +10414,7 @@
         },
         {
           "word": "seek support from",
+          "type": "Verb + Preposition",
           "senses": [
             {
               "pos": "",
@@ -10053,6 +10431,7 @@
         },
         {
           "word": "collective",
+          "type": "Language Notes: collectivist",
           "senses": [
             {
               "pos": "adj",
@@ -10069,6 +10448,7 @@
         },
         {
           "word": "collectivism",
+          "type": "Language Notes: collectivist",
           "senses": [
             {
               "pos": "n",
@@ -10085,6 +10465,7 @@
         },
         {
           "word": "counsel",
+          "type": "Language Notes: counseling",
           "senses": [
             {
               "pos": "v",
@@ -10101,6 +10482,7 @@
         },
         {
           "word": "counselor",
+          "type": "Language Notes: counseling",
           "senses": [
             {
               "pos": "n",
@@ -10117,6 +10499,7 @@
         },
         {
           "word": "decide",
+          "type": "Language Notes: decisive",
           "senses": [
             {
               "pos": "v",
@@ -10133,6 +10516,7 @@
         },
         {
           "word": "decision",
+          "type": "Language Notes: decisive",
           "senses": [
             {
               "pos": "n",
@@ -10149,6 +10533,7 @@
         },
         {
           "word": "individual",
+          "type": "Language Notes: individualistic",
           "senses": [
             {
               "pos": "n/adj",
@@ -10165,6 +10550,7 @@
         },
         {
           "word": "individualism",
+          "type": "Language Notes: individualistic",
           "senses": [
             {
               "pos": "n",
@@ -10181,6 +10567,7 @@
         },
         {
           "word": "interaction",
+          "type": "Language Notes: interact",
           "senses": [
             {
               "pos": "n",
@@ -10197,6 +10584,7 @@
         },
         {
           "word": "interactive",
+          "type": "Language Notes: interact",
           "senses": [
             {
               "pos": "adj",
@@ -10213,6 +10601,7 @@
         },
         {
           "word": "ranking",
+          "type": "Language Notes: rank",
           "senses": [
             {
               "pos": "n",
@@ -10229,6 +10618,7 @@
         },
         {
           "word": "ranked",
+          "type": "Language Notes: rank",
           "senses": [
             {
               "pos": "adj",
@@ -10245,6 +10635,7 @@
         },
         {
           "word": "rurally",
+          "type": "Language Notes: rural",
           "senses": [
             {
               "pos": "adv",
@@ -10261,6 +10652,7 @@
         },
         {
           "word": "rurality",
+          "type": "Language Notes: rural",
           "senses": [
             {
               "pos": "n",
@@ -10277,6 +10669,7 @@
         },
         {
           "word": "target",
+          "type": "Language Notes: targeted",
           "senses": [
             {
               "pos": "n",
@@ -10301,6 +10694,7 @@
         },
         {
           "word": "urbanize",
+          "type": "Language Notes: urban",
           "senses": [
             {
               "pos": "v",
@@ -10317,6 +10711,7 @@
         },
         {
           "word": "urbanization",
+          "type": "Language Notes: urban",
           "senses": [
             {
               "pos": "n",
@@ -10333,6 +10728,7 @@
         },
         {
           "word": "vary",
+          "type": "Language Notes: variable",
           "senses": [
             {
               "pos": "v",
@@ -10349,6 +10745,7 @@
         },
         {
           "word": "variation",
+          "type": "Language Notes: variable",
           "senses": [
             {
               "pos": "n",

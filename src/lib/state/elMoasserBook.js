@@ -55,6 +55,7 @@ export function toHeadword(w) {
     .filter((f) => f.word);
   return {
     word: String(row.word || "").trim(),
+    type: String(row.type || "").trim(),
     senses: senses.filter((s) => s.pos || s.meaning || s.definition),
     collocations: strList(row.collocations),
     family,

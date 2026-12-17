@@ -56,6 +56,8 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
   const [selectedUnits, setSelectedUnits] = useState([1]);
   const [selectedLessons, setSelectedLessons] = useState([]);
   const [count, setCount] = useState(10);
+  // The lesson whose word list he is reading, if any.
+  const [wordView, setWordView] = useState(null);
   const [importText, setImportText] = useState("");
   const [importMsg, setImportMsg] = useState("");
   const [error, setError] = useState("");
@@ -193,6 +195,64 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
           </button>
         </div>
 
+        {wordView ? (
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+              <button type="button" onClick={() => setWordView(null)} style={{ ...secondaryBtnStyle, padding: "6px 12px" }}>
+                {tr(isAr, "← Back", "→ رجوع")}
+              </button>
+              <span style={{ flex: 1, fontSize: 14, fontWeight: 700, fontFamily: "'Fraunces', serif" }}>
+                {wordView.title}
+              </span>
+            </div>
+            {/* One continuous list, in the book's order. The book's own list
+                name is printed beside the word rather than splitting the list. */}
+            {(wordView.words || []).length === 0 ? (
+              <p style={{ fontSize: 13, color: "var(--muted)" }}>{tr(isAr, "No words in this lesson yet.", "مفيش كلمات في الدرس ده لسه.")}</p>
+            ) : (
+              <div>
+                {(wordView.words || []).map((w, wi) => (
+                  <div key={`${w.word}-${wi}`} style={{ padding: "10px 0", borderBottom: "1px solid rgba(var(--border-rgb),0.12)" }}>
+                    <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: 15.5, fontWeight: 700 }}>{w.word}</span>
+                      {w.type ? (
+                        <span style={{ fontSize: 11, color: "var(--muted)", border: "1px solid rgba(var(--border-rgb),0.22)", borderRadius: 999, padding: "1px 8px" }}>
+                          {w.type}
+                        </span>
+                      ) : null}
+                      {[...new Set((w.senses || []).map((x) => x.pos).filter(Boolean))].map((pos) => (
+                        <span key={pos} style={{ fontSize: 11.5, color: "var(--muted-strong)" }}>{pos}</span>
+                      ))}
+                    </div>
+                    {(w.senses || []).map((sense, si) => (
+                      <div key={si} style={{ marginTop: 2 }}>
+                        {sense.meaning ? (
+                          <div dir="rtl" style={{ fontFamily: "'Amiri', serif", fontSize: 15, color: "var(--meaning)", lineHeight: 1.5 }}>
+                            {sense.meaning}
+                          </div>
+                        ) : null}
+                        {sense.definition ? (
+                          <div style={{ fontSize: 12.5, color: "var(--muted-strong)", marginTop: 2 }}>{sense.definition}</div>
+                        ) : null}
+                        {(sense.synonyms || []).length || (sense.antonyms || []).length || (sense.antonyms_arabic || []).length ? (
+                          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>
+                            {(sense.synonyms || []).length ? <span>syn: {sense.synonyms.join(", ")}</span> : null}
+                            {(sense.antonyms || []).length ? <span>{(sense.synonyms || []).length ? " · " : ""}ant: {sense.antonyms.join(", ")}</span> : null}
+                            {(sense.antonyms_arabic || []).length ? <span dir="rtl"> · {sense.antonyms_arabic.join("، ")}</span> : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                    {(w.collocations || []).length ? (
+                      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>{w.collocations.join(" · ")}</div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+        <>
         {/* Branch */}
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           {BRANCHES.map((b) => (
@@ -283,8 +343,8 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
                     const on = selectedLessons.includes(l.key);
                     const empty = l.count === 0;
                     return (
+                      <div key={l.key} style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
                       <button
-                        key={l.key}
                         type="button"
                         onClick={() => toggleLesson(l.key)}
                         disabled={empty}
@@ -327,6 +387,21 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
                         </span>
                         </span>
                       </button>
+                      {l.wordCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const lesson = lessonsByUnit[u].find((x) => x.key === l.key);
+                            const merged = mergeBookAndPersonal(bookState(), personal);
+                            const words = (merged[branch] && merged[branch][String(u)] && merged[branch][String(u)][l.id] && merged[branch][String(u)][l.id].words) || [];
+                            setWordView({ unit: u, slot: l.id, title: lesson ? lesson.title : l.title, words });
+                          }}
+                          style={{ ...secondaryBtnStyle, flex: "0 0 auto", width: "auto", padding: "8px 10px", fontSize: 12, fontWeight: 700 }}
+                        >
+                          {tr(isAr, "Words", "الكلمات")}
+                        </button>
+                      )}
+                      </div>
                     );
                   })}
                 </div>
@@ -380,6 +455,8 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
             <p role="status" style={{ fontSize: 12.5, color: "var(--success, #2d6a4f)", margin: "8px 0 0" }}>{importMsg}</p>
           )}
         </details>
+        </>
+        )}
       </div>
     </div>
   );

@@ -158,7 +158,7 @@ for (const row of Array.isArray(data.vocabulary) ? data.vocabulary : []) {
   const key = normWord(word);
   let entry = byWord.get(key);
   if (!entry) {
-    entry = { word, senses: new Map(), collocations: [], family: [], source: wordSource(row) };
+    entry = { word, senses: new Map(), collocations: [], family: [], source: wordSource(row), type: set };
     byWord.set(key, entry);
   }
   const cleanPos = normPos(pos) === "collocation" ? "" : pos;
@@ -328,6 +328,9 @@ for (let i = 0; i < lessons.length; i += 1) {
   const slot = i + 1;
   const words = [...(headwords.get(slot) || new Map()).values()].map((e) => ({
     word: e.word,
+    // The book's own list the word was printed in. Kept as data; the screen
+    // shows one continuous list, with this printed beside the word.
+    type: e.type || "",
     senses: [...e.senses.values()],
     collocations: e.collocations,
     family: e.family,

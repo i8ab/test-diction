@@ -111,8 +111,10 @@ export function cleanQuestion(q, index = 0) {
       },
     };
   }
-  if (!stem) return { ok: false, error: `Question ${index + 1} has no stem.` };
+  // A "which of these four sentences is correct" question has no printed stem:
+  // the four sentences are the question. That is not a broken row.
   if (options.length !== 4 || options.some((o) => !o)) {
+    if (!stem) return { ok: false, error: `Question ${index + 1} has no stem.` };
     return { ok: false, error: `Question ${index + 1} needs exactly four filled options.` };
   }
   const correctText = String(row.correct || "").trim();

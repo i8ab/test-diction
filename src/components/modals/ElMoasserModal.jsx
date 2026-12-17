@@ -1,14 +1,15 @@
 /**
  * El-Moasser exercises picker.
  *
- * His school book's questions, organised the way the book is: Vocabulary and
- * Grammar, five units, lessons inside each unit. He picks a branch, a unit and
- * one or more lessons, says how many questions he wants, and the session is
- * drawn at random from exactly those lessons.
+ * The book's own exercises ship with the app (see elMoasserBook.js), so they are
+ * here the moment the tool opens, on every device, with nothing to import. What
+ * he adds himself is his own: it stays on his account and reaches his other
+ * devices through the account record.
  *
- * The import box takes one lesson at a time as JSON. Importing the same file
- * twice does not duplicate anything, and importing one lesson never touches
- * another.
+ * He picks a branch, one or several units, and the lessons he wants. A unit can
+ * be taken whole in one tap, and the selection can span units: unit 2's lesson 1
+ * and unit 4's lesson 3 in the same session is a normal request, so every lesson
+ * is addressed as "unit:slot" rather than by its slot alone.
  */
 import { useMemo, useState } from "react";
 import { tr } from "../../lib/config/i18n";
@@ -25,11 +26,17 @@ import {
   saveElMoasser,
   toQuizQuestion,
 } from "../../lib/state/elMoasser";
+import { bookState, mergeBookAndPersonal } from "../../lib/state/elMoasserBook";
 import NumberStepper from "../common/NumberStepper";
+
+/** A lesson is addressed as "unit:slot" once more than one unit can be chosen. */
+function lessonKey(unit, slot) {
+  return `${unit}:${slot}`;
+}
 
 function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onStateChange = null, onClose, onStart, onChanged = null }) {
   const [ownState, setOwnState] = useState(() => loadElMoasser(accountCode));
-  const state = stateProp || ownState;
+  const personal = stateProp || ownState;
   const setState = (next) => {
     setOwnState(next);
     saveElMoasser(accountCode, next);
@@ -44,41 +51,67 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
     } catch (_) {}
   };
   const [branch, setBranch] = useState("vocabulary");
-  const [unit, setUnit] = useState(1);
+  // More than one unit at a time, which is how he revises: two units of
+  // vocabulary before an exam, or the grammar of three units together.
+  const [selectedUnits, setSelectedUnits] = useState([1]);
   const [selectedLessons, setSelectedLessons] = useState([]);
   const [count, setCount] = useState(10);
-  // Grammar can be revised across units; vocabulary stays inside one unit.
-  const [allUnits, setAllUnits] = useState(false);
   const [importText, setImportText] = useState("");
   const [importMsg, setImportMsg] = useState("");
   const [error, setError] = useState("");
 
-  const lessons = useMemo(() => {
-    if (branch === "grammar" && allUnits) {
-      return UNIT_IDS.flatMap((u) => lessonsFor(state, branch, u).map((l) => ({ ...l, key: `${u}:${l.id}`, unit: u })));
+  // The book and his own imports, seen as one set of lessons.
+  const lessonsByUnit = useMemo(() => {
+    const merged = mergeBookAndPersonal(bookState(), personal);
+    const out = {};
+    for (const u of selectedUnits) {
+      out[u] = lessonsFor(merged, branch, u).map((l) => ({ ...l, key: lessonKey(u, l.id), unit: u }));
     }
-    return lessonsFor(state, branch, unit).map((l) => ({ ...l, key: l.id }));
-  }, [state, branch, unit, allUnits]);
-  // Keyed by the same value the tick uses: a lesson addressed as "unit:slot"
-  // when units are combined. Reading `id` here is why a ticked lesson counted
-  // as zero available.
-  const available = lessons
+    return out;
+  }, [personal, branch, selectedUnits]);
+
+  const allLessons = useMemo(
+    () => selectedUnits.flatMap((u) => lessonsByUnit[u] || []),
+    [lessonsByUnit, selectedUnits]
+  );
+  const available = allLessons
     .filter((l) => !selectedLessons.length || selectedLessons.includes(l.key))
     .reduce((sum, l) => sum + l.count, 0);
 
-  function toggleLesson(id) {
+  function toggleLesson(key) {
     setError("");
-    setSelectedLessons((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
+    setSelectedLessons((list) => (list.includes(key) ? list.filter((x) => x !== key) : [...list, key]));
+  }
+
+  /** Take a whole unit in one tap: all four of its lessons, or none of them. */
+  function toggleWholeUnit(unit) {
+    setError("");
+    const keys = (lessonsByUnit[unit] || []).filter((l) => l.count > 0).map((l) => l.key);
+    setSelectedLessons((list) => {
+      const allOn = keys.length > 0 && keys.every((k) => list.includes(k));
+      if (allOn) return list.filter((k) => !keys.includes(k));
+      return [...new Set([...list, ...keys])];
+    });
+  }
+
+  function unitIsWhole(unit) {
+    const keys = (lessonsByUnit[unit] || []).filter((l) => l.count > 0).map((l) => l.key);
+    return keys.length > 0 && keys.every((k) => selectedLessons.includes(k));
+  }
+
+  function toggleUnit(id) {
+    setSelectedUnits((list) => {
+      if (list.includes(id)) {
+        if (list.length <= 1) return list;
+        return list.filter((u) => u !== id);
+      }
+      return [...list, id].sort((a, b) => a - b);
+    });
+    setError("");
   }
 
   function changeBranch(id) {
     setBranch(id);
-    setSelectedLessons([]);
-    setError("");
-  }
-
-  function changeUnit(id) {
-    setUnit(id);
     setSelectedLessons([]);
     setError("");
   }
@@ -90,37 +123,36 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
       setError(parsed.error);
       return;
     }
-    const result = importLesson(state, parsed.payload);
+    const result = importLesson(personal, parsed.payload);
     setState(result.state);
     setError("");
     setImportMsg(
       tr(
         isAr,
-        `Imported into ${parsed.payload.branch} · unit ${parsed.payload.unit} · ${parsed.payload.lesson}: ${result.added} new, ${result.updated} already there, ${result.total} in the lesson.`,
-        `اتحفظت في ${parsed.payload.lesson}: ${result.added} جديدة، ${result.updated} كانت موجودة، ${result.total} في الدرس.`
+        `Imported into ${parsed.payload.branch} · unit ${parsed.payload.unit} · ${parsed.payload.lesson}: ${result.added} new, ${result.updated} already there, ${result.total} in the lesson. It is yours: it syncs to your other devices.`,
+        `اتحفظت في ${parsed.payload.lesson}: ${result.added} جديدة، ${result.updated} كانت موجودة، ${result.total} في الدرس. دي بتاعتك وبتتزامن مع أجهزتك.`
       )
     );
     setImportText("");
-    // Show the lesson he just imported.
+    // Show the lesson he just imported, in its own unit.
     setBranch(parsed.payload.branch);
-    setUnit(parsed.payload.unit);
-    // Select the lesson that was just imported, not the first slot.
-    setSelectedLessons([lessonSlot(parsed.payload)]);
+    setSelectedUnits([parsed.payload.unit]);
+    setSelectedLessons([lessonKey(parsed.payload.unit, lessonSlot(parsed.payload))]);
   }
 
   function start() {
     if (!available) {
       setError(
         tr(isAr,
-          "There are no questions in this selection yet. Import a lesson first.",
-          "مفيش أسئلة في الاختيار ده لسه. استورد درس الأول.")
+          "There are no questions in this selection yet.",
+          "مفيش أسئلة في الاختيار ده لسه.")
       );
       return;
     }
-    const picked = pickQuestions(state, {
+    const merged = mergeBookAndPersonal(bookState(), personal);
+    const picked = pickQuestions(merged, {
       branch,
-      unit,
-      units: branch === "grammar" && allUnits ? UNIT_IDS : null,
+      units: selectedUnits,
       lessonIds: selectedLessons,
       count,
     });
@@ -178,75 +210,112 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
           ))}
         </div>
 
-        {/* Unit */}
-        {branch === "grammar" && (
-          <label style={{ ...labelStyle, display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-            <input type="checkbox" checked={allUnits} onChange={(e) => { setAllUnits(e.target.checked); setSelectedLessons([]); }} />
-            {tr(isAr, "Across all units", "في كل الوحدات")}
-          </label>
-        )}
-        {!(branch === "grammar" && allUnits) && (
-          <label style={labelStyle}>{tr(isAr, "Unit", "الوحدة")}</label>
-        )}
-        {!(branch === "grammar" && allUnits) && (
+        {/* Units: several at a time */}
+        <label style={labelStyle}>{tr(isAr, "Units", "الوحدات")}</label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 12px" }}>
-          {UNIT_IDS.map((u) => (
-            <button
-              key={u}
-              type="button"
-              onClick={() => changeUnit(u)}
-              style={{
-                ...(unit === u ? primaryBtnStyle : secondaryBtnStyle),
-                minWidth: 48, padding: "8px 12px", fontWeight: 700,
-              }}
-            >
-              {u}
-            </button>
-          ))}
-        </div>
-        )}
-
-        {/* Lessons */}
-        <label style={labelStyle}>{tr(isAr, "Lessons", "الدروس")}</label>
-        <div style={{ margin: "6px 0 12px", display: "flex", flexDirection: "column", gap: 8 }}>
-          {lessons.length === 0 && (
-            <p style={{ fontSize: 13, color: "var(--muted)", margin: 0 }}>
-              {tr(isAr, "No lessons in this unit yet.", "مفيش دروس في الوحدة دي لسه.")}
-            </p>
-          )}
-          {lessons.map((l) => {
-            const on = selectedLessons.includes(l.id);
-            const empty = l.count === 0;
+          {UNIT_IDS.map((u) => {
+            const on = selectedUnits.includes(u);
             return (
               <button
-                key={l.id}
+                key={u}
                 type="button"
-                onClick={() => toggleLesson(l.key)}
-                disabled={empty}
+                aria-pressed={on}
+                onClick={() => toggleUnit(u)}
                 style={{
-                  display: "flex", alignItems: "center", gap: 10,
-                  textAlign: "start", padding: "10px 12px", borderRadius: 12,
-                  border: `1px solid ${on ? "var(--accent-1)" : "rgba(var(--border-rgb),0.2)"}`,
-                  background: on ? "var(--accent-1-soft)" : "var(--input-bg)",
-                  color: empty ? "var(--muted)" : INK,
-                  opacity: empty ? 0.6 : 1,
-                  cursor: empty ? "not-allowed" : "pointer",
+                  ...(on ? primaryBtnStyle : secondaryBtnStyle),
+                  // Every chip the same size, whether it is on or off: the
+                  // primary button style stretches, which made the selected
+                  // units two full-width rows.
+                  flex: "0 0 auto", width: "auto",
+                  minWidth: 48, padding: "8px 12px", fontWeight: 700,
                 }}
               >
-                <span aria-hidden style={{
-                  width: 18, height: 18, borderRadius: 5, flexShrink: 0,
-                  border: `1.5px solid ${on ? "var(--accent-1)" : "rgba(var(--border-rgb),0.35)"}`,
-                  background: on ? "var(--accent-1)" : "transparent",
-                  display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  color: "#fff", fontSize: 12, fontWeight: 800,
-                }}>{on ? "✓" : ""}</span>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600 }}>{l.title}</span>
-                <span style={{ fontSize: 12, color: "var(--muted-strong)", whiteSpace: "nowrap" }}>
-                  {empty
-                    ? tr(isAr, "No questions yet", "مفيش أسئلة لسه")
-                    : tr(isAr, `${l.count} question${l.count === 1 ? "" : "s"}`, `${l.count} سؤال`)}
-                </span>
+                {u}
               </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => { setSelectedUnits([...UNIT_IDS]); setError(""); }}
+            style={{ ...secondaryBtnStyle, flex: "0 0 auto", width: "auto", padding: "8px 12px", fontWeight: 700 }}
+          >
+            {tr(isAr, "All units", "كل الوحدات")}
+          </button>
+        </div>
+
+        {/* Lessons, grouped by unit, each unit takeable in one tap */}
+        <label style={labelStyle}>{tr(isAr, "Lessons", "الدروس")}</label>
+        <div style={{ margin: "6px 0 12px", display: "flex", flexDirection: "column", gap: 12 }}>
+          {selectedUnits.map((u) => {
+            const rows = lessonsByUnit[u] || [];
+            const whole = unitIsWhole(u);
+            const filled = rows.filter((l) => l.count > 0).length;
+            return (
+              <div key={u}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted-strong)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    {tr(isAr, `Unit ${u}`, `الوحدة ${u}`)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleWholeUnit(u)}
+                    disabled={!filled}
+                    style={{
+                      ...secondaryBtnStyle,
+                      flex: "0 0 auto", width: "auto",
+                      padding: "3px 10px", fontSize: 12, fontWeight: 700,
+                      opacity: filled ? 1 : 0.5,
+                      cursor: filled ? "pointer" : "not-allowed",
+                    }}
+                  >
+                    {whole
+                      ? tr(isAr, "Whole unit ✓", "الوحدة كلها ✓")
+                      : tr(isAr, "Whole unit", "الوحدة كلها")}
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {rows.length === 0 && (
+                    <p style={{ fontSize: 13, color: "var(--muted)", margin: 0 }}>
+                      {tr(isAr, "No lessons in this unit yet.", "مفيش دروس في الوحدة دي لسه.")}
+                    </p>
+                  )}
+                  {rows.map((l) => {
+                    const on = selectedLessons.includes(l.key);
+                    const empty = l.count === 0;
+                    return (
+                      <button
+                        key={l.key}
+                        type="button"
+                        onClick={() => toggleLesson(l.key)}
+                        disabled={empty}
+                        style={{
+                          display: "flex", alignItems: "center", gap: 10,
+                          textAlign: "start", padding: "10px 12px", borderRadius: 12,
+                          border: `1px solid ${on ? "var(--accent-1)" : "rgba(var(--border-rgb),0.2)"}`,
+                          background: on ? "var(--accent-1-soft)" : "var(--input-bg)",
+                          color: empty ? "var(--muted)" : INK,
+                          opacity: empty ? 0.6 : 1,
+                          cursor: empty ? "not-allowed" : "pointer",
+                        }}
+                      >
+                        <span aria-hidden style={{
+                          width: 18, height: 18, borderRadius: 5, flexShrink: 0,
+                          border: `1.5px solid ${on ? "var(--accent-1)" : "rgba(var(--border-rgb),0.35)"}`,
+                          background: on ? "var(--accent-1)" : "transparent",
+                          display: "inline-flex", alignItems: "center", justifyContent: "center",
+                          color: "#fff", fontSize: 12, fontWeight: 800,
+                        }}>{on ? "✓" : ""}</span>
+                        <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600 }}>{l.title}</span>
+                        <span style={{ fontSize: 12, color: "var(--muted-strong)", whiteSpace: "nowrap" }}>
+                          {empty
+                            ? tr(isAr, "No questions yet", "مفيش أسئلة لسه")
+                            : tr(isAr, `${l.count} question${l.count === 1 ? "" : "s"}`, `${l.count} سؤال`)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
@@ -267,15 +336,15 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
           {tr(isAr, "Start", "ابدأ")}
         </button>
 
-        {/* Import */}
+        {/* Import: his own additions, kept on his account */}
         <details style={{ marginTop: 16 }}>
           <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 700, color: "var(--muted-strong)" }}>
-            {tr(isAr, "Import a lesson", "استيراد درس")}
+            {tr(isAr, "Add your own lesson", "ضيف درس من عندك")}
           </summary>
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0" }}>
             {tr(isAr,
-              "Paste one lesson as JSON: branch, unit, lesson, and questions with stem, four options, the correct one, an explanation and a source. Importing it twice changes nothing.",
-              "الصق درس واحد بصيغة JSON: الفرع والوحدة والدرس، والأسئلة بنص السؤال وأربع اختيارات والإجابة الصحيحة والتفسير والمصدر. الاستيراد مرتين مش بيغير حاجة.")}
+              "Paste one lesson as JSON: branch, unit, lesson, and questions with stem, four options, the correct one, an explanation and a source. It stays yours and follows your account to your other devices. Importing it twice changes nothing.",
+              "الصق درس واحد بصيغة JSON: الفرع والوحدة والدرس، والأسئلة بنص السؤال وأربع اختيارات والإجابة الصحيحة والتفسير والمصدر. الدرس ده بتاعك وبيمشي مع حسابك على أجهزتك. الاستيراد مرتين مش بيغير حاجة.")}
           </p>
           <textarea
             value={importText}

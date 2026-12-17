@@ -1,0 +1,116 @@
+import { describe, it, expect } from "vitest";
+import { normalizeBookLessons, mergeBookAndPersonal } from "../src/lib/state/elMoasserBook.js";
+import { lessonsFor, pickQuestions } from "../src/lib/state/elMoasser.js";
+
+const q = (stem) => ({
+  stem,
+  options: ["a", "b", "c", "d"],
+  correct: "a",
+  explanation: "",
+  source: "",
+});
+
+const row = (over = {}) => ({
+  branch: "vocabulary",
+  unit: 1,
+  slot: 1,
+  title: "Lesson 1 — Social Media and Self-Image",
+  questions: [q("His ____ impressed everyone.")],
+  ...over,
+});
+
+describe("the shipped book", () => {
+  it("turns a lesson row into the shape the picker uses", () => {
+    const { state, problems } = normalizeBookLessons([row()]);
+    expect(problems).toEqual([]);
+    const lessons = lessonsFor(state, "vocabulary", 1);
+    expect(lessons[0].title).toBe("Lesson 1 — Social Media and Self-Image");
+    expect(lessons[0].count).toBe(1);
+  });
+
+  it("keeps the book's own name for a grammar lesson", () => {
+    const { state } = normalizeBookLessons([
+      row({ branch: "grammar", slot: 2, title: "Grammar Lesson 2 — Conditionals", questions: [q("If I ____ rich")] }),
+    ]);
+    const lessons = lessonsFor(state, "grammar", 1);
+    expect(lessons[1].title).toBe("Grammar Lesson 2 — Conditionals");
+    expect(lessons[1].count).toBe(1);
+  });
+
+  it("names a grammar lesson as grammar when the book gives no name", () => {
+    const { state } = normalizeBookLessons([row({ branch: "grammar", slot: 3, title: "", questions: [q("x")] })]);
+    const lessons = lessonsFor(state, "grammar", 1);
+    expect(lessons[2].title).toBe("Grammar Lesson 3");
+  });
+
+  it("reports a broken row instead of loading half of it", () => {
+    const { state, problems } = normalizeBookLessons([
+      row({ questions: [{ stem: "no options", options: ["a"], correct: "a" }] }),
+      row({ branch: "reading" }),
+      row({ unit: 9 }),
+    ]);
+    expect(problems).toHaveLength(3);
+    expect(lessonsFor(state, "vocabulary", 1)[0].count).toBe(0);
+  });
+
+  it("is empty until the data arrives", () => {
+    const { state, problems } = normalizeBookLessons([]);
+    expect(problems).toEqual([]);
+    expect(lessonsFor(state, "vocabulary", 1).every((l) => l.count === 0)).toBe(true);
+  });
+});
+
+describe("book content and his own imports together", () => {
+  it("shows the book lesson with its own title and both sets of questions", () => {
+    const book = normalizeBookLessons([row()]).state;
+    const personal = normalizeBookLessons([
+      row({ title: "My own name", questions: [q("A question I added.")] }),
+    ]).state;
+    const merged = mergeBookAndPersonal(book, personal);
+    const lesson = merged.vocabulary["1"]["lesson-1"];
+    expect(lesson.title).toBe("Lesson 1 — Social Media and Self-Image");
+    expect(lesson.questions).toHaveLength(2);
+  });
+
+  it("does not duplicate a question that is in both", () => {
+    const book = normalizeBookLessons([row()]).state;
+    const personal = normalizeBookLessons([row()]).state;
+    const merged = mergeBookAndPersonal(book, personal);
+    expect(merged.vocabulary["1"]["lesson-1"].questions).toHaveLength(1);
+  });
+
+  it("keeps an import in a lesson the book does not have", () => {
+    const book = normalizeBookLessons([]).state;
+    const personal = normalizeBookLessons([row({ unit: 3, slot: 4, title: "Mine" })]).state;
+    const merged = mergeBookAndPersonal(book, personal);
+    expect(merged.vocabulary["3"]["lesson-4"].title).toBe("Mine");
+    expect(merged.vocabulary["3"]["lesson-4"].questions).toHaveLength(1);
+  });
+
+  it("draws from several units at once, keeping the slots apart", () => {
+    const book = normalizeBookLessons([
+      row({ unit: 2, slot: 1, questions: [q("unit two, slot one")] }),
+      row({ unit: 4, slot: 3, questions: [q("unit four, slot three")] }),
+    ]).state;
+    const merged = mergeBookAndPersonal(book, {});
+    const picked = pickQuestions(merged, {
+      branch: "vocabulary",
+      units: [2, 4],
+      lessonIds: ["2:lesson-1", "4:lesson-3"],
+      count: 10,
+    });
+    const stems = picked.map((p) => p.stem).sort();
+    expect(stems).toEqual(["unit four, slot three", "unit two, slot one"]);
+  });
+
+  it("takes a whole unit when no lesson is ticked", () => {
+    const book = normalizeBookLessons([
+      row({ unit: 2, slot: 1, questions: [q("a")] }),
+      row({ unit: 2, slot: 2, questions: [q("b")] }),
+      row({ unit: 3, slot: 1, questions: [q("c")] }),
+    ]).state;
+    const merged = mergeBookAndPersonal(book, {});
+    const picked = pickQuestions(merged, { branch: "vocabulary", units: [2], lessonIds: [], count: 10 });
+    expect(picked).toHaveLength(2);
+  });
+});

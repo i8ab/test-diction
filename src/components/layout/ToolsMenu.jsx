@@ -169,9 +169,6 @@ export default function ToolsMenu({
         ...(typeof onSentencePractice === "function"
           ? [{ key: "sentence", icon: <PenLineIcon size={18} />, tint: "#32ade6", label: tr(isAr, "Sentence practice", "تمرين الجمل"), match: "Sentence practice تمرين الجمل", onClick: onSentencePractice }]
           : []),
-        ...(typeof onElMoasser === "function"
-          ? [{ key: "elmoasser", icon: <FileTextIcon size={18} />, tint: "#2a9d8f", label: tr(isAr, "El-Moasser exercises", "تمارين المعاصر"), match: "El-Moasser المعاصر", onClick: onElMoasser }]
-          : []),
         { key: "quiz", icon: <QuizIcon size={18} />, tint: "#af52de", label: tr(isAr, "Quiz", "اختبار"), match: "Quiz اختبار", onClick: onQuiz },
         { key: "exam", icon: <FileTextIcon size={18} />, tint: "#e85d04", label: tr(isAr, "Exam Mode", "وضع الامتحان"), match: "Exam Mode وضع الامتحان", onClick: onExamMode },
         { key: "random", icon: <ShuffleIcon size={18} />, tint: "#7b2cbf", label: tr(isAr, "Random word", "كلمة عشوائية"), match: "Random word كلمة عشوائية", onClick: onRandomWord },

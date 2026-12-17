@@ -82,6 +82,45 @@ export function questionKey(q) {
 }
 
 /**
+ * One question, checked.
+ *
+ * Shared by the import box and the shipped book, so a question from either
+ * source is held to the same rule: four filled options and an answer that is
+ * one of them, or the question cannot be asked.
+ */
+export function cleanQuestion(q, index = 0) {
+  const row = q || {};
+  const stem = String(row.stem || "").trim();
+  const options = (Array.isArray(row.options) ? row.options : []).map((o) => String(o || "").trim());
+  if (!stem) return { ok: false, error: `Question ${index + 1} has no stem.` };
+  if (options.length !== 4 || options.some((o) => !o)) {
+    return { ok: false, error: `Question ${index + 1} needs exactly four filled options.` };
+  }
+  const correctText = String(row.correct || "").trim();
+  const correctIndex = Number(row.correctIndex);
+  const hasIndex = Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < 4;
+  const match = correctText ? options.find((o) => o.toLowerCase() === correctText.toLowerCase()) : null;
+  if (!match && !hasIndex) {
+    return { ok: false, error: `Question ${index + 1}: the correct answer must be one of the options.` };
+  }
+  const type = QUESTION_TYPES.includes(String(row.type || "").toLowerCase())
+    ? String(row.type).toLowerCase()
+    : "mcq";
+  return {
+    ok: true,
+    value: {
+      stem,
+      options,
+      correct: match || options[correctIndex],
+      type,
+      passage: String(row.passage || "").trim(),
+      explanation: String(row.explanation || "").trim(),
+      source: String(row.source || "").trim(),
+    },
+  };
+}
+
+/**
  * Validate what came in from the import box.
  *
  * Everything is checked before anything is written: a file that is half right
@@ -129,37 +168,11 @@ export function parseImport(text) {
   }
   const cleaned = [];
   for (let i = 0; i < questions.length; i += 1) {
-    const q = questions[i] || {};
-    const stem = String(q.stem || "").trim();
-    const options = (Array.isArray(q.options) ? q.options : []).map((o) => String(o || "").trim());
-    if (!stem) return { ok: false, error: `Question ${i + 1} has no stem.` };
-    if (options.length !== 4 || options.some((o) => !o)) {
-      return { ok: false, error: `Question ${i + 1} needs exactly four filled options.` };
-    }
-    const correctText = String(q.correct || "").trim();
-    const correctIndex = Number(q.correctIndex);
-    const hasIndex = Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < 4;
-    // Either the answer is written out and must match an option, or it is given
-    // as a position. Anything else is refused, because a question whose answer
-    // is not among its options cannot be asked.
-    const match = correctText ? options.find((o) => o.toLowerCase() === correctText.toLowerCase()) : null;
-    if (!match && !hasIndex) {
-      return { ok: false, error: `Question ${i + 1}: the correct answer must be one of the options.` };
-    }
-    const type = QUESTION_TYPES.includes(String(q.type || "").toLowerCase())
-      ? String(q.type).toLowerCase()
-      : "mcq";
-    cleaned.push({
-      stem,
-      options,
-      correct: match || options[correctIndex],
-      type,
-      // A passage question shows the passage above every question that belongs
-      // to it, so the passage travels with the question.
-      passage: String(q.passage || "").trim(),
-      explanation: String(q.explanation || "").trim(),
-      source: String(q.source || "").trim(),
-    });
+    const checked = cleanQuestion(questions[i], i);
+    if (!checked.ok) return { ok: false, error: checked.error };
+    // A passage question shows the passage above every question that belongs
+    // to it, so the passage travels with the question.
+    cleaned.push(checked.value);
   }
   return { ok: true, payload: { branch, unit, lesson, questions: cleaned, words } };
 }
@@ -248,7 +261,12 @@ export function lessonsFor(state, branch, unit) {
     return {
       id: slot,
       unit: Number(unit),
-      title: (lesson && lesson.title) || `Lesson ${i + 1}`,
+      // The book supplies the real name ("Lesson 1 — Social Media and
+      // Self-Image"). Without one, grammar says which kind of lesson it is,
+      // because a bare "Lesson 1" does not say what he is picking.
+      title:
+        (lesson && lesson.title) ||
+        (branch === "grammar" ? `Grammar Lesson ${i + 1}` : `Lesson ${i + 1}`),
       count: questions.length,
       wordCount: words.length,
     };
@@ -265,16 +283,16 @@ export function countFor(state, branch, unit) {
  * says on the screen rather than starting an empty session.
  */
 export function pickQuestions(state, { branch, unit, lessonIds, count = 10, units = null }) {
-  // A lesson is addressed as "unit:slot" when lessons from several units are
-  // combined, which grammar allows; a single unit uses the bare slot.
-  const unitList = Array.isArray(units) && units.length ? units : [unit];
+  // Several units at once is the normal case now. A lesson is addressed as
+  // "unit:slot" ("3:lesson-2") so the same slot number in two units stays two
+  // different lessons; a bare slot is still accepted for one unit.
+  const unitList = (Array.isArray(units) && units.length ? units : [unit]).map(Number).filter(Boolean);
   const wanted = Array.isArray(lessonIds) && lessonIds.length ? new Set(lessonIds) : null;
   const pool = [];
   for (const u of unitList) {
     const unitState = (state && state[branch] && state[branch][String(u)]) || {};
     for (const [lessonId, lesson] of Object.entries(unitState)) {
-      const key = unitList.length > 1 ? `${u}:${lessonId}` : lessonId;
-      if (wanted && !wanted.has(key)) continue;
+      if (wanted && !wanted.has(`${u}:${lessonId}`) && !wanted.has(lessonId)) continue;
       for (const q of lesson.questions || []) {
         pool.push({ ...q, lessonId, lessonTitle: lesson.title, unit: Number(u) });
       }

@@ -40,6 +40,9 @@ export default function WordZoomModal({
   const [confirmDel, setConfirmDel] = useState(false);
   const moreMenuRef = useRef(null);
   const senses = useMemo(() => getEntrySenses(entry), [entry]);
+  // One part of speech for the whole entry is printed once, not once per meaning.
+  const sensePosSet = new Set(senses.map((x) => String(x.pos || "").trim()).filter(Boolean));
+  const uniformPosLabel = sensePosSet.size === 1 ? [...sensePosSet][0] : null;
   const [selectedSenseIdx, setSelectedSenseIdx] = useState(0);
 
   useEffect(() => {
@@ -313,7 +316,14 @@ export default function WordZoomModal({
           >
             {senses.map((s, i) => {
               const active = i === selectedSenseIdx;
-              const label = s.pos ? posLabelForWord(s.pos, entry.word) : tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`);
+              // One part of speech for the whole entry means the tabs cannot be
+              // labelled with it three times; they carry the meanings instead.
+              const uniformPos = uniformPosLabel !== null;
+              const label = uniformPos
+                ? (s.meaning || tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`))
+                : s.pos
+                  ? posLabelForWord(s.pos, entry.word)
+                  : tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`);
               return (
                 <button
                   key={s.id || i}
@@ -348,7 +358,7 @@ export default function WordZoomModal({
         {/* Active sense meaning */}
         {activeSense && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
-            {senses.length === 1 && activeSense.pos && (
+            {activeSense.pos && (senses.length === 1 || uniformPosLabel !== null) && (
               <span
                 style={{
                   fontSize: 11,

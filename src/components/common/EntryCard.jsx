@@ -218,6 +218,11 @@ function EntryCard({
     // next to the headword, so repeating it here printed "Noun" twice.
     const list = senses.length ? senses : (entry.meaning ? [{ id: "main", pos: entry.pos || "", meaning: entry.meaning }] : []);
     if (!list.length) return null;
+    // A part of speech belongs to the entry, not to each meaning: when every
+    // meaning carries the same one it is printed once beside the headword, so a
+    // word with three noun meanings does not read "n · n · n" down the card.
+    const posSet = new Set(list.map((s) => String(s.pos || "").trim()).filter(Boolean));
+    const mixedPos = posSet.size > 1;
     return (
       <span dir="rtl" lang="ar" style={{ fontFamily: cfg.meaningFont, fontSize: touchy ? 20 : 18, lineHeight: 1.55, unicodeBidi: "isolate", display: "inline-block", paddingBlock: 2 }}>
         {list.map((s, i) => (
@@ -231,7 +236,7 @@ function EntryCard({
             <span className="entry-meaning-text" style={{ color: "#22c55e", fontWeight: 700 }}>
               {s.meaning}
             </span>
-            {list.length > 1 && s.pos ? (
+            {list.length > 1 && mixedPos && s.pos ? (
               // Each sense carries its own part of speech when the entry has
               // more than one, so it is shown next to the sense it belongs to
               // instead of only in the chips beside the headword. The space is

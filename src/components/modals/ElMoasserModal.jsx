@@ -299,17 +299,26 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
                         }}
                       >
                         <span aria-hidden style={{
-                          width: 18, height: 18, borderRadius: 5, flexShrink: 0,
+                          width: 18, height: 18, borderRadius: 5, flexShrink: 0, alignSelf: "flex-start", marginTop: 2,
                           border: `1.5px solid ${on ? "var(--accent-1)" : "rgba(var(--border-rgb),0.35)"}`,
                           background: on ? "var(--accent-1)" : "transparent",
                           display: "inline-flex", alignItems: "center", justifyContent: "center",
                           color: "#fff", fontSize: 12, fontWeight: 800,
                         }}>{on ? "✓" : ""}</span>
-                        <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600 }}>{l.title}</span>
-                        <span style={{ fontSize: 12, color: "var(--muted-strong)", whiteSpace: "nowrap" }}>
+                        {/* The book's names are long ("Lesson 1 — Social Media
+                            and Self-Image"), so the name gets the full width and
+                            the count sits under it rather than squeezing it. */}
+                        <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                        <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.25 }}>{l.title}</span>
+                        <span style={{ fontSize: 12, color: "var(--muted-strong)" }}>
                           {empty
-                            ? tr(isAr, "No questions yet", "مفيش أسئلة لسه")
+                            ? (l.wordCount
+                                // The book's words are here, but nothing to ask
+                                // from them until the questions have answers.
+                                ? tr(isAr, `${l.wordCount} words · no questions yet`, `${l.wordCount} كلمة · مفيش أسئلة لسه`)
+                                : tr(isAr, "No questions yet", "مفيش أسئلة لسه"))
                             : tr(isAr, `${l.count} question${l.count === 1 ? "" : "s"}`, `${l.count} سؤال`)}
+                        </span>
                         </span>
                       </button>
                     );

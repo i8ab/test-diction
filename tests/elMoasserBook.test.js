@@ -43,6 +43,18 @@ describe("the shipped book", () => {
     expect(lessons[2].title).toBe("Grammar Lesson 3");
   });
 
+  it("keeps the page a word was printed on", () => {
+    const { state } = normalizeBookLessons([
+      row({
+        questions: [],
+        words: [{ word: "bias", pos: "n", meaning: "تحيّز", source: "p.15 · Key Vocabulary" }],
+      }),
+    ]);
+    const words = state.vocabulary["1"]["lesson-1"].words;
+    expect(words[0].source).toBe("p.15 · Key Vocabulary");
+    expect(words[0].meaning).toBe("تحيّز");
+  });
+
   it("reports a broken row instead of loading half of it", () => {
     const { state, problems } = normalizeBookLessons([
       row({ questions: [{ stem: "no options", options: ["a"], correct: "a" }] }),

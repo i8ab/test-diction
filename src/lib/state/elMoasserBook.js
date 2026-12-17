@@ -59,6 +59,10 @@ export function normalizeBookLessons(list) {
         word: String((w && w.word) || "").trim(),
         pos: String((w && w.pos) || "").trim(),
         meaning: String((w && w.meaning) || "").trim(),
+        definition: String((w && w.definition) || "").trim(),
+        // Where the book prints it: the page and the list it came from. Kept so
+        // a word can be traced back to the page without re-reading the book.
+        source: String((w && w.source) || "").trim(),
         family: (Array.isArray(w && w.family) ? w.family : [])
           .map((f) => ({
             word: String((f && f.word) || "").trim(),

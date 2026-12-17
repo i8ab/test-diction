@@ -176,6 +176,9 @@ function AdminModal({
 
   async function submitAdd(e) {
     e.preventDefault();
+    // A disabled button is a rendering state, not a lock: a second tap in the
+    // same frame would otherwise create the account twice.
+    if (saving) return;
     setSaving(true);
     setError("");
     let result;
@@ -201,6 +204,7 @@ function AdminModal({
 
   async function submitEdit(e) {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError("");
     let result;
@@ -618,13 +622,14 @@ function AdminModal({
                             }
                             setConfirmDeleteCode(null);
                             setDeletingCode(a.code);
-                            try {
-                              onDelete(a.code);
-                            } finally {
-                              // Clear local spinner quickly; account is already
-                              // removed from the list via optimistic update.
-                              setDeletingCode(null);
-                            }
+                            // The row disappears from the list optimistically,
+                            // but the button stays disabled until the delete
+                            // actually settles: clearing it in the same tick
+                            // made the guard decorative and the "Deleting…"
+                            // state invisible.
+                            Promise.resolve(onDelete(a.code))
+                              .catch(() => {})
+                              .finally(() => setDeletingCode(null));
                           }}
                           title={
                             deletingCode === a.code

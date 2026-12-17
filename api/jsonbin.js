@@ -15,6 +15,7 @@ import {
 import { rateLimit, clientIp } from "../lib/rateLimit.js";
 import {
   authorizeWrite,
+  isStaff,
   sanitizePublicAccountsMerge,
   badRequestPayload,
   notFoundPayload,
@@ -527,6 +528,25 @@ export default async function handler(req, res) {
         // Admin-only activity feed — still private (no CDN/public caching),
         // but a short server-side Redis cache avoids re-querying Supabase
         // on every dashboard refresh/poll.
+        //
+        // "Admin-only" has to be enforced, not just written down: this used to
+        // answer anyone, signed in or not, with every account action of the
+        // last 24 hours. The session decides who is asking and the stored role
+        // decides what they may see.
+        const logsSession = sessionFromRequest(req);
+        if (!logsSession) {
+          return res.status(401).json({ error: "sign_in_required", requestId: rid });
+        }
+        const logsViewer = await loadOneAccount(logsSession.sub);
+        if (!isStaff(logsViewer)) {
+          return res.status(403).json({
+            ok: false,
+            error: "forbidden",
+            message: "Admin or teacher account required for the activity log.",
+            requestId: rid,
+          });
+        }
+        res.setHeader("Cache-Control", "private, no-store, max-age=0, must-revalidate");
         const cachedLogs = await cacheGet("tt:logs:default");
         if (cachedLogs) {
           return res.status(200).json({ logs: cachedLogs });
@@ -653,9 +673,12 @@ export default async function handler(req, res) {
       }
 
       // افتراضي: السجل الكامل (للتوافق العكسي فقط — تجنّبه في المسار العادي)
-      if (!sessionFromRequest(req)) {
+      const fullSession = sessionFromRequest(req);
+      if (!fullSession) {
         return res.status(401).json({ error: "sign_in_required", requestId: rid });
       }
+      const fullViewer = await loadOneAccount(fullSession.sub);
+      const fullStaff = isStaff(fullViewer);
       res.setHeader("X-Deprecated-Scope", "full");
       res.setHeader(
         "Warning",
@@ -664,11 +687,20 @@ export default async function handler(req, res) {
       const record = await loadRecord();
       // The legacy full read is the widest response in the app, so it gets the
       // same treatment as every other account payload: no codes, no hashes.
+      // And the same audience rule: the whole account directory and the
+      // activity log are staff-only, so a signed-in student asking for the
+      // legacy shape gets their own row and nothing else — the same answer the
+      // scoped endpoints give them.
+      const allAccounts = sanitizeAccounts(record.accounts, {
+        includePrivateProgress: true,
+      });
+      const myPublicId = publicIdOf({ code: fullSession.sub });
       return res.status(200).json({
         ...record,
-        accounts: sanitizeAccounts(record.accounts, {
-          includePrivateProgress: true,
-        }),
+        accounts: fullStaff
+          ? allAccounts
+          : allAccounts.filter((a) => a && a.publicId === myPublicId),
+        logs: fullStaff ? record.logs : [],
       });
     }
 

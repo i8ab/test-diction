@@ -144,6 +144,7 @@ export default function SiteBannerAdminModal({
   async function saveBanner(e) {
     e && e.preventDefault();
     if (!onPersistSiteBanner) return;
+    if (bannerSaving) return;
     setBannerSaving(true);
     setBannerMsg("");
     const msg = (bannerMessage || "").trim();
@@ -178,6 +179,9 @@ export default function SiteBannerAdminModal({
 
   async function clearBanner() {
     if (!onPersistSiteBanner) return;
+    // Clearing the site-wide announcement is a broadcast to everyone: one
+    // write per tap, never two.
+    if (bannerSaving) return;
     setBannerSaving(true);
     setBannerMsg("");
     const result = await onPersistSiteBanner(null);

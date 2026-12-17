@@ -413,3 +413,48 @@ describe("POST /api/session", () => {
     expect(res.statusCode).toBe(503);
   });
 });
+
+describe("the activity log and the legacy full read are staff-only", () => {
+  it("refuses the activity log without a session", async () => {
+    const res = await callJsonbin({ url: "/api/jsonbin?scope=logs" });
+    expect(res.statusCode).toBe(401);
+    expect(res.body.error).toBe("sign_in_required");
+  });
+
+  it("refuses the activity log to a signed-in student", async () => {
+    const cookie = await sessionCookieFor(ALICE.code);
+    const res = await callJsonbin({ url: "/api/jsonbin?scope=logs", cookie });
+    expect(res.statusCode).toBe(403);
+    expect(res.body.error).toBe("forbidden");
+  });
+
+  it("serves the activity log to staff", async () => {
+    const cookie = await sessionCookieFor(ADMIN.code);
+    const res = await callJsonbin({ url: "/api/jsonbin?scope=logs", cookie });
+    expect(res.statusCode).toBe(200);
+    expect(Array.isArray(res.body.logs)).toBe(true);
+    expect(res.headers["cache-control"]).toContain("no-store");
+  });
+
+  it("gives a student only their own row in the legacy full read, and no log", async () => {
+    const cookie = await sessionCookieFor(ALICE.code);
+    const res = await callJsonbin({ url: "/api/jsonbin", cookie });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.accounts).toHaveLength(1);
+    expect(res.body.accounts[0].username).toBe("alice");
+    expect(res.body.logs).toEqual([]);
+  });
+
+  it("keeps the whole directory for staff in the legacy full read", async () => {
+    const cookie = await sessionCookieFor(ADMIN.code);
+    const res = await callJsonbin({ url: "/api/jsonbin", cookie });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.accounts).toHaveLength(2);
+    expect(Array.isArray(res.body.logs)).toBe(true);
+  });
+
+  it("still refuses the legacy full read without a session", async () => {
+    const res = await callJsonbin({ url: "/api/jsonbin" });
+    expect(res.statusCode).toBe(401);
+  });
+});

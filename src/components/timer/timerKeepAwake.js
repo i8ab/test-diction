@@ -50,6 +50,14 @@ let lastShownMinute = null;
 let keepAlive = { mode: "off", reason: "", detail: "" };
 let fallbackTimer = null;
 let fallbackTag = "bacaloria-session";
+/**
+ * Every start of the countdown bumps this. A showNotification that lands after
+ * the session ended belongs to a dead generation, so it is closed again
+ * instead of being left in the shade: that is what froze the counter at 0:01
+ * beside the finished notification, because the last update was still in
+ * flight when the session cleared it.
+ */
+let fallbackGen = 0;
 
 export function getKeepAliveState() {
   return { ...keepAlive };
@@ -101,9 +109,24 @@ async function fallbackClose() {
   });
 }
 
+/**
+ * Close the countdown notification. Called on completion, on reset, and on
+ * boot when no session is running, so the shade never keeps a counter for a
+ * session that is over.
+ */
+export function clearSessionNotification() {
+  fallbackGen += 1;
+  fallbackClose();
+  // An update that was already in flight can land just after this, so close
+  // again a moment later. Both calls are idempotent.
+  safe(() => setTimeout(() => fallbackClose(), 1200));
+  safe(() => setTimeout(() => fallbackClose(), 3500));
+}
+
 function startCountdownNotification() {
   stopCountdownNotification();
   if (notificationPermission() !== "granted") return false;
+  const gen = ++fallbackGen;
   let inFlight = false;
   const tick = () => {
     // One update at a time: if the browser is still digesting the last one,
@@ -140,6 +163,12 @@ function startCountdownNotification() {
         failure = String((e && e.message) || e || "showNotification failed");
       }
       inFlight = false;
+      if (gen !== fallbackGen) {
+        // This update belongs to a session that has already ended: remove it
+        // rather than leaving a frozen counter behind.
+        if (!failure) fallbackClose();
+        return;
+      }
       // Say what the attempt did, from the code that made it: silence is the
       // one answer he cannot act on.
       if (!failure) {
@@ -159,8 +188,8 @@ function stopCountdownNotification() {
   if (fallbackTimer) {
     clearInterval(fallbackTimer);
     fallbackTimer = null;
-    fallbackClose();
   }
+  clearSessionNotification();
 }
 
 function safe(fn, fallback) {

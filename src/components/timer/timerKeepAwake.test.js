@@ -9,6 +9,7 @@ import {
   isMediaHeld,
   keepAliveLabel,
   getKeepAliveState,
+  clearSessionNotification,
 } from "./timerKeepAwake.js";
 
 describe("the keep-alive tone", () => {
@@ -117,5 +118,11 @@ describe("the state line he reads off the screen", () => {
   it("says off when nothing is running", () => {
     expect(keepAliveLabel({ mode: "off" }, false)).toBe("Notification: off");
     expect(keepAliveLabel(null, true)).toBe("الإشعار: متوقف");
+  });
+});
+
+describe("clearing the counter", () => {
+  it("is safe to call with no service worker at all", () => {
+    expect(() => clearSessionNotification()).not.toThrow();
   });
 });

@@ -44,6 +44,7 @@ import {
   reacquireScreenWakeLockIfWanted,
   releaseScreenWakeLock,
   requestScreenWakeLock,
+  clearSessionNotification,
   getKeepAliveState,
   keepAliveLabel,
   startSessionMedia,
@@ -491,6 +492,13 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   // Boot already restored time/running from localStorage synchronously.
   // Here we only resume ambient audio + hide settings if we came back mid-run.
   useEffect(() => {
+    if (!boot.running) {
+      // A tab closed mid-session, or a session that finished while away, can
+      // leave a counter in the shade. Nothing is running now, so it goes.
+      try {
+        clearSessionNotification();
+      } catch (_) {}
+    }
     if (boot.running) {
       setShowSettings(false);
       try {

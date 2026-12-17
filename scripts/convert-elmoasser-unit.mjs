@@ -126,9 +126,16 @@ function cleanExplanation(value) {
 
 /** The heading the book prints above an exercise: "Exercise On Vocabulary · 1 Key vocabulary". */
 function bookInstruction(row) {
-  const parts = String(row.section || "").split("|").map((x) => x.trim()).filter(Boolean);
-  if (parts.length > 1) return parts.slice(1).join(" · ");
-  return parts[0] || "";
+  const parts = String(row.section || "")
+    .split("|")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    // Unit 5 prints three different cloze texts that all carry the internal
+    // label "Text A". That label identifies nothing on screen, so it is dropped;
+    // the page in the source line is what tells the texts apart.
+    .filter((x) => !/^text\s+[A-Z]$/i.test(x));
+  const joined = parts.length > 1 ? parts.slice(1).join(" · ") : parts[0] || "";
+  return joined.replace(/\s*·\s*Text\s+[A-Z]\b/gi, "").trim();
 }
 
 function questionSource(row) {
@@ -326,7 +333,10 @@ if (keyPath) {
       slot = slotOfLesson(row.lesson);
       if (!slot) continue;
     }
-    const options = Array.isArray(row.options) ? row.options.map((o) => String(o || "").trim()) : [];
+    // The options may live in the key or only in the extraction, depending on
+    // the unit; take them from whichever has them.
+    const optionSource = Array.isArray(row.options) && row.options.length ? row.options : (found && found.options) || [];
+    const options = (Array.isArray(optionSource) ? optionSource : []).map((o) => String(o || "").trim());
     const settledAnswer = settled.get(`${row.lesson}|${Number(row.pdf_page)}|${String(row.number)}`);
     // A key may give the answer as an option letter ("b") with the text beside
     // it in answer_text, or as the text itself.

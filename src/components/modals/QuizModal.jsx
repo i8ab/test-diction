@@ -990,8 +990,18 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           {tr(isAr, `You wrote: ${currentAnswer?.selected || typedAnswer || "—"}`, `كتبت: ${currentAnswer?.selected || typedAnswer || "—"}`)}
                         </div>
                       )}
+                      {q.type === "elmoasser_typed" && q.correctAnswer && (
+                        <div style={{ marginTop: 6, fontWeight: 700 }}>
+                          {tr(isAr, `Correct answer: ${q.correctAnswer}`, `الإجابة الصحيحة: ${q.correctAnswer}`)}
+                        </div>
+                      )}
+                      {q.type === "elmoasser_typed" && q.source && (
+                        <div style={{ marginTop: 2, color: "var(--muted-strong)", fontWeight: 400 }}>
+                          {tr(isAr, `Book: ${q.source}`, `الكتاب: ${q.source}`)}
+                        </div>
+                      )}
                       {q.type === "elmoasser_typed" && q.explanation && (
-                        <div style={{ marginTop: 6, color: "var(--muted-strong)", fontWeight: 400 }}>
+                        <div style={{ marginTop: 4, color: "var(--muted-strong)", fontWeight: 400 }}>
                           {q.explanation}
                         </div>
                       )}

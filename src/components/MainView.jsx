@@ -1061,25 +1061,6 @@ export default function MainView({
             <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted-strong)", letterSpacing: "0.04em", textTransform: "uppercase", marginInlineEnd: 4 }}>
               {tr(appIsAr, "Units", "الوحدات")}
             </span>
-            {/* The book's own exercises: this section is the one already divided
-                into units, so the tool belongs here rather than in the tools menu. */}
-            <button
-              type="button"
-              onClick={() => setShowElMoasser(true)}
-              style={{
-                padding: "7px 12px",
-                fontSize: 13,
-                fontWeight: 700,
-                borderRadius: 999,
-                border: `1.5px solid ${cfg.accent}`,
-                background: cfg.accentSoft,
-                color: cfg.accent,
-                cursor: "pointer",
-                marginInlineEnd: 4,
-              }}
-            >
-              📘 {tr(appIsAr, "El-Moasser exercises", "تمارين المعاصر")}
-            </button>
             {(academicUnits || []).map((u) => {
               const active = u.id === resolvedUnitId;
               const count = allAcademicEntries.filter((e) => (e.unitId || null) === u.id).length;

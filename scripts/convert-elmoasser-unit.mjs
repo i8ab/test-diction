@@ -38,6 +38,16 @@ if (!input) {
 }
 const outPath = flag("out", "src/data/elMoasser/book.json");
 const keyPath = flag("key", "");
+// A row the key left contested, settled by him: --settle "1.2|32|8|Being a footballer, …"
+const settled = new Map();
+for (let i = 0; i < args.length; i += 1) {
+  if (args[i] !== "--settle" || !args[i + 1]) continue;
+  const [lesson, page, number, ...rest] = args[i + 1].split("|");
+  const answer = rest.join("|").trim();
+  if (lesson && page && number && answer) {
+    settled.set(`${lesson}|${Number(page)}|${String(number)}`, answer);
+  }
+}
 const pendingPath = flag("pending", "");
 
 const data = JSON.parse(readFileSync(input, "utf8"));
@@ -250,7 +260,8 @@ if (keyPath) {
       if (!slot) continue;
     }
     const options = Array.isArray(row.options) ? row.options.map((o) => String(o || "").trim()) : [];
-    const answer = row.answer == null ? "" : String(row.answer).trim();
+    const settledAnswer = settled.get(`${row.lesson}|${Number(row.pdf_page)}|${String(row.number)}`);
+    const answer = settledAnswer || (row.answer == null ? "" : String(row.answer).trim());
     if (options.length !== 4 || options.some((o) => !o)) {
       skipped["no four options to choose from"] = (skipped["no four options to choose from"] || 0) + 1;
       pending.push({ ...row, skipped_because: "no four options to choose from" });
@@ -278,7 +289,9 @@ if (keyPath) {
       correct: match,
       type: row.type === "complete_text_blanks" ? "complete" : row.type === "passage" ? "passage" : "mcq",
       passage: "",
-      explanation: String(row.basis || row.print_note || "").trim(),
+      // A row he settled reads as an ordinary answered question: no note about
+      // it having been contested, and nothing that calls the other option wrong.
+      explanation: settledAnswer ? "" : String(row.basis || row.print_note || "").trim(),
       source: questionSource(row),
     });
     loadedQuestions.set(`${branch}:${slot}`, list);
@@ -359,6 +372,7 @@ console.log(`  words: ${tally.words} (${tally.senses} senses, ${tally.multiSense
 console.log(`    with a definition: ${tally.definition}; synonyms: ${tally.synonyms}; antonyms: ${tally.antonyms}; collocations: ${tally.collocations}; family: ${tally.family}`);
 console.log(`    no part of speech: ${tally.withoutPos}; nothing beyond word + meaning: ${tally.bare}`);
 console.log(`  questions loaded: ${questionsLoaded} (from ${keyRows} key rows, ${unmatched} unmatched to the extraction)`);
+if (settled.size) console.log(`  settled by him: ${settled.size}`);
 for (const [why, n] of Object.entries(skipped)) console.log(`    held back: ${n} × ${why}`);
 if (pendingPath) console.log(`  pending rows written to ${pendingPath}`);
 if (mergedSpellings.length) console.log(`  spellings merged as one word written differently: ${mergedSpellings.length}`);

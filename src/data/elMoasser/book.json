@@ -20783,6 +20783,21 @@
           "instruction": "3 Antonyms · 1. Choose the correct answer from a , b , c or d :"
         },
         {
+          "stem": "\"The drama activity increased students' **engagement**.\" The underlined noun **engagement** here is antonymous with ........... .",
+          "options": [
+            "participation",
+            "involvement",
+            "withdrawal",
+            "interaction"
+          ],
+          "correct": "withdrawal",
+          "type": "mcq",
+          "passage": "",
+          "explanation": "Antonyms p.150 Q4 asks for the antonym: the printed Synonyms table on p.150 gives engagement = involvement, participation, so those two options restate the word and the only opposite among the four is withdrawal.",
+          "source": "p.150 · II / DEFINITIONS, SYNONYMS & ANTONYMS | 3 Antonyms | 1. Choose the correct answer from a , b , c or d : · Q4",
+          "instruction": "3 Antonyms · 1. Choose the correct answer from a , b , c or d :"
+        },
+        {
           "stem": "authentic",
           "options": [],
           "correct": "fake",
@@ -38348,6 +38363,16 @@
           "instruction": "Exercises On Definitions, Synonyms & Antonyms · 3 Antonyms · 2 Find the words or phrases in the text that are antonyms of the words below"
         },
         {
+          "stem": "documentation",
+          "options": [],
+          "correct": "delayed reporting",
+          "type": "typed",
+          "passage": "Some online reports show error because they are written quickly. Instead of giving full context, they may choose only certain details. A durable stone object may survive for centuries, but a papyrus can be damaged easily. While real-time reporting is fast, delayed reporting may allow more careful checking. Not every discovery is remarkable; some discoveries are common, but they can still be useful for study.",
+          "explanation": "Find-in-text p.282: the passage sets real-time reporting against delayed reporting ('While real-time reporting is fast, delayed reporting may allow more careful checking'), and documentation is the recording of an event as it happens, so the opposite printed phrase is delayed reporting.",
+          "source": "p.282 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the words or phrases in the text that are antonyms of the words below · Q4",
+          "instruction": "Exercises On Definitions, Synonyms & Antonyms · 3 Antonyms · 2 Find the words or phrases in the text that are antonyms of the words below"
+        },
+        {
           "stem": "remarkable",
           "options": [],
           "correct": "common",
@@ -50015,6 +50040,16 @@
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
         {
+          "stem": "The coach shortened the session. That (3) ........... (do) why the players recovered more quickly.",
+          "options": [],
+          "correct": "has to do with",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Cause and Effect p.413 Text C blank 3: the printed cue do builds has to do with, the cause link between shortening the session and the quicker recovery.",
+          "source": "p.413 · CAUSE AND EFFECT | 2 Complete the following texts with the appropriate structure | Text C · Q3",
+          "instruction": "2 Complete the following texts with the appropriate structure"
+        },
+        {
           "stem": "(4) ........... (despite) the weather had become unsafe, the team moved its next practice indoors.",
           "options": [],
           "correct": "Although",
@@ -50588,6 +50623,21 @@
           "passage": "",
           "explanation": "Modal Verbs p.444 Q25: prohibition, so employees mustn't be late for work.",
           "source": "p.444 · IV / GRAMMAR FOCUS | Exercise On Grammar | 1 Getting Started · Q25",
+          "instruction": "Exercise On Grammar · 1 Getting Started"
+        },
+        {
+          "stem": "You ........... your membership card or you won't be allowed in.",
+          "options": [
+            "have to show",
+            "must show",
+            "need have shown",
+            "needn't show"
+          ],
+          "correct": "have to show",
+          "type": "mcq",
+          "passage": "",
+          "explanation": "Modal Verbs p.444 Q26: the rule belongs to the venue rather than the speaker, so external obligation takes have to show; must show is the speaker's-authority form.",
+          "source": "p.444 · IV / GRAMMAR FOCUS | Exercise On Grammar | 1 Getting Started · Q26",
           "instruction": "Exercise On Grammar · 1 Getting Started"
         },
         {
@@ -51572,6 +51622,21 @@
           "instruction": "Exercise On Adverbs · 1 Getting Started"
         },
         {
+          "stem": "Compared to nobody, I run ........... .",
+          "options": [
+            "fast",
+            "fastly",
+            "faster",
+            "the fastest"
+          ],
+          "correct": "fast",
+          "type": "mcq",
+          "passage": "",
+          "explanation": "Adverbs p.473 Q5: no comparison marker follows the blank (no than, no group of all), so the positive adverb fast is the form the item wants.",
+          "source": "p.473 · IV / GRAMMAR FOCUS | Exercise On Adverbs | 1 Getting Started · Q5",
+          "instruction": "Exercise On Adverbs · 1 Getting Started"
+        },
+        {
           "stem": "Omar runs ........... than me.",
           "options": [
             "fast",
@@ -52049,6 +52114,21 @@
           "passage": "",
           "explanation": "Adverbs p.475 Q37: late in her late twenties describes the noun, so it is an adjective.",
           "source": "p.475 · IV / GRAMMAR FOCUS | Exercise On Adverbs | 2 Special Cases · Q37",
+          "instruction": "Exercise On Adverbs · 2 Special Cases"
+        },
+        {
+          "stem": "\"I'll take a later bus.\" The word 'later' here is a/an ........... .",
+          "options": [
+            "adjective",
+            "adverb",
+            "comparative",
+            "superlative"
+          ],
+          "correct": "adjective",
+          "type": "mcq",
+          "passage": "",
+          "explanation": "Adverbs p.475 Q38: later describes the noun bus, so it is an adjective here, the comparative form of late used before a noun.",
+          "source": "p.475 · IV / GRAMMAR FOCUS | Exercise On Adverbs | 2 Special Cases · Q38",
           "instruction": "Exercise On Adverbs · 2 Special Cases"
         },
         {

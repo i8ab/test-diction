@@ -43,8 +43,11 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
     }
     return lessonsFor(state, branch, unit).map((l) => ({ ...l, key: l.id }));
   }, [state, branch, unit, allUnits]);
+  // Keyed by the same value the tick uses: a lesson addressed as "unit:slot"
+  // when units are combined. Reading `id` here is why a ticked lesson counted
+  // as zero available.
   const available = lessons
-    .filter((l) => !selectedLessons.length || selectedLessons.includes(l.id))
+    .filter((l) => !selectedLessons.length || selectedLessons.includes(l.key))
     .reduce((sum, l) => sum + l.count, 0);
 
   function toggleLesson(id) {

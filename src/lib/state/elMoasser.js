@@ -302,7 +302,9 @@ export function toQuizQuestion(q, index = 0) {
     promptText: q.stem,
     promptDir: "ltr",
     promptFont: "'Fraunces', serif",
-    promptMeaning: q.explanation || "",
+    // Never the explanation here: it is shown after the answer instead.
+    promptMeaning: "",
+    explanation: q.explanation || "",
     optionDir: "ltr",
     optionFont: "'Fraunces', serif",
     options: [...q.options],

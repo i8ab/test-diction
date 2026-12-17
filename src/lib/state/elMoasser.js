@@ -17,6 +17,9 @@ export const BRANCHES = [
 ];
 
 export const UNIT_IDS = [1, 2, 3, 4, 5];
+/** Every unit has the same four lesson slots, whether or not they are filled. */
+export const LESSON_SLOTS = ["lesson-1", "lesson-2", "lesson-3", "lesson-4"];
+export const QUESTION_TYPES = ["mcq", "complete", "passage"];
 
 const STORAGE_PREFIX = "twoTongues.elMoasser.v1";
 
@@ -101,7 +104,29 @@ export function parseImport(text) {
   const lesson = String(payload.lesson || "").trim();
   if (!lesson) return { ok: false, error: "lesson is required." };
   const questions = Array.isArray(payload.questions) ? payload.questions : [];
-  if (!questions.length) return { ok: false, error: "There are no questions in this file." };
+  const rawWords = Array.isArray(payload.words) ? payload.words : [];
+  if (!questions.length && !rawWords.length) {
+    return { ok: false, error: "There are no questions and no words in this file." };
+  }
+  const words = [];
+  for (let i = 0; i < rawWords.length; i += 1) {
+    const w = rawWords[i] || {};
+    const word = String(w.word || "").trim();
+    if (!word) return { ok: false, error: `Word ${i + 1} has no word.` };
+    const family = (Array.isArray(w.family) ? w.family : [])
+      .map((f) => ({
+        word: String((f && f.word) || "").trim(),
+        pos: String((f && f.pos) || "").trim(),
+        meaning: String((f && f.meaning) || "").trim(),
+      }))
+      .filter((f) => f.word);
+    words.push({
+      word,
+      pos: String(w.pos || "").trim(),
+      meaning: String(w.meaning || "").trim(),
+      family,
+    });
+  }
   const cleaned = [];
   for (let i = 0; i < questions.length; i += 1) {
     const q = questions[i] || {};
@@ -121,15 +146,22 @@ export function parseImport(text) {
     if (!match && !hasIndex) {
       return { ok: false, error: `Question ${i + 1}: the correct answer must be one of the options.` };
     }
+    const type = QUESTION_TYPES.includes(String(q.type || "").toLowerCase())
+      ? String(q.type).toLowerCase()
+      : "mcq";
     cleaned.push({
       stem,
       options,
       correct: match || options[correctIndex],
+      type,
+      // A passage question shows the passage above every question that belongs
+      // to it, so the passage travels with the question.
+      passage: String(q.passage || "").trim(),
       explanation: String(q.explanation || "").trim(),
       source: String(q.source || "").trim(),
     });
   }
-  return { ok: true, payload: { branch, unit, lesson, questions: cleaned } };
+  return { ok: true, payload: { branch, unit, lesson, questions: cleaned, words } };
 }
 
 /**
@@ -139,15 +171,30 @@ export function parseImport(text) {
  * answer) is updated in place rather than added again. Other lessons, other
  * units and the other branch are not touched at all.
  */
+/** Which of the four lesson slots a lesson belongs to. */
+export function lessonSlot(payload) {
+  const explicit = Number(payload && payload.slot);
+  if (Number.isInteger(explicit) && explicit >= 1 && explicit <= 4) return `lesson-${explicit}`;
+  const m = String((payload && payload.lesson) || "").match(/lesson\s*(\d+)/i);
+  if (m) {
+    const n = Number(m[1]);
+    if (n >= 1 && n <= 4) return `lesson-${n}`;
+  }
+  return "lesson-1";
+}
+
 export function importLesson(state, payload) {
   const next = { ...(state || emptyState()) };
   const branch = payload.branch;
   const unitId = String(payload.unit);
-  const lessonId = String(payload.lesson);
+  const lessonId = lessonSlot(payload);
   const branchState = { ...(next[branch] || {}) };
   const unitState = { ...(branchState[unitId] || {}) };
   const existing = unitState[lessonId] && Array.isArray(unitState[lessonId].questions)
     ? unitState[lessonId].questions
+    : [];
+  const existingWords = unitState[lessonId] && Array.isArray(unitState[lessonId].words)
+    ? unitState[lessonId].words
     : [];
   const byKey = new Map(existing.map((q) => [q.key || questionKey(q), q]));
   let added = 0;
@@ -160,6 +207,8 @@ export function importLesson(state, payload) {
       stem: q.stem,
       options: q.options,
       correct: q.correct,
+      type: q.type || "mcq",
+      passage: q.passage || "",
       explanation: q.explanation || "",
       source: q.source || "",
       addedAt: Date.now(),
@@ -172,9 +221,17 @@ export function importLesson(state, payload) {
       added += 1;
     }
   }
+  // Words keep their family, so a vocabulary lesson holds the same shape the
+  // dictionary uses rather than a second one invented here.
+  const wordMap = new Map(existingWords.map((w) => [String(w.word || "").toLowerCase(), w]));
+  for (const w of payload.words || []) {
+    const key = String(w.word).toLowerCase();
+    wordMap.set(key, { ...(wordMap.get(key) || {}), ...w });
+  }
   unitState[lessonId] = {
     title: payload.lesson,
     questions: [...byKey.values()],
+    words: [...wordMap.values()],
   };
   branchState[unitId] = unitState;
   next[branch] = branchState;
@@ -184,13 +241,18 @@ export function importLesson(state, payload) {
 /** Every lesson of one unit, with its question count, for the picker. */
 export function lessonsFor(state, branch, unit) {
   const unitState = (state && state[branch] && state[branch][String(unit)]) || {};
-  return Object.entries(unitState)
-    .map(([id, lesson]) => ({
-      id,
-      title: lesson.title || id,
-      count: (lesson.questions || []).length,
-    }))
-    .sort((a, b) => a.title.localeCompare(b.title));
+  return LESSON_SLOTS.map((slot, i) => {
+    const lesson = unitState[slot];
+    const questions = (lesson && lesson.questions) || [];
+    const words = (lesson && lesson.words) || [];
+    return {
+      id: slot,
+      unit: Number(unit),
+      title: (lesson && lesson.title) || `Lesson ${i + 1}`,
+      count: questions.length,
+      wordCount: words.length,
+    };
+  });
 }
 
 export function countFor(state, branch, unit) {
@@ -202,13 +264,21 @@ export function countFor(state, branch, unit) {
  * A lesson with no questions contributes nothing, which is what the picker
  * says on the screen rather than starting an empty session.
  */
-export function pickQuestions(state, { branch, unit, lessonIds, count = 10 }) {
-  const unitState = (state && state[branch] && state[branch][String(unit)]) || {};
+export function pickQuestions(state, { branch, unit, lessonIds, count = 10, units = null }) {
+  // A lesson is addressed as "unit:slot" when lessons from several units are
+  // combined, which grammar allows; a single unit uses the bare slot.
+  const unitList = Array.isArray(units) && units.length ? units : [unit];
   const wanted = Array.isArray(lessonIds) && lessonIds.length ? new Set(lessonIds) : null;
   const pool = [];
-  for (const [lessonId, lesson] of Object.entries(unitState)) {
-    if (wanted && !wanted.has(lessonId)) continue;
-    for (const q of lesson.questions || []) pool.push({ ...q, lessonId, lessonTitle: lesson.title });
+  for (const u of unitList) {
+    const unitState = (state && state[branch] && state[branch][String(u)]) || {};
+    for (const [lessonId, lesson] of Object.entries(unitState)) {
+      const key = unitList.length > 1 ? `${u}:${lessonId}` : lessonId;
+      if (wanted && !wanted.has(key)) continue;
+      for (const q of lesson.questions || []) {
+        pool.push({ ...q, lessonId, lessonTitle: lesson.title, unit: Number(u) });
+      }
+    }
   }
   const shuffled = [...pool];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
@@ -225,7 +295,8 @@ export function toQuizQuestion(q, index = 0) {
     id: `elmoasser:${q.key || q.id || index}`,
     entryId: null,
     word: q.stem,
-    type: "elmoasser",
+    type: q.type === "passage" ? "elmoasser_passage" : q.type === "complete" ? "elmoasser_complete" : "elmoasser",
+    passage: q.passage || "",
     mode: "mcq",
     pos: "",
     promptText: q.stem,

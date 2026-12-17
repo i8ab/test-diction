@@ -871,6 +871,24 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 </p>
               )}
 
+              {q.passage ? (
+                <div dir="ltr" style={{
+                  background: "var(--input-bg)",
+                  border: "1px solid rgba(var(--border-rgb),0.12)",
+                  borderRadius: 12,
+                  padding: "12px 14px",
+                  marginBottom: 12,
+                  fontSize: 14,
+                  lineHeight: 1.6,
+                  color: "var(--muted-strong)",
+                  whiteSpace: "pre-wrap",
+                  maxHeight: 220,
+                  overflowY: "auto",
+                }}>
+                  {q.passage}
+                </div>
+              ) : null}
+
               {/* Prompt card */}
               <div style={{
                 display: "flex", alignItems: "center", gap: 12,

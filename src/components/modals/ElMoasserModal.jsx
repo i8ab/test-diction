@@ -30,11 +30,18 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
   const [unit, setUnit] = useState(1);
   const [selectedLessons, setSelectedLessons] = useState([]);
   const [count, setCount] = useState(10);
+  // Grammar can be revised across units; vocabulary stays inside one unit.
+  const [allUnits, setAllUnits] = useState(false);
   const [importText, setImportText] = useState("");
   const [importMsg, setImportMsg] = useState("");
   const [error, setError] = useState("");
 
-  const lessons = useMemo(() => lessonsFor(state, branch, unit), [state, branch, unit]);
+  const lessons = useMemo(() => {
+    if (branch === "grammar" && allUnits) {
+      return UNIT_IDS.flatMap((u) => lessonsFor(state, branch, u).map((l) => ({ ...l, key: `${u}:${l.id}`, unit: u })));
+    }
+    return lessonsFor(state, branch, unit).map((l) => ({ ...l, key: l.id }));
+  }, [state, branch, unit, allUnits]);
   const available = lessons
     .filter((l) => !selectedLessons.length || selectedLessons.includes(l.id))
     .reduce((sum, l) => sum + l.count, 0);
@@ -82,7 +89,7 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
     // Show the lesson he just imported.
     setBranch(parsed.payload.branch);
     setUnit(parsed.payload.unit);
-    setSelectedLessons([String(parsed.payload.lesson)]);
+    setSelectedLessons([String(parsed.payload.slot ? `lesson-${parsed.payload.slot}` : "lesson-1")]);
   }
 
   function start() {
@@ -94,7 +101,13 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
       );
       return;
     }
-    const picked = pickQuestions(state, { branch, unit, lessonIds: selectedLessons, count });
+    const picked = pickQuestions(state, {
+      branch,
+      unit,
+      units: branch === "grammar" && allUnits ? UNIT_IDS : null,
+      lessonIds: selectedLessons,
+      count,
+    });
     if (!picked.length) {
       setError(tr(isAr, "Nothing to ask from this selection.", "مفيش حاجة تتسأل من الاختيار ده."));
       return;
@@ -149,7 +162,16 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
         </div>
 
         {/* Unit */}
-        <label style={labelStyle}>{tr(isAr, "Unit", "الوحدة")}</label>
+        {branch === "grammar" && (
+          <label style={{ ...labelStyle, display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <input type="checkbox" checked={allUnits} onChange={(e) => { setAllUnits(e.target.checked); setSelectedLessons([]); }} />
+            {tr(isAr, "Across all units", "في كل الوحدات")}
+          </label>
+        )}
+        {!(branch === "grammar" && allUnits) && (
+          <label style={labelStyle}>{tr(isAr, "Unit", "الوحدة")}</label>
+        )}
+        {!(branch === "grammar" && allUnits) && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "6px 0 12px" }}>
           {UNIT_IDS.map((u) => (
             <button
@@ -165,6 +187,7 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
             </button>
           ))}
         </div>
+        )}
 
         {/* Lessons */}
         <label style={labelStyle}>{tr(isAr, "Lessons", "الدروس")}</label>
@@ -181,7 +204,7 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
               <button
                 key={l.id}
                 type="button"
-                onClick={() => toggleLesson(l.id)}
+                onClick={() => toggleLesson(l.key)}
                 disabled={empty}
                 style={{
                   display: "flex", alignItems: "center", gap: 10,

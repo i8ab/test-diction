@@ -69,7 +69,7 @@ describe("importing a lesson", () => {
     expect(twice.added).toBe(0);
     expect(twice.updated).toBe(2);
     expect(twice.total).toBe(2);
-    expect(lessonsFor(twice.state, "vocabulary", 1)[0].count).toBe(2);
+    expect(lessonsFor(twice.state, "vocabulary", 1).find((l) => l.title === "Lesson 1 — Work").count).toBe(2);
   });
 
   it("never touches another lesson, unit or branch", () => {
@@ -77,12 +77,12 @@ describe("importing a lesson", () => {
     const g2 = parseImport(JSON.stringify(lessonFile({ branch: "grammar", unit: 2, lesson: "Grammar 1" }))).payload;
     let state = importLesson({}, v1).state;
     state = importLesson(state, g2).state;
-    const before = lessonsFor(state, "vocabulary", 1)[0].count;
+    const before = lessonsFor(state, "vocabulary", 1).find((l) => l.title === "Lesson 1 — Work").count;
     // Import a different lesson of the same unit.
     const v1b = parseImport(JSON.stringify(lessonFile({ lesson: "Lesson 2 — Study" }))).payload;
     state = importLesson(state, v1b).state;
     expect(lessonsFor(state, "vocabulary", 1).find((l) => l.title === "Lesson 1 — Work").count).toBe(before);
-    expect(lessonsFor(state, "grammar", 2)[0].count).toBe(2);
+    expect(lessonsFor(state, "grammar", 2).find((l) => l.title === "Grammar 1").count).toBe(2);
   });
 
   it("updates a question that changed instead of adding a second copy", () => {
@@ -92,8 +92,8 @@ describe("importing a lesson", () => {
     edited.questions[0].explanation = "Noun after a possessive.";
     const r = importLesson(state, edited);
     expect(r.total).toBe(2);
-    const stored = lessonsFor(r.state, "vocabulary", 1);
-    expect(stored[0].count).toBe(2);
+    const stored = lessonsFor(r.state, "vocabulary", 1).find((l) => l.title === "Lesson 1 — Work");
+    expect(stored.count).toBe(2);
   });
 });
 
@@ -106,14 +106,14 @@ describe("drawing a session", () => {
 
   it("draws only from the chosen lessons", () => {
     const state = build();
-    const picked = pickQuestions(state, { branch: "vocabulary", unit: 1, lessonIds: ["Lesson 1 — Work"], count: 10 });
+    const picked = pickQuestions(state, { branch: "vocabulary", unit: 1, lessonIds: ["lesson-1"], count: 10 });
     expect(picked).toHaveLength(2);
     expect(picked.every((q) => q.lessonTitle === "Lesson 1 — Work")).toBe(true);
   });
 
   it("takes several lessons and respects the count", () => {
     const state = build();
-    const picked = pickQuestions(state, { branch: "vocabulary", unit: 1, lessonIds: ["Lesson 1 — Work", "Lesson 2 — Study"], count: 3 });
+    const picked = pickQuestions(state, { branch: "vocabulary", unit: 1, lessonIds: ["lesson-1", "lesson-2"], count: 3 });
     expect(picked).toHaveLength(3);
   });
 
@@ -148,12 +148,60 @@ describe("storing on the device", () => {
     const { state } = importLesson({}, parsed);
     expect(saveElMoasser("abc", state)).toBe(true);
     const back = loadElMoasser("abc");
-    expect(lessonsFor(back, "vocabulary", 1)[0].count).toBe(2);
+    expect(lessonsFor(back, "vocabulary", 1).find((l) => l.title === "Lesson 1 — Work").count).toBe(2);
   });
 
   it("reads as empty when nothing is stored or the store is broken", () => {
-    expect(lessonsFor(loadElMoasser("nobody"), "vocabulary", 1)).toEqual([]);
+    expect(lessonsFor(loadElMoasser("nobody"), "vocabulary", 1).every((l) => l.count === 0)).toBe(true);
     vi.stubGlobal("localStorage", { getItem() { throw new Error("nope"); }, setItem() { throw new Error("nope"); } });
     expect(() => loadElMoasser("abc")).not.toThrow();
+  });
+});
+
+describe("lesson slots and question types", () => {
+  it("always shows four lessons in a unit, empty ones included", () => {
+    const lessons = lessonsFor({}, "vocabulary", 3);
+    expect(lessons).toHaveLength(4);
+    expect(lessons.every((l) => l.count === 0 && l.title === `Lesson ${lessons.indexOf(l) + 1}`)).toBe(true);
+  });
+
+  it("puts a lesson in the slot its title names", () => {
+    const parsed = parseImport(JSON.stringify(lessonFile({ lesson: "Lesson 3 — Grammar in use" }))).payload;
+    const { state } = importLesson({}, parsed);
+    expect(lessonsFor(state, "vocabulary", 1).find((l) => l.title === "Lesson 3 — Grammar in use").count).toBe(2);
+  });
+
+  it("keeps the book's question type and its passage", () => {
+    const file = lessonFile({ questions: [
+      { stem: "Choose the correct form.", options: ["a", "b", "c", "d"], correct: "a", type: "mcq", explanation: "e", source: "p.1" },
+      { stem: "Complete: He ____ hard.", options: ["works", "work", "working", "worked"], correct: "works", type: "complete", explanation: "third person", source: "p.2" },
+      { stem: "What does the writer suggest?", options: ["a", "b", "c", "d"], correct: "b", type: "passage", passage: "A short passage from the book.", explanation: "e", source: "p.3" },
+    ] });
+    const parsed = parseImport(JSON.stringify(file)).payload;
+    const { state } = importLesson({}, parsed);
+    const [q1, q2, q3] = pickQuestions(state, { branch: "vocabulary", unit: 1, lessonIds: ["lesson-1"], count: 10 });
+    const byStem = Object.fromEntries([q1, q2, q3].map((q) => [q.stem, q]));
+    expect(byStem["Complete: He ____ hard."].type).toBe("complete");
+    expect(byStem["What does the writer suggest?"].type).toBe("passage");
+    expect(byStem["What does the writer suggest?"].passage).toContain("short passage");
+  });
+
+  it("imports a vocabulary lesson's words with their families", () => {
+    const file = { branch: "vocabulary", unit: 2, lesson: "Lesson 1 — Work", words: [
+      { word: "resilience", pos: "noun", meaning: "مرونة", family: [{ word: "resilient", pos: "adjective", meaning: "مرن" }] },
+    ], questions: [] };
+    const parsed = parseImport(JSON.stringify(file));
+    expect(parsed.ok).toBe(true);
+    const { state } = importLesson({}, parsed.payload);
+    const lesson = lessonsFor(state, "vocabulary", 2).find((l) => l.title === "Lesson 1 — Work");
+    expect(lesson.wordCount).toBe(1);
+  });
+
+  it("combines lessons across units when asked to", () => {
+    let state = importLesson({}, parseImport(JSON.stringify(lessonFile())).payload).state;
+    state = importLesson(state, parseImport(JSON.stringify(lessonFile({ unit: 2, lesson: "Lesson 1 — Unit two" }))).payload).state;
+    const picked = pickQuestions(state, { branch: "vocabulary", units: [1, 2], lessonIds: ["1:lesson-1", "2:lesson-1"], count: 10 });
+    expect(picked).toHaveLength(4);
+    expect(new Set(picked.map((q) => q.unit))).toEqual(new Set([1, 2]));
   });
 });

@@ -1,0 +1,173 @@
+/**
+ * The book's own words, inside the Baccalaureate section.
+ *
+ * Read-only and separate from his words: nothing here is written into the
+ * entries list, so his counts, his study state and his SRS are untouched. The
+ * book is the same for every account; only the unit shown follows the unit he
+ * has selected in the section.
+ *
+ * Grouped by the table the book prints the word in (Key Vocabulary, Definitions,
+ * Synonyms, Language Notes, …), in the book's order, and inside a group in the
+ * order the book prints them.
+ */
+import { useMemo } from "react";
+import { tr } from "../lib/config/i18n";
+import { INK, labelStyle } from "../lib/config/theme";
+import book from "../data/elMoasser/book.json";
+
+/** "show bias — يُظهر تحيّزًا" → { en: "show bias", ar: "يُظهر تحيّزًا" } */
+function splitExample(text) {
+  const parts = String(text || "").split(/\s+[—–-]\s+/);
+  if (parts.length >= 2) return { en: parts[0].trim(), ar: parts.slice(1).join(" — ").trim() };
+  return { en: String(text || "").trim(), ar: "" };
+}
+
+function WordCard({ isAr, word }) {
+  const senses = Array.isArray(word.senses) ? word.senses : [];
+  return (
+    <div style={{ padding: "10px 0", borderBottom: "1px solid rgba(var(--border-rgb),0.1)" }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: INK }}>
+        {word.word}
+        {senses.some((s) => s.pos) ? (
+          <span style={{ marginInlineStart: 6, fontSize: 12.5, fontWeight: 600, color: "var(--muted-strong)" }}>
+            ({senses.map((s) => s.pos).filter(Boolean).join(", ")})
+          </span>
+        ) : null}
+      </div>
+      {senses.map((sense, i) => (
+        <div key={i}>
+          {sense.meaning ? (
+            // Arabic on its own line, right-aligned: never glued to the English.
+            <div dir="rtl" style={{ fontFamily: "'Amiri', serif", fontSize: 15, color: "var(--meaning)", textAlign: "right", lineHeight: 1.6 }}>
+              {sense.meaning}
+            </div>
+          ) : null}
+          {sense.definition ? (
+            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2 }}>
+              {tr(isAr, "Definition", "التعريف")}: {sense.definition}
+            </div>
+          ) : null}
+          {(sense.synonyms || []).length ? (
+            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2 }}>
+              {tr(isAr, "Synonyms", "المرادفات")}: {sense.synonyms.join(", ")}
+            </div>
+          ) : null}
+          {(sense.antonyms || []).length ? (
+            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2 }}>
+              {tr(isAr, "Antonyms", "الأضداد")}: {sense.antonyms.join(", ")}
+            </div>
+          ) : null}
+          {(sense.antonyms_arabic || []).length ? (
+            <div dir="rtl" style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2, textAlign: "right" }}>
+              الأضداد: {sense.antonyms_arabic.join("، ")}
+            </div>
+          ) : null}
+        </div>
+      ))}
+      {(word.collocations || []).slice(0, 3).map((c, i) => {
+        const ex = splitExample(c);
+        return (
+          <div key={i} style={{ marginTop: 3 }}>
+            {ex.en ? (
+              <div style={{ fontSize: 13, color: "var(--muted-strong)" }}>
+                {tr(isAr, "Example", "مثال")}: {ex.en}
+              </div>
+            ) : null}
+            {ex.ar ? (
+              <div dir="rtl" style={{ fontSize: 13, color: "var(--muted-strong)", textAlign: "right" }}>
+                مثال: {ex.ar}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function BookWords({ isAr, unitNumber, accent, accentSoft }) {
+  const unit = Number(unitNumber) || 0;
+  const lessons = useMemo(
+    () => (book.lessons || []).filter((l) => Number(l.unit) === unit && (l.words || []).length > 0),
+    [unit]
+  );
+  const sections = useMemo(() => {
+    const out = [];
+    for (const lesson of lessons) {
+      const key = lesson.section || "";
+      let group = out.find((g) => g.key === key);
+      if (!group) {
+        group = { key, lessons: [] };
+        out.push(group);
+      }
+      group.lessons.push(lesson);
+    }
+    return out;
+  }, [lessons]);
+
+  if (!unit || !lessons.length) return null;
+
+  return (
+    <div
+      style={{
+        marginBottom: 16,
+        padding: "12px 14px",
+        background: "var(--card)",
+        border: "1px solid rgba(var(--border-rgb),0.16)",
+        borderRadius: 14,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
+        <span style={{ ...labelStyle, margin: 0, color: accent }}>
+          {tr(isAr, `El-Moasser book · Unit ${unit}`, `كتاب المعاصر · الوحدة ${unit}`)}
+        </span>
+        <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
+          {tr(isAr, "from the book, read-only", "من الكتاب، للقراءة فقط")}
+        </span>
+      </div>
+      {sections.map((section) => (
+        <div key={section.key || "none"} style={{ marginBottom: 10 }}>
+          {section.key ? (
+            <div style={{ fontSize: 12, fontWeight: 800, color: "var(--muted-strong)", textTransform: "uppercase", letterSpacing: "0.05em", margin: "6px 0" }}>
+              {tr(isAr, `Section ${section.key}`, `القسم ${section.key}`)}
+            </div>
+          ) : null}
+          {section.lessons.map((lesson) => {
+            // The book's printed table names, in the order they first appear.
+            const groups = [];
+            for (const w of lesson.words) {
+              const name = w.type || "";
+              let g = groups.find((x) => x.name === name);
+              if (!g) {
+                g = { name, words: [] };
+                groups.push(g);
+              }
+              g.words.push(w);
+            }
+            return (
+              <div key={`${lesson.slot}`} style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, fontFamily: "'Fraunces', serif", color: INK, margin: "8px 0 2px" }}>
+                  {lesson.title}
+                </div>
+                {groups.map((group) => (
+                  <div key={group.name || "words"} style={{ marginTop: 6 }}>
+                    {group.name ? (
+                      <div style={{ fontSize: 11.5, fontWeight: 700, color: accent, background: accentSoft, display: "inline-block", padding: "2px 9px", borderRadius: 999 }}>
+                        {group.name}
+                      </div>
+                    ) : null}
+                    <div>
+                      {group.words.map((w, i) => (
+                        <WordCard key={`${w.word}-${i}`} isAr={isAr} word={w} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}

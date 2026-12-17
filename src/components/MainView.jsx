@@ -60,6 +60,7 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
+const BookWords = lazy(() => import("./BookWords"));
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -1423,6 +1424,16 @@ export default function MainView({
               onOpenExamSettings={isAdmin ? () => setShowExamSettings(true) : undefined}
             />
           </div>
+        {isAcademic && (
+          <Suspense fallback={null}>
+          <BookWords
+            isAr={appIsAr}
+            unitNumber={Math.max(1, (academicUnits || []).findIndex((u) => u.id === resolvedUnitId) + 1)}
+            accent={cfg.accent}
+            accentSoft={cfg.accentSoft}
+          />
+          </Suspense>
+        )}
         <div className="toolbar-row mobile-sticky-search" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", position: "relative", zIndex: 50, marginBottom: 4 }}>
           <div className="toolbar-anim toolbar-search-wrap" style={{ position: "relative", flex: "1 1 240px", animationDelay: "0.02s", zIndex: 50 }}>
             <span

@@ -281,11 +281,29 @@ let typedLoaded = 0;
 if (keyPath) {
   const key = JSON.parse(readFileSync(keyPath, "utf8"));
   const extraction = Array.isArray(data.questions) ? data.questions : [];
-  const byId = new Map(extraction.map((r) => [`${r.lesson}|${r.pdf_page}|${r.section}|${r.number}`, r]));
-  for (const row of Array.isArray(key.answers) ? key.answers : []) {
+  // The extraction files do not all carry the same page fields, so match on the
+  // most specific key that exists: full, then without the page, then number only.
+  const byId = new Map();
+  const byLoose = new Map();
+  const byQuestion = new Map();
+  for (const r of extraction) {
+    byId.set(`${r.lesson}|${r.pdf_page}|${r.section}|${r.number}`, r);
+    byLoose.set(`${r.lesson}|${r.section}|${r.number}`, r);
+    if (r.question) byQuestion.set(`${r.lesson}|${String(r.question).trim()}`, r);
+  }
+  // The key files name their row list differently: "answers" in unit 1,
+  // "key" in the later units.
+  const keyRowsIn = Array.isArray(key.answers) ? key.answers : Array.isArray(key.key) ? key.key : [];
+  for (const row of keyRowsIn) {
     keyRows += 1;
     const id = `${row.lesson}|${row.pdf_page}|${row.section}|${row.number}`;
-    if (!byId.has(id)) unmatched += 1;
+    const looseId = `${row.lesson}|${row.section}|${row.number}`;
+    const found =
+      byId.get(id) ||
+      byLoose.get(looseId) ||
+      byQuestion.get(`${row.lesson}|${String(row.question || "").trim()}`) ||
+      null;
+    if (!found) unmatched += 1;
     const branch = row.branch === "grammar" ? "grammar" : "vocabulary";
     let slot;
     if (branch === "grammar") {
@@ -310,12 +328,20 @@ if (keyPath) {
     }
     const options = Array.isArray(row.options) ? row.options.map((o) => String(o || "").trim()) : [];
     const settledAnswer = settled.get(`${row.lesson}|${Number(row.pdf_page)}|${String(row.number)}`);
-    const answer = settledAnswer || (row.answer == null ? "" : String(row.answer).trim());
+    // A key may give the answer as an option letter ("b") with the text beside
+    // it in answer_text, or as the text itself.
+    const letter = row.answer == null ? "" : String(row.answer).trim();
+    const answerFromLetter = /^[a-d]$/i.test(letter) ? options["abcd".indexOf(letter.toLowerCase())] || "" : "";
+    const answer =
+      settledAnswer ||
+      answerFromLetter ||
+      (row.answer_text && String(row.answer_text).trim()) ||
+      (/^[a-d]$/i.test(letter) ? "" : letter);
     if (options.length !== 4 || options.some((o) => !o)) {
       // Not multiple choice. The key answers these (find the word in the text,
       // complete with the right form, complete the text), so they load as typed
       // questions: he writes the answer and it is checked against the key.
-      const extractionRow = byId.get(id) || {};
+      const extractionRow = found || {};
       if (!answer) {
         skipped["open-ended with no answer"] = (skipped["open-ended with no answer"] || 0) + 1;
         pending.push({ ...row, skipped_because: "open-ended with no answer" });
@@ -414,12 +440,24 @@ for (let i = 0; i < Math.min(grammarTopics.length, 4); i += 1) {
   });
 }
 
+// One file holds every unit. Converting a unit replaces that unit's lessons and
+// leaves the others exactly as they are, so units are loaded one at a time.
+let existing = [];
+let unitTitles = {};
+try {
+  const prev = JSON.parse(readFileSync(outPath, "utf8"));
+  if (Array.isArray(prev.lessons)) existing = prev.lessons.filter((l) => Number(l.unit) !== unitNumber);
+  if (prev.unit_titles && typeof prev.unit_titles === "object") unitTitles = prev.unit_titles;
+} catch (_) {
+  existing = [];
+}
+unitTitles[unitNumber] = (data.unit && data.unit.title) || "";
+
 const book = {
   version: 2,
   source: "El-Moasser, the book's own exercises",
-  unit: unitNumber,
-  unit_title: (data.unit && data.unit.title) || "",
-  lessons: rows,
+  unit_titles: unitTitles,
+  lessons: [...existing, ...rows].sort((a, b) => Number(a.unit) - Number(b.unit) || a.branch.localeCompare(b.branch) || a.slot - b.slot),
 };
 mkdirSync(path.dirname(outPath), { recursive: true });
 writeFileSync(outPath, `${JSON.stringify(book, null, 2)}\n`);

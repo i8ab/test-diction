@@ -1,3 +1,10 @@
+// The page's boot watchdog reads this. It is set the moment this file runs, so
+// the watchdog can tell "the build never loaded" (a stale chunk: reload) from
+// "the build is loading, it is just slow on this device" (leave it alone).
+try {
+  window.__bacaloriaEntryStarted = Date.now();
+} catch (_) {}
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import DictionaryApp from "./App.jsx";

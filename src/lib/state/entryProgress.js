@@ -14,9 +14,9 @@ import {
   grantStreakBonus,
 } from "./xp";
 import { getTodayTimerMinutes, getTotalTimerMinutes } from "./goals";
+import { computeStudyStreak } from "./streak";
 import {
   srsLevelFromStats,
-  computeStreak,
   applySm2,
   correctToQuality,
   getCardState,
@@ -66,7 +66,7 @@ export function applyProgressAchievements(account, accountCode, dictationRounds)
       if (box[id] == null) box[id] = srsLevelFromStats(account.srsStats[id]);
     }
     return unlockAchievements(account, {
-      streak: computeStreak(account.studiedAt || {}),
+      streak: computeStudyStreak(account.studiedAt || {}),
       srsBox: box,
       timerMinutesTotal: getTotalTimerMinutes(),
       dictationRounds: rounds,
@@ -141,7 +141,7 @@ export async function toggleStudied({
       try {
         grantStreakBonus(
           accountCode,
-          computeStreak({ ...((acct && acct.studiedAt) || {}), [entryId]: stampedAt })
+          computeStudyStreak({ ...((acct && acct.studiedAt) || {}), [entryId]: stampedAt })
         );
       } catch (e) {
         reportFailure("streak-record", e);

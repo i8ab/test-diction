@@ -59,7 +59,8 @@ import {
   saveQuizResult,
   setWordPriority,
 } from "./lib/state/entryProgress";
-import { srsLevelFromStats, computeStreak, entryLevel } from "./lib/utils/quizHelpers";
+import { srsLevelFromStats, entryLevel } from "./lib/utils/quizHelpers";
+import { computeStudyStreak } from "./lib/state/streak";
 import { unlockAchievements } from "./lib/state/achievements";
 import { grantDailyOpen, loadXp, hydrateXpFromCloud, attachXpToAccounts } from "./lib/state/xp";
 import { hydrateTodosFromCloud, attachTodosToAccounts, todosDifferFromCloud } from "./lib/state/todosSync";
@@ -584,7 +585,7 @@ export default function DictionaryApp() {
         const updated = unlockAchievements(
           acct,
           {
-            streak: computeStreak(acct.studiedAt || {}),
+            streak: computeStudyStreak(acct.studiedAt || {}),
             srsBox: box,
             timerMinutesTotal: getTotalTimerMinutes(),
             dictationRounds,

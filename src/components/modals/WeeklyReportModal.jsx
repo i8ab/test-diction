@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { tr } from "../../lib/config/i18n";
 import { localISODate } from "../../lib/utils/localDate";
 import { INK, CARD, BRASS, primaryBtnStyle, secondaryBtnStyle, ghostBtnStyle } from "../../lib/config/theme";
-import { srsLevelFromStats, computeStreak, isSrsDue, formatDueIn } from "../../lib/utils/quizHelpers";
+import { srsLevelFromStats, isSrsDue, formatDueIn } from "../../lib/utils/quizHelpers";
+import { computeStudyStreak } from "../../lib/state/streak";
 import { XIcon, DownloadIcon, StatsIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
@@ -142,7 +143,7 @@ export default function WeeklyReportModal({
   const data = useMemo(() => {
     const forgotten = buildForgotten(entries, studiedIds, srsStats, studiedAt, wordPriorities);
     const studiedCount = studiedIds instanceof Set ? studiedIds.size : (studiedIds || []).length;
-    const streak = computeStreak(studiedAt);
+    const streak = computeStudyStreak(studiedAt);
     const dueCount = (entries || []).filter(
       (e) => studiedIds.has(e.id) && isSrsDue(e.id, {}) // due map optional here
     ).length;

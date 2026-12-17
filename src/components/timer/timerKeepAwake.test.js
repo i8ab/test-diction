@@ -7,6 +7,8 @@ import {
   updateSessionMedia,
   stopSessionMedia,
   isMediaHeld,
+  keepAliveLabel,
+  getKeepAliveState,
 } from "./timerKeepAwake.js";
 
 describe("the keep-alive tone", () => {
@@ -80,5 +82,40 @@ describe("media lifecycle outside a browser", () => {
     expect(() => updateSessionMedia({ remainingMs: 60000, durationMs: 1200000 })).not.toThrow();
     expect(() => stopSessionMedia()).not.toThrow();
     expect(isMediaHeld()).toBe(false);
+    expect(getKeepAliveState().mode).toBe("off");
+  });
+});
+
+describe("the state line he reads off the screen", () => {
+  it("says media-only when there is no permission for the countdown", () => {
+    expect(keepAliveLabel({ mode: "media" }, false)).toBe("Notification: active (media only)");
+    expect(keepAliveLabel({ mode: "media" }, true)).toBe("الإشعار: شغّال (وسائط)");
+  });
+
+  it("says active when the service-worker countdown carries it", () => {
+    expect(keepAliveLabel({ mode: "countdown" }, false)).toBe("Notification: active");
+    expect(keepAliveLabel({ mode: "countdown" }, true)).toBe("الإشعار: شغّال");
+  });
+
+  it("names the reason when it is blocked", () => {
+    expect(keepAliveLabel({ mode: "blocked", reason: "autoplay" }, false)).toBe(
+      "Notification: blocked (browser refused audio)"
+    );
+    expect(keepAliveLabel({ mode: "blocked", reason: "permission" }, true)).toBe("الإشعار: الإذن مقفول");
+    expect(keepAliveLabel({ mode: "blocked", reason: "no_session" }, false)).toBe(
+      "Notification: not supported here"
+    );
+  });
+
+  it("carries the reason a notification attempt failed", () => {
+    const label = keepAliveLabel({ mode: "blocked", reason: "show_failed", detail: "showNotification failed" }, false);
+    expect(label).toBe("Notification: blocked — showNotification failed");
+    const ar = keepAliveLabel({ mode: "blocked", reason: "show_failed", detail: "Illegal constructor" }, true);
+    expect(ar).toContain("Illegal constructor");
+  });
+
+  it("says off when nothing is running", () => {
+    expect(keepAliveLabel({ mode: "off" }, false)).toBe("Notification: off");
+    expect(keepAliveLabel(null, true)).toBe("الإشعار: متوقف");
   });
 });

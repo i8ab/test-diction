@@ -45,12 +45,14 @@ export default function ChallengeModal({
     // update progress for active challenges
     const mine = challengesForUser(accountCode);
     const me = (accounts || []).find((a) => a.code === accountCode);
-    const streakMe = computeStreak(me?.studiedAt || {});
+    const streakMe = computeStudyStreak(me?.studiedAt || {});
     const minsMe = getTodayTimerMinutes();
     for (const c of mine) {
       if (c.status !== "active") continue;
       const otherCode = c.fromCode === accountCode ? c.toCode : c.fromCode;
       const other = (accounts || []).find((a) => a.code === otherCode);
+      // Someone else's timer minutes are not on this device, so their streak
+      // is still read from what they shared: their word-study days.
       const streakOther = computeStreak(other?.studiedAt || {});
       refreshChallengeProgress(c, me, other, streakMe, streakOther, minsMe, 0);
     }

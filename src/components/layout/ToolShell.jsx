@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { tr } from "../../lib/config/i18n";
-import { computeStreak } from "../../lib/utils/quizHelpers";
+import { computeStudyStreak } from "../../lib/state/streak";
 import { TimerPage, CalendarPage, TodoPage, GoalsPage, SchedulePage, LanguageNotesPage, DayAchievementsModal, AdhkarPage } from "../modals/lazyModals";
 import { FlameIcon, CheckIcon } from "../common/Icons";
 
@@ -75,7 +75,7 @@ export default function ToolShell({
             isAr={appIsAr}
             studiedAt={studiedAt}
             quizHistory={quizHistory}
-            streak={computeStreak(studiedAt)}
+            streak={computeStudyStreak(studiedAt)}
             cfg={cfg}
             initialBubble={goalsBubble}
             onClose={closeGoals}

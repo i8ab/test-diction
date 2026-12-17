@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS } from "../../lib/config/theme";
-import { isSrsDue, computeStreak, SRS_BOX_LABELS, formatDueIn, loadSrsPrefs, saveSrsPrefs } from "../../lib/utils/quizHelpers";
+import { isSrsDue, SRS_BOX_LABELS, formatDueIn, loadSrsPrefs, saveSrsPrefs } from "../../lib/utils/quizHelpers";
 import { XIcon, FlameIcon, StatsIcon, LayersIcon, ClockIcon, CheckIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import { useBodyScrollLock } from "../../lib/utils/useBodyScrollLock";

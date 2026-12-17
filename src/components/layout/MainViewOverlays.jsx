@@ -1,6 +1,6 @@
 import { Suspense, useState } from "react";
 import { tr } from "../../lib/config/i18n";
-import { computeStreak } from "../../lib/utils/quizHelpers";
+import { computeStudyStreak } from "../../lib/state/streak";
 import WordExtractModal from "../modals/WordExtractModal";
 import StudyCoachModal from "../modals/StudyCoachModal";
 import { importWordsFromList, importWordsFromText, importWordsFromAi } from "../../lib/state/entryMutations";
@@ -354,7 +354,7 @@ export default function MainViewOverlays(p) {
             srsBox={srsBox}
             srsDueAt={srsDueAt}
             quizHistory={quizHistory}
-            streak={computeStreak(studiedAt)}
+            streak={computeStudyStreak(studiedAt)}
             section={section}
             name={name}
             onOpenQuiz={() => { setShowQuiz(true); }}
@@ -482,7 +482,7 @@ export default function MainViewOverlays(p) {
               currentStats={{
                 studied: studiedIds ? studiedIds.size : 0,
                 quizzes: (quizHistory && quizHistory.length) || 0,
-                streak: computeStreak(studiedAt),
+                streak: computeStudyStreak(studiedAt),
                 mastered: srsBox ? Object.values(srsBox).filter((b) => b >= 5).length : 0,
               }}
             />
@@ -686,7 +686,7 @@ export default function MainViewOverlays(p) {
           onClose={() => setShowAchievements(false)}
           account={accounts.find((a) => a.code === accountCode) || null}
           studiedCount={studiedIds ? studiedIds.size : 0}
-          streak={computeStreak(studiedAt)}
+          streak={computeStudyStreak(studiedAt)}
           srsBox={srsBox}
           timerMinutesTotal={(() => {
             try {

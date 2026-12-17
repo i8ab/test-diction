@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { tr } from "../../lib/config/i18n";
 import { Z_INDEX } from "../../lib/config/zIndex";
 import { INK, CARD, BRASS } from "../../lib/config/theme";
-import { dateKey, computeStreak } from "../../lib/utils/quizHelpers";
+import { dateKey } from "../../lib/utils/quizHelpers";
+import { computeStudyStreak } from "../../lib/state/streak";
 import { loadTimerDayStats, getTodayTimerMinutes } from "../../lib/state/goals";
 import { XIcon, CalendarIcon, FlameIcon, ChevronIcon, ClockIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
@@ -102,7 +103,7 @@ export default function CalendarPage({
     [studiedAt, entries]
   );
 
-  const streak = useMemo(() => computeStreak(studiedAt), [studiedAt]);
+  const streak = useMemo(() => computeStudyStreak(studiedAt), [studiedAt]);
 
   const maxCount = useMemo(() => {
     let m = 0;

@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { tr } from "../../lib/config/i18n";
 import { INK, CARD, BRASS, labelStyle } from "../../lib/config/theme";
-import { isSrsDue, SRS_BOX_LABELS, computeStreak, formatDueIn } from "../../lib/utils/quizHelpers";
+import { isSrsDue, SRS_BOX_LABELS, formatDueIn } from "../../lib/utils/quizHelpers";
+import { computeStudyStreak } from "../../lib/state/streak";
 import { XIcon, StatsIcon, FlameIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
@@ -125,7 +126,7 @@ function StatsModal({ entries, sectionLabel, studiedIds, studiedAt, srsBox, srsD
       .slice(0, 8);
   }, [studiedEntries, srsBox, studiedAt]);
 
-  const streak = useMemo(() => computeStreak(studiedAt), [studiedAt]);
+  const streak = useMemo(() => computeStudyStreak(studiedAt), [studiedAt]);
 
   // Only words that have an actual scheduled due date (i.e. have been
   // quizzed at least once) — sorted soonest-first, closest 8 shown.

@@ -37,6 +37,132 @@ let session = { totalMin: 0, isAr: false, album: "Bacaloria" };
 /** The second the metadata was last written for, so a repeated tick is skipped. */
 let lastShownMinute = null;
 
+/**
+ * What the notification path is actually doing, for the line on the timer.
+ *
+ *   off       — no session running
+ *   countdown — a tagged service-worker notification carries the countdown
+ *               (the route that works on his phone; the completion
+ *               notification has always gone through the same worker)
+ *   media     — no notification permission, but the media session is playing
+ *   blocked   — nothing can run; `reason` says why
+ */
+let keepAlive = { mode: "off", reason: "", detail: "" };
+let fallbackTimer = null;
+let fallbackTag = "bacaloria-session";
+
+export function getKeepAliveState() {
+  return { ...keepAlive };
+}
+
+function setKeepAlive(mode, reason = "", detail = "") {
+  keepAlive = { mode, reason, detail: String(detail || "").slice(0, 90) };
+}
+
+/** One short line he can read off the screen and repeat. */
+export function keepAliveLabel(state, isAr) {
+  const mode = state && state.mode;
+  const reason = (state && state.reason) || "";
+  if (mode === "countdown") return isAr ? "الإشعار: شغّال" : "Notification: active";
+  if (mode === "media") return isAr ? "الإشعار: شغّال (وسائط)" : "Notification: active (media only)";
+  if (mode === "blocked" && state && state.detail) {
+    const d = String(state.detail).slice(0, 70);
+    return isAr ? `الإشعار: متوقف — ${d}` : `Notification: blocked — ${d}`;
+  }
+  if (mode === "blocked") {
+    if (reason === "permission") return isAr ? "الإشعار: الإذن مقفول" : "Notification: permission off";
+    if (reason === "autoplay") return isAr ? "الإشعار: المتصفح رفض التشغيل" : "Notification: blocked (browser refused audio)";
+    if (reason === "no_session") return isAr ? "الإشعار: مش مدعوم هنا" : "Notification: not supported here";
+    return isAr ? "الإشعار: متوقف" : "Notification: off";
+  }
+  return isAr ? "الإشعار: متوقف" : "Notification: off";
+}
+
+// ─── Service-worker fallback (a tagged, ongoing notification) ──────────────
+
+async function fallbackShow(title, options) {
+  const shown = await safe(async () => {
+    if (typeof navigator === "undefined" || !navigator.serviceWorker) return false;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg || typeof reg.showNotification !== "function") return false;
+    await reg.showNotification(title, options);
+    return true;
+  }, false);
+  return shown;
+}
+
+async function fallbackClose() {
+  await safe(async () => {
+    if (typeof navigator === "undefined" || !navigator.serviceWorker) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg || typeof reg.getNotifications !== "function") return;
+    const list = await reg.getNotifications({ tag: fallbackTag });
+    (list || []).forEach((n) => safe(() => n.close()));
+  });
+}
+
+function startCountdownNotification() {
+  stopCountdownNotification();
+  if (notificationPermission() !== "granted") return false;
+  let inFlight = false;
+  const tick = () => {
+    // One update at a time: if the browser is still digesting the last one,
+    // this tick is skipped rather than queued. A dropped update is invisible;
+    // sixty queued ones are a stutter.
+    if (inFlight) return;
+    inFlight = true;
+    const title = sessionTitleText(session.totalMin, session.isAr);
+    const body = sessionRemainingText(session.remainingMs || 0, session.isAr);
+    const options = {
+      body,
+      tag: fallbackTag,
+      // Same tag, no re-alert: this replaces the one notification instead of
+      // stacking sixty of them a minute.
+      renotify: false,
+      silent: true,
+      requireInteraction: true,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: "/", kind: "session" },
+    };
+    (async () => {
+      let failure = "";
+      try {
+        if (typeof navigator === "undefined" || !navigator.serviceWorker) {
+          throw new Error("no service worker");
+        }
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg || typeof reg.showNotification !== "function") {
+          throw new Error("no registration");
+        }
+        await reg.showNotification(title, options);
+      } catch (e) {
+        failure = String((e && e.message) || e || "showNotification failed");
+      }
+      inFlight = false;
+      // Say what the attempt did, from the code that made it: silence is the
+      // one answer he cannot act on.
+      if (!failure) {
+        if (keepAlive.mode !== "countdown") setKeepAlive("countdown");
+      } else if (keepAlive.reason !== "show_failed" || keepAlive.detail !== failure.slice(0, 90)) {
+        setKeepAlive("blocked", "show_failed", failure);
+      }
+    })();
+  };
+  tick();
+  fallbackTimer = setInterval(tick, 1000);
+  setKeepAlive("countdown");
+  return true;
+}
+
+function stopCountdownNotification() {
+  if (fallbackTimer) {
+    clearInterval(fallbackTimer);
+    fallbackTimer = null;
+    fallbackClose();
+  }
+}
+
 function safe(fn, fallback) {
   try {
     return fn();
@@ -189,14 +315,20 @@ function playKeepAlive(el) {
     if (!mediaEl || mediaEl !== el) return true; // session moved on
     const p = safe(() => el.play(), null);
     if (!p || typeof p.catch !== "function") return true;
-    p.catch(() => {
+    p.then(() => decidePath(el)).catch(() => {
+      decidePath(el);
       const retry = () => {
         if (!mediaEl || mediaEl !== el) {
           detach();
           return;
         }
         const again = safe(() => el.play(), null);
-        if (again && typeof again.catch === "function") again.catch(() => {});
+        if (again && typeof again.then === "function") {
+          again.then(() => {
+            stopCountdownNotification();
+            decidePath(el);
+          }).catch(() => {});
+        }
         detach();
       };
       const detach = () => {
@@ -226,6 +358,7 @@ export function startSessionMedia({ durationMs, isAr, album } = {}) {
     totalMin: Math.max(1, Math.round(total / 60000)),
     isAr: !!isAr,
     album: album || "Bacaloria",
+    remainingMs: total,
   };
   lastShownMinute = null;
   if (hasMediaSession()) {
@@ -251,6 +384,34 @@ export function startSessionMedia({ durationMs, isAr, album } = {}) {
     playKeepAlive(el);
   });
   updateSessionMedia({ remainingMs: total, durationMs: total, force: true });
+  // The countdown he actually sees. Started here, cleared by stopSessionMedia,
+  // so it can never outlive the session. Without permission there is nothing to
+  // show, and the state line says that rather than pretending.
+  if (!startCountdownNotification() && notificationPermission() !== "granted") {
+    setKeepAlive("blocked", "permission");
+  }
+}
+
+/**
+ * Decide which notification path this browser will actually take, and say so
+ * in the state the timer shows. Called once at start and again on the first
+ * gesture, because a browser can refuse audio until it has one.
+ */
+function decidePath(el) {
+  if (keepAlive.mode === "countdown") return; // the visible path is running
+  if (keepAlive.reason === "show_failed") return; // the countdown tried and failed
+  if (hasMediaSession() && el && !el.paused) {
+    setKeepAlive("media");
+    return;
+  }
+  if (!hasMediaSession()) {
+    setKeepAlive("blocked", "no_session");
+  } else if (notificationPermission() !== "granted") {
+    setKeepAlive("blocked", "permission");
+  } else {
+    setKeepAlive("blocked", "autoplay");
+  }
+  if (notificationPermission() === "granted" && !fallbackTimer) startFallback();
 }
 
 /**
@@ -266,6 +427,7 @@ export function updateSessionMedia({ remainingMs, durationMs, force } = {}) {
   if (!hasMediaSession()) return;
   const total = Math.max(1, Number(durationMs) || session.totalMin * 60000 || 1);
   const left = Math.max(0, Math.min(total, Number(remainingMs) || 0));
+  session.remainingMs = left;
   const second = Math.ceil(left / 1000);
   if (!force && second === lastShownMinute) return;
   lastShownMinute = second;
@@ -283,6 +445,8 @@ export function updateSessionMedia({ remainingMs, durationMs, force } = {}) {
 }
 
 export function stopSessionMedia() {
+  stopCountdownNotification();
+  setKeepAlive("off");
   clearShadeButtons();
   if (mediaEl) {
     safe(() => {

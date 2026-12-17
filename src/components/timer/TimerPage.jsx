@@ -44,6 +44,8 @@ import {
   reacquireScreenWakeLockIfWanted,
   releaseScreenWakeLock,
   requestScreenWakeLock,
+  getKeepAliveState,
+  keepAliveLabel,
   startSessionMedia,
   stopSessionMedia,
   updateSessionMedia,
@@ -72,6 +74,9 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
   const [remainingMs, setRemainingMs] = useState(boot.remainingMs);
   const [elapsedMs, setElapsedMs] = useState(boot.elapsedMs);
   const [showSettings, setShowSettings] = useState(false);
+  // What the notification path is doing right now, so a report from his phone
+  // is one line off the screen instead of a guess from here.
+  const [keepAliveState, setKeepAliveState] = useState({ mode: "off", reason: "" });
   // True while the screen is actually being held on, so the state can be shown
   // and turned off instead of being an invisible promise.
   const [wakeHeld, setWakeHeld] = useState(false);
@@ -398,6 +403,23 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("pageshow", onPageShow);
     };
+  }, [running]);
+
+  // Mirror the notification path's state into the screen once a second.
+  useEffect(() => {
+    if (!running) {
+      setKeepAliveState({ mode: "off", reason: "" });
+      return undefined;
+    }
+    const read = () => {
+      const next = getKeepAliveState();
+      setKeepAliveState((prev) =>
+        prev.mode === next.mode && prev.reason === next.reason ? prev : next
+      );
+    };
+    read();
+    const id = setInterval(read, 1000);
+    return () => clearInterval(id);
   }, [running]);
 
   // Live credit: every 60s while running
@@ -1552,6 +1574,22 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
               {tr(isAr, "Last 24h", "آخر ٢٤س")}: {last24hMin} {tr(isAr, "min", "د")}
             </span>
           </div>
+          {running && prefs.keepAwake !== false && (
+            <div
+              style={{
+                marginTop: 4,
+                fontSize: 11,
+                fontWeight: 700,
+                color: keepAliveState.mode === "countdown" || keepAliveState.mode === "media"
+                  ? "rgba(126,231,168,0.95)"
+                  : keepAliveState.mode === "blocked"
+                    ? "rgba(255,196,120,0.95)"
+                    : "rgba(255,255,255,0.55)",
+              }}
+            >
+              {keepAliveLabel(keepAliveState, isAr)}
+            </div>
+          )}
           {sessionLog.length > 0 && (
             <ul style={{ margin: "4px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 2, maxHeight: 52, overflowY: "auto" }}>
               {sessionLog.slice(0, 4).map((s) => {

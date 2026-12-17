@@ -11,6 +11,7 @@
       "title": "Lesson 1 — Social Media and Self-Image",
       "source_lesson": "1.1",
       "lesson_label": "1.1",
+      "section": "A",
       "words": [
         {
           "word": "absolute word",
@@ -3050,6 +3051,7 @@
       "title": "Lesson 2 — Exploring Modern Lifestyles",
       "source_lesson": "1.2",
       "lesson_label": "1.2",
+      "section": "A",
       "words": [
         {
           "word": "measurable",
@@ -5888,6 +5890,7 @@
       "title": "Lesson 3 — Whose Responsibility Is It?",
       "source_lesson": "1.3",
       "lesson_label": "1.3",
+      "section": "B",
       "words": [
         {
           "word": "agency",
@@ -9210,6 +9213,7 @@
       "title": "Lesson 4 — Understanding Mental Health",
       "source_lesson": "1.4/1.5",
       "lesson_label": "1.4/1.5",
+      "section": "B",
       "words": [
         {
           "word": "collectivist",
@@ -12032,6 +12036,7 @@
       "slot": 1,
       "title": "Grammar Lesson 1 — Relative Clauses",
       "source_lesson": "1.1",
+      "section": "A",
       "words": [],
       "questions": [
         {
@@ -12882,6 +12887,7 @@
       "slot": 2,
       "title": "Grammar Lesson 2 — Perfect Participial Phrases",
       "source_lesson": "1.2",
+      "section": "A",
       "words": [],
       "questions": [
         {
@@ -13792,6 +13798,7 @@
       "slot": 3,
       "title": "Grammar Lesson 3 — Conditional Structures",
       "source_lesson": "1.4/1.5",
+      "section": "B",
       "words": [],
       "questions": [
         {

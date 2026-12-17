@@ -63,6 +63,21 @@ function parseLessonLabel(label) {
   return { key: m[1].replace(/\s+/g, ""), name: m[2].trim() };
 }
 
+// The book's own sections: the structure map prints "SECTION A : … — LESSON 1.1 …".
+// Walk the structure map in page order and carry the section heading forward:
+// a lesson belongs to the last SECTION heading printed before it.
+const sectionOfLesson = new Map();
+let currentSection = "";
+for (const row of Array.isArray(data.structure) ? data.structure : []) {
+  const heading = String(row.heading || "");
+  const sec = heading.match(/SECTION\s+([A-Z])\b/i);
+  if (sec) currentSection = sec[1].toUpperCase();
+  const lesson = row.lesson ? String(row.lesson).replace(/\s+/g, "") : "";
+  if (lesson && currentSection && !sectionOfLesson.has(lesson)) {
+    sectionOfLesson.set(lesson, currentSection);
+  }
+}
+
 const lessons = (Array.isArray(data.unit.lessons) ? data.unit.lessons : []).map(parseLessonLabel).filter(Boolean);
 if (!lessons.length) {
   console.error("The extraction has no lesson labels; refusing to guess the unit's lessons.");
@@ -380,6 +395,7 @@ for (let i = 0; i < lessons.length; i += 1) {
     title: `Lesson ${slot} — ${lessons[i].name}`,
     source_lesson: lessons[i].key,
     lesson_label: lessons[i].key,
+    section: sectionOfLesson.get(lessons[i].key) || "",
     words,
     questions,
   });
@@ -392,6 +408,7 @@ for (let i = 0; i < Math.min(grammarTopics.length, 4); i += 1) {
     slot: i + 1,
     title: `Grammar Lesson ${i + 1} — ${t.topic}`,
     source_lesson: t.source_lesson,
+    section: sectionOfLesson.get(t.source_lesson) || "",
     words: [],
     questions: loadedQuestions.get(`grammar:${i + 1}`) || [],
   });

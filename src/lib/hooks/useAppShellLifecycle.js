@@ -4,6 +4,7 @@ import {
   beginRefreshLock,
   endRefreshLock,
 } from "../app/refreshLock";
+import { recoverFromStaleChunk, markAppHealthy, HEALTHY_AFTER_MS } from "../app/staleChunk";
 import { WHISPER_CACHE_NAME } from "../utils/speechCache";
 
 /**
@@ -251,4 +252,26 @@ export function useAppShellLifecycle() {
     };
   }, []);
 
+
+  // Second net for a chunk that fails to load: Vite announces it, and the same
+  // guarded recovery runs. The first net is the lazy loader's own catch.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onPreloadError = (e) => {
+      try {
+        e.preventDefault();
+      } catch (_) {}
+      recoverFromStaleChunk();
+    };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+  }, []);
+
+  // A page that has been running this long is on a build whose chunks exist.
+  // Clearing the marker here is what lets the next deploy recover this tab.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const t = window.setTimeout(() => markAppHealthy(), HEALTHY_AFTER_MS);
+    return () => window.clearTimeout(t);
+  }, []);
 }

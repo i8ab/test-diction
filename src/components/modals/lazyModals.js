@@ -7,16 +7,7 @@
  * error screen.
  */
 import { lazy } from "react";
-
-const CHUNK_RELOAD_KEY = "twoTongues.chunkReloadOnce";
-
-function reloadOnceForStaleChunk() {
-  try {
-    if (sessionStorage.getItem(CHUNK_RELOAD_KEY) === "1") return;
-    sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
-  } catch (_) {}
-  window.location.reload();
-}
+import { recoverFromStaleChunk } from "../../lib/app/staleChunk";
 
 const CHUNK_ERROR = /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|error loading dynamically imported module/i;
 
@@ -33,7 +24,10 @@ function safeLazy(importer) {
       } catch (second) {
         const msg2 = String((second && second.message) || second || "");
         if (!CHUNK_ERROR.test(msg2)) throw second;
-        reloadOnceForStaleChunk();
+        // Reload if the guard allows it. If it does not, throw: a rejected
+        // import reaches the error boundary with a retry, where a promise
+        // that never settles left the tool on a blank screen.
+        if (!recoverFromStaleChunk()) throw second;
         return new Promise(() => {});
       }
     })

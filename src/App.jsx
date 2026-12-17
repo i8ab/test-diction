@@ -1,6 +1,7 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { planBookSeed, markBookSeeded, bookVersion } from "./lib/state/bookSeed";
+import { readBookOverlay } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
   loadDayAchievementNotifsEnabled,
@@ -1049,6 +1050,7 @@ export default function DictionaryApp() {
         unitIdByNumber,
         accountCode,
         version,
+        overlay: readBookOverlay(accountCode),
       });
       markBookSeeded({ accountCode, desired, version, state });
       if (!add.length && !update.length && !remove.length) return;

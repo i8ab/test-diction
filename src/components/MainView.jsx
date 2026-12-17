@@ -60,7 +60,8 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
-import { bookLessonPlan } from "../lib/state/bookSeed";
+import { bookLessonPlan, BOOK_ADDED_BY } from "../lib/state/bookSeed";
+import { markBookWordEdited, markBookWordDeleted } from "../lib/state/bookOverlay";
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -740,6 +741,10 @@ export default function MainView({
     });
   }
   const handleDelete = useCallback(async (id) => {
+    // A book word he deletes is his decision, and the book must not bring it
+    // back on the next load.
+    const target = (entries || []).find((e) => e.id === id);
+    if (target && target.addedBy === BOOK_ADDED_BY) markBookWordDeleted(id, accountCode);
     await deleteEntry({
       id,
       entries,
@@ -891,6 +896,10 @@ export default function MainView({
     });
   }
   async function handleEdit(id, updates) {
+    // An edit to a book word is his from then on: the overlay carries it, so a
+    // later dataset never overwrites what he wrote.
+    const target = (entries || []).find((e) => e.id === id);
+    if (target && target.addedBy === BOOK_ADDED_BY) markBookWordEdited(id, updates, accountCode);
     await editEntry({
       id,
       updates,

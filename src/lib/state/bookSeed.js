@@ -220,7 +220,9 @@ function fingerprint(entry) {
  * left alone, entries he deleted stay deleted, and a book entry the new dataset
  * no longer prints is removed only if he has not touched it.
  */
-export function planBookSeed({ entries, unitIdByNumber, accountCode, version }) {
+export function planBookSeed({ entries, unitIdByNumber, accountCode, version, overlay }) {
+  const edited = (overlay && overlay.edited) || {};
+  const deleted = (overlay && overlay.deleted) || {};
   const desired = buildBookEntries({ unitIdByNumber });
   const state = readState(accountCode);
   const current = new Map((entries || []).map((e) => [e.id, e]));
@@ -230,6 +232,9 @@ export function planBookSeed({ entries, unitIdByNumber, accountCode, version }) 
   const remove = [];
 
   for (const want of desired) {
+    // His own change outranks the book, always: an entry he edited is never
+    // refreshed and one he deleted is never added back.
+    if (edited[want.id] || deleted[want.id]) continue;
     const have = current.get(want.id);
     if (!have) {
       if (state.seeded.has(want.id)) continue; // he deleted it: it stays deleted
@@ -247,6 +252,7 @@ export function planBookSeed({ entries, unitIdByNumber, accountCode, version }) 
   for (const have of current.values()) {
     if (have.addedBy !== BOOK_ADDED_BY) continue;
     if (desiredIds.has(have.id)) continue;
+    if (edited[have.id] || deleted[have.id]) continue;
     const was = state.hashes[have.id];
     if (was && was !== fingerprint(have)) continue; // edited: keep his copy
     remove.push(have.id);

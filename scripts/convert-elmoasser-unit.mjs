@@ -1,28 +1,27 @@
 #!/usr/bin/env node
 /**
- * Turn one extracted El-Moasser unit into the book file the app ships.
+ * Turn one extracted El-Moasser unit, plus its answer key, into the book file
+ * the app ships.
  *
- *   node scripts/convert-elmoasser-unit.mjs <extracted.json> [--out src/data/elMoasser/book.json] [--pending FILE]
+ *   node scripts/convert-elmoasser-unit.mjs <extracted.json> --key <answer-key.json> \
+ *        [--out src/data/elMoasser/book.json] [--pending FILE]
  *
- * A word keeps everything the book prints for it. The book spreads one word
- * across several lists (Key Vocabulary, Definitions, Synonyms, Antonyms, and a
- * Language Notes box for its family and collocations), so the converter merges
- * every row for the same word in the same lesson into one record:
+ * Two things this is careful about.
  *
- *   { word, pos, meaning, definition, synonyms[], antonyms[],
- *     antonyms_arabic[], collocations[], family[{word,pos,meaning}], source }
+ * Words. A word is one entry per headword, holding every sense the book prints
+ * for it: "play" as a verb and as a noun is one word with two senses. Two rows
+ * merge into one sense only when the spelling, the part of speech and the Arabic
+ * meaning all agree; the same spelling with a different part of speech or a
+ * different meaning is a second sense, not a second word. Spelling is compared
+ * with trailing punctuation, doubled spaces, Arabic diacritics and invisible
+ * direction marks ignored, so one word written two ways still merges; it is
+ * shown as the book prints it.
  *
- * The Language Notes box is the interesting part: the note's head word is the
- * name of the box ("Language Notes: bias" → bias), the rows flagged
- * word_family belong to that head's family, and the phrase rows are the head's
- * collocations, not words of their own.
- *
- * Two rules it will not bend:
- *  - A question loads only when its answer is printed and is one of its options.
- *    The book prints no key, so none load; they are counted and kept aside with
- *    their page, section and number for a key to be matched later.
- *  - Where two rows disagree about the same field, the first is kept and the
- *    disagreement is reported, never picked silently.
+ * Questions. A question loads only when the key gives an answer that is one of
+ * its four printed options. A contested row, or a row with no key, is held back
+ * with its page, section and number, never guessed. A question whose stem is not
+ * printed wording ("only one sentence is correct" groups) loads with an empty
+ * stem: the four sentences are the options and the screen shows no empty line.
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -34,10 +33,11 @@ const flag = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 if (!input) {
-  console.error("Usage: node scripts/convert-elmoasser-unit.mjs <extracted.json> [--out FILE] [--pending FILE]");
+  console.error("Usage: node scripts/convert-elmoasser-unit.mjs <extracted.json> --key <answer-key.json> [--out FILE] [--pending FILE]");
   process.exit(1);
 }
 const outPath = flag("out", "src/data/elMoasser/book.json");
+const keyPath = flag("key", "");
 const pendingPath = flag("pending", "");
 
 const data = JSON.parse(readFileSync(input, "utf8"));
@@ -80,7 +80,6 @@ function questionSource(row) {
   return `${page}${section}${number}`;
 }
 
-/** "certainty, categorical term" and "متحوّط - حذر" → arrays, both scripts. */
 function splitList(value) {
   if (Array.isArray(value)) return value.map((v) => String(v || "").trim()).filter(Boolean);
   const text = String(value || "").trim();
@@ -91,48 +90,30 @@ function splitList(value) {
     .filter(Boolean);
 }
 
-/**
- * How a word is compared, never how it is shown.
- *
- * The book writes the same word slightly differently in two places: a trailing
- * period from the sentence it sat in, a doubled space from the scan, Arabic
- * diacritics on one page and none on the next. Those are one word. Two words
- * that differ in their letters are not, and neither are two senses of one
- * spelling: the merge key is the word, its part of speech and its Arabic
- * meaning, all three agreeing.
- */
+/** How a word is compared, never how it is shown. */
 function normWord(value) {
   return String(value || "")
     .normalize("NFC")
-    .replace(/[\u0640]/g, "")            // tatweel
-    .replace(/[\u200B-\u200F\u202A-\u202E\u061C]/g, "") // invisible direction marks
-    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, "") // Arabic diacritics
+    .replace(/[\u0640]/g, "")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u061C]/g, "")
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[.،,;:]+$/g, "")
     .trim()
     .toLowerCase();
 }
-
-function normText(value) {
-  return normWord(value);
-}
-
+const normText = normWord;
 function normPos(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\.+$/g, "")
-    .replace(/\s+/g, " ");
+  return String(value || "").trim().toLowerCase().replace(/\.+$/g, "").replace(/\s+/g, " ");
 }
 
-// ——— vocabulary ———
+// ——— vocabulary: one entry per headword, with senses ———
 const NOTE_HEAD = /^Language Notes:\s*(.+)$/;
-const entries = new Map(); // slot → Map(lower word → record)
-const familyOf = new Map(); // slot → Map(lower head → [{word,pos,meaning}])
-const collocationsOf = new Map(); // slot → Map(lower head → [string])
+const headwords = new Map(); // slot → Map(normWord → {word, senses:Map, collocations:[], family:[], source})
+const familyOf = new Map();
+const collocationsOf = new Map();
 const conflicts = [];
-const orphanCollocations = [];
 const mergedSpellings = [];
 
 function bucket(map, slot, head) {
@@ -145,7 +126,7 @@ function bucket(map, slot, head) {
 for (const row of Array.isArray(data.vocabulary) ? data.vocabulary : []) {
   const slot = slotOfLesson(row.lesson);
   if (!slot) continue;
-  const word = String(row.word || "").trim();
+  const word = String(row.word || "").trim().replace(/[.،,;:]+$/g, "").trim();
   const meaning = String(row.arabic || "").trim();
   if (!word || !meaning) continue;
   const set = String(row.set || "");
@@ -157,59 +138,47 @@ for (const row of Array.isArray(data.vocabulary) ? data.vocabulary : []) {
   // studies on its own, so it stays a word with its Arabic meaning.
   const isCollocation =
     !!head && (row.kind === "collocation" || pos.toLowerCase() === "collocation" || (!row.word_family && !pos));
-
-  // A phrase inside a Language Notes box is a collocation of the box's head
-  // word, not a word of its own.
   if (isCollocation) {
-    if (!head) {
-      orphanCollocations.push({ lesson: row.lesson, word, meaning });
-      continue;
-    }
     bucket(collocationsOf, slot, head).push(`${word} — ${meaning}`);
     continue;
   }
 
-  if (!entries.has(slot)) entries.set(slot, new Map());
-  const byWord = entries.get(slot);
+  if (!headwords.has(slot)) headwords.set(slot, new Map());
+  const byWord = headwords.get(slot);
+  const key = normWord(word);
+  let entry = byWord.get(key);
+  if (!entry) {
+    entry = { word, senses: new Map(), collocations: [], family: [], source: wordSource(row) };
+    byWord.set(key, entry);
+  }
   const cleanPos = normPos(pos) === "collocation" ? "" : pos;
-  // The same spelling with a different part of speech or a different Arabic
-  // meaning is a different entry in the book, and stays a different record.
-  const key = `${normWord(word)}|${normPos(cleanPos)}|${normText(meaning)}`;
-  const prev = byWord.get(key);
-  const incoming = {
-    // Trailing dots and spaces come from the sentence the word was printed in,
-    // not from the word ("warrant guidelines for.....").
-    word: word.replace(/[.،,;:]+$/g, "").trim(),
+  const senseKey = `${normPos(cleanPos)}|${normText(meaning)}`;
+  const sense = {
     pos: cleanPos,
     meaning,
     definition: String(row.definition || "").trim(),
     synonyms: splitList(row.synonyms),
     antonyms: splitList(row.antonyms),
     antonyms_arabic: splitList(row.antonyms_arabic),
-    collocations: Array.isArray(row.collocations) ? row.collocations.map((c) => String(c).trim()).filter(Boolean) : [],
-    source: wordSource(row),
   };
-  if (!prev) {
-    byWord.set(key, { ...incoming, family: [] });
+  const prevSense = entry.senses.get(senseKey);
+  if (!prevSense) {
+    entry.senses.set(senseKey, sense);
   } else {
-    // The same word, written differently: report every case so it is visible.
-    if (prev.word !== word || prev.meaning !== meaning || prev.pos !== cleanPos) {
-      mergedSpellings.push({ word, kept: prev.word, lesson: row.lesson, a: `${prev.pos || "—"} / ${prev.meaning}`, b: `${cleanPos || "—"} / ${meaning}`, from: incoming.source });
+    if (entry.word !== word) mergedSpellings.push({ word, kept: entry.word, lesson: row.lesson });
+    if (prevSense.pos && sense.pos && normPos(prevSense.pos) !== normPos(sense.pos)) {
+      conflicts.push({ word, lesson: row.lesson, field: "pos", kept: prevSense.pos, ignored: sense.pos });
     }
-    // Keep the first value of every field; note a real disagreement instead of
-    // choosing silently, and fill anything the first row did not have.
-    for (const field of ["pos", "meaning", "definition"]) {
-      if (prev[field] && incoming[field] && prev[field] !== incoming[field]) {
-        conflicts.push({ word, lesson: row.lesson, field, kept: prev[field], ignored: incoming[field], from: incoming.source });
-      } else if (!prev[field] && incoming[field]) {
-        prev[field] = incoming[field];
-      }
+    if (prevSense.meaning && sense.meaning && normText(prevSense.meaning) !== normText(sense.meaning)) {
+      conflicts.push({ word, lesson: row.lesson, field: "meaning", kept: prevSense.meaning, ignored: sense.meaning });
     }
-    for (const field of ["synonyms", "antonyms", "antonyms_arabic", "collocations"]) {
-      if (incoming[field] && incoming[field].length) {
-        prev[field] = [...new Set([...(prev[field] || []), ...incoming[field]])];
-      }
+    if (!prevSense.definition && sense.definition) prevSense.definition = sense.definition;
+    for (const field of ["synonyms", "antonyms", "antonyms_arabic"]) {
+      if (sense[field].length) prevSense[field] = [...new Set([...prevSense[field], ...sense[field]])];
     }
+  }
+  if (Array.isArray(row.collocations) && row.collocations.length) {
+    entry.collocations = [...new Set([...entry.collocations, ...row.collocations.map((c) => String(c).trim()).filter(Boolean)])];
   }
 
   // The Language Notes box names the head word; its rows are that head's family.
@@ -224,95 +193,111 @@ for (const row of Array.isArray(data.vocabulary) ? data.vocabulary : []) {
   }
 }
 
-// Attach each note's family and collocations to the head word's record.
-/** The record a Language Notes box belongs to: the head word, by spelling. */
-function headRecord(slot, head) {
-  const byWord = entries.get(slot);
+function headEntry(slot, head) {
+  const byWord = headwords.get(slot);
   if (!byWord) return null;
-  for (const record of byWord.values()) {
-    if (normWord(record.word) === normWord(head)) return record;
-  }
-  return null;
+  return byWord.get(normWord(head)) || null;
 }
-
 for (const [slot, byHead] of familyOf) {
   for (const [head, members] of byHead) {
-    const record = headRecord(slot, head);
-    if (!record) continue;
-    record.family = [...(record.family || []), ...members];
+    const entry = headEntry(slot, head);
+    if (entry) entry.family = [...entry.family, ...members];
   }
 }
 for (const [slot, byHead] of collocationsOf) {
   for (const [head, list] of byHead) {
-    const record = headRecord(slot, head);
-    if (!record) continue;
-    record.collocations = [...new Set([...(record.collocations || []), ...list])];
+    const entry = headEntry(slot, head);
+    if (entry) entry.collocations = [...new Set([...entry.collocations, ...list])];
   }
 }
 
-// ——— questions ———
-function answerable(row) {
-  const options = Array.isArray(row.options) ? row.options.map((o) => String(o || "").trim()) : [];
-  if (options.length !== 4 || options.some((o) => !o)) return { ok: false, why: "no four options to choose from" };
-  const answer = row.answer == null ? "" : String(row.answer).trim();
-  if (!answer) return { ok: false, why: "no answer key" };
-  const match = options.find((o) => o.toLowerCase() === answer.toLowerCase());
-  if (!match) return { ok: false, why: "the key is not one of the options" };
-  return { ok: true, answer: match };
-}
-
-const loadedQuestions = new Map();
+// ——— questions, from the answer key ———
 const pending = [];
 const skipped = {};
 const grammarTopics = [];
-for (const row of Array.isArray(data.questions) ? data.questions : []) {
-  const branch = row.branch === "grammar" ? "grammar" : "vocabulary";
-  let slot;
-  if (branch === "grammar") {
-    const topic = String(row.grammar_topic || "").trim();
-    if (!topic) {
-      pending.push({ ...row, skipped_because: "grammar row with no topic" });
+const loadedQuestions = new Map();
+let keyRows = 0;
+let unmatched = 0;
+
+if (keyPath) {
+  const key = JSON.parse(readFileSync(keyPath, "utf8"));
+  const extraction = Array.isArray(data.questions) ? data.questions : [];
+  const byId = new Map(extraction.map((r) => [`${r.lesson}|${r.pdf_page}|${r.section}|${r.number}`, r]));
+  for (const row of Array.isArray(key.answers) ? key.answers : []) {
+    keyRows += 1;
+    const id = `${row.lesson}|${row.pdf_page}|${row.section}|${row.number}`;
+    if (!byId.has(id)) unmatched += 1;
+    const branch = row.branch === "grammar" ? "grammar" : "vocabulary";
+    let slot;
+    if (branch === "grammar") {
+      const topic = String(row.grammar_topic || "").trim();
+      if (!topic) {
+        pending.push({ ...row, skipped_because: "grammar row with no topic" });
+        continue;
+      }
+      let idx = grammarTopics.findIndex((t) => t.topic === topic);
+      if (idx < 0) {
+        grammarTopics.push({ topic, source_lesson: row.lesson });
+        idx = grammarTopics.length - 1;
+      }
+      slot = idx + 1;
+      if (slot > 4) {
+        pending.push({ ...row, skipped_because: "more than four grammar topics in this unit" });
+        continue;
+      }
+    } else {
+      slot = slotOfLesson(row.lesson);
+      if (!slot) continue;
+    }
+    const options = Array.isArray(row.options) ? row.options.map((o) => String(o || "").trim()) : [];
+    const answer = row.answer == null ? "" : String(row.answer).trim();
+    if (options.length !== 4 || options.some((o) => !o)) {
+      skipped["no four options to choose from"] = (skipped["no four options to choose from"] || 0) + 1;
+      pending.push({ ...row, skipped_because: "no four options to choose from" });
       continue;
     }
-    let idx = grammarTopics.findIndex((t) => t.topic === topic);
-    if (idx < 0) {
-      grammarTopics.push({ topic, source_lesson: row.lesson });
-      idx = grammarTopics.length - 1;
-    }
-    slot = idx + 1;
-    if (slot > 4) {
-      pending.push({ ...row, skipped_because: "more than four grammar topics in this unit" });
+    if (!answer) {
+      skipped[row.status === "contested" ? "contested, no answer" : "no answer key"] =
+        (skipped[row.status === "contested" ? "contested, no answer" : "no answer key"] || 0) + 1;
+      pending.push({ ...row, skipped_because: row.status === "contested" ? "contested, no answer" : "no answer key" });
       continue;
     }
-  } else {
-    slot = slotOfLesson(row.lesson);
-    if (!slot) continue;
+    const match = options.find((o) => o.toLowerCase() === answer.toLowerCase());
+    if (!match) {
+      skipped["the key is not one of the options"] = (skipped["the key is not one of the options"] || 0) + 1;
+      pending.push({ ...row, skipped_because: "the key is not one of the options" });
+      continue;
+    }
+    const list = loadedQuestions.get(`${branch}:${slot}`) || [];
+    list.push({
+      // A stem the book does not print (the "only one sentence is correct"
+      // groups) stays empty: the four sentences are the options, and the screen
+      // shows no empty question line.
+      stem: String(row.question || "").trim(),
+      options,
+      correct: match,
+      type: row.type === "complete_text_blanks" ? "complete" : row.type === "passage" ? "passage" : "mcq",
+      passage: "",
+      explanation: String(row.basis || row.print_note || "").trim(),
+      source: questionSource(row),
+    });
+    loadedQuestions.set(`${branch}:${slot}`, list);
   }
-  const check = answerable(row);
-  if (!check.ok) {
-    skipped[check.why] = (skipped[check.why] || 0) + 1;
-    pending.push({ ...row, skipped_because: check.why });
-    continue;
-  }
-  const key = `${branch}:${slot}`;
-  const list = loadedQuestions.get(key) || [];
-  list.push({
-    stem: String(row.question || "").trim(),
-    options: row.options.map((o) => String(o).trim()),
-    correct: check.answer,
-    type: row.type === "complete_text_blanks" ? "complete" : row.type === "passage" ? "passage" : "mcq",
-    passage: "",
-    explanation: String(row.print_note || "").trim(),
-    source: questionSource(row),
-  });
-  loadedQuestions.set(key, list);
+} else {
+  console.error("No --key file: writing words only, with no questions.");
 }
 
 // ——— the file ———
 const rows = [];
 for (let i = 0; i < lessons.length; i += 1) {
   const slot = i + 1;
-  const words = [...(entries.get(slot) || new Map()).values()];
+  const words = [...(headwords.get(slot) || new Map()).values()].map((e) => ({
+    word: e.word,
+    senses: [...e.senses.values()],
+    collocations: e.collocations,
+    family: e.family,
+    source: e.source,
+  }));
   const questions = loadedQuestions.get(`vocabulary:${slot}`) || [];
   if (!words.length && !questions.length) continue;
   rows.push({
@@ -339,7 +324,7 @@ for (let i = 0; i < Math.min(grammarTopics.length, 4); i += 1) {
 }
 
 const book = {
-  version: 1,
+  version: 2,
   source: "El-Moasser, the book's own exercises",
   unit: unitNumber,
   unit_title: (data.unit && data.unit.title) || "",
@@ -352,75 +337,29 @@ if (pendingPath) writeFileSync(pendingPath, `${JSON.stringify(pending, null, 2)}
 // ——— the report ———
 const allWords = rows.flatMap((r) => r.words);
 const questionsLoaded = rows.reduce((n, r) => n + r.questions.length, 0);
-const has = (w, field) => Array.isArray(w[field]) ? w[field].length > 0 : !!w[field];
+const senseHas = (w, field) => w.senses.some((s) => (Array.isArray(s[field]) ? s[field].length > 0 : !!s[field]));
 const tally = {
   words: allWords.length,
-  definition: allWords.filter((w) => has(w, "definition")).length,
-  synonyms: allWords.filter((w) => has(w, "synonyms")).length,
-  antonyms: allWords.filter((w) => has(w, "antonyms")).length,
-  antonyms_arabic: allWords.filter((w) => has(w, "antonyms_arabic")).length,
-  collocations: allWords.filter((w) => has(w, "collocations")).length,
-  family: allWords.filter((w) => has(w, "family")).length,
-  bare: allWords.filter((w) => !has(w, "definition") && !has(w, "synonyms") && !has(w, "antonyms") && !has(w, "collocations") && !has(w, "family")).length,
-  without_pos: allWords.filter((w) => !w.pos).length,
+  senses: allWords.reduce((n, w) => n + w.senses.length, 0),
+  multiSense: allWords.filter((w) => w.senses.length > 1).length,
+  definition: allWords.filter((w) => senseHas(w, "definition")).length,
+  synonyms: allWords.filter((w) => senseHas(w, "synonyms")).length,
+  antonyms: allWords.filter((w) => senseHas(w, "antonyms")).length,
+  collocations: allWords.filter((w) => w.collocations.length).length,
+  family: allWords.filter((w) => w.family.length).length,
+  bare: allWords.filter((w) => !senseHas(w, "definition") && !senseHas(w, "synonyms") && !senseHas(w, "antonyms") && !w.collocations.length && !w.family.length).length,
+  withoutPos: allWords.filter((w) => w.senses.every((s) => !s.pos)).length,
 };
 console.log(`Wrote ${outPath}`);
 console.log(`  unit ${unitNumber}: ${rows.length} lessons`);
 for (const r of rows) {
   console.log(`  ${r.branch.padEnd(10)} slot ${r.slot}  ${String(r.words.length).padStart(3)} words  ${String(r.questions.length).padStart(3)} questions  ${r.title}`);
 }
-console.log(`  words: ${tally.words}`);
-console.log(`    with a definition:   ${tally.definition}`);
-console.log(`    with synonyms:       ${tally.synonyms}`);
-console.log(`    with antonyms:       ${tally.antonyms} (Arabic ${tally.antonyms_arabic})`);
-console.log(`    with collocations:   ${tally.collocations}`);
-console.log(`    with a family:       ${tally.family}`);
-console.log(`    with no part of speech: ${tally.without_pos}`);
-console.log(`    nothing beyond word + meaning: ${tally.bare}`);
-// Spellings that are one word written two ways, and spellings that look alike
-// but are not the same word: both are reported so nothing merges unseen.
-const sameSpellingApart = [];
-{
-  const byLesson = new Map();
-  for (const r of rows) for (const w of r.words) {
-    const k = `${r.branch}:${r.unit}:${r.slot}`;
-    if (!byLesson.has(k)) byLesson.set(k, []);
-    byLesson.get(k).push(w);
-  }
-  for (const list of byLesson.values()) {
-    const groups = new Map();
-    for (const w of list) {
-      const key = normWord(w.word);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(w);
-    }
-    for (const [, group] of groups) {
-      if (group.length < 2) continue;
-      for (let i = 0; i < group.length; i += 1) {
-        for (let j = i + 1; j < group.length; j += 1) {
-          sameSpellingApart.push({
-            word: group[i].word,
-            a: `${group[i].pos || "—"} / ${group[i].meaning}`,
-            b: `${group[j].pos || "—"} / ${group[j].meaning}`,
-          });
-        }
-      }
-    }
-  }
-}
-console.log(`  questions loaded: ${questionsLoaded}; held back: ${pending.length}`);
-console.log(`  same spelling kept apart as different entries: ${sameSpellingApart.length}`);
-for (const p of sameSpellingApart.slice(0, 10)) console.log(`    "${p.word}": ${p.a}  ⟂  ${p.b}`);
-if (mergedSpellings.length) {
-  console.log(`  rows merged as one word written differently: ${mergedSpellings.length}`);
-  for (const m of mergedSpellings.slice(0, 12)) console.log(`    "${m.word}" (lesson ${m.lesson}) kept "${m.a}", absorbed "${m.b}" from ${m.from}`);
-}
-for (const [why, n] of Object.entries(skipped)) if (n) console.log(`    ${n} × ${why}`);
-if (orphanCollocations.length) console.log(`  collocations with no head word: ${orphanCollocations.length}`);
-if (conflicts.length) {
-  console.log(`  rows that disagreed (first value kept): ${conflicts.length}`);
-  for (const c of conflicts.slice(0, 20)) {
-    console.log(`    "${c.word}" (lesson ${c.lesson}) ${c.field}: kept "${c.kept}", ignored "${c.ignored}" from ${c.from}`);
-  }
-}
-if (pendingPath) console.log(`  pending question rows written to ${pendingPath}`);
+console.log(`  words: ${tally.words} (${tally.senses} senses, ${tally.multiSense} words with more than one sense)`);
+console.log(`    with a definition: ${tally.definition}; synonyms: ${tally.synonyms}; antonyms: ${tally.antonyms}; collocations: ${tally.collocations}; family: ${tally.family}`);
+console.log(`    no part of speech: ${tally.withoutPos}; nothing beyond word + meaning: ${tally.bare}`);
+console.log(`  questions loaded: ${questionsLoaded} (from ${keyRows} key rows, ${unmatched} unmatched to the extraction)`);
+for (const [why, n] of Object.entries(skipped)) console.log(`    held back: ${n} × ${why}`);
+if (pendingPath) console.log(`  pending rows written to ${pendingPath}`);
+if (mergedSpellings.length) console.log(`  spellings merged as one word written differently: ${mergedSpellings.length}`);
+if (conflicts.length) console.log(`  fields that disagreed inside one sense (first kept): ${conflicts.length}`);

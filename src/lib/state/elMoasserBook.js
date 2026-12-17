@@ -6,6 +6,9 @@
  * What he adds himself is a different thing: those imports stay on his account
  * (see elMoasserSync.js). This module only reads the shipped file and puts the
  * two together.
+ *
+ * A word is one entry per headword, with every sense the book prints for it:
+ * "play" as a verb and as a noun is one word with two senses, not two words.
  */
 import raw from "../../data/elMoasser/book.json";
 import { BRANCHES, UNIT_IDS, cleanQuestion, questionKey } from "./elMoasser";
@@ -14,8 +17,54 @@ function slotId(n) {
   return `lesson-${n}`;
 }
 
-function list(v) {
+function strList(v) {
   return (Array.isArray(v) ? v : []).map((x) => String(x || "").trim()).filter(Boolean);
+}
+
+/** One sense of a word, from either the book's shape or an older flat one. */
+export function toSense(s) {
+  const row = s || {};
+  return {
+    pos: String(row.pos || "").trim(),
+    meaning: String(row.meaning || "").trim(),
+    definition: String(row.definition || "").trim(),
+    synonyms: strList(row.synonyms),
+    antonyms: strList(row.antonyms),
+    antonyms_arabic: strList(row.antonyms_arabic),
+  };
+}
+
+/**
+ * One word, with its senses.
+ *
+ * Accepts both shapes: the book's `{word, senses:[…]}` and the flat
+ * `{word, pos, meaning}` a personal import still carries, so an old import and
+ * a book word end up the same kind of thing.
+ */
+export function toHeadword(w) {
+  const row = w || {};
+  const senses = Array.isArray(row.senses) && row.senses.length
+    ? row.senses.map(toSense)
+    : [toSense({ pos: row.pos, meaning: row.meaning, definition: row.definition, synonyms: row.synonyms, antonyms: row.antonyms, antonyms_arabic: row.antonyms_arabic })];
+  const family = (Array.isArray(row.family) ? row.family : [])
+    .map((f) => ({
+      word: String((f && f.word) || "").trim(),
+      pos: String((f && f.pos) || "").trim(),
+      meaning: String((f && f.meaning) || "").trim(),
+    }))
+    .filter((f) => f.word);
+  return {
+    word: String(row.word || "").trim(),
+    senses: senses.filter((s) => s.pos || s.meaning || s.definition),
+    collocations: strList(row.collocations),
+    family,
+    source: String(row.source || "").trim(),
+  };
+}
+
+/** The sense used where one value is enough (a list, a card). */
+export function firstSense(w) {
+  return (w && w.senses && w.senses[0]) || { pos: "", meaning: "", definition: "" };
 }
 
 /**
@@ -23,13 +72,13 @@ function list(v) {
  * runner already use, so a book lesson and an imported one are the same kind of
  * thing. A row that does not hold up is skipped and reported, never half-loaded.
  */
-export function normalizeBookLessons(list) {
+export function normalizeBookLessons(rows) {
   const state = {};
   for (const b of BRANCHES) state[b.id] = {};
   const problems = [];
-  const rows = Array.isArray(list) ? list : [];
-  for (let i = 0; i < rows.length; i += 1) {
-    const row = rows[i] || {};
+  const list = Array.isArray(rows) ? rows : [];
+  for (let i = 0; i < list.length; i += 1) {
+    const row = list[i] || {};
     const where = `Lesson row ${i + 1}`;
     const branch = String(row.branch || "").toLowerCase();
     if (!BRANCHES.some((b) => b.id === branch)) {
@@ -59,36 +108,7 @@ export function normalizeBookLessons(list) {
     }
     if (bad) continue;
     const words = (Array.isArray(row.words) ? row.words : [])
-      .map((w) => ({
-        word: String((w && w.word) || "").trim(),
-        pos: String((w && w.pos) || "").trim(),
-        meaning: String((w && w.meaning) || "").trim(),
-        definition: String((w && w.definition) || "").trim(),
-        // Everything else the book prints for the word travels with it: the
-        // synonyms and antonyms (with their Arabic), the collocations, and the
-        // family the Language Notes box builds around it.
-        synonyms: list(w && w.synonyms),
-        antonyms: list(w && w.antonyms),
-        antonyms_arabic: list(w && w.antonyms_arabic),
-        collocations: list(w && w.collocations),
-        family: (Array.isArray(w && w.family) ? w.family : [])
-          .map((f) => ({
-            word: String((f && f.word) || "").trim(),
-            pos: String((f && f.pos) || "").trim(),
-            meaning: String((f && f.meaning) || "").trim(),
-          }))
-          .filter((f) => f.word),
-        // Where the book prints it: the page and the list it came from. Kept so
-        // a word can be traced back to the page without re-reading the book.
-        source: String((w && w.source) || "").trim(),
-        family: (Array.isArray(w && w.family) ? w.family : [])
-          .map((f) => ({
-            word: String((f && f.word) || "").trim(),
-            pos: String((f && f.pos) || "").trim(),
-            meaning: String((f && f.meaning) || "").trim(),
-          }))
-          .filter((f) => f.word),
-      }))
+      .map(toHeadword)
       .filter((w) => w.word);
     if (!questions.length && !words.length) {
       problems.push(`${where}: no questions and no words.`);
@@ -129,6 +149,10 @@ export function bookLesson(branch, unit, slot) {
  * The book wins the title, because that is the name he picks from. The
  * questions are added together: an import never replaces a book lesson, and a
  * book update never removes something he imported himself.
+ *
+ * A word is one entry per headword: two senses of one spelling are two senses
+ * inside one entry, and an import of a word the book already has adds the sense
+ * the book did not print.
  */
 export function mergeBookAndPersonal(book, personal) {
   const out = {};
@@ -151,17 +175,29 @@ export function mergeBookAndPersonal(book, personal) {
           const k = q.key || questionKey(q);
           if (!byKey.has(k)) byKey.set(k, q);
         }
-        // A word is identified by its spelling, its part of speech and its
-        // Arabic meaning together: the book prints the same spelling twice with
-        // two different senses, and those are two entries, not one.
-        const wordKey = (w) =>
-          `${String((w && w.word) || "").trim().toLowerCase()}|${String((w && w.pos) || "").trim().toLowerCase()}|${String((w && w.meaning) || "").trim()}`;
+        // Headword → entry, with every sense from both sides.
         const words = new Map();
-        for (const w of (a && a.words) || []) words.set(wordKey(w), w);
-        for (const w of (c && c.words) || []) {
-          const k = wordKey(w);
-          if (!words.has(k)) words.set(k, w);
-        }
+        const addWord = (raw) => {
+          const w = toHeadword(raw);
+          if (!w.word) return;
+          const key = w.word.toLowerCase();
+          const seen = words.get(key);
+          if (!seen) {
+            words.set(key, w);
+            return;
+          }
+          for (const sense of w.senses) {
+            const same = seen.senses.some(
+              (s) => s.pos === sense.pos && s.meaning === sense.meaning
+            );
+            if (!same) seen.senses.push(sense);
+          }
+          seen.collocations = [...new Set([...seen.collocations, ...w.collocations])];
+          seen.family = [...seen.family, ...w.family.filter((f) => !seen.family.some((x) => x.word === f.word && x.pos === f.pos))];
+          if (!seen.source) seen.source = w.source;
+        };
+        for (const w of (a && a.words) || []) addWord(w);
+        for (const w of (c && c.words) || []) addWord(w);
         merged[slot] = {
           title: (a && a.title) || (c && c.title) || "",
           questions: [...byKey.values()],

@@ -858,7 +858,10 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 </div>
               ) : null}
 
-              {/* Prompt card */}
+              {/* Prompt card. A book question whose stem is not printed wording
+                  (the "only one sentence is correct" groups) has an empty stem:
+                  the four sentences are the options, so no empty line is drawn. */}
+              {q.promptText ? (
               <div style={{
                 display: "flex", alignItems: "center", gap: 12,
                 background: "var(--input-bg)",
@@ -910,6 +913,8 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                   />
                 )}
               </div>
+
+              ) : null}
 
               {/* Open / productive response (Baccalaureate Part B) */}
               {(q.mode === "open" || q.type === "open_define" || ((q.mode === "typing" || q.mode === "cloze") && (!q.options || q.options.length === 0))) && (

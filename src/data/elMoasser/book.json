@@ -2460,6 +2460,51 @@
           "source": "p.20 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms · Q1"
         },
         {
+          "stem": "highlight-reel effect",
+          "options": [],
+          "correct": "complete picture",
+          "type": "typed",
+          "passage": "A careful reader should look for the complete picture, not just perfect scenes. A good article shows neutrality and avoids taking one side unfairly. Instead of judgmental language, it may use descriptive details. A writer can also choose a softer instead of a word that makes meaning stronger. In discussion, a teacher may ask a direct question to get real information from students. This helps readers notice whether language is fair, clear, and balanced.",
+          "explanation": "Text on p21: 'look for the complete picture, not just perfect scenes'",
+          "source": "p.21 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 2 Find the words or phrases in the text that are antonyms of the words below. · Q1"
+        },
+        {
+          "stem": "bias",
+          "options": [],
+          "correct": "neutrality",
+          "type": "typed",
+          "passage": "A careful reader should look for the complete picture, not just perfect scenes. A good article shows neutrality and avoids taking one side unfairly. Instead of judgmental language, it may use descriptive details. A writer can also choose a softer instead of a word that makes meaning stronger. In discussion, a teacher may ask a direct question to get real information from students. This helps readers notice whether language is fair, clear, and balanced.",
+          "explanation": "Text on p21: 'A good article shows neutrality and avoids taking one side unfairly'",
+          "source": "p.21 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 2 Find the words or phrases in the text that are antonyms of the words below. · Q2"
+        },
+        {
+          "stem": "evaluative",
+          "options": [],
+          "correct": "descriptive details",
+          "type": "typed",
+          "passage": "A careful reader should look for the complete picture, not just perfect scenes. A good article shows neutrality and avoids taking one side unfairly. Instead of judgmental language, it may use descriptive details. A writer can also choose a softer instead of a word that makes meaning stronger. In discussion, a teacher may ask a direct question to get real information from students. This helps readers notice whether language is fair, clear, and balanced.",
+          "explanation": "Text on p21: 'Instead of judgmental language, it may use descriptive details'",
+          "source": "p.21 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 2 Find the words or phrases in the text that are antonyms of the words below. · Q3"
+        },
+        {
+          "stem": "intensifier",
+          "options": [],
+          "correct": "softer",
+          "type": "typed",
+          "passage": "A careful reader should look for the complete picture, not just perfect scenes. A good article shows neutrality and avoids taking one side unfairly. Instead of judgmental language, it may use descriptive details. A writer can also choose a softer instead of a word that makes meaning stronger. In discussion, a teacher may ask a direct question to get real information from students. This helps readers notice whether language is fair, clear, and balanced.",
+          "explanation": "Text on p21: 'choose a softer [word] instead of a word that makes meaning stronger' (the printed line drops the noun; the word itself is 'softer')",
+          "source": "p.21 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 2 Find the words or phrases in the text that are antonyms of the words below. · Q4"
+        },
+        {
+          "stem": "rhetorical question",
+          "options": [],
+          "correct": "direct question",
+          "type": "typed",
+          "passage": "A careful reader should look for the complete picture, not just perfect scenes. A good article shows neutrality and avoids taking one side unfairly. Instead of judgmental language, it may use descriptive details. A writer can also choose a softer instead of a word that makes meaning stronger. In discussion, a teacher may ask a direct question to get real information from students. This helps readers notice whether language is fair, clear, and balanced.",
+          "explanation": "Text on p21: 'a teacher may ask a direct question to get real information'",
+          "source": "p.21 · II / DEFINITIONS, SYNONYMS & ANTONYMS | Exercises On Definitions, Synonyms & Antonyms | 2 Find the words or phrases in the text that are antonyms of the words below. · Q5"
+        },
+        {
           "stem": "\"The report showed clear bias against one side.\" The underlined word is closest in meaning to ............ .",
           "options": [
             "fairness",
@@ -2724,6 +2769,105 @@
           "passage": "",
           "explanation": "Verbal Collocations p22: play a major role = يلعب دورًا رئيسيًا",
           "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q9"
+        },
+        {
+          "stem": "The article revealed a clear ............ (biased) in favour of one side of the argument.",
+          "options": [],
+          "correct": "bias",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p23: bias (n) / biased (adj)",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q1"
+        },
+        {
+          "stem": "The final ............ (compare) between the two adverts showed how differently they presented the same product.",
+          "options": [],
+          "correct": "comparison",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p25: comparison = مقارنة",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q10"
+        },
+        {
+          "stem": "The critic's careful ............ (evaluative) of the film included both its strengths and its weaknesses.",
+          "options": [],
+          "correct": "evaluation",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p23: evaluation = تقييم",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q11"
+        },
+        {
+          "stem": "Before she bought her phone yesterday, Mariam ............ (comparison) its price and features with those of another model.",
+          "options": [],
+          "correct": "compared",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p25: compare (v) = يقارن",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q2"
+        },
+        {
+          "stem": "The reviewer used several ............ (evaluate) adjectives, such as \"excellent\" and \"disappointing.\"",
+          "options": [],
+          "correct": "evaluative",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p23: evaluative (adj) = تقييمي",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q3"
+        },
+        {
+          "stem": "In the final draft, the writer ............ (hedging) the claim by changing will to might.",
+          "options": [],
+          "correct": "hedged",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p24: hedge (v) = يخفف / يتحفظ في; hedged = ملطّف - متحفظ",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q4"
+        },
+        {
+          "stem": "In the phrase \"extremely important\", the word \"extremely\" is used to ............ (intensifier) the meaning of the adjective.",
+          "options": [],
+          "correct": "intensify",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p24: intensify = يقوّي",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q5"
+        },
+        {
+          "stem": "A fair article should describe both sides ............ (neutral) without favouring either one.",
+          "options": [],
+          "correct": "neutrally",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p25: neutral (adj) = محايد; adverb neutrally",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q6"
+        },
+        {
+          "stem": "The speaker asked the question ............ (rhetorical) to make the audience reflect rather than reply.",
+          "options": [],
+          "correct": "rhetorically",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p25: rhetorically = بلاغيًا",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q7"
+        },
+        {
+          "stem": "The speaker was ............ (absolute) certain that his solution was the only possible one.",
+          "options": [],
+          "correct": "absolutely",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p22: absolutely = بشكل بات",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q8"
+        },
+        {
+          "stem": "The article's ............ (neutral) helped readers trust that both sides were treated fairly.",
+          "options": [],
+          "correct": "neutrality",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p25: neutrality = حيادية",
+          "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 2 Word Family · Q9"
         }
       ]
     },
@@ -5052,6 +5196,60 @@
           "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms · Q5"
         },
         {
+          "stem": "well-being",
+          "options": [],
+          "correct": "wellness",
+          "type": "typed",
+          "passage": "A healthy lifestyle can improve students' wellness and help them feel calmer. Teenagers who spend long hours sitting may become inactive, especially when they use screens for most of the day. A diet expert may advise them to eat fresh food and avoid packaged food. Sleep should not be undervalued, because it supports the brain and mood. Some schools now teach awareness through breathing exercises, and research shows trackable reductions in stress.",
+          "explanation": "Text p54: 'A healthy lifestyle can improve students' wellness'",
+          "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | find in text · Q1"
+        },
+        {
+          "stem": "sedentary",
+          "options": [],
+          "correct": "inactive",
+          "type": "typed",
+          "passage": "A healthy lifestyle can improve students' wellness and help them feel calmer. Teenagers who spend long hours sitting may become inactive, especially when they use screens for most of the day. A diet expert may advise them to eat fresh food and avoid packaged food. Sleep should not be undervalued, because it supports the brain and mood. Some schools now teach awareness through breathing exercises, and research shows trackable reductions in stress.",
+          "explanation": "Text p54: 'Teenagers who spend long hours sitting may become inactive'",
+          "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | find in text · Q2"
+        },
+        {
+          "stem": "nutritionist",
+          "options": [],
+          "correct": "diet expert",
+          "type": "typed",
+          "passage": "A healthy lifestyle can improve students' wellness and help them feel calmer. Teenagers who spend long hours sitting may become inactive, especially when they use screens for most of the day. A diet expert may advise them to eat fresh food and avoid packaged food. Sleep should not be undervalued, because it supports the brain and mood. Some schools now teach awareness through breathing exercises, and research shows trackable reductions in stress.",
+          "explanation": "Text p54: 'A diet expert may advise them to eat fresh food'",
+          "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | find in text · Q3"
+        },
+        {
+          "stem": "processed food",
+          "options": [],
+          "correct": "packaged food",
+          "type": "typed",
+          "passage": "A healthy lifestyle can improve students' wellness and help them feel calmer. Teenagers who spend long hours sitting may become inactive, especially when they use screens for most of the day. A diet expert may advise them to eat fresh food and avoid packaged food. Sleep should not be undervalued, because it supports the brain and mood. Some schools now teach awareness through breathing exercises, and research shows trackable reductions in stress.",
+          "explanation": "Text p54: 'eat fresh food and avoid packaged food'",
+          "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | find in text · Q4"
+        },
+        {
+          "stem": "underestimated",
+          "options": [],
+          "correct": "undervalued",
+          "type": "typed",
+          "passage": "A healthy lifestyle can improve students' wellness and help them feel calmer. Teenagers who spend long hours sitting may become inactive, especially when they use screens for most of the day. A diet expert may advise them to eat fresh food and avoid packaged food. Sleep should not be undervalued, because it supports the brain and mood. Some schools now teach awareness through breathing exercises, and research shows trackable reductions in stress.",
+          "explanation": "Text p54: 'Sleep should not be undervalued'",
+          "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | find in text · Q5"
+        },
+        {
+          "stem": "mindfulness",
+          "options": [],
+          "correct": "awareness",
+          "type": "typed",
+          "passage": "A healthy lifestyle can improve students' wellness and help them feel calmer. Teenagers who spend long hours sitting may become inactive, especially when they use screens for most of the day. A diet expert may advise them to eat fresh food and avoid packaged food. Sleep should not be undervalued, because it supports the brain and mood. Some schools now teach awareness through breathing exercises, and research shows trackable reductions in stress.",
+          "explanation": "Text p54: 'Some schools now teach awareness through breathing exercises'",
+          "source": "p.54 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | find in text · Q6"
+        },
+        {
           "stem": "\"Many teenagers have sedentary habits.\" The antonym of \"sedentary\" is ............ .",
           "options": [
             "inactive",
@@ -5106,6 +5304,51 @@
           "passage": "",
           "explanation": "Antonyms p52: measurable vs immeasurable, uncountable",
           "source": "p.55 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms · Q4"
+        },
+        {
+          "stem": "sedentary",
+          "options": [],
+          "correct": "active",
+          "type": "typed",
+          "passage": "A healthy teenager should try to be active every day. Instead of eating fresh food, some students choose snacks that are high in sugar. Sleep should be appreciated because it supports learning and emotional control. Some effects of poor habits are clear, while others may be immeasurable. A student who practices awareness avoids distraction and pays attention to the present moment.",
+          "explanation": "Text p55: 'A healthy teenager should try to be active every day'",
+          "source": "p.55 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | find in text · Q1"
+        },
+        {
+          "stem": "processed food",
+          "options": [],
+          "correct": "fresh food",
+          "type": "typed",
+          "passage": "A healthy teenager should try to be active every day. Instead of eating fresh food, some students choose snacks that are high in sugar. Sleep should be appreciated because it supports learning and emotional control. Some effects of poor habits are clear, while others may be immeasurable. A student who practices awareness avoids distraction and pays attention to the present moment.",
+          "explanation": "Text p55: 'Instead of eating fresh food, some students choose snacks'",
+          "source": "p.55 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | find in text · Q2"
+        },
+        {
+          "stem": "underestimated",
+          "options": [],
+          "correct": "appreciated",
+          "type": "typed",
+          "passage": "A healthy teenager should try to be active every day. Instead of eating fresh food, some students choose snacks that are high in sugar. Sleep should be appreciated because it supports learning and emotional control. Some effects of poor habits are clear, while others may be immeasurable. A student who practices awareness avoids distraction and pays attention to the present moment.",
+          "explanation": "Text p55: 'Sleep should be appreciated because it supports learning'",
+          "source": "p.55 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | find in text · Q3"
+        },
+        {
+          "stem": "measurable",
+          "options": [],
+          "correct": "immeasurable",
+          "type": "typed",
+          "passage": "A healthy teenager should try to be active every day. Instead of eating fresh food, some students choose snacks that are high in sugar. Sleep should be appreciated because it supports learning and emotional control. Some effects of poor habits are clear, while others may be immeasurable. A student who practices awareness avoids distraction and pays attention to the present moment.",
+          "explanation": "Text p55: 'others may be immeasurable'",
+          "source": "p.55 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | find in text · Q4"
+        },
+        {
+          "stem": "mindfulness",
+          "options": [],
+          "correct": "distraction",
+          "type": "typed",
+          "passage": "A healthy teenager should try to be active every day. Instead of eating fresh food, some students choose snacks that are high in sugar. Sleep should be appreciated because it supports learning and emotional control. Some effects of poor habits are clear, while others may be immeasurable. A student who practices awareness avoids distraction and pays attention to the present moment.",
+          "explanation": "Text p55: 'A student who practices awareness avoids distraction'",
+          "source": "p.55 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | find in text · Q5"
         },
         {
           "stem": "After twenty years in the city, the family moved ............ Cairo to a smaller town.",
@@ -5232,6 +5475,69 @@
           "passage": "",
           "explanation": "Verbal Collocations p55: limit intake of processed foods = يحد من تناول الأطعمة المصنعة",
           "source": "p.59 · Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q9"
+        },
+        {
+          "stem": "The fitness app showed a ............ (measure) improvement: his daily steps rose from 4,000 to 7,000.",
+          "options": [],
+          "correct": "measurable",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p56: measure (v) / measurement (n) / measurable (adj)",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q1"
+        },
+        {
+          "stem": "A few minutes of ............ (mindful) each morning can help Mariam focus calmly on the present moment.",
+          "options": [],
+          "correct": "mindfulness",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p56: mind (n) / mindful (adj) / mindfulness (n)",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q2"
+        },
+        {
+          "stem": "The doctor advised Karim to improve his ............ (nutritionist) by eating more fresh fruit and vegetables.",
+          "options": [],
+          "correct": "nutrition",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p57: nutrition (n) = تغذية",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q3"
+        },
+        {
+          "stem": "Many packaged snacks are highly ............ (process) before they reach supermarket shelves.",
+          "options": [],
+          "correct": "processed",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p57: processed (adj) = مصنع",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q4"
+        },
+        {
+          "stem": "Spending most of the day sitting can gradually lead to a more ............ (sedentariness) lifestyle.",
+          "options": [],
+          "correct": "sedentary",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p57: sedentary (adj) = قليل الحركة",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q5"
+        },
+        {
+          "stem": "The widespread ............ (underestimated) of the importance of sleep can lead people to neglect getting enough rest.",
+          "options": [],
+          "correct": "underestimation",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p58: underestimation (n) = تقليل التقدير",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q6"
+        },
+        {
+          "stem": "After a full night's sleep and a relaxing morning, I feel ............ (well-being) enough to enjoy the rest of my day.",
+          "options": [],
+          "correct": "well",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p58: well (adj/adv) = جيد / بشكل جيد",
+          "source": "p.59 · Exercises On Vocabulary Study | 2 Word Family · Q7"
         }
       ]
     },
@@ -8010,6 +8316,60 @@
           "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 1 Choose the correct answer · Q5"
         },
         {
+          "stem": "agency",
+          "options": [],
+          "correct": "control",
+          "type": "typed",
+          "passage": "A healthy community gives young people more control over their lives. Schools can offer a gentle prompt toward better habits without using force. When students face pressure, adaptability helps them recover and continue. Encouraging feedback also builds confidence, so learners believe they can succeed. However, some families face a systemic obstacle, such as expensive food or wrong habits. A negative message can be discouraging, especially when it makes students feel unable to change.",
+          "explanation": "Text p83: 'gives young people more control over their lives'",
+          "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text that could meaningfully replace the words below · Q1"
+        },
+        {
+          "stem": "nudge",
+          "options": [],
+          "correct": "gentle prompt",
+          "type": "typed",
+          "passage": "A healthy community gives young people more control over their lives. Schools can offer a gentle prompt toward better habits without using force. When students face pressure, adaptability helps them recover and continue. Encouraging feedback also builds confidence, so learners believe they can succeed. However, some families face a systemic obstacle, such as expensive food or wrong habits. A negative message can be discouraging, especially when it makes students feel unable to change.",
+          "explanation": "Text p83: 'Schools can offer a gentle prompt toward better habits'",
+          "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text that could meaningfully replace the words below · Q2"
+        },
+        {
+          "stem": "resilience",
+          "options": [],
+          "correct": "adaptability",
+          "type": "typed",
+          "passage": "A healthy community gives young people more control over their lives. Schools can offer a gentle prompt toward better habits without using force. When students face pressure, adaptability helps them recover and continue. Encouraging feedback also builds confidence, so learners believe they can succeed. However, some families face a systemic obstacle, such as expensive food or wrong habits. A negative message can be discouraging, especially when it makes students feel unable to change.",
+          "explanation": "Text p83: 'adaptability helps them recover and continue'",
+          "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text that could meaningfully replace the words below · Q3"
+        },
+        {
+          "stem": "self-efficacy",
+          "options": [],
+          "correct": "confidence",
+          "type": "typed",
+          "passage": "A healthy community gives young people more control over their lives. Schools can offer a gentle prompt toward better habits without using force. When students face pressure, adaptability helps them recover and continue. Encouraging feedback also builds confidence, so learners believe they can succeed. However, some families face a systemic obstacle, such as expensive food or wrong habits. A negative message can be discouraging, especially when it makes students feel unable to change.",
+          "explanation": "Text p83: 'Encouraging feedback also builds confidence'",
+          "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text that could meaningfully replace the words below · Q4"
+        },
+        {
+          "stem": "structural barrier",
+          "options": [],
+          "correct": "systemic obstacle",
+          "type": "typed",
+          "passage": "A healthy community gives young people more control over their lives. Schools can offer a gentle prompt toward better habits without using force. When students face pressure, adaptability helps them recover and continue. Encouraging feedback also builds confidence, so learners believe they can succeed. However, some families face a systemic obstacle, such as expensive food or wrong habits. A negative message can be discouraging, especially when it makes students feel unable to change.",
+          "explanation": "Text p83: 'some families face a systemic obstacle'",
+          "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text that could meaningfully replace the words below · Q5"
+        },
+        {
+          "stem": "disempowering",
+          "options": [],
+          "correct": "discouraging",
+          "type": "typed",
+          "passage": "A healthy community gives young people more control over their lives. Schools can offer a gentle prompt toward better habits without using force. When students face pressure, adaptability helps them recover and continue. Encouraging feedback also builds confidence, so learners believe they can succeed. However, some families face a systemic obstacle, such as expensive food or wrong habits. A negative message can be discouraging, especially when it makes students feel unable to change.",
+          "explanation": "Text p83: 'A negative message can be discouraging'",
+          "source": "p.83 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text that could meaningfully replace the words below · Q6"
+        },
+        {
           "stem": "\"Students need agency to make real choices.\" The underlined noun 'agency' here is opposite in meaning to ............ .",
           "options": [
             "power",
@@ -8064,6 +8424,51 @@
           "passage": "",
           "explanation": "Antonyms p81: resilience vs weakness, fragility, vulnerability",
           "source": "p.84 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 1 Choose the correct answer · Q4"
+        },
+        {
+          "stem": "agency",
+          "options": [],
+          "correct": "powerlessness",
+          "type": "typed",
+          "passage": "Some students feel powerlessness when adults make every choice for them. Others lose motivation when they hear an empowering message too late after years of blame. In some schools, strict pressure replaces gentle guidance. When young people face stress without support, weakness and fear may appear. Still, better facilities can create opportunity and help students make healthier choices.",
+          "explanation": "Text p84: 'Some students feel powerlessness when adults make every choice'",
+          "source": "p.84 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms of the words below · Q1"
+        },
+        {
+          "stem": "disempowering",
+          "options": [],
+          "correct": "empowering",
+          "type": "typed",
+          "passage": "Some students feel powerlessness when adults make every choice for them. Others lose motivation when they hear an empowering message too late after years of blame. In some schools, strict pressure replaces gentle guidance. When young people face stress without support, weakness and fear may appear. Still, better facilities can create opportunity and help students make healthier choices.",
+          "explanation": "Text p84: 'when they hear an empowering message'",
+          "source": "p.84 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms of the words below · Q2"
+        },
+        {
+          "stem": "nudge",
+          "options": [],
+          "correct": "gentle guidance",
+          "type": "typed",
+          "passage": "Some students feel powerlessness when adults make every choice for them. Others lose motivation when they hear an empowering message too late after years of blame. In some schools, strict pressure replaces gentle guidance. When young people face stress without support, weakness and fear may appear. Still, better facilities can create opportunity and help students make healthier choices.",
+          "explanation": "Text p84: 'strict pressure replaces gentle guidance'",
+          "source": "p.84 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms of the words below · Q3"
+        },
+        {
+          "stem": "resilience",
+          "options": [],
+          "correct": "weakness",
+          "type": "typed",
+          "passage": "Some students feel powerlessness when adults make every choice for them. Others lose motivation when they hear an empowering message too late after years of blame. In some schools, strict pressure replaces gentle guidance. When young people face stress without support, weakness and fear may appear. Still, better facilities can create opportunity and help students make healthier choices.",
+          "explanation": "Text p84: 'weakness and fear may appear'",
+          "source": "p.84 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms of the words below · Q4"
+        },
+        {
+          "stem": "structural barrier",
+          "options": [],
+          "correct": "opportunity",
+          "type": "typed",
+          "passage": "Some students feel powerlessness when adults make every choice for them. Others lose motivation when they hear an empowering message too late after years of blame. In some schools, strict pressure replaces gentle guidance. When young people face stress without support, weakness and fear may appear. Still, better facilities can create opportunity and help students make healthier choices.",
+          "explanation": "Text p84: 'better facilities can create opportunity'",
+          "source": "p.84 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms of the words below · Q5"
         },
         {
           "stem": "Doctors often attribute constant tiredness ............ lack of sleep.",
@@ -8176,6 +8581,87 @@
           "passage": "",
           "explanation": "Verbal Collocations p84: build confidence = يبني الثقة",
           "source": "p.88 · Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q8"
+        },
+        {
+          "stem": "After losing the first match, the team remained remarkably ............ (resilience) and won the next two.",
+          "options": [],
+          "correct": "resilient",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p87: resilient = مرن / قادر على التعافي",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q1"
+        },
+        {
+          "stem": "The organisation gives local people greater ............ (agent) by involving them in important decisions.",
+          "options": [],
+          "correct": "agency",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p85: agency = قدرة على الاختيار والتصرف",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q2"
+        },
+        {
+          "stem": "Being excluded from every family decision can be deeply ............ (empower) for a young person.",
+          "options": [],
+          "correct": "disempowering",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p85: disempowering = مضعف للقدرة; empower = يمكن",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q3"
+        },
+        {
+          "stem": "The new bridge has removed a ............ (structure) barrier that once separated the two communities.",
+          "options": [],
+          "correct": "structural",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p87: structural = بنيوي / هيكلي",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q4"
+        },
+        {
+          "stem": "Regular practice can ............ (strong) a young athlete's confidence.",
+          "options": [],
+          "correct": "strengthen",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Important Vocabulary p76: strength/strong -> strengthen (يقوي)",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q5"
+        },
+        {
+          "stem": "A person's belief in their ability to complete a task is known as self............ (effective).",
+          "options": [],
+          "correct": "efficacy",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p87: self-efficacy / efficacy = فاعلية",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q6"
+        },
+        {
+          "stem": "People with an internal locus of control usually accept greater ............ (responsible) for their choices.",
+          "options": [],
+          "correct": "responsibility",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Important Vocabulary p76: responsibility = مسؤولية",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q7"
+        },
+        {
+          "stem": "After studying the players' recent results, the coach expressed well-founded ............ (confident) in the team's ability to recover.",
+          "options": [],
+          "correct": "confidence",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Important Vocabulary p76: confidence = ثقة",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q8"
+        },
+        {
+          "stem": "Clear daily goals can ............ (able) young people to manage their time better.",
+          "options": [],
+          "correct": "enable",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p85/86: empower, enable = يمكن",
+          "source": "p.88 · Exercises On Vocabulary Study | 2 Word Family · Q9"
         }
       ]
     },
@@ -10496,6 +10982,60 @@
           "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 1 Choose the correct answer · Q5"
         },
         {
+          "stem": "professional advice",
+          "options": [],
+          "correct": "counseling",
+          "type": "typed",
+          "passage": "Last spring, urban volunteers invited families from a nearby rural community to a weekend about healthy living. The visitors came from different backgrounds and did not all deal with stress in the same way. Some families followed a collectivist approach: they discussed problems together and shared responsibility for decisions. Others preferred an individualistic style, choosing solitary walks, private diaries, or personal exercise routines. The program included cooking demonstrations, simple games, and free counseling for anyone struggling with worry. Several sessions were targeted at teenagers, especially those about sleep and sensible phone use. At first, visitors stayed close to people they already knew. Before long, however, they interacted while preparing food and taking part in team games.",
+          "explanation": "Text p99: 'free counseling for anyone struggling with worry'",
+          "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text · Q1"
+        },
+        {
+          "stem": "group-oriented",
+          "options": [],
+          "correct": "collectivist",
+          "type": "typed",
+          "passage": "Last spring, urban volunteers invited families from a nearby rural community to a weekend about healthy living. The visitors came from different backgrounds and did not all deal with stress in the same way. Some families followed a collectivist approach: they discussed problems together and shared responsibility for decisions. Others preferred an individualistic style, choosing solitary walks, private diaries, or personal exercise routines. The program included cooking demonstrations, simple games, and free counseling for anyone struggling with worry. Several sessions were targeted at teenagers, especially those about sleep and sensible phone use. At first, visitors stayed close to people they already knew. Before long, however, they interacted while preparing food and taking part in team games.",
+          "explanation": "Text p99: 'Some families followed a collectivist approach'",
+          "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text · Q2"
+        },
+        {
+          "stem": "directed",
+          "options": [],
+          "correct": "targeted",
+          "type": "typed",
+          "passage": "Last spring, urban volunteers invited families from a nearby rural community to a weekend about healthy living. The visitors came from different backgrounds and did not all deal with stress in the same way. Some families followed a collectivist approach: they discussed problems together and shared responsibility for decisions. Others preferred an individualistic style, choosing solitary walks, private diaries, or personal exercise routines. The program included cooking demonstrations, simple games, and free counseling for anyone struggling with worry. Several sessions were targeted at teenagers, especially those about sleep and sensible phone use. At first, visitors stayed close to people they already knew. Before long, however, they interacted while preparing food and taking part in team games.",
+          "explanation": "Text p99: 'Several sessions were targeted at teenagers'",
+          "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text · Q3"
+        },
+        {
+          "stem": "city-based",
+          "options": [],
+          "correct": "urban",
+          "type": "typed",
+          "passage": "Last spring, urban volunteers invited families from a nearby rural community to a weekend about healthy living. The visitors came from different backgrounds and did not all deal with stress in the same way. Some families followed a collectivist approach: they discussed problems together and shared responsibility for decisions. Others preferred an individualistic style, choosing solitary walks, private diaries, or personal exercise routines. The program included cooking demonstrations, simple games, and free counseling for anyone struggling with worry. Several sessions were targeted at teenagers, especially those about sleep and sensible phone use. At first, visitors stayed close to people they already knew. Before long, however, they interacted while preparing food and taking part in team games.",
+          "explanation": "Text p99: 'Last spring, urban volunteers invited families'",
+          "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text · Q4"
+        },
+        {
+          "stem": "self-directed",
+          "options": [],
+          "correct": "individualistic",
+          "type": "typed",
+          "passage": "Last spring, urban volunteers invited families from a nearby rural community to a weekend about healthy living. The visitors came from different backgrounds and did not all deal with stress in the same way. Some families followed a collectivist approach: they discussed problems together and shared responsibility for decisions. Others preferred an individualistic style, choosing solitary walks, private diaries, or personal exercise routines. The program included cooking demonstrations, simple games, and free counseling for anyone struggling with worry. Several sessions were targeted at teenagers, especially those about sleep and sensible phone use. At first, visitors stayed close to people they already knew. Before long, however, they interacted while preparing food and taking part in team games.",
+          "explanation": "Text p99: 'Others preferred an individualistic style'",
+          "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text · Q5"
+        },
+        {
+          "stem": "communicate",
+          "options": [],
+          "correct": "interacted",
+          "type": "typed",
+          "passage": "Last spring, urban volunteers invited families from a nearby rural community to a weekend about healthy living. The visitors came from different backgrounds and did not all deal with stress in the same way. Some families followed a collectivist approach: they discussed problems together and shared responsibility for decisions. Others preferred an individualistic style, choosing solitary walks, private diaries, or personal exercise routines. The program included cooking demonstrations, simple games, and free counseling for anyone struggling with worry. Several sessions were targeted at teenagers, especially those about sleep and sensible phone use. At first, visitors stayed close to people they already knew. Before long, however, they interacted while preparing food and taking part in team games.",
+          "explanation": "Text p99: 'they interacted while preparing food'",
+          "source": "p.99 · Exercises On Definitions, Synonyms & Antonyms | 2 Synonyms | 2 Find the word or phrase in the text · Q6"
+        },
+        {
           "stem": "\"The neighbors took a collectivist approach and worked together to clean the park.\" The adjective \"collectivist\" is opposite in meaning to ............ .",
           "options": [
             "communal",
@@ -10566,6 +11106,60 @@
           "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 1 Choose the correct answer · Q5"
         },
         {
+          "stem": "group-oriented",
+          "options": [],
+          "correct": "individualistic",
+          "type": "typed",
+          "passage": "A local radio station recently produced a series on how families manage stress. The first episodes included callers from urban districts and rural villages, so the presenters heard experiences from different parts of the country. Some callers described a collectivist way of dealing with difficulties: relatives discussed problems together and agreed on what to do. Others preferred an individualistic approach and made decisions without consulting the wider family. Several episodes were targeted at teenagers, while later ones dealt with the concerns of parents and older people. Listeners interacted with the presenters through phone calls and voice messages. At the end of the series, they ranked the topics from most to least useful. Sleep came first, followed by family communication and exercise.",
+          "explanation": "Text p100: 'Others preferred an individualistic approach'",
+          "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms · Q1"
+        },
+        {
+          "stem": "city-based",
+          "options": [],
+          "correct": "rural",
+          "type": "typed",
+          "passage": "A local radio station recently produced a series on how families manage stress. The first episodes included callers from urban districts and rural villages, so the presenters heard experiences from different parts of the country. Some callers described a collectivist way of dealing with difficulties: relatives discussed problems together and agreed on what to do. Others preferred an individualistic approach and made decisions without consulting the wider family. Several episodes were targeted at teenagers, while later ones dealt with the concerns of parents and older people. Listeners interacted with the presenters through phone calls and voice messages. At the end of the series, they ranked the topics from most to least useful. Sleep came first, followed by family communication and exercise.",
+          "explanation": "Text p100: 'callers from urban districts and rural villages'",
+          "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms · Q2"
+        },
+        {
+          "stem": "individual-centred",
+          "options": [],
+          "correct": "collectivist",
+          "type": "typed",
+          "passage": "A local radio station recently produced a series on how families manage stress. The first episodes included callers from urban districts and rural villages, so the presenters heard experiences from different parts of the country. Some callers described a collectivist way of dealing with difficulties: relatives discussed problems together and agreed on what to do. Others preferred an individualistic approach and made decisions without consulting the wider family. Several episodes were targeted at teenagers, while later ones dealt with the concerns of parents and older people. Listeners interacted with the presenters through phone calls and voice messages. At the end of the series, they ranked the topics from most to least useful. Sleep came first, followed by family communication and exercise.",
+          "explanation": "Text p100: 'Some callers described a collectivist way of dealing with difficulties'",
+          "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms · Q3"
+        },
+        {
+          "stem": "avoided contact",
+          "options": [],
+          "correct": "interacted",
+          "type": "typed",
+          "passage": "A local radio station recently produced a series on how families manage stress. The first episodes included callers from urban districts and rural villages, so the presenters heard experiences from different parts of the country. Some callers described a collectivist way of dealing with difficulties: relatives discussed problems together and agreed on what to do. Others preferred an individualistic approach and made decisions without consulting the wider family. Several episodes were targeted at teenagers, while later ones dealt with the concerns of parents and older people. Listeners interacted with the presenters through phone calls and voice messages. At the end of the series, they ranked the topics from most to least useful. Sleep came first, followed by family communication and exercise.",
+          "explanation": "Text p100: 'Listeners interacted with the presenters'",
+          "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms · Q4"
+        },
+        {
+          "stem": "indiscriminate",
+          "options": [],
+          "correct": "targeted",
+          "type": "typed",
+          "passage": "A local radio station recently produced a series on how families manage stress. The first episodes included callers from urban districts and rural villages, so the presenters heard experiences from different parts of the country. Some callers described a collectivist way of dealing with difficulties: relatives discussed problems together and agreed on what to do. Others preferred an individualistic approach and made decisions without consulting the wider family. Several episodes were targeted at teenagers, while later ones dealt with the concerns of parents and older people. Listeners interacted with the presenters through phone calls and voice messages. At the end of the series, they ranked the topics from most to least useful. Sleep came first, followed by family communication and exercise.",
+          "explanation": "Text p100: 'Several episodes were targeted at teenagers'",
+          "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms · Q5"
+        },
+        {
+          "stem": "countryside-based",
+          "options": [],
+          "correct": "urban",
+          "type": "typed",
+          "passage": "A local radio station recently produced a series on how families manage stress. The first episodes included callers from urban districts and rural villages, so the presenters heard experiences from different parts of the country. Some callers described a collectivist way of dealing with difficulties: relatives discussed problems together and agreed on what to do. Others preferred an individualistic approach and made decisions without consulting the wider family. Several episodes were targeted at teenagers, while later ones dealt with the concerns of parents and older people. Listeners interacted with the presenters through phone calls and voice messages. At the end of the series, they ranked the topics from most to least useful. Sleep came first, followed by family communication and exercise.",
+          "explanation": "Text p100: 'callers from urban districts'",
+          "source": "p.100 · Exercises On Definitions, Synonyms & Antonyms | 3 Antonyms | 2 Find the word or phrase in the text that are antonyms · Q6"
+        },
+        {
           "stem": "Successful people often ............ stress in difficult situations.",
           "options": [
             "manage",
@@ -10620,6 +11214,114 @@
           "passage": "",
           "explanation": "Expressions & Idioms p101: in contrast = على النقيض",
           "source": "p.105 · Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q4"
+        },
+        {
+          "stem": "After comparing both routes, the family finally made a ............ (decide) to travel by train.",
+          "options": [],
+          "correct": "decision",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p102: decide (v) / decision (n)",
+          "source": "p.105 · Exercises On Vocabulary Study | 2 Word Family · Q1"
+        },
+        {
+          "stem": "After several sleepless nights, Farah spoke to a trained ............ (counsel) about her worries.",
+          "options": [],
+          "correct": "counselor",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p102: counselor = مرشد نفسي",
+          "source": "p.105 · Exercises On Vocabulary Study | 2 Word Family · Q2"
+        },
+        {
+          "stem": "Rapid ............ (urban) has turned the quiet town into a crowded city.",
+          "options": [],
+          "correct": "urbanization",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p104: urbanization = التحضر / التوسع العمراني",
+          "source": "p.105 · Exercises On Vocabulary Study | 2 Word Family · Q3"
+        },
+        {
+          "stem": "The ............ (interact) between the two main characters makes the final scene especially powerful.",
+          "options": [],
+          "correct": "interaction",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p103: interaction = تفاعل",
+          "source": "p.105 · Exercises On Vocabulary Study | 2 Word Family · Q4"
+        },
+        {
+          "stem": "Although they traveled together, each person paid ............ (individual) for the meal.",
+          "options": [],
+          "correct": "individually",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p102: individual = فرد / فردي; adverb individually",
+          "source": "p.105 · Exercises On Vocabulary Study | 2 Word Family · Q5"
+        },
+        {
+          "stem": "The final piece of evidence was ............ (decide) in proving that the photograph had been altered.",
+          "options": [],
+          "correct": "decisive",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p102: decisive = حاسم",
+          "source": "p.105 · Exercises On Vocabulary Study | 2 Word Family · Q6"
+        },
+        {
+          "stem": "The number of passengers can ............ (variable) considerably between weekdays and weekends.",
+          "options": [],
+          "correct": "vary",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p105: vary = يغير / يختلف",
+          "source": "p.106 · Exercises On Vocabulary Study | 2 Word Family · Q10"
+        },
+        {
+          "stem": "After the storm, the neighbors worked ............ (collective) to clear fallen branches from the road.",
+          "options": [],
+          "correct": "collectively",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p101: collective = جماعي / مشترك; adverb collectively",
+          "source": "p.106 · Exercises On Vocabulary Study | 2 Word Family · Q11"
+        },
+        {
+          "stem": "The area's ............ (rural) can make regular public transport difficult to provide.",
+          "options": [],
+          "correct": "rurality",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p103: rurality = الطابع الريفي",
+          "source": "p.106 · Exercises On Vocabulary Study | 2 Word Family · Q12"
+        },
+        {
+          "stem": "The website provides ............ (target) advice for parents traveling with young children.",
+          "options": [],
+          "correct": "targeted",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p104: targeted = موجه / مستهدف",
+          "source": "p.106 · Exercises On Vocabulary Study | 2 Word Family · Q7"
+        },
+        {
+          "stem": "The museum map was fully ............ (interact), allowing visitors to tap each room for more information.",
+          "options": [],
+          "correct": "interactive",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p103: interactive = تفاعلي",
+          "source": "p.106 · Exercises On Vocabulary Study | 2 Word Family · Q8"
+        },
+        {
+          "stem": "Every month, the magazine ............ (ranking) new films according to readers' votes and publishes the results online.",
+          "options": [],
+          "correct": "ranks",
+          "type": "typed",
+          "passage": "",
+          "explanation": "Language Notes p103: rank (v) = يرتب أو يصنف",
+          "source": "p.106 · Exercises On Vocabulary Study | 2 Word Family · Q9"
         }
       ]
     },
@@ -11106,6 +11808,141 @@
           "passage": "",
           "explanation": "when in a time clause = on which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
           "source": "p.34 · Exercises On Relative Clauses | 3 Check Your Understanding · Q34"
+        },
+        {
+          "stem": "Last month, a community center held a free health day. Dr Sama, (1) ............ (she) runs a nearby clinic, gave a short talk on healthy sleep.",
+          "options": [],
+          "correct": "who",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(she) -> who, person subject of 'runs'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA1"
+        },
+        {
+          "stem": "The center, (2) ............ (it) opened only last year, was full by noon.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(it) -> which, thing subject in a non-defining clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA2"
+        },
+        {
+          "stem": "We met a mother (3) ............ (her) teenage son had been sleeping badly.",
+          "options": [],
+          "correct": "whose",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(her) -> whose + noun 'teenage son'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA3"
+        },
+        {
+          "stem": "The specialist to (4) ............ (he) my cousin spoke suggested a simple daily routine.",
+          "options": [],
+          "correct": "whom",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(he) -> whom after the preposition 'to'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA4"
+        },
+        {
+          "stem": "He also used a small device with (5) ............ (it) he demonstrated how stress can affect breathing.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(it) -> which after the preposition 'with'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA5"
+        },
+        {
+          "stem": "During our trip to Siwa, we stayed for three days in a quiet guesthouse. The first evening was the time (1) ............ (relative adverb) local musicians performed in the courtyard.",
+          "options": [],
+          "correct": "when",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(relative adverb) time noun 'the time' takes when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB1"
+        },
+        {
+          "stem": "The garden was a place (2) ............ (relative adverb) visitors could sit after sunset.",
+          "options": [],
+          "correct": "where",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(relative adverb) place noun 'a place' takes where; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB2"
+        },
+        {
+          "stem": "Our final morning, (3) ............ (it) we spent cycling around the lakes, was unforgettable.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(it) -> which, object of 'spent'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB3"
+        },
+        {
+          "stem": "We met four local guides, two of (4) ............ (they) spoke excellent English.",
+          "options": [],
+          "correct": "whom",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(they) -> whom after 'two of'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB4"
+        },
+        {
+          "stem": "The sunset turned the whole sky orange, (5) ............ (whole idea) made everyone stop talking for a moment.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(whole idea) -> which referring to the whole clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB5"
+        },
+        {
+          "stem": "At a weekend food festival, (1) ............ (walk) through the grounds, we could watch chefs preparing dishes in open kitchens.",
+          "options": [],
+          "correct": "Walking",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(walk) -> Walking, present participle replacing an active relative/adverbial clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC1"
+        },
+        {
+          "stem": "(2) ............ (serve) fresh from the kitchen, the meals quickly became popular with visitors.",
+          "options": [],
+          "correct": "Served",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(serve) -> Served, past participle replacing a passive relative clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC2"
+        },
+        {
+          "stem": "One chef offered us a local dessert, (3) ............ (it) we had never tasted before.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(it) -> which, object of 'tasted'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC3"
+        },
+        {
+          "stem": "The covered hall in (4) ............ (it) the festival took place remained busy until evening.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(it) -> which after the preposition 'in'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC4"
+        },
+        {
+          "stem": "More than a thousand people attended, (5) ............ (whole idea) encouraged the organizers to repeat the event the following year.",
+          "options": [],
+          "correct": "which",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(whole idea) -> which referring to the whole clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC5"
         },
         {
           "stem": "In \"This is the school where I study,\" where means ............ .",
@@ -11972,6 +12809,87 @@
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q9"
         },
         {
+          "stem": "Last Saturday, my cousins and I spent the morning at a riverside park. While (1) ............ (walk) along the path, we talked about our plans for the summer.",
+          "options": [],
+          "correct": "Walking",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(walk) -> Walking: present participle in 'While walking along the path'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA1"
+        },
+        {
+          "stem": "A man (2) ............ (sell) fresh juice beside the gate was calling to passers-by.",
+          "options": [],
+          "correct": "selling",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(sell) -> selling: 'A man selling fresh juice' - active participle after the noun. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA2"
+        },
+        {
+          "stem": "We still had plenty of energy, so, not (3) ............ (feel) tired, we continued towards the lake.",
+          "options": [],
+          "correct": "feeling",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(feel) -> feeling: negative participle 'not feeling tired'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA3"
+        },
+        {
+          "stem": "(4) ............ (be) curious about some music in the distance, we crossed a small bridge to listen. We finally stopped to rest beneath the trees.",
+          "options": [],
+          "correct": "Being",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(be) -> Being: 'Being curious about some music' gives the reason. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA4"
+        },
+        {
+          "stem": "Last month, I visited a historic house in Rosetta with my cousins. (1) ............ (display) behind glass throughout the visit, the old photographs remained protected from dust.",
+          "options": [],
+          "correct": "Displayed",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(display) -> Displayed: passive participle ('which were displayed behind glass'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB1"
+        },
+        {
+          "stem": "The wooden shutters were unusable at first. (2) ............ (repair) by a local craftsman, they opened smoothly again.",
+          "options": [],
+          "correct": "Repaired",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(repair) -> Repaired: passive participle ('after they had been repaired'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB2"
+        },
+        {
+          "stem": "(3) ............ (surround) by thick walls, the inner courtyard stayed pleasantly cool.",
+          "options": [],
+          "correct": "Surrounded",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(surround) -> Surrounded: passive participle ('because it was surrounded by thick walls'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB3"
+        },
+        {
+          "stem": "The restoration work left the original carvings untouched. Not (4) ............ (alter) during the repairs, they kept their original detail.",
+          "options": [],
+          "correct": "altered",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(alter) -> altered: 'Not altered during the repairs' - negative past participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB4"
+        },
+        {
+          "stem": "Having (5) ............ (repair) before winter, the roof showed no leaks during the rainy season.",
+          "options": [],
+          "correct": "been repaired",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(repair) -> been repaired: the printed frame already has 'Having', and the roof did not repair itself, so the passive perfect participle needs 'been'. book p62 rule: perfect participle Having + p.p. (active) / Having + been + p.p. (passive)",
+          "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB5"
+        },
+        {
           "stem": "Only one sentence in group 1 is grammatically correct.",
           "options": [
             "Walking to school, Ahmed found a wallet",
@@ -12486,6 +13404,96 @@
           "source": "p.112 · Exercises On Grammar Focus | 3 Check Your Understanding · Q31"
         },
         {
+          "stem": "Karim is preparing for a day trip with his cousins at the weekend. He knows that if he (1) ............ (skip) breakfast, he feels tired before noon.",
+          "options": [],
+          "correct": "skips",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(skip) -> skips: zero conditional 'if he skips breakfast, he feels tired'. first conditional (if + present simple, will + inf.) - book p106 item 1",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA1"
+        },
+        {
+          "stem": "If he (2) ............ (have) enough food with him tomorrow, he will not need to buy snacks.",
+          "options": [],
+          "correct": "has",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(have) -> has: first conditional 'if he has enough food tomorrow, he will not need'. first conditional (if + present simple, will + inf.) - book p106 item 1",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA2"
+        },
+        {
+          "stem": "He has promised that if the bus is delayed, he will (3) ............ (calls) his family immediately.",
+          "options": [],
+          "correct": "call",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(calls) -> call: after 'will' the bare infinitive is used. first conditional (if + present simple, will + inf.) - book p106 item 1",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA3"
+        },
+        {
+          "stem": "His mother adds, \"If you feel dizzy, do not (4) ............ (continued) walking; stop and rest.\"",
+          "options": [],
+          "correct": "continue",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(continued) -> continue: after 'do not' the bare infinitive is used. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA4"
+        },
+        {
+          "stem": "She also puts a light jacket in his bag (5) ............ (case) the weather turns cold.",
+          "options": [],
+          "correct": "in case",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(case) -> in case: 'in case the weather turns cold'. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA5"
+        },
+        {
+          "stem": "Several families hope to turn an empty piece of land into a community garden. The work will not begin unless enough people (1) ............ (be) available on Saturday.",
+          "options": [],
+          "correct": "are",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(be) -> are: 'unless enough people are available'. book p110 item 3: Unless = Without / But for",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB1"
+        },
+        {
+          "stem": "Children may use the garden as long as an adult (2) ............ (be) with them.",
+          "options": [],
+          "correct": "is",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(be) -> is: 'as long as an adult is with them'. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB2"
+        },
+        {
+          "stem": "At present, the site has no water tap. (3) ............ (have) the site a water tap, caring for the plants would be much easier.",
+          "options": [],
+          "correct": "Had",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(have) -> Had: inversion 'Had the site a water tap, caring ... would be easier' = if it had. book p110 item 8 (Had + subj. + noun)",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB3"
+        },
+        {
+          "stem": "A neighbor has grown vegetables for years. \"If I (4) ............ (be) you, I would ask for her advice,\" Huda tells the organizers.",
+          "options": [],
+          "correct": "were",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(be) -> were: 'If I were you, I would ask'. second conditional (if + past simple, would + inf.)",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB4"
+        },
+        {
+          "stem": "They also know that without (5) ............ (work) together every week, they will not keep the garden healthy.",
+          "options": [],
+          "correct": "working",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(work) -> working: after the preposition 'without' the -ing form is used. book p110 item 3: Unless = Without / But for",
+          "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB5"
+        },
+        {
           "stem": "Which sentence uses the first conditional to express a realistic future plan that depends on the weather?",
           "options": [
             "If the rain stopped this afternoon, we would walk to the market.",
@@ -12540,6 +13548,51 @@
           "passage": "",
           "explanation": "'as long as' introduces the condition that must be met; the other options use 'as long as' as a comparison of length.",
           "source": "p.113 · Exercises On Grammar Focus | 3 Check Your Understanding · Q35"
+        },
+        {
+          "stem": "Last weekend, a group of friends planned to visit an old fort. Had they (1) ............ (take) one minute to check the bus timetable, they would not have missed the early bus.",
+          "options": [],
+          "correct": "taken",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(take) -> taken: 'Had they taken one minute ... they would not have missed'. book p110 item 9: If + had + p.p. = Had + subj. + p.p.",
+          "source": "p.114 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QC1"
+        },
+        {
+          "stem": "The next bus was much later, but a local driver offered them a lift. If he had not stopped, they would (2) ............ (arrive) after the fort had closed.",
+          "options": [],
+          "correct": "have arrived",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(arrive) -> have arrived: 'they would have arrived after the fort had closed'. third conditional (if + had + p.p., would have + p.p.)",
+          "source": "p.114 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QC2"
+        },
+        {
+          "stem": "If it had not (3) ............ (be) for his help, they would have missed the guided tour.",
+          "options": [],
+          "correct": "been",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(be) -> been: 'If it had not been for his help'. book p110 item 5: Unless + past perfect = If it hadn't been for",
+          "source": "p.114 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QC3"
+        },
+        {
+          "stem": "They are planning another visit. Should the weather (4) ............ (becomes) stormy, they will postpone it.",
+          "options": [],
+          "correct": "become",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(becomes) -> become: 'Should the weather become stormy, they will postpone it'. book p110 item 6: If + present = Should + subj. + inf.",
+          "source": "p.114 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QC4"
+        },
+        {
+          "stem": "Their schedule is already full; (5) ............ (be) they to stay an extra day, they would visit the nearby museum too.",
+          "options": [],
+          "correct": "Were",
+          "type": "typed",
+          "passage": "",
+          "explanation": "(be) -> Were: 'Were they to stay an extra day, they would visit'. book p110 item 7: If + past simple = Were + subj.",
+          "source": "p.114 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QC5"
         },
         {
           "stem": "",

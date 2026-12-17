@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { normalizeBookLessons, mergeBookAndPersonal, toHeadword } from "../src/lib/state/elMoasserBook.js";
-import { lessonsFor, pickQuestions } from "../src/lib/state/elMoasser.js";
+import { lessonsFor, pickQuestions, toQuizQuestion } from "../src/lib/state/elMoasser.js";
 
 const q = (stem) => ({
   stem,
@@ -86,6 +86,37 @@ describe("the shipped book", () => {
   it("takes an older flat word as one sense", () => {
     const w = toHeadword({ word: "bias", pos: "n", meaning: "تحيّز" });
     expect(w.senses).toEqual([{ pos: "n", meaning: "تحيّز", definition: "", synonyms: [], antonyms: [], antonyms_arabic: [] }]);
+  });
+
+  it("loads a typed question and hands it to the runner without options", () => {
+    const typed = {
+      stem: "Dr Sama, (1) ............ (she) runs a nearby clinic.",
+      options: [],
+      correct: "who",
+      type: "typed",
+      passage: "",
+      explanation: "p.35 · relative clause",
+      source: "p.35 · Q A1",
+    };
+    const { state, problems } = normalizeBookLessons([row({ questions: [typed] })]);
+    expect(problems).toEqual([]);
+    const lessons = lessonsFor(state, "vocabulary", 1);
+    expect(lessons[0].count).toBe(1);
+    const [q] = pickQuestions(state, { branch: "vocabulary", units: [1], lessonIds: [], count: 1 });
+    const shaped = toQuizQuestion(q);
+    expect(shaped.mode).toBe("typing");
+    expect(shaped.type).toBe("elmoasser_typed");
+    expect(shaped.options).toEqual([]);
+    expect(shaped.correctAnswer).toBe("who");
+    expect(shaped.strictCheck).toBe(true);
+    expect(shaped.explanation).toBe("p.35 · relative clause");
+  });
+
+  it("refuses a typed question with no answer", () => {
+    const { problems } = normalizeBookLessons([
+      row({ questions: [{ stem: "something", options: [], correct: "", type: "typed" }] }),
+    ]);
+    expect(problems).toHaveLength(1);
   });
 
   it("reports a broken row instead of loading half of it", () => {

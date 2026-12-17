@@ -964,8 +964,10 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           : [q.correct || q.correctAnswer || ""];
                         correct = accepted.some((a) => isTypingCorrect(raw, a));
                         // A paraphrase that carries the meaning counts, even
-                        // when it is not the model answer word for word.
-                        if (!correct) correct = isOpenAnswerClose(raw, accepted);
+                        // when it is not the model answer word for word — but
+                        // not for a book answer checked against its key: there
+                        // the printed answer is the answer, and a typo is wrong.
+                        if (!correct && !q.strictCheck) correct = isOpenAnswerClose(raw, accepted);
                         saveAnswerAt(index, raw, correct);
                       }}
                       style={{ ...primaryBtnStyle, marginTop: 10, width: "100%" }}
@@ -981,8 +983,18 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       fontSize: 13, color: currentAnswer?.correct ? "var(--success)" : "var(--danger)",
                     }}>
                       {currentAnswer?.correct
-                        ? tr(isAr, "Nice work — that looks solid.", "تمام، إجابة كويسة.")
+                        ? tr(isAr, "Correct.", "صح.")
                         : tr(isAr, `Model answer: ${q.correctAnswer || q.correct || "—"}`, `الإجابة النموذجية: ${q.correctAnswer || q.correct || "—"}`)}
+                      {q.type === "elmoasser_typed" && !currentAnswer?.correct && (
+                        <div style={{ marginTop: 4 }}>
+                          {tr(isAr, `You wrote: ${currentAnswer?.selected || typedAnswer || "—"}`, `كتبت: ${currentAnswer?.selected || typedAnswer || "—"}`)}
+                        </div>
+                      )}
+                      {q.type === "elmoasser_typed" && q.explanation && (
+                        <div style={{ marginTop: 6, color: "var(--muted-strong)", fontWeight: 400 }}>
+                          {q.explanation}
+                        </div>
+                      )}
                       {!currentAnswer?.correct && (q.type === "open_define" || q.mode === "open") && (
                         <button
                           type="button"

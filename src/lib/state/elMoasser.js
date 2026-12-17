@@ -92,6 +92,25 @@ export function cleanQuestion(q, index = 0) {
   const row = q || {};
   const stem = String(row.stem || "").trim();
   const options = (Array.isArray(row.options) ? row.options : []).map((o) => String(o || "").trim());
+  // A typed question has no options by design: he writes the answer and it is
+  // checked against the book's key, so the answer is what must be present.
+  if (String(row.type || "").toLowerCase() === "typed") {
+    const expected = String(row.correct || "").trim();
+    if (!stem) return { ok: false, error: `Question ${index + 1} has no stem.` };
+    if (!expected) return { ok: false, error: `Question ${index + 1} has no answer.` };
+    return {
+      ok: true,
+      value: {
+        stem,
+        options: [],
+        correct: expected,
+        type: "typed",
+        passage: String(row.passage || "").trim(),
+        explanation: String(row.explanation || "").trim(),
+        source: String(row.source || "").trim(),
+      },
+    };
+  }
   if (!stem) return { ok: false, error: `Question ${index + 1} has no stem.` };
   if (options.length !== 4 || options.some((o) => !o)) {
     return { ok: false, error: `Question ${index + 1} needs exactly four filled options.` };
@@ -309,6 +328,39 @@ export function pickQuestions(state, { branch, unit, lessonIds, count = 10, unit
 
 /** One stored question as a question the quiz runner can ask. */
 export function toQuizQuestion(q, index = 0) {
+  if (q.type === "typed") {
+    // A question the book does not print options for: he writes the answer and
+    // it is checked against the key. The passage, when the book prints one, is
+    // shown above the question.
+    return {
+      id: `elmoasser:${q.key || q.id || index}`,
+      entryId: null,
+      word: q.stem,
+      type: "elmoasser_typed",
+      mode: "typing",
+      passage: q.passage || "",
+      pos: "",
+      promptText: q.stem,
+      promptDir: "ltr",
+      promptFont: "'Fraunces', serif",
+      promptMeaning: "",
+      explanation: q.explanation || "",
+      optionDir: "ltr",
+      optionFont: "'Fraunces', serif",
+      options: [],
+      correct: q.correct,
+      correctAnswer: q.correct,
+      correctAnswers: [q.correct],
+      acceptedAnswers: [q.correct],
+      // Checked against the key, not against a paraphrase: a small typo is
+      // wrong, and he is shown the expected answer next to his.
+      strictCheck: true,
+      selectCount: 1,
+      multi: false,
+      source: q.source || "",
+      lessonTitle: q.lessonTitle || "",
+    };
+  }
   return {
     id: `elmoasser:${q.key || q.id || index}`,
     entryId: null,

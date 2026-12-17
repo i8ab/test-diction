@@ -228,6 +228,7 @@ const grammarTopics = [];
 const loadedQuestions = new Map();
 let keyRows = 0;
 let unmatched = 0;
+let typedLoaded = 0;
 
 if (keyPath) {
   const key = JSON.parse(readFileSync(keyPath, "utf8"));
@@ -263,8 +264,29 @@ if (keyPath) {
     const settledAnswer = settled.get(`${row.lesson}|${Number(row.pdf_page)}|${String(row.number)}`);
     const answer = settledAnswer || (row.answer == null ? "" : String(row.answer).trim());
     if (options.length !== 4 || options.some((o) => !o)) {
-      skipped["no four options to choose from"] = (skipped["no four options to choose from"] || 0) + 1;
-      pending.push({ ...row, skipped_because: "no four options to choose from" });
+      // Not multiple choice. The key answers these (find the word in the text,
+      // complete with the right form, complete the text), so they load as typed
+      // questions: he writes the answer and it is checked against the key.
+      const extractionRow = byId.get(id) || {};
+      if (!answer) {
+        skipped["open-ended with no answer"] = (skipped["open-ended with no answer"] || 0) + 1;
+        pending.push({ ...row, skipped_because: "open-ended with no answer" });
+        continue;
+      }
+      const typedList = loadedQuestions.get(`${branch}:${slot}`) || [];
+      typedList.push({
+        stem: String(row.question || "").trim(),
+        options: [],
+        correct: answer,
+        type: "typed",
+        // The passage a find-in-the-text question refers to, as the book prints
+        // it; for the others the stem is already the text with numbered blanks.
+        passage: String(extractionRow.text_to_search || "").trim(),
+        explanation: String(row.basis || "").trim(),
+        source: questionSource(row),
+      });
+      loadedQuestions.set(`${branch}:${slot}`, typedList);
+      typedLoaded += 1;
       continue;
     }
     if (!answer) {
@@ -371,7 +393,7 @@ for (const r of rows) {
 console.log(`  words: ${tally.words} (${tally.senses} senses, ${tally.multiSense} words with more than one sense)`);
 console.log(`    with a definition: ${tally.definition}; synonyms: ${tally.synonyms}; antonyms: ${tally.antonyms}; collocations: ${tally.collocations}; family: ${tally.family}`);
 console.log(`    no part of speech: ${tally.withoutPos}; nothing beyond word + meaning: ${tally.bare}`);
-console.log(`  questions loaded: ${questionsLoaded} (from ${keyRows} key rows, ${unmatched} unmatched to the extraction)`);
+console.log(`  questions loaded: ${questionsLoaded} (${questionsLoaded - typedLoaded} multiple choice, ${typedLoaded} typed) from ${keyRows} key rows, ${unmatched} unmatched to the extraction`);
 if (settled.size) console.log(`  settled by him: ${settled.size}`);
 for (const [why, n] of Object.entries(skipped)) console.log(`    held back: ${n} × ${why}`);
 if (pendingPath) console.log(`  pending rows written to ${pendingPath}`);

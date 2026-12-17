@@ -1121,19 +1121,6 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 })}
               </div>
 
-              {/* The explanation belongs after the answer, not beside the
-                  question: shown up front it hands over the answer. */}
-              {showFeedback && isAnswered && q.explanation ? (
-                <div style={{
-                  marginTop: 4, marginBottom: 12, padding: "10px 12px",
-                  borderRadius: 10, background: "var(--input-bg)",
-                  border: "1px solid rgba(var(--border-rgb),0.14)",
-                  fontSize: 13.5, lineHeight: 1.55, color: "var(--muted-strong)",
-                }}>
-                  {q.explanation}
-                </div>
-              ) : null}
-
               {/* Bottom: number strip + actions */}
               <div style={{ marginTop: "auto", paddingTop: 8 }}>
                 {/* One row that scrolls, never a second row: with 17 questions

@@ -90,6 +90,9 @@ export function getEntrySenses(entry) {
           examples,
           notes:
             String(s.notes || (!multi ? entry.notes : "") || "").trim() || null,
+          // The printed glosses for this meaning travel with it: the card
+          // prints the headword's Arabic once and these beside it.
+          glosses: Array.isArray(s.glosses) ? s.glosses.filter(Boolean) : [],
           synonyms: normalizePairs(
             s.synonyms || (!multi ? entry.synonyms : [])
           ),
@@ -120,6 +123,7 @@ export function getEntrySenses(entry) {
       example: examples[0] || null,
       examples,
       notes: String(entry.notes || "").trim() || null,
+      glosses: Array.isArray(entry.glosses) ? entry.glosses.filter(Boolean) : [],
       synonyms: normalizePairs(entry.synonyms),
       antonyms: normalizePairs(entry.antonyms),
     },

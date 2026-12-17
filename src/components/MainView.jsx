@@ -170,6 +170,10 @@ export default function MainView({
     () => normalizeUnitStructure(unitStructure),
     [unitStructure]
   );
+  // The book's words are his words: they are entries like any other, so the
+  // list, the counts and the zoom read the same array they always did.
+  const entries = ownEntries;
+
   const {
     // The hook's `isAr` means "the current section is the Arabic-to-Arabic
     // one", which is not the same thing as the interface language. It was
@@ -192,10 +196,6 @@ export default function MainView({
     categoryId: activeCategoryId,
   });
   const isAr = typeof appIsAr === "boolean" ? appIsAr : sectionIsAr;
-
-  // The book's words are his words: they are entries like any other, so the
-  // list, the counts and the zoom read the same array they always did.
-  const entries = ownEntries;
 
   const studiedCount = useMemo(
     () => (sectionEntries || []).filter((e) => studiedIds && typeof studiedIds.has === "function" && studiedIds.has(e.id)).length,

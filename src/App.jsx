@@ -1,6 +1,7 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { planBookSync, bookWordKey, entryBookKey } from "./lib/state/bookSeed";
+import { entryOps } from "./lib/state/opQueue";
 import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
@@ -1062,10 +1063,22 @@ export default function DictionaryApp() {
           overlay: readBookOverlay(accountCode),
         });
         if (!add.length) return;
+        // Never add to a queue that is still draining: the cap drops the oldest
+        // record, and a dropped word write is the one failure not worth risking.
+        if (entryOps().length > 0) return;
         bookSeedingRef.current = true;
-        const CHUNK = 40;
+        // 200 words a write is about 120 KB, far under any body limit, and ten
+        // writes for the whole book keeps the durable queue nowhere near its
+        // cap. The queue is also waited on before each batch: a write that is
+        // still pending means the last one has not landed, and stacking another
+        // on top is what fills the queue and drops the oldest record.
+        const CHUNK = 200;
         for (let i = 0; i < add.length; i += CHUNK) {
           if (cancelled) break;
+          for (let wait = 0; wait < 40; wait += 1) {
+            if (entryOps().length === 0) break;
+            await new Promise((r) => setTimeout(r, 500));
+          }
           const batch = add.slice(i, i + CHUNK);
           // One small write per batch: 40 words is a few kilobytes, far under
           // anything a server would refuse.
@@ -1085,7 +1098,7 @@ export default function DictionaryApp() {
             },
             () => null
           );
-          await new Promise((r) => setTimeout(r, 350));
+          await new Promise((r) => setTimeout(r, 600));
         }
       } catch (_) {
         /* whatever did not land is picked up on the next load */

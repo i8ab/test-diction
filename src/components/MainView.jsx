@@ -59,6 +59,7 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // Overlays/modals render after the first interaction, not on first paint —
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
+const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -261,6 +262,8 @@ export default function MainView({
   }
   const restored = restoredSession.current || {};
 
+  const [showElMoasser, setShowElMoasser] = useState(false);
+  const [elMoasserQuestions, setElMoasserQuestions] = useState(null);
   const [showQuiz, setShowQuiz] = useState(() => restored.tool === "quiz");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   // On a phone both disclosures sit in one row above the list: two chips
@@ -973,6 +976,7 @@ export default function MainView({
               onStats={() => setShowStats(true)}
               onWeeklyReport={() => setShowWeeklyReport(true)}
               onQuiz={() => setShowQuiz(true)}
+              onElMoasser={() => setShowElMoasser(true)}
               onExamMode={() => setShowExamMode(true)}
               onFlashcards={() => setShowFlashcards(true)}
               onTimer={openTimer}
@@ -1743,8 +1747,25 @@ export default function MainView({
         </Suspense>
       )}
 
+      {showElMoasser && (
+        <Suspense fallback={null}>
+          <ElMoasserModal
+            isAr={appIsAr}
+            accountCode={accountCode}
+            onClose={() => setShowElMoasser(false)}
+            onStart={(questions) => {
+              setElMoasserQuestions(questions);
+              setShowElMoasser(false);
+              setShowQuiz(true);
+            }}
+          />
+        </Suspense>
+      )}
+
       <Suspense fallback={null}>
       <MainViewOverlays
+        quizInitialQuestions={elMoasserQuestions}
+        onQuizInitialQuestionsUsed={() => setElMoasserQuestions(null)}
         onLogout={onLogout}
         cfg={cfg}
         section={section}

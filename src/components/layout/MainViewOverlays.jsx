@@ -144,6 +144,7 @@ export default function MainViewOverlays(p) {
     showAdd, onCloseAdd, handleAdd, handleEdit, editingEntry, setEditingEntry,
     zoomEntry, setZoomEntry, zoomAlreadyExists, setZoomAlreadyExists, wordNotes, setWordNotes,
     showQuiz, setShowQuiz, quizDueOnly, setQuizDueOnly, onRecordSrsAnswer, onSaveQuizResult,
+    quizInitialQuestions = null, onQuizInitialQuestionsUsed = null,
     showExamSettings, setShowExamSettings, onPersistExamConfig,
     showExamMode, setShowExamMode,
     showFlashcards, setShowFlashcards, onToggleStudied,
@@ -256,6 +257,8 @@ export default function MainViewOverlays(p) {
         {showQuiz && (
           <QuizModal
             accountCode={accountCode}
+            initialQuestions={quizInitialQuestions}
+            onInitialQuestionsUsed={onQuizInitialQuestionsUsed}
             entries={coachIds ? practiceEntries.filter((e) => coachIds.includes(e.id)) : practiceEntries}
             sectionLabel={cfg.shortLabel}
             studiedIds={studiedIds}

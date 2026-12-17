@@ -20,13 +20,21 @@ import {
   lessonsFor,
   parseImport,
   importLesson,
+  loadElMoasser,
   pickQuestions,
   saveElMoasser,
   toQuizQuestion,
 } from "../../lib/state/elMoasser";
 import NumberStepper from "../common/NumberStepper";
 
-function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onStart }) {
+function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onStateChange = null, onClose, onStart }) {
+  const [ownState, setOwnState] = useState(() => loadElMoasser(accountCode));
+  const state = stateProp || ownState;
+  const setState = (next) => {
+    setOwnState(next);
+    saveElMoasser(accountCode, next);
+    if (typeof onStateChange === "function") onStateChange(next);
+  };
   const [branch, setBranch] = useState("vocabulary");
   const [unit, setUnit] = useState(1);
   const [selectedLessons, setSelectedLessons] = useState([]);
@@ -75,12 +83,7 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
       return;
     }
     const result = importLesson(state, parsed.payload);
-    const saved = saveElMoasser(accountCode, result.state);
-    if (!saved) {
-      setError(tr(isAr, "Could not save on this device.", "مش قادر أحفظ على الجهاز ده."));
-      return;
-    }
-    onStateChange(result.state);
+    setState(result.state);
     setError("");
     setImportMsg(
       tr(
@@ -126,15 +129,16 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
       aria-modal="true"
       aria-label={tr(isAr, "El-Moasser exercises", "تمارين المعاصر")}
       style={{
-        position: "fixed", inset: 0, zIndex: 7200,
-        background: "rgba(0,0,0,0.55)",
-        display: "flex", alignItems: "center", justifyContent: "center",
+        position: "fixed", inset: 0, zIndex: 6100,
+        background: "var(--paper)",
+        display: "flex", alignItems: "flex-start", justifyContent: "center",
         padding: "max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px))",
+        overflowY: "auto",
       }}
     >
       <div
         style={{
-          width: "100%", maxWidth: 520, maxHeight: "92dvh", overflowY: "auto",
+          width: "100%", maxWidth: 560, margin: "0 auto",
           background: "var(--card)", color: INK, borderRadius: 18,
           border: "1px solid rgba(var(--border-rgb),0.2)",
           padding: 18,

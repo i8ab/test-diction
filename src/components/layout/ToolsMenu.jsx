@@ -45,6 +45,7 @@ export default function ToolsMenu({
   onLeaderboard,
   onStats,
   onQuiz,
+  onElMoasser,
   onFlashcards,
   onTimer,
   onCalendar,
@@ -167,6 +168,9 @@ export default function ToolsMenu({
         { key: "dictation", icon: <MicIcon size={18} />, tint: "#e76f51", label: tr(isAr, "Listening & Dictation", "استماع وإملاء"), match: "Listening & Dictation استماع وإملاء", onClick: onDictation },
         ...(typeof onSentencePractice === "function"
           ? [{ key: "sentence", icon: <PenLineIcon size={18} />, tint: "#32ade6", label: tr(isAr, "Sentence practice", "تمرين الجمل"), match: "Sentence practice تمرين الجمل", onClick: onSentencePractice }]
+          : []),
+        ...(typeof onElMoasser === "function"
+          ? [{ key: "elmoasser", icon: <FileTextIcon size={18} />, tint: "#2a9d8f", label: tr(isAr, "El-Moasser exercises", "تمارين المعاصر"), match: "El-Moasser المعاصر", onClick: onElMoasser }]
           : []),
         { key: "quiz", icon: <QuizIcon size={18} />, tint: "#af52de", label: tr(isAr, "Quiz", "اختبار"), match: "Quiz اختبار", onClick: onQuiz },
         { key: "exam", icon: <FileTextIcon size={18} />, tint: "#e85d04", label: tr(isAr, "Exam Mode", "وضع الامتحان"), match: "Exam Mode وضع الامتحان", onClick: onExamMode },

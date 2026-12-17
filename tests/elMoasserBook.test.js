@@ -55,6 +55,33 @@ describe("the shipped book", () => {
     expect(words[0].meaning).toBe("تحيّز");
   });
 
+  it("carries the family, collocations and the Arabic antonyms with the word", () => {
+    const { state } = normalizeBookLessons([
+      row({
+        questions: [],
+        words: [{
+          word: "bias",
+          pos: "n",
+          meaning: "تحيّز",
+          definition: "a strong opinion",
+          synonyms: ["prejudice"],
+          antonyms: ["fairness"],
+          antonyms_arabic: ["إنصاف"],
+          collocations: ["show bias — يُظهر تحيّزًا"],
+          family: [{ word: "biased", pos: "adj", meaning: "متحيز" }],
+          source: "p.15 · Key Vocabulary",
+        }],
+      }),
+    ]);
+    const w = state.vocabulary["1"]["lesson-1"].words[0];
+    expect(w.synonyms).toEqual(["prejudice"]);
+    expect(w.antonyms).toEqual(["fairness"]);
+    expect(w.antonyms_arabic).toEqual(["إنصاف"]);
+    expect(w.collocations).toEqual(["show bias — يُظهر تحيّزًا"]);
+    expect(w.family).toEqual([{ word: "biased", pos: "adj", meaning: "متحيز" }]);
+    expect(w.definition).toBe("a strong opinion");
+  });
+
   it("reports a broken row instead of loading half of it", () => {
     const { state, problems } = normalizeBookLessons([
       row({ questions: [{ stem: "no options", options: ["a"], correct: "a" }] }),
@@ -97,6 +124,37 @@ describe("book content and his own imports together", () => {
     const merged = mergeBookAndPersonal(book, personal);
     expect(merged.vocabulary["3"]["lesson-4"].title).toBe("Mine");
     expect(merged.vocabulary["3"]["lesson-4"].questions).toHaveLength(1);
+  });
+
+  it("keeps two senses of one spelling as two words", () => {
+    const book = normalizeBookLessons([
+      row({
+        questions: [],
+        words: [
+          { word: "highlight", pos: "v", meaning: "يبرز", source: "p.24" },
+          { word: "highlight", pos: "n", meaning: "لقطة بارزة", source: "p.24" },
+        ],
+      }),
+    ]).state;
+    const merged = mergeBookAndPersonal(book, {});
+    expect(merged.vocabulary["1"]["lesson-1"].words).toHaveLength(2);
+  });
+
+  it("still treats one word written twice as one", () => {
+    const book = normalizeBookLessons([
+      row({
+        questions: [],
+        words: [{ word: "bias", pos: "n", meaning: "تحيّز", source: "p.15" }],
+      }),
+    ]).state;
+    const personal = normalizeBookLessons([
+      row({
+        questions: [],
+        words: [{ word: "bias", pos: "n", meaning: "تحيّز", source: "p.15" }],
+      }),
+    ]).state;
+    const merged = mergeBookAndPersonal(book, personal);
+    expect(merged.vocabulary["1"]["lesson-1"].words).toHaveLength(1);
   });
 
   it("draws from several units at once, keeping the slots apart", () => {

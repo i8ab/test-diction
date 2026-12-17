@@ -14,6 +14,10 @@ function slotId(n) {
   return `lesson-${n}`;
 }
 
+function list(v) {
+  return (Array.isArray(v) ? v : []).map((x) => String(x || "").trim()).filter(Boolean);
+}
+
 /**
  * Turn the shipped lesson list into the same shape the picker and the quiz
  * runner already use, so a book lesson and an imported one are the same kind of
@@ -60,6 +64,20 @@ export function normalizeBookLessons(list) {
         pos: String((w && w.pos) || "").trim(),
         meaning: String((w && w.meaning) || "").trim(),
         definition: String((w && w.definition) || "").trim(),
+        // Everything else the book prints for the word travels with it: the
+        // synonyms and antonyms (with their Arabic), the collocations, and the
+        // family the Language Notes box builds around it.
+        synonyms: list(w && w.synonyms),
+        antonyms: list(w && w.antonyms),
+        antonyms_arabic: list(w && w.antonyms_arabic),
+        collocations: list(w && w.collocations),
+        family: (Array.isArray(w && w.family) ? w.family : [])
+          .map((f) => ({
+            word: String((f && f.word) || "").trim(),
+            pos: String((f && f.pos) || "").trim(),
+            meaning: String((f && f.meaning) || "").trim(),
+          }))
+          .filter((f) => f.word),
         // Where the book prints it: the page and the list it came from. Kept so
         // a word can be traced back to the page without re-reading the book.
         source: String((w && w.source) || "").trim(),
@@ -133,10 +151,15 @@ export function mergeBookAndPersonal(book, personal) {
           const k = q.key || questionKey(q);
           if (!byKey.has(k)) byKey.set(k, q);
         }
+        // A word is identified by its spelling, its part of speech and its
+        // Arabic meaning together: the book prints the same spelling twice with
+        // two different senses, and those are two entries, not one.
+        const wordKey = (w) =>
+          `${String((w && w.word) || "").trim().toLowerCase()}|${String((w && w.pos) || "").trim().toLowerCase()}|${String((w && w.meaning) || "").trim()}`;
         const words = new Map();
-        for (const w of (a && a.words) || []) words.set(String(w.word || "").toLowerCase(), w);
+        for (const w of (a && a.words) || []) words.set(wordKey(w), w);
         for (const w of (c && c.words) || []) {
-          const k = String(w.word || "").toLowerCase();
+          const k = wordKey(w);
           if (!words.has(k)) words.set(k, w);
         }
         merged[slot] = {

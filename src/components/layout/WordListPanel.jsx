@@ -3,6 +3,7 @@ import { tr } from "../../lib/config/i18n";
 import { firstLetterKey } from "../../lib/utils/searchUtils";
 import { LoaderIcon } from "../common/Icons";
 import EntryCard from "../common/EntryCard";
+import { isBookEntryId } from "../../lib/state/bookEntries";
 import EmptyState from "./EmptyState";
 
 /**
@@ -282,7 +283,7 @@ export default function WordListPanel({
                       isAr={appIsAr}
                       mobileLayout={deviceMode === "mobile"}
                       tabletLayout={deviceMode === "tablet"}
-                      canEdit={isAdmin || e.addedBy === accountCode}
+                      canEdit={!isBookEntryId(e.id) && (isAdmin || e.addedBy === accountCode)}
                       onDelete={onDelete}
                       onEdit={onEdit}
                       onOpenZoom={onOpenZoom}

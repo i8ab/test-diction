@@ -60,7 +60,19 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
-const BookWords = lazy(() => import("./BookWords"));
+import {
+  bookEntriesFor,
+  bookKeyFromId,
+  isBookEntryId,
+} from "../lib/state/bookEntries";
+import {
+  loadBookProgress,
+  isBookWordStudied,
+  isBookWordFavorite,
+  toggleBookWordStudied,
+  toggleBookWordFavorite,
+  subscribeBookProgress,
+} from "../lib/state/bookProgress";
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -615,23 +627,73 @@ export default function MainView({
   // later.
   const filterQuery = useDebouncedValue(query, 120);
 
-  const filtered = useMemo(
-    () =>
-      filterSectionEntries({
-        sectionEntries,
-        query: filterQuery,
-        studyFilter,
-        studiedIds,
-        favoriteIds,
-        srsDueAt,
-        srsBox,
-        posFilter,
-        dateFilter,
-        sortKey,
-        wordPriorities,
-      }),
-    [sectionEntries, filterQuery, studyFilter, studiedIds, favoriteIds, srsDueAt, srsBox, posFilter, dateFilter, sortKey, wordPriorities]
+  // The book's words are this section's words too: same list, same card, same
+  // zoom card, same letter grouping. Their ids carry a "book:" prefix, so their
+  // study state stays in the book's own store and his counts, his studied list
+  // and his SRS never see them.
+  const bookUnitNumber = useMemo(
+    () => Math.max(1, (academicUnits || []).findIndex((u) => u.id === resolvedUnitId) + 1),
+    [academicUnits, resolvedUnitId]
   );
+  const [bookProgressState, setBookProgressState] = useState(() => loadBookProgress());
+  useEffect(() => subscribeBookProgress(() => setBookProgressState(loadBookProgress())), []);
+  const bookEntries = useMemo(
+    () => (isAcademic ? bookEntriesFor({ unit: bookUnitNumber }) : []),
+    [isAcademic, bookUnitNumber]
+  );
+  const bookEntryById = useMemo(
+    () => new Map(bookEntries.map((e) => [e.id, e])),
+    [bookEntries]
+  );
+  const bookStudiedIds = useMemo(
+    () => new Set(bookEntries.filter((e) => isBookWordStudied(bookKeyFromId(e.id), bookProgressState)).map((e) => e.id)),
+    [bookEntries, bookProgressState]
+  );
+  const bookFavoriteIds = useMemo(
+    () => new Set(bookEntries.filter((e) => isBookWordFavorite(bookKeyFromId(e.id), bookProgressState)).map((e) => e.id)),
+    [bookEntries, bookProgressState]
+  );
+  const listStudiedIds = useMemo(() => {
+    if (!bookStudiedIds.size) return studiedIds;
+    const merged = new Set(studiedIds || []);
+    bookStudiedIds.forEach((id) => merged.add(id));
+    return merged;
+  }, [studiedIds, bookStudiedIds]);
+  const listFavoriteIds = useMemo(() => {
+    if (!bookFavoriteIds.size) return favoriteIds;
+    const merged = new Set(favoriteIds || []);
+    bookFavoriteIds.forEach((id) => merged.add(id));
+    return merged;
+  }, [favoriteIds, bookFavoriteIds]);
+
+  const filtered = useMemo(() => {
+    const own = filterSectionEntries({
+      sectionEntries,
+      query: filterQuery,
+      studyFilter,
+      studiedIds: listStudiedIds,
+      favoriteIds: listFavoriteIds,
+      srsDueAt,
+      srsBox,
+      posFilter,
+      dateFilter,
+      sortKey,
+      wordPriorities,
+    });
+    if (!bookEntries.length) return own;
+    const needle = String(filterQuery || "").trim().toLowerCase();
+    const bookShown = bookEntries.filter((e) => {
+      if (studyFilter === "studied") return bookStudiedIds.has(e.id);
+      if (studyFilter === "not-studied") return !bookStudiedIds.has(e.id);
+      if (studyFilter === "favorites") return bookFavoriteIds.has(e.id);
+      if (studyFilter === "due" || studyFilter === "weak" || studyFilter === "priority" || studyFilter === "priority-high") return false;
+      if (posFilter !== "all" && String(e.pos || "") !== String(posFilter)) return false;
+      if (!needle) return true;
+      const hay = [e.word, e.meaning, ...(e.senses || []).map((sn) => sn.meaning)].join(" ").toLowerCase();
+      return hay.includes(needle);
+    });
+    return [...own, ...bookShown];
+  }, [sectionEntries, filterQuery, studyFilter, listStudiedIds, listFavoriteIds, srsDueAt, srsBox, posFilter, dateFilter, sortKey, wordPriorities, bookEntries, bookStudiedIds, bookFavoriteIds]);
 
   // Full grouping (all matching entries) — used for the A-Z sidebar so it
   // always shows every letter that has words, even ones not rendered yet.
@@ -790,12 +852,12 @@ export default function MainView({
   }, [entries]);
 
   const handleZoomRequest = useCallback((id) => {
-    const target = entries.find((e) => e.id === id);
+    const target = entries.find((e) => e.id === id) || bookEntryById.get(id);
     if (target) {
       setZoomAlreadyExists(false);
       setZoomEntry(target);
     }
-  }, [entries]);
+  }, [entries, bookEntryById]);
 
   // When user picks a search suggestion → open that word (zoom) + scroll list to it
   onSelectEntryRef.current = (entry) => {
@@ -818,8 +880,15 @@ export default function MainView({
     setTimeout(() => tryScroll(0), 80);
   };
 
-  const handleToggleStudiedById = useCallback((id) => { haptic(12); onToggleStudied(id); }, [onToggleStudied]);
-  const handleToggleFavoriteById = useCallback((id) => { onToggleFavorite(id); }, [onToggleFavorite]);
+  const handleToggleStudiedById = useCallback((id) => {
+    haptic(12);
+    if (isBookEntryId(id)) { toggleBookWordStudied(bookKeyFromId(id)); return; }
+    onToggleStudied(id);
+  }, [onToggleStudied]);
+  const handleToggleFavoriteById = useCallback((id) => {
+    if (isBookEntryId(id)) { toggleBookWordFavorite(bookKeyFromId(id)); return; }
+    onToggleFavorite(id);
+  }, [onToggleFavorite]);
   const handleCyclePriority = useCallback((id) => {
     if (typeof onSetWordPriority === "function") onSetWordPriority(id);
   }, [onSetWordPriority]);
@@ -1424,16 +1493,6 @@ export default function MainView({
               onOpenExamSettings={isAdmin ? () => setShowExamSettings(true) : undefined}
             />
           </div>
-        {isAcademic && (
-          <Suspense fallback={null}>
-          <BookWords
-            isAr={appIsAr}
-            unitNumber={Math.max(1, (academicUnits || []).findIndex((u) => u.id === resolvedUnitId) + 1)}
-            accent={cfg.accent}
-            accentSoft={cfg.accentSoft}
-          />
-          </Suspense>
-        )}
         <div className="toolbar-row mobile-sticky-search" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", position: "relative", zIndex: 50, marginBottom: 4 }}>
           <div className="toolbar-anim toolbar-search-wrap" style={{ position: "relative", flex: "1 1 240px", animationDelay: "0.02s", zIndex: 50 }}>
             <span
@@ -1731,8 +1790,8 @@ export default function MainView({
         isAdmin={isAdmin}
         accountCode={accountCode}
         deviceMode={deviceMode}
-        studiedIds={studiedIds}
-        favoriteIds={favoriteIds}
+        studiedIds={listStudiedIds}
+        favoriteIds={listFavoriteIds}
         accountNameByCode={accountNameByCode}
         onDelete={handleDelete}
         onEdit={handleEditRequest}

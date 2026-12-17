@@ -393,19 +393,6 @@ export default function WordZoomModal({
                 {posLabelForWord(activeSense.pos, entry.word)}
               </span>
             )}
-            {Array.isArray(activeSense.glosses) && activeSense.glosses.length ? (
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginBottom: 8 }}>
-                {activeSense.glosses.map((g, gi) => (
-                  <span
-                    key={`gl${gi}`}
-                    dir={cfg.meaningDir}
-                    style={{ fontFamily: cfg.meaningFont, fontSize: 16, fontWeight: 600, color: "var(--muted-strong)" }}
-                  >
-                    {g}
-                  </span>
-                ))}
-              </div>
-            ) : null}
             <div
               className="entry-meaning-text"
               dir={cfg.meaningDir}
@@ -418,7 +405,9 @@ export default function WordZoomModal({
                 wordBreak: "break-word",
               }}
             >
-              {activeSense.meaning}
+              {[activeSense.meaning, ...(Array.isArray(activeSense.glosses) ? activeSense.glosses : [])]
+                .filter(Boolean)
+                .join(" - ")}
             </div>
             {!!activeSense.meaning && (
               <SpeakButton

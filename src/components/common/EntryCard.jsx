@@ -233,20 +233,13 @@ function EntryCard({
               // ("يلعب مسرحية" instead of two meanings).
               <span style={{ color: "var(--muted-strong)", fontWeight: 600, margin: "0 8px" }}>·</span>
             ) : null}
+            {/* One meaning reads as the headword's Arabic followed by its
+                glosses, joined: "مطلق - بات - لا يقبل التأويل". The headword is
+                printed once and never in front of each gloss; the entry builder
+                has already dropped a gloss that repeats it. */}
             <span className="entry-meaning-text" style={{ color: "#22c55e", fontWeight: 700 }}>
-              {s.meaning}
+              {[s.meaning, ...(Array.isArray(s.glosses) ? s.glosses : [])].filter(Boolean).join(" - ")}
             </span>
-            {/* The printed glosses for this meaning, printed once each beside the
-                headword's own Arabic. A gloss that repeats the headword, or
-                another gloss, is dropped where the entry is built. */}
-            {Array.isArray(s.glosses) && s.glosses.length
-              ? s.glosses.map((g, gi) => (
-                  <span key={`g${gi}`} style={{ color: "var(--muted-strong)", fontWeight: 600 }}>
-                    {" · "}
-                    {g}
-                  </span>
-                ))
-              : null}
             {list.length > 1 && mixedPos && s.pos ? (
               // Each sense carries its own part of speech when the entry has
               // more than one, so it is shown next to the sense it belongs to

@@ -9,6 +9,7 @@ describe("the book as his own entries", () => {
   it("carries every word the book prints, one entry per headword per part of speech", () => {
     const source = book.lessons.reduce((n, l) => n + (l.words || []).length, 0);
     expect(entries.length).toBe(source);
+    expect(source).toBe(1909);
     const ids = new Set(entries.map((e) => e.id));
     expect(ids.size).toBe(entries.length);
   });
@@ -39,7 +40,7 @@ describe("the book as his own entries", () => {
   it("counts per unit what the dataset says", () => {
     const per = {};
     for (const e of entries) per[e.unitId] = (per[e.unitId] || 0) + 1;
-    expect(per).toEqual({ u1: 364, u2: 335, u3: 327, u4: 324, u5: 308 });
+    expect(per).toEqual({ u1: 420, u2: 373, u3: 381, u4: 378, u5: 357 });
   });
 
   it("counts per lesson what the book prints", () => {

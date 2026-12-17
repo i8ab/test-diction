@@ -38,9 +38,10 @@ function lessonWords(words) {
       synonyms: text(m.synonyms),
       antonyms: text(m.antonyms),
       antonyms_arabic: text(m.antonyms_arabic),
-      collocations: (m.collocations || []).map((c) =>
+      collocations: (Array.isArray(m.collocations) ? m.collocations : typeof m.collocations === "string" ? [m.collocations] : []).map((c) =>
         typeof c === "string" ? c : [text(c.collocation), text(c.arabic)].filter(Boolean).join(" — ")
       ).filter(Boolean),
+      printed_glosses: (Array.isArray(m.printed_glosses) ? m.printed_glosses : []).map(text).filter(Boolean),
       book_pages: Array.isArray(m.book_pages) ? m.book_pages : [],
       printed_tables: Array.isArray(m.printed_tables) ? m.printed_tables : [],
     })),

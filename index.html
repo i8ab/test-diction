@@ -99,6 +99,53 @@ try{
     <p class="initial-shell-loading">Loading</p>
   </main>
 </div>
+<script>
+/* Boot watchdog.
+   A deploy replaces every JS file with a new name, so a page that was already
+   open keeps asking for names that no longer exist. When that happens the app
+   never mounts and the person is left staring at the "Loading" shell forever.
+   This runs before any module, so it survives even when the app's own code
+   never executes: if the app has not mounted after ten seconds, reload once.
+   The once-per-session flag stops it becoming a reload loop. */
+(function () {
+  var KEY = "bacaloria.boot.watchdog";
+  var RELOADED = "bacaloria.boot.reloaded";
+  function mounted() {
+    var root = document.getElementById("root");
+    var shell = document.getElementById("initial-shell");
+    return !!(root && root.childElementCount > 0 && !(shell && shell.isConnected));
+  }
+  function giveUpOnce() {
+    try {
+      if (sessionStorage.getItem(RELOADED) === "1") return;
+      sessionStorage.setItem(RELOADED, "1");
+    } catch (e) {}
+    try { location.reload(); } catch (e) {}
+  }
+  function check() {
+    if (mounted()) {
+      try { sessionStorage.removeItem(RELOADED); } catch (e) {}
+      return;
+    }
+    giveUpOnce();
+  }
+  setTimeout(check, 10000);
+  window.addEventListener("load", function () { setTimeout(check, 10000); });
+  // A script that fails to load (a stale file name) fires here before anything
+  // else can react; retry sooner rather than leaving the shell up.
+  window.addEventListener("error", function (e) {
+    var t = e && e.target;
+    if (t && t.tagName === "SCRIPT") setTimeout(check, 1500);
+  }, true);
+  document.addEventListener("DOMContentLoaded", function () {
+    var root = document.getElementById("root");
+    if (!root || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (mounted()) { try { sessionStorage.removeItem(RELOADED); } catch (e) {} }
+    }).observe(root, { childList: true });
+  });
+})();
+</script>
 <style>
   /* Kept in sync with src/styles/tokens.css so the pre-hydration shell
      doesn't flash a different palette (and different contrast ratios)

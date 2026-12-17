@@ -97,17 +97,16 @@ export function normalizeBookLessons(rows) {
       continue;
     }
     const questions = [];
-    let bad = false;
     for (let j = 0; j < (Array.isArray(row.questions) ? row.questions.length : 0); j += 1) {
       const cleaned = cleanQuestion(row.questions[j], j);
       if (!cleaned.ok) {
+        // One unusable question must not take the whole lesson down with it: it
+        // is reported and skipped, and the rest of the lesson loads.
         problems.push(`${where}: ${cleaned.error}`);
-        bad = true;
-        break;
+        continue;
       }
       questions.push({ ...cleaned.value, id: questionKey(cleaned.value), key: questionKey(cleaned.value), addedAt: 0 });
     }
-    if (bad) continue;
     const words = (Array.isArray(row.words) ? row.words : [])
       .map(toHeadword)
       .filter((w) => w.word);

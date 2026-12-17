@@ -107,16 +107,24 @@ for (const u of units) {
     byLesson.get(key).push(toQuestion(q));
   }
   (u.lessons || []).forEach((l, i) => {
-    lessons.push({
-      branch: "vocabulary",
+    const rows = byLesson.get(text(l.lesson)) || [];
+    const vocabulary = rows.filter((q) => (q.branch || "vocabulary") === "vocabulary");
+    const grammar = rows.filter((q) => q.branch === "grammar");
+    const base = {
       unit: unitNumber,
       slot: i + 1,
       title: text(l.name),
       lesson_label: text(l.lesson),
       section: "",
-      words: lessonWords(l.words),
-      questions: byLesson.get(text(l.lesson)) || [],
-    });
+    };
+    // The app keeps vocabulary and grammar as two separate branches of the same
+    // lesson slot, so a lesson is written as one row per branch: the words and
+    // the vocabulary questions in one, the grammar questions in the other. A
+    // single row tagged vocabulary would have hidden 674 grammar questions.
+    lessons.push({ ...base, branch: "vocabulary", words: lessonWords(l.words), questions: vocabulary });
+    if (grammar.length) {
+      lessons.push({ ...base, branch: "grammar", words: [], questions: grammar });
+    }
   });
 }
 

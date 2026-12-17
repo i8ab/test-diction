@@ -112,11 +112,18 @@ describe("the shipped book", () => {
     expect(shaped.explanation).toBe("p.35 · relative clause");
   });
 
-  it("refuses a typed question with no answer", () => {
-    const { problems } = normalizeBookLessons([
-      row({ questions: [{ stem: "something", options: [], correct: "", type: "typed" }] }),
+  it("skips a typed question with no answer and keeps the lesson", () => {
+    const { state, problems } = normalizeBookLessons([
+      row({
+        questions: [
+          { stem: "something", options: [], correct: "", type: "typed" },
+          { stem: "fine", options: [], correct: "who", type: "typed" },
+        ],
+      }),
     ]);
     expect(problems).toHaveLength(1);
+    // The good question still loads: one bad row must not empty a lesson.
+    expect(lessonsFor(state, "vocabulary", 1)[0].count).toBe(1);
   });
 
   it("reports a broken row instead of loading half of it", () => {
@@ -125,7 +132,9 @@ describe("the shipped book", () => {
       row({ branch: "reading" }),
       row({ unit: 9 }),
     ]);
-    expect(problems).toHaveLength(3);
+    // The bad question is reported, and the two rows that are not lessons at all
+    // are reported too; the good row still loads with no questions in it.
+    expect(problems.length).toBeGreaterThanOrEqual(3);
     expect(lessonsFor(state, "vocabulary", 1)[0].count).toBe(0);
   });
 

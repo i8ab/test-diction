@@ -70,6 +70,17 @@ export function bookEntriesFor({ unit, sectionLetter = "", lessonLabel = "" } = 
   return out;
 }
 
+/** How many book words a unit (or a unit's section) holds, without building them. */
+export function bookWordCount({ unit, sectionLetter = "" } = {}) {
+  let n = 0;
+  for (const lesson of book.lessons || []) {
+    if (Number(lesson.unit) !== Number(unit)) continue;
+    if (sectionLetter && String(lesson.section || "") !== String(sectionLetter)) continue;
+    n += (lesson.words || []).length;
+  }
+  return n;
+}
+
 /** Book units the file holds, in order. */
 export function bookUnits() {
   const nums = new Set();

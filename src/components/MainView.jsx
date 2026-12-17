@@ -63,6 +63,7 @@ const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
 import {
   bookEntriesFor,
   bookKeyFromId,
+  bookWordCount,
   isBookEntryId,
 } from "../lib/state/bookEntries";
 import {
@@ -1145,7 +1146,9 @@ export default function MainView({
             </span>
             {(academicUnits || []).map((u) => {
               const active = u.id === resolvedUnitId;
-              const count = allAcademicEntries.filter((e) => (e.unitId || null) === u.id).length;
+              const ownCount = allAcademicEntries.filter((e) => (e.unitId || null) === u.id).length;
+              // The badge counts what the unit holds, the book's words included.
+              const count = ownCount + (isAcademic ? bookWordCount({ unit: (academicUnits || []).findIndex((x) => x.id === u.id) + 1 }) : 0);
               return (
                 <button
                   key={u.id}
@@ -1271,9 +1274,12 @@ export default function MainView({
               </button>
               {normalizedUnitStructure.sections.map((s) => {
                 const active = s.id === activeSectionId;
-                const count = allAcademicEntries.filter(
+                const ownCount = allAcademicEntries.filter(
                   (e) => (e.unitId || null) === resolvedUnitId && (e.sectionId || null) === s.id
                 ).length;
+                // Same rule as the unit badges: the section's own words plus the
+                // book's words for that section.
+                const count = ownCount + (isAcademic ? bookWordCount({ unit: bookUnitNumber, sectionLetter: String(s.id) }) : 0);
                 return (
                   <button
                     key={s.id}

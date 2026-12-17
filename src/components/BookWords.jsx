@@ -24,28 +24,56 @@ function splitExample(text) {
 
 function WordCard({ isAr, word }) {
   const senses = Array.isArray(word.senses) ? word.senses : [];
-  const pos = [...new Set(senses.map((s) => s.pos).filter(Boolean))].join(", ");
+  const posList = [...new Set(senses.map((s) => s.pos).filter(Boolean))];
+  const singleSense = senses.length === 1;
+  const examples = (word.collocations || []).slice(0, 3).map(splitExample).filter((e) => e.en || e.ar);
+
+  // Arabic stays a right-to-left language, but it is placed inside the block it
+  // translates and only as wide as itself, so on a wide card it sits under its
+  // English line instead of flying to the outer edge.
+  const arabicLine = (text, extra = {}) => (
+    <div
+      dir="rtl"
+      style={{
+        display: "inline-block",
+        textAlign: "right",
+        maxWidth: "100%",
+        fontFamily: "'Amiri', serif",
+        lineHeight: 1.6,
+        ...extra,
+      }}
+    >
+      {text}
+    </div>
+  );
+
   return (
-    // The same card the section already uses for his own words: same width,
-    // same spacing, same surface. A book word should look like a word card he
-    // already knows, not like a page pasted in.
     <div className="entry-card">
       <div className="entry-card-word-row" style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, flexWrap: "wrap" }}>
         <span className="entry-card-word" style={{ fontSize: 17, fontWeight: 700, color: INK }}>{word.word}</span>
-        {pos ? (
-          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-strong)" }}>({pos})</span>
+        {singleSense && posList.length ? (
+          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-strong)" }}>({posList[0]})</span>
         ) : null}
       </div>
       {senses.map((sense, i) => (
         <div key={i} style={{ marginTop: 6 }}>
-          {sense.meaning ? (
-            <div dir="rtl" style={{ fontFamily: "'Amiri', serif", fontSize: 16, color: "var(--meaning)", textAlign: "right", lineHeight: 1.6 }}>
-              {sense.meaning}
+          {sense.meaning || (!singleSense && sense.pos) ? (
+            <div>
+              {arabicLine(sense.meaning, { fontSize: 16, color: "var(--meaning)" })}
+              {/* Each sense says which kind of word it is, so two meanings of one
+                  spelling are not two unattributed lines. */}
+              {!singleSense && sense.pos ? (
+                <span style={{ marginInlineStart: 8, fontSize: 12, fontWeight: 600, color: "var(--muted-strong)" }}>
+                  ({sense.pos})
+                </span>
+              ) : null}
             </div>
           ) : null}
           {sense.definition ? (
-            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 4, lineHeight: 1.5 }}>
-              {tr(isAr, "Definition", "التعريف")}: {sense.definition}
+            <div style={{ marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: "var(--muted-strong)", lineHeight: 1.5 }}>
+                {tr(isAr, "Definition", "التعريف")}: {sense.definition}
+              </div>
             </div>
           ) : null}
           {(sense.synonyms || []).length ? (
@@ -53,35 +81,30 @@ function WordCard({ isAr, word }) {
               {tr(isAr, "Synonyms", "المرادفات")}: {sense.synonyms.join(", ")}
             </div>
           ) : null}
-          {(sense.antonyms || []).length ? (
-            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2 }}>
-              {tr(isAr, "Antonyms", "الأضداد")}: {sense.antonyms.join(", ")}
-            </div>
-          ) : null}
-          {(sense.antonyms_arabic || []).length ? (
-            <div dir="rtl" style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2, textAlign: "right" }}>
-              الأضداد: {sense.antonyms_arabic.join("، ")}
+          {(sense.antonyms || []).length || (sense.antonyms_arabic || []).length ? (
+            <div style={{ marginTop: 2 }}>
+              {(sense.antonyms || []).length ? (
+                <div style={{ fontSize: 13, color: "var(--muted-strong)" }}>
+                  {tr(isAr, "Antonyms", "الأضداد")}: {sense.antonyms.join(", ")}
+                </div>
+              ) : null}
+              {(sense.antonyms_arabic || []).length ? arabicLine(`الأضداد: ${sense.antonyms_arabic.join("، ")}`, { fontSize: 13, color: "var(--muted-strong)" }) : null}
             </div>
           ) : null}
         </div>
       ))}
-      {(word.collocations || []).slice(0, 2).map((c, i) => {
-        const ex = splitExample(c);
-        return (
-          <div key={i} style={{ marginTop: 6 }}>
-            {ex.en ? (
-              <div style={{ fontSize: 13, color: "var(--muted-strong)" }}>
-                {tr(isAr, "Example", "مثال")}: {ex.en}
-              </div>
-            ) : null}
-            {ex.ar ? (
-              <div dir="rtl" style={{ fontSize: 13, color: "var(--muted-strong)", textAlign: "right" }}>
-                مثال: {ex.ar}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
+      {examples.length ? (
+        <div style={{ marginTop: 6 }}>
+          {/* One label for the group, not one per line. */}
+          <div style={{ fontSize: 13, color: "var(--muted-strong)" }}>{tr(isAr, "Example", "مثال")}:</div>
+          {examples.map((ex, i) => (
+            <div key={i} style={{ marginTop: 2, paddingInlineStart: 10 }}>
+              {ex.en ? <div style={{ fontSize: 13, color: "var(--muted-strong)" }}>{ex.en}</div> : null}
+              {ex.ar ? arabicLine(ex.ar, { fontSize: 13, color: "var(--muted-strong)" }) : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

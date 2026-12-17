@@ -167,6 +167,35 @@ export function opToPatch(op) {
 // idempotent, so re-draining an unconfirmed record is safe.
 // ---------------------------------------------------------------------------
 
+/**
+ * Drop queued word writes that only carry the book's words.
+ *
+ * The book's entries are derived on load now, so a queued copy of them is not
+ * data the person typed: replaying it would push 1658 entries at a server that
+ * already refused them, and then the cleanup would delete them again on the
+ * next load. His own queued words are untouched.
+ */
+export function pruneBookUpserts() {
+  try {
+    const list = readRaw();
+    let changed = false;
+    for (const op of list) {
+      if (!op || !Array.isArray(op.upserts)) continue;
+      const kept = op.upserts.filter((e) => !(e && e.addedBy === "book"));
+      if (kept.length !== op.upserts.length) {
+        changed = true;
+        if (kept.length) op.upserts = kept;
+        else delete op.upserts;
+      }
+    }
+    const pruned = list.filter((op) => op && (op.upserts || (op.removes || []).length || op.patch));
+    if (changed) writeRaw(pruned);
+    return changed;
+  } catch (_) {
+    return false;
+  }
+}
+
 export function enqueueEntryOps({ upserts, removes, explicitDelete = false, identityKeys = [] }) {
   const up = Array.isArray(upserts) ? upserts.filter((e) => e && e.id != null) : [];
   const rm = Array.isArray(removes) ? removes.filter((id) => id != null).map(String) : [];

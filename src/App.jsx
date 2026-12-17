@@ -1,6 +1,7 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { deriveBookEntries } from "./lib/state/bookSeed";
+import { pruneBookUpserts } from "./lib/state/opQueue";
 import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
@@ -1058,6 +1059,10 @@ export default function DictionaryApp() {
   useEffect(() => {
     if (bookCleanupRef.current) return;
     if (!entriesLoaded || !accountCode || accountCode === "guest") return;
+    // A queued write from an earlier build still carries the book's entries;
+    // drop those first so replaying the queue cannot push them at the server
+    // again and undo the cleanup.
+    pruneBookUpserts();
     const stored = (entriesRef.current || []).filter((e) => e && e.addedBy === "book");
     if (!stored.length) return;
     bookCleanupRef.current = true;

@@ -1045,6 +1045,16 @@ export default function DictionaryApp() {
     Promise.resolve(persistAccounts((cur) => attachElMoasserToAccounts(cur, accountCode))).catch(() => {});
   }, [accountCode, persistAccounts]);
 
+  // The El-Moasser screen raises this when it has saved something. Listening
+  // here means the account save cannot be missed by a prop that was not
+  // threaded through some render path.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onChange = () => { try { syncElMoasser(); } catch (_) {} };
+    window.addEventListener("elmoasser-changed", onChange);
+    return () => window.removeEventListener("elmoasser-changed", onChange);
+  }, [syncElMoasser]);
+
   // Auto-clearing stale log entries used to run once per app load, right
   // after the logs arrived from the server — but that meant EVERY device/
   // tab that opened the app on a new day tried to write at once, which is

@@ -34,8 +34,14 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
     setOwnState(next);
     saveElMoasser(accountCode, next);
     if (typeof onStateChange === "function") onStateChange(next);
-    // Hand it to the account record so the other devices get it.
+    // Hand it to the account record so the other devices get it. A window
+    // event as well as the callback: the app listens for it at the top, so the
+    // save happens even if this screen is rendered somewhere the callback was
+    // not threaded through.
     if (typeof onChanged === "function") onChanged();
+    try {
+      window.dispatchEvent(new CustomEvent("elmoasser-changed"));
+    } catch (_) {}
   };
   const [branch, setBranch] = useState("vocabulary");
   const [unit, setUnit] = useState(1);

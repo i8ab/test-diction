@@ -24,26 +24,27 @@ function splitExample(text) {
 
 function WordCard({ isAr, word }) {
   const senses = Array.isArray(word.senses) ? word.senses : [];
+  const pos = [...new Set(senses.map((s) => s.pos).filter(Boolean))].join(", ");
   return (
-    <div style={{ padding: "10px 0", borderBottom: "1px solid rgba(var(--border-rgb),0.1)" }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: INK }}>
-        {word.word}
-        {senses.some((s) => s.pos) ? (
-          <span style={{ marginInlineStart: 6, fontSize: 12.5, fontWeight: 600, color: "var(--muted-strong)" }}>
-            ({[...new Set(senses.map((s) => s.pos).filter(Boolean))].join(", ")})
-          </span>
+    // The same card the section already uses for his own words: same width,
+    // same spacing, same surface. A book word should look like a word card he
+    // already knows, not like a page pasted in.
+    <div className="entry-card">
+      <div className="entry-card-word-row" style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, flexWrap: "wrap" }}>
+        <span className="entry-card-word" style={{ fontSize: 17, fontWeight: 700, color: INK }}>{word.word}</span>
+        {pos ? (
+          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-strong)" }}>({pos})</span>
         ) : null}
       </div>
       {senses.map((sense, i) => (
-        <div key={i}>
+        <div key={i} style={{ marginTop: 6 }}>
           {sense.meaning ? (
-            // Arabic on its own line, right-aligned: never glued to the English.
-            <div dir="rtl" style={{ fontFamily: "'Amiri', serif", fontSize: 15, color: "var(--meaning)", textAlign: "right", lineHeight: 1.6 }}>
+            <div dir="rtl" style={{ fontFamily: "'Amiri', serif", fontSize: 16, color: "var(--meaning)", textAlign: "right", lineHeight: 1.6 }}>
               {sense.meaning}
             </div>
           ) : null}
           {sense.definition ? (
-            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 2 }}>
+            <div style={{ fontSize: 13, color: "var(--muted-strong)", marginTop: 4, lineHeight: 1.5 }}>
               {tr(isAr, "Definition", "التعريف")}: {sense.definition}
             </div>
           ) : null}
@@ -64,10 +65,10 @@ function WordCard({ isAr, word }) {
           ) : null}
         </div>
       ))}
-      {(word.collocations || []).slice(0, 3).map((c, i) => {
+      {(word.collocations || []).slice(0, 2).map((c, i) => {
         const ex = splitExample(c);
         return (
-          <div key={i} style={{ marginTop: 3 }}>
+          <div key={i} style={{ marginTop: 6 }}>
             {ex.en ? (
               <div style={{ fontSize: 13, color: "var(--muted-strong)" }}>
                 {tr(isAr, "Example", "مثال")}: {ex.en}
@@ -118,13 +119,7 @@ export default function BookWords({ isAr, unitNumber, accent, accentSoft }) {
 
   return (
     <div
-      style={{
-        marginBottom: 16,
-        padding: "12px 14px",
-        background: "var(--card)",
-        border: "1px solid rgba(var(--border-rgb),0.16)",
-        borderRadius: 14,
-      }}
+      style={{ marginBottom: 16 }}
     >
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
         <span style={{ ...labelStyle, margin: 0, color: accent }}>

@@ -47,6 +47,20 @@ describe("sanitizeAccount", () => {
     expect(own.progress).toEqual(ACCOUNT.progress);
   });
 
+  it("carries the El-Moasser questions to their owner only", () => {
+    const row = {
+      ...ACCOUNT,
+      elMoasser: [{ id: "en:1:L1:q1", kind: "question", stem: "s" }],
+      elMoasserDeleted: [{ id: "en:1:L1:q2", at: 1 }],
+    };
+    const own = sanitizeAccount(row, { includePrivateProgress: true });
+    expect(own.elMoasser).toEqual(row.elMoasser);
+    expect(own.elMoasserDeleted).toEqual(row.elMoasserDeleted);
+    const other = sanitizeAccount(row);
+    expect(other.elMoasser).toBeUndefined();
+    expect(other.elMoasserDeleted).toBeUndefined();
+  });
+
   it("drops unknown fields instead of passing them through", () => {
     const out = sanitizeAccount({ ...ACCOUNT, futureSecret: "leak" });
     expect(out.futureSecret).toBeUndefined();

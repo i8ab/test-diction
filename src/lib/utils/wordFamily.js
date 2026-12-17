@@ -56,7 +56,14 @@ export function familyMembers(entry) {
     const key = word.toLowerCase();
     if (!word || seen.has(key)) continue;
     seen.add(key);
-    out.push({ id: (row && row.id) || "", word, pos: String((row && row.pos) || "") });
+    out.push({
+      id: (row && row.id) || "",
+      word,
+      pos: String((row && row.pos) || ""),
+      // A member's own Arabic meaning, so the family is answerable and not
+      // only recognisable. A member saved before this existed simply has none.
+      meaning: String((row && row.meaning) || "").trim(),
+    });
   }
   return out;
 }
@@ -92,7 +99,8 @@ export function familySuggestions(word, entries, { section = null, limit = 6 } =
     if (candidate.slice(0, 4).toLowerCase() !== baseHead) continue;
     if (familyStem(candidate) !== stem) continue;
     seen.add(key);
-    out.push({ word: candidate, pos: e.pos || "" });
+    const meaning = String(e.meaning || (Array.isArray(e.senses) && e.senses[0] && e.senses[0].meaning) || "").trim();
+    out.push({ word: candidate, pos: e.pos || "", meaning });
     if (out.length >= limit) break;
   }
   return out;

@@ -278,6 +278,7 @@ function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mod
   const familyKeys = new Set([String(entry.word || "").trim().toLowerCase(), ...members.map((m) => m.word.toLowerCase())]);
   const pool = uniqueStrings(allPool).filter((w) => !familyKeys.has(String(w).toLowerCase()));
   if (pool.length < 3) return;
+  const promptMeaning = String(entry.meaning || (getEntrySenses(entry)[0] || {}).meaning || "").trim();
   const asked = members.slice(0, 2);
   for (const member of asked) {
     const options = buildSingleOptions(member.word, pool, familyKeys);
@@ -292,6 +293,9 @@ function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mod
       promptText: entry.word,
       promptDir: wordDir,
       promptFont: wordFont,
+      // The meaning under the prompt is what makes the question answerable:
+      // he reads what the word means, then picks the form from its family.
+      promptMeaning,
       optionDir: wordDir,
       optionFont: wordFont,
       options,
@@ -301,6 +305,7 @@ function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mod
       selectCount: 1,
       multi: false,
       familyWord: member.word,
+      familyMeaning: member.meaning || "",
     });
   }
 }
@@ -435,7 +440,19 @@ export function buildQuiz(matchingEntries, allEntries, mode) {
   // and the learner is not bounced between unrelated words.
   const entryGroups = [];
 
-  for (const entry of shuffle(matchingEntries.slice(0, 40))) {
+  // The 40-word sample used to be a plain shuffle of the selection, so a word
+  // with a family was only asked about if it happened to fall inside it: with
+  // two hundred studied words that is a one-in-five chance, which reads as
+  // "the family question does not exist". The words that can produce one are
+  // taken first, then the rest fill the sample.
+  const familyEntries = matchingEntries.filter((e) => familyMembers(e).length);
+  const plainEntries = matchingEntries.filter((e) => !familyMembers(e).length);
+  const sample = [
+    ...shuffle(familyEntries).slice(0, 8),
+    ...shuffle(plainEntries).slice(0, Math.max(0, 40 - Math.min(8, familyEntries.length))),
+  ];
+
+  for (const entry of shuffle(sample)) {
     const isArWord = entry.section === "ar-ar";
     const wordDir = isArWord ? "rtl" : "ltr";
     const wordFont = isArWord ? "'Amiri', serif" : "'Fraunces', serif";
@@ -927,7 +944,18 @@ export function buildBaccalaureateQuiz(matchingEntries, allEntries, opts = {}) {
     return { mcq: [], open: [], all: [] };
   }
 
-  const mcq = buildQuiz(matchingEntries, allEntries, "mcq").slice(0, mcqLimit);
+  // The default path builds the Baccalaureate pack, not buildQuiz's list
+  // directly, and a plain slice of the first twelve questions cut the family
+  // questions off the end of their group — they were built and then thrown
+  // away, which is why the type looked like it did not exist. Two slots are
+  // held for them when the selection has any.
+  const built = buildQuiz(matchingEntries, allEntries, "mcq");
+  const familyQs = built.filter((q) => q.type === "family").slice(0, 2);
+  const otherQs = built.filter((q) => q.type !== "family");
+  const mcq = shuffle([
+    ...otherQs.slice(0, Math.max(0, mcqLimit - familyQs.length)),
+    ...familyQs,
+  ]);
 
   // Enrich MCQ with a few cloze items when examples exist
   if (includeCloze) {
@@ -993,8 +1021,12 @@ export function buildBaccalaureateQuiz(matchingEntries, allEntries, opts = {}) {
     }
   }
 
-  const all = [...mcq.slice(0, mcqLimit), ...open.slice(0, openLimit)];
-  return { mcq: mcq.slice(0, mcqLimit), open: open.slice(0, openLimit), all };
+  // Cloze items are pushed onto the end above, so the limit is applied here
+  // with the family questions first: they are the rarest kind and the one that
+  // silently vanished when the list was simply cut.
+  const finalMcq = [...familyQs, ...mcq.filter((q) => q.type !== "family")].slice(0, mcqLimit);
+  const all = [...finalMcq, ...open.slice(0, openLimit)];
+  return { mcq: finalMcq, open: open.slice(0, openLimit), all };
 }
 
 

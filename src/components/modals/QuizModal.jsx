@@ -6,6 +6,7 @@ import {
   uid, quizRangeStart, selectQuizEntries, isTypingCorrect, isOpenAnswerClose, buildQuiz, buildBaccalaureateQuiz,
   quizQuestionLabel, isSrsDue, quizResultCategory, QUIZ_RESULT_CATEGORIES, formatQuizDuration,
 } from "../../lib/utils/quizHelpers";
+import { familyMembers } from "../../lib/utils/wordFamily";
 import { SpeakButton, XIcon, CheckIcon, EyeIcon, QuizIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import InlineHowItWorks from "../common/InlineHowItWorks";
@@ -510,6 +511,21 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 "خصص الكلمات اللي عايز تختبر فيها. الأسئلة اختيار من متعدد — اختار المعنى الصحيح.")}
             </p>
 
+            {(() => {
+              const withFamily = (matchingEntries || []).filter((e) => familyMembers(e).length > 0).length;
+              return (
+                <p style={{ fontSize: 13, color: withFamily ? "var(--muted-strong)" : "var(--muted)", margin: "0 0 14px", lineHeight: 1.5 }}>
+                  {withFamily > 0
+                    ? tr(isAr,
+                      `Besides meanings, some questions ask for another form of a word: ${withFamily} of these words have a word family.`,
+                      `غير المعاني، فيه أسئلة بتسأل عن صيغة تانية للكلمة: ${withFamily} من الكلمات دي عندها عائلة كلمات.`)
+                    : tr(isAr,
+                      "Word-family questions come from words you give a family to. None of these words has one yet — open a word, edit it, and add its family there, and the quiz will ask about it.",
+                      "أسئلة عائلة الكلمات بتيجي من الكلمات اللي إنت بتحدد لها عائلة. مفيش كلمة هنا عندها عائلة لسه — افتح الكلمة وعدّلها وضيف عائلتها، والاختبار هيسأل عنها.")}
+                </p>
+              );
+            })()}
+
             <UnitScopePicker
               isAr={isAr}
               hasUnits={hasUnits}
@@ -821,6 +837,19 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                   lineHeight: 1.35,
                 }}>
                   {q.promptText}
+                  {q.promptMeaning ? (
+                    <div dir="rtl" style={{
+                      fontFamily: "'Amiri', serif",
+                      fontSize: 15,
+                      fontWeight: 400,
+                      color: "var(--meaning)",
+                      marginTop: 6,
+                      textAlign: "start",
+                      lineHeight: 1.5,
+                    }}>
+                      {q.promptMeaning}
+                    </div>
+                  ) : null}
                 </div>
                 {q.promptText && (
                   <SpeakButton

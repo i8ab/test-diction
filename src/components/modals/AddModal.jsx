@@ -620,7 +620,18 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
                   </button>
                 </div>
               ))}
-              <button type="button" className="addm-link" onClick={() => setFamily((list) => [...list, { id: uid(), word: "", pos: "" }])}>
+              {family.map((row, i) => (
+                <input
+                  key={`m-${row.id || i}`}
+                  value={row.meaning || ""}
+                  onChange={(e) => setFamily((list) => list.map((r, idx) => (idx === i ? { ...r, meaning: e.target.value } : r)))}
+                  placeholder={tr(isAr, `Meaning of ${row.word || "this form"} (optional)`, `معنى ${row.word || "الصيغة دي"} (اختياري)`)}
+                  dir={cfg.meaningDir}
+                  className="addm-input"
+                  style={{ margin: 0, fontFamily: cfg.meaningFont }}
+                />
+              ))}
+              <button type="button" className="addm-link" onClick={() => setFamily((list) => [...list, { id: uid(), word: "", pos: "", meaning: "" }])}>
                 <PlusIcon size={13} /> {tr(isAr, "Add another form", "أضف صيغة تانية")}
               </button>
               {(() => {
@@ -639,7 +650,7 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
                           type="button"
                           className="addm-link"
                           style={{ margin: 0, padding: "6px 10px", border: "1px solid rgba(var(--border-rgb),0.22)", borderRadius: 999 }}
-                          onClick={() => setFamily((list) => [...list, { id: uid(), word: o.word, pos: o.pos || "" }])}
+                          onClick={() => setFamily((list) => [...list, { id: uid(), word: o.word, pos: o.pos || "", meaning: o.meaning || "" }])}
                         >
                           <PlusIcon size={12} /> {o.word}
                         </button>

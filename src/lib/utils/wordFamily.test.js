@@ -30,7 +30,7 @@ describe("the family stored on an entry", () => {
     const entry = {
       word: "resilience",
       family: [
-        { id: "a", word: "resilient", pos: "adjective" },
+        { id: "a", word: "resilient", pos: "adjective", meaning: "مرن" },
         { id: "b", word: " Resilient ", pos: "adjective" },
         { id: "c", word: "   ", pos: "noun" },
         { id: "d", word: "resilience", pos: "noun" },
@@ -38,14 +38,14 @@ describe("the family stored on an entry", () => {
       ],
     };
     expect(familyMembers(entry)).toEqual([
-      { id: "a", word: "resilient", pos: "adjective" },
-      { id: "e", word: "resiliently", pos: "adverb" },
+      { id: "a", word: "resilient", pos: "adjective", meaning: "مرن" },
+      { id: "e", word: "resiliently", pos: "adverb", meaning: "" },
     ]);
   });
 
   it("cleans what the form hands to the save", () => {
-    expect(cleanFamily([{ word: " resilient ", pos: "adjective" }, { word: "" }])).toEqual([
-      { id: "", word: "resilient", pos: "adjective" },
+    expect(cleanFamily([{ word: " resilient ", pos: "adjective", meaning: " مرن " }, { word: "" }])).toEqual([
+      { id: "", word: "resilient", pos: "adjective", meaning: "مرن" },
     ]);
   });
 });

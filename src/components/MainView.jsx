@@ -666,6 +666,15 @@ export default function MainView({
     return merged;
   }, [favoriteIds, bookFavoriteIds]);
 
+  // The count line above the list describes what the list is actually showing:
+  // his own words plus the book's words in the selected unit and section. His
+  // studied list, his SRS and every personal number are untouched.
+  const listTotalCount = (sectionEntries || []).length + bookEntries.length;
+  const listStudiedCount = studiedCount + bookStudiedIds.size;
+  const listNotStudiedCount = Math.max(0, listTotalCount - listStudiedCount);
+  const listStudiedPct = listTotalCount ? (listStudiedCount / listTotalCount) * 100 : 0;
+  const listNotStudiedPct = 100 - listStudiedPct;
+
   const filtered = useMemo(() => {
     const own = filterSectionEntries({
       sectionEntries,
@@ -1666,24 +1675,24 @@ export default function MainView({
               <BookIcon size={14} color={cfg.accent} />
               {tr(
                 isAr,
-                `${sectionEntries.length} ${sectionEntries.length === 1 ? "word" : "words"}`,
-                sectionEntries.length === 1 ? "كلمة واحدة" : `${sectionEntries.length} الكلمات`
+                `${listTotalCount} ${listTotalCount === 1 ? "word" : "words"}`,
+                listTotalCount === 1 ? "كلمة واحدة" : `${listTotalCount} الكلمات`
               )}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: cfg.onAccent || "var(--on-accent, #fff)", background: cfg.accent, borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
-                {tr(isAr, `${notStudiedCount} to learn`, `${notStudiedCount} تعلم`)}
+                {tr(isAr, `${listNotStudiedCount} to learn`, `${listNotStudiedCount} تعلم`)}
               </span>
               <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-success, #fff)", background: "var(--success)", borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
                 {tr(
                   isAr,
-                  `${studiedCount} ${studiedCount === 1 ? "known" : "know"}`,
-                  `${studiedCount} أعرف`
+                  `${listStudiedCount} ${listStudiedCount === 1 ? "known" : "know"}`,
+                  `${listStudiedCount} أعرف`
                 )}
               </span>
             </div>
           </div>
-          {sectionEntries.length > 0 && (
+          {listTotalCount > 0 && (
             <div dir={isAr ? "rtl" : "ltr"} className="app-stats-progress" style={{ marginTop: 10, height: 8, borderRadius: 20, overflow: "hidden", display: "flex", background: "color-mix(in srgb, var(--ink) 14%, transparent)" }}>
               {/* The "not studied" part of the bar used to be painted in the
                   accent colour. With a green accent that is the same colour as
@@ -1691,13 +1700,13 @@ export default function MainView({
                   studied read as a full, finished bar next to "0 know". The
                   neutral track keeps the two segments distinguishable
                   whatever accent the person picks. */}
-              <div style={{ width: `${notStudiedPct}%`, background: "color-mix(in srgb, var(--ink) 22%, transparent)", transition: "width 0.3s" }} />
-              <div style={{ width: `${studiedPct}%`, background: "var(--success)", transition: "width 0.3s" }} />
+              <div style={{ width: `${listNotStudiedPct}%`, background: "color-mix(in srgb, var(--ink) 22%, transparent)", transition: "width 0.3s" }} />
+              <div style={{ width: `${listStudiedPct}%`, background: "var(--success)", transition: "width 0.3s" }} />
             </div>
           )}
           {(query.trim() || studyFilter !== "all") && (
             <div dir={isAr ? "rtl" : "ltr"} style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
-              {tr(isAr, `${filtered.length} of ${sectionEntries.length} word${sectionEntries.length === 1 ? "" : "s"} shown`, `عرض ${filtered.length} من ${sectionEntries.length} كلمة`)}
+              {tr(isAr, `${filtered.length} of ${listTotalCount} word${listTotalCount === 1 ? "" : "s"} shown`, `عرض ${filtered.length} من ${listTotalCount} كلمة`)}
             </div>
           )}
         </div>

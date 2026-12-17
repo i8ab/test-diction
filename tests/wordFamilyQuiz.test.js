@@ -1,77 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { buildQuiz, buildBaccalaureateQuiz, quizQuestionLabel } from "../src/lib/utils/quizHelpers.js";
 
-const entries = [
+/**
+ * A dictionary where several words carry families, so the wrong answers for a
+ * family question can be forms of other words rather than ordinary words.
+ */
+const dictionary = [
   {
     id: "1",
-    word: "resilience",
-    meaning: "قدرة على التعافي",
-    pos: "noun",
-    section: "en-ar",
-    family: [
-      { id: "f1", word: "resilient", pos: "adjective" },
-      { id: "f2", word: "resiliently", pos: "adverb" },
-    ],
-  },
-  { id: "2", word: "apple", meaning: "تفاحة", pos: "noun", section: "en-ar" },
-  { id: "3", word: "river", meaning: "نهر", pos: "noun", section: "en-ar" },
-  { id: "4", word: "stone", meaning: "حجر", pos: "noun", section: "en-ar" },
-  { id: "5", word: "window", meaning: "شباك", pos: "noun", section: "en-ar" },
-];
-
-describe("the word-family question", () => {
-  it("asks about a word that carries a family", () => {
-    const qs = buildQuiz(entries, entries, "mcq");
-    const fam = qs.filter((q) => q.type === "family");
-    expect(fam.length).toBeGreaterThan(0);
-    const q = fam[0];
-    expect(q.promptText).toBe("resilience");
-    expect(q.options).toContain(q.correct);
-    expect(["resilient", "resiliently"]).toContain(q.correct);
-    expect(q.options.length).toBe(4);
-  });
-
-  it("never offers another member of the same family as a wrong answer", () => {
-    const qs = buildQuiz(entries, entries, "mcq").filter((q) => q.type === "family");
-    for (const q of qs) {
-      const wrong = q.options.filter((o) => o !== q.correct);
-      expect(wrong).not.toContain("resilient");
-      expect(wrong).not.toContain("resiliently");
-      expect(wrong).not.toContain("resilience");
-    }
-  });
-
-  it("produces no question at all when no word has a family", () => {
-    const bare = entries.map(({ family, ...rest }) => rest);
-    const qs = buildQuiz(bare, bare, "mcq");
-    expect(qs.filter((q) => q.type === "family")).toEqual([]);
-  });
-
-  it("carries the meanings so the question can be answered", () => {
-    const qs = buildQuiz(entries, entries, "mcq").filter((q) => q.type === "family");
-    expect(qs[0].promptMeaning).toBe("قدرة على التعافي");
-    const withMeaning = qs.find((q) => q.familyMeaning);
-    // A member saved without a meaning still produces a question.
-    expect(withMeaning === undefined || typeof withMeaning.familyMeaning === "string").toBe(true);
-  });
-
-  it("labels the question in both languages", () => {
-    expect(quizQuestionLabel("family", false)).toContain("same family");
-    expect(quizQuestionLabel("family", true)).toContain("عائلة");
-  });
-});
-
-describe("the family question on the default quiz path", () => {
-  // The quiz he takes is the Baccalaureate pack, not buildQuiz's list: a plain
-  // slice of the first twelve questions used to cut the family question off
-  // the end of its group. A selection bigger than the 40-word sample must
-  // still ask about the word that carries a family.
-  const many = [];
-  for (let i = 0; i < 120; i += 1) {
-    many.push({ id: `p${i}`, word: `plainword${i}`, meaning: `معنى ${i}`, pos: "noun", section: "en-ar" });
-  }
-  const familyWord = {
-    id: "fam",
     word: "resilience",
     meaning: "قدرة على التعافي",
     pos: "noun",
@@ -80,44 +16,172 @@ describe("the family question on the default quiz path", () => {
       { id: "f1", word: "resilient", pos: "adjective", meaning: "مرن" },
       { id: "f2", word: "resiliently", pos: "adverb", meaning: "بمرونة" },
     ],
-  };
-  const selection = [...many, familyWord];
+  },
+  {
+    id: "2",
+    word: "happy",
+    meaning: "سعيد",
+    pos: "adjective",
+    section: "en-ar",
+    family: [
+      { id: "f3", word: "happiness", pos: "noun", meaning: "سعادة" },
+      { id: "f4", word: "happily", pos: "adverb", meaning: "بسعادة" },
+    ],
+  },
+  {
+    id: "3",
+    word: "create",
+    meaning: "يخلق",
+    pos: "verb",
+    section: "en-ar",
+    family: [
+      { id: "f5", word: "creation", pos: "noun", meaning: "خَلق" },
+      { id: "f6", word: "creative", pos: "adjective", meaning: "مبدع" },
+    ],
+  },
+  {
+    id: "4",
+    word: "strong",
+    meaning: "قوي",
+    pos: "adjective",
+    section: "en-ar",
+    family: [
+      { id: "f7", word: "strength", pos: "noun", meaning: "قوة" },
+      { id: "f8", word: "strongly", pos: "adverb", meaning: "بقوة" },
+    ],
+  },
+  {
+    id: "7",
+    word: "attend",
+    meaning: "يحضر",
+    pos: "verb",
+    section: "en-ar",
+    family: [
+      { id: "f9", word: "attentive", pos: "adjective", meaning: "منتبه" },
+      { id: "f10", word: "attention", pos: "noun", meaning: "انتباه" },
+    ],
+  },
+  {
+    id: "8",
+    word: "care",
+    meaning: "يهتم",
+    pos: "verb",
+    section: "en-ar",
+    family: [
+      { id: "f11", word: "careful", pos: "adjective", meaning: "حريص" },
+      { id: "f12", word: "carefully", pos: "adverb", meaning: "بحذر" },
+    ],
+  },
+  { id: "5", word: "window", meaning: "شباك", pos: "noun", section: "en-ar" },
+  { id: "6", word: "river", meaning: "نهر", pos: "noun", section: "en-ar" },
+];
+
+const familyQuestions = (list) => list.filter((q) => q.type === "family");
+/** The family question asked about one specific word. */
+const forEntry = (list, id) => familyQuestions(list).find((q) => q.entryId === id);
+const allDerivatives = new Set(
+  dictionary.flatMap((e) => (e.family || []).map((m) => m.word))
+);
+
+describe("the word-family question", () => {
+  it("names the form it is asking for", () => {
+    const q = forEntry(buildQuiz(dictionary, dictionary, "mcq"), "1");
+    expect(q.promptText).toBe("resilience");
+    expect(q.typeLabel.en).toBe("What is the adjective of resilience?");
+    expect(q.typeLabel.ar).toContain("صفة");
+    expect(q.correct).toBe("resilient");
+    expect(q.familyPos).toBe("adjective");
+  });
+
+  it("offers forms of other words, never ordinary words", () => {
+    const q = forEntry(buildQuiz(dictionary, dictionary, "mcq"), "1");
+    for (const option of q.options) {
+      expect(allDerivatives.has(option)).toBe(true);
+    }
+    expect(q.options).not.toContain("window");
+    expect(q.options).not.toContain("river");
+  });
+
+  it("prefers forms of the same type as the answer", () => {
+    // Three adjectives exist outside this family: creative, attentive, careful.
+    const q = forEntry(buildQuiz(dictionary, dictionary, "mcq"), "1");
+    const wrong = q.options.filter((o) => o !== q.correct);
+    const posOf = (word) => {
+      for (const e of dictionary) {
+        const m = (e.family || []).find((f) => f.word === word);
+        if (m) return m.pos;
+      }
+      return null;
+    };
+    expect(wrong.every((w) => posOf(w) === "adjective")).toBe(true);
+  });
+
+  it("never offers another member of the same family", () => {
+    for (const q of familyQuestions(buildQuiz(dictionary, dictionary, "mcq"))) {
+      const entry = dictionary.find((e) => e.id === q.entryId);
+      const family = new Set([entry.word, ...(entry.family || []).map((m) => m.word)]);
+      const wrong = q.options.filter((o) => o !== q.correct);
+      for (const w of wrong) expect(family.has(w)).toBe(false);
+    }
+  });
+
+  it("keeps the meaning under the prompt", () => {
+    const q = forEntry(buildQuiz(dictionary, dictionary, "mcq"), "1");
+    expect(q.promptMeaning).toBe("قدرة على التعافي");
+  });
+
+  it("asks nothing when no word has a family", () => {
+    const bare = dictionary.map(({ family, ...rest }) => rest);
+    expect(familyQuestions(buildQuiz(bare, bare, "mcq"))).toEqual([]);
+  });
+
+  it("asks nothing when there are no other forms to choose between", () => {
+    // One word with a family and nothing else: every option would be a guess.
+    const lonely = [dictionary[0], dictionary[4]];
+    expect(familyQuestions(buildQuiz(lonely, lonely, "mcq"))).toEqual([]);
+  });
+
+  it("labels the type in both languages when there is no per-question label", () => {
+    expect(quizQuestionLabel("family", false)).toContain("same family");
+    expect(quizQuestionLabel("family", true)).toContain("عائلة");
+  });
+});
+
+describe("the family question on the default quiz path", () => {
+  // The quiz he takes is the Baccalaureate pack: a plain slice of the first
+  // twelve questions used to cut the family question off the end of its group.
+  const many = [];
+  for (let i = 0; i < 120; i += 1) {
+    many.push({ id: `p${i}`, word: `plainword${i}`, meaning: `معنى ${i}`, pos: "noun", section: "en-ar" });
+  }
+  const selection = [...many, ...dictionary];
 
   it("includes it in the pack the default quiz builds", () => {
     const pack = buildBaccalaureateQuiz(selection, selection, { mcqLimit: 12, openLimit: 5, includeCloze: true });
-    const fam = (pack.all || []).filter((q) => q.type === "family");
-    expect(fam.length).toBeGreaterThan(0);
-    expect(fam[0].promptText).toBe("resilience");
-    expect(pack.mcq.filter((q) => q.type === "family").length).toBeGreaterThan(0);
+    expect(familyQuestions(pack.all).length).toBeGreaterThan(0);
+    expect(familyQuestions(pack.mcq).length).toBeGreaterThan(0);
   });
 
   it("does it every time, not one time in five", () => {
     for (let run = 0; run < 12; run += 1) {
       const pack = buildBaccalaureateQuiz(selection, selection, { mcqLimit: 12, openLimit: 5, includeCloze: true });
-      expect((pack.all || []).some((q) => q.type === "family")).toBe(true);
+      expect(familyQuestions(pack.all).length).toBeGreaterThan(0);
     }
   });
 
   it("carries the member's meaning into the question", () => {
     const pack = buildBaccalaureateQuiz(selection, selection, { mcqLimit: 12, openLimit: 5, includeCloze: true });
-    const fam = (pack.all || []).filter((q) => q.type === "family");
-    expect(fam[0].promptMeaning).toBe("قدرة على التعافي");
-    expect(["مرن", "بمرونة"]).toContain(fam[0].familyMeaning);
+    const q = familyQuestions(pack.all)[0];
+    const entry = dictionary.find((e) => e.id === q.entryId);
+    const member = (entry.family || []).find((m) => m.word === q.correct);
+    expect(q.promptMeaning).toBe(entry.meaning);
+    expect(q.familyMeaning).toBe(member.meaning);
   });
 });
 
 describe("a quiz built from one word that carries a family", () => {
-  // Exactly what he saw: the selection is one word with a family, so the quiz
-  // has no other word in it to be a wrong answer. The family question was
-  // dropped silently because it could not find three distractors inside the
-  // selection. The whole dictionary supplies them now.
-  const dictionary = [
-    { id: "1", word: "resilience", meaning: "قدرة على التعافي", pos: "noun", section: "en-ar", family: [{ id: "f1", word: "resilient", pos: "adjective", meaning: "مرن" }] },
-    { id: "2", word: "apple", meaning: "تفاحة", pos: "noun", section: "en-ar" },
-    { id: "3", word: "river", meaning: "نهر", pos: "noun", section: "en-ar" },
-    { id: "4", word: "stone", meaning: "حجر", pos: "noun", section: "en-ar" },
-    { id: "5", word: "window", meaning: "شباك", pos: "noun", section: "en-ar" },
-  ];
+  // His case: the selection is one word with a family, so the quiz holds no
+  // other word. The forms of other words come from the whole dictionary.
   const selection = [dictionary[0]];
 
   it("asks about the family even though the selection holds one word", () => {
@@ -127,11 +191,11 @@ describe("a quiz built from one word that carries a family", () => {
       includeCloze: true,
       distractorEntries: dictionary,
     });
-    const fam = (pack.all || []).filter((q) => q.type === "family");
-    expect(fam.length).toBe(1);
+    const fam = familyQuestions(pack.all);
+    expect(fam.length).toBeGreaterThan(0);
     expect(fam[0].correct).toBe("resilient");
     expect(fam[0].options.length).toBe(4);
-    expect(pack.mcq.some((q) => q.type === "family")).toBe(true);
+    for (const option of fam[0].options) expect(allDerivatives.has(option)).toBe(true);
   });
 
   it("still builds the written question beside it", () => {

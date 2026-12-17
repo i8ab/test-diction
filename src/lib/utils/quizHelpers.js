@@ -271,18 +271,42 @@ function buildSingleOptions(correct, distractorPool, excludeSet) {
  * member of the same family. Needs three distractors, so a thin dictionary
  * simply produces no family question instead of a two-option one.
  */
-function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mode }) {
+function pushFamilyQuestions(questions, { entry, allPool, allDerivatives, wordDir, wordFont, mode }) {
   if (mode !== "mcq") return;
-  const members = familyMembers(entry);
+  const members = familyMembers(entry).filter((m) => m.word);
   if (!members.length) return;
   const familyKeys = new Set([String(entry.word || "").trim().toLowerCase(), ...members.map((m) => m.word.toLowerCase())]);
-  const pool = uniqueStrings(allPool).filter((w) => !familyKeys.has(String(w).toLowerCase()));
-  if (pool.length < 3) return;
   const promptMeaning = String(entry.meaning || (getEntrySenses(entry)[0] || {}).meaning || "").trim();
+
+  // Forms of other words, never of this one. Same type as the answer first, so
+  // the choice is between adjectives and not between an adjective and a noun.
+  const seen = new Set();
+  const derivatives = [];
+  for (const d of Array.isArray(allDerivatives) ? allDerivatives : []) {
+    const key = String((d && d.word) || "").trim().toLowerCase();
+    if (!key || familyKeys.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    derivatives.push({ word: String(d.word).trim(), pos: String((d && d.pos) || "") });
+  }
+  if (!derivatives.length) return; // no forms to choose between: no question
+
   const asked = members.slice(0, 2);
   for (const member of asked) {
-    const options = buildSingleOptions(member.word, pool, familyKeys);
-    if (options.length < 4) continue;
+    const type = member.pos || "";
+    // The question names the form it wants, so a member with no type stored
+    // cannot be asked for; it still shows in the zoom view.
+    if (!type) continue;
+    const sameType = derivatives.filter((d) => d.pos === type);
+    const otherType = derivatives.filter((d) => d.pos !== type);
+    // Enough of the same type, or as many as there are plus the rest; below
+    // three wrong answers the question would be trivial, so it is skipped
+    // rather than asked with ordinary words in it.
+    const pool = sameType.length >= 3 ? sameType : [...sameType, ...otherType];
+    if (pool.length < 3) continue;
+    const distractors = shuffle(pool).slice(0, 3).map((d) => d.word);
+    const options = shuffle([member.word, ...distractors]);
+    const typeEn = posLabel(type, false);
+    const typeAr = posLabel(type, true);
     questions.push({
       id: `${entry.id}:family-${member.id || member.word}`,
       entryId: entry.id,
@@ -294,8 +318,15 @@ function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mod
       promptDir: wordDir,
       promptFont: wordFont,
       // The meaning under the prompt is what makes the question answerable:
-      // he reads what the word means, then picks the form from its family.
+      // he reads what the word means, then picks the form asked for.
       promptMeaning,
+      // The question itself names the form it wants: "What is the adjective of
+      // resilience?" — "choose the word from the same family" left him guessing
+      // which form was being asked for.
+      typeLabel: {
+        en: `What is the ${String(typeEn).toLowerCase()} of ${entry.word}?`,
+        ar: `إيه ${typeAr} كلمة «${entry.word}»؟`,
+      },
       optionDir: wordDir,
       optionFont: wordFont,
       options,
@@ -305,6 +336,7 @@ function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mod
       selectCount: 1,
       multi: false,
       familyWord: member.word,
+      familyPos: type,
       familyMeaning: member.meaning || "",
     });
   }
@@ -422,6 +454,10 @@ export function buildQuiz(matchingEntries, allEntries, mode, distractorEntries =
   // Every word the pool holds, plus every family member it names, so a family
   // question can be answered against a real choice of words.
   const allWords = [];
+  // Every derivative the dictionary holds, with its type: the wrong answers for
+  // a family question are forms of other words, so the choice tests knowing the
+  // form rather than recognising the one word that looks related.
+  const allDerivatives = [];
   // The words a family question can offer as wrong answers come from the whole
   // dictionary when it is handed to us, not only from the selection: a quiz of
   // one word has no other word in it to be wrong with, and that used to drop
@@ -430,7 +466,10 @@ export function buildQuiz(matchingEntries, allEntries, mode, distractorEntries =
   for (const e of distractorSource) {
     const w = String((e && e.word) || "").trim();
     if (w) allWords.push(w);
-    for (const m of familyMembers(e)) allWords.push(m.word);
+    for (const m of familyMembers(e)) {
+      allWords.push(m.word);
+      allDerivatives.push({ word: m.word, pos: m.pos || "" });
+    }
   }
   for (const e of pool) {
     const w = String((e && e.word) || "").trim();
@@ -617,7 +656,7 @@ export function buildQuiz(matchingEntries, allEntries, mode, distractorEntries =
     // the type can never fill a session with empty prompts. Two members are
     // asked at most, so a word with a big family does not take over the quiz.
     pushFamilyQuestions(group, {
-      entry, allPool: allWords, wordDir, wordFont, mode,
+      entry, allPool: allWords, allDerivatives, wordDir, wordFont, mode,
     });
 
     if (group.length) entryGroups.push(group);

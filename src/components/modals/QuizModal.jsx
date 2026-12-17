@@ -810,7 +810,9 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
               {/* Question type label */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                 <p style={{ fontSize: 13, fontWeight: 700, color: "var(--muted-strong)", margin: 0, letterSpacing: "0.02em", textTransform: "uppercase" }}>
-                  {quizQuestionLabel(q.type || q.mode, isAr, q.pos, isMulti)}
+                  {q.typeLabel
+                    ? (isAr ? q.typeLabel.ar : q.typeLabel.en)
+                    : quizQuestionLabel(q.type || q.mode, isAr, q.pos, isMulti)}
                 </p>
               </div>
               {isMulti && (

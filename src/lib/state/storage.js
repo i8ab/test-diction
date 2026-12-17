@@ -1301,6 +1301,9 @@ export const PROGRESS_KEYS = [
   // His school book's questions and words, merged item by item the same way
   // (elMoasserSync.js), so filling a lesson on one device reaches the others.
   "elMoasser", "elMoasserDeleted",
+  // His edits and deletes on the book's words, so they follow him between
+  // devices instead of dying with one browser.
+  "bookOverlay",
 ];
 
 /**

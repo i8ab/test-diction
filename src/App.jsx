@@ -1,7 +1,7 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { planBookSeed, markBookSeeded, bookVersion } from "./lib/state/bookSeed";
-import { readBookOverlay } from "./lib/state/bookOverlay";
+import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
   loadDayAchievementNotifsEnabled,
@@ -557,6 +557,10 @@ export default function DictionaryApp() {
         hydrateTodosFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted);
         if (todosDifferFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted)) {
           persistAccounts((cur) => attachTodosToAccounts(cur, accountCode));
+        }
+        hydrateBookOverlayFromCloud(accountCode, acct && acct.bookOverlay);
+        if (bookOverlayDiffersFromCloud(accountCode, acct && acct.bookOverlay)) {
+          persistAccounts((cur) => attachBookOverlayToAccounts(cur, accountCode));
         }
         hydrateElMoasserFromCloud(accountCode, acct && acct.elMoasser, acct && acct.elMoasserDeleted);
         if (elMoasserDiffersFromCloud(accountCode, acct && acct.elMoasser, acct && acct.elMoasserDeleted)) {

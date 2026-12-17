@@ -44,7 +44,7 @@ export function isBookWordDeleted(id, accountCode) {
 export function markBookWordEdited(id, patch, accountCode) {
   if (!id) return;
   const state = read(accountCode);
-  state.edited[id] = { ...(state.edited[id] || {}), ...(patch || {}) };
+  state.edited[id] = { ...(state.edited[id] || {}), ...(patch || {}), __at: Date.now() };
   delete state.deleted[id];
   write(accountCode, state);
 }
@@ -53,7 +53,7 @@ export function markBookWordEdited(id, patch, accountCode) {
 export function markBookWordDeleted(id, accountCode) {
   if (!id) return;
   const state = read(accountCode);
-  state.deleted[id] = true;
+  state.deleted[id] = Date.now();
   delete state.edited[id];
   write(accountCode, state);
 }
@@ -81,4 +81,62 @@ export function applyOverlay(entries, accountCode) {
 /** The overlay as plain data, for anything that needs to read it whole. */
 export function readBookOverlay(accountCode) {
   return read(accountCode);
+}
+
+/**
+ * Merge the copy from his account row into this device, later change wins.
+ *
+ * The overlay is a few hundred bytes, so it travels with his progress like
+ * everything else he owns: an edit he makes on his phone is there on the
+ * computer, and a delete he makes on the computer stays deleted on the phone.
+ */
+export function hydrateBookOverlayFromCloud(accountCode, cloud) {
+  if (!cloud || typeof cloud !== "object") return { changed: false };
+  const local = read(accountCode);
+  let changed = false;
+  const edited = { ...local.edited };
+  for (const [id, patch] of Object.entries(cloud.edited || {})) {
+    const at = Number((patch && patch.__at) || 0);
+    const have = edited[id];
+    const haveAt = Number((have && have.__at) || 0);
+    if (!have || at >= haveAt) {
+      edited[id] = { ...patch };
+      changed = true;
+    }
+  }
+  const deleted = { ...local.deleted };
+  for (const [id, at] of Object.entries(cloud.deleted || {})) {
+    const stamp = Number(at) || 0;
+    const haveAt = Number(deleted[id]) || 0;
+    if (!deleted[id] || stamp >= haveAt) {
+      deleted[id] = stamp;
+      changed = true;
+    }
+  }
+  if (changed) write(accountCode, { edited, deleted });
+  return { changed };
+}
+
+/** True when this device holds a change the account row does not have yet. */
+export function bookOverlayDiffersFromCloud(accountCode, cloud) {
+  const local = read(accountCode);
+  const remote = cloud && typeof cloud === "object" ? cloud : { edited: {}, deleted: {} };
+  for (const [id, patch] of Object.entries(local.edited)) {
+    const remotePatch = (remote.edited || {})[id];
+    if (!remotePatch || Number(remotePatch.__at || 0) < Number(patch.__at || 0)) return true;
+  }
+  for (const [id, at] of Object.entries(local.deleted)) {
+    if (Number((remote.deleted || {})[id] || 0) < Number(at || 0)) return true;
+  }
+  return false;
+}
+
+/** The account row with this device's overlay attached, ready to save. */
+export function attachBookOverlayToAccounts(accounts, code) {
+  if (!code || !Array.isArray(accounts)) return accounts;
+  const local = read(code);
+  return accounts.map((a) => {
+    if (!a || String(a.code) !== String(code)) return a;
+    return { ...a, bookOverlay: { edited: local.edited, deleted: local.deleted } };
+  });
 }

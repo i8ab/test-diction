@@ -83,6 +83,32 @@ function wordSource(row) {
   return row.set ? `${page} · ${row.set}` : page;
 }
 
+/**
+ * The one line the screen shows as the reason, cleaned for reading.
+ *
+ * Notes about the scan are not the reason: that a page was missing, that a rule
+ * was not printed, that an answer rests on a standard rule. He should read the
+ * rule, not the state of the file. Those sentences are dropped; the rule stays.
+ */
+function cleanExplanation(value) {
+  const text = String(value || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return "";
+  const sentences = text.split(/(?<=[.!؟])\s+/);
+  const kept = sentences.filter((line) => {
+    const t = line.toLowerCase();
+    if (/not in the file|pages? \d+[-–]\d+ (?:are|is) not|missing page|not printed|standard rule|rule pages/.test(t)) return false;
+    return true;
+  });
+  return kept
+    .join(" ")
+    .replace(/\s+([,;:])/g, "$1")
+    .replace(/[\s·|,;:]+$/g, "")
+    .replace(/\.\.+/g, ".")
+    .trim();
+}
+
 /** The heading the book prints above an exercise: "Exercise On Vocabulary · 1 Key vocabulary". */
 function bookInstruction(row) {
   const parts = String(row.section || "").split("|").map((x) => x.trim()).filter(Boolean);
@@ -289,7 +315,7 @@ if (keyPath) {
         // The passage a find-in-the-text question refers to, as the book prints
         // it; for the others the stem is already the text with numbered blanks.
         passage: String(extractionRow.text_to_search || "").trim(),
-        explanation: String(row.basis || "").trim(),
+        explanation: cleanExplanation(row.basis),
         source: questionSource(row),
         instruction: bookInstruction(row),
       });
@@ -321,7 +347,7 @@ if (keyPath) {
       passage: "",
       // A row he settled reads as an ordinary answered question: no note about
       // it having been contested, and nothing that calls the other option wrong.
-      explanation: settledAnswer ? "" : String(row.basis || row.print_note || "").trim(),
+      explanation: settledAnswer ? "" : cleanExplanation(row.basis || row.print_note),
       source: questionSource(row),
       instruction: bookInstruction(row),
     });

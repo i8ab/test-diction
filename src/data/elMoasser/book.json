@@ -2427,7 +2427,7 @@
           "correct": "comparing",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p22: compare (...) to/with = يقارن بـ",
+          "explanation": "Verb + Preposition p22: compare (.) to/with = يقارن بـ",
           "source": "p.17 · I / VOCABULARY | Exercise On Vocabulary | 3 Important Vocabulary · Q24",
           "instruction": "Exercise On Vocabulary · 3 Important Vocabulary"
         },
@@ -2777,7 +2777,7 @@
           "correct": "up",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p22: wake (...) up = يستيقظ",
+          "explanation": "Verb + Preposition p22: wake (.) up = يستيقظ",
           "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q1",
           "instruction": "Exercises On Vocabulary Study · 1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -2867,7 +2867,7 @@
           "correct": "as",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p22: present ... as = يعرض على أنه",
+          "explanation": "Verb + Preposition p22: present . as = يعرض على أنه",
           "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q5",
           "instruction": "Exercises On Vocabulary Study · 1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -2882,7 +2882,7 @@
           "correct": "with",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p22: compare (...) to/with = يقارن بـ",
+          "explanation": "Verb + Preposition p22: compare (.) to/with = يقارن بـ",
           "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q6",
           "instruction": "Exercises On Vocabulary Study · 1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -2897,7 +2897,7 @@
           "correct": "into",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p22: reshape (...) into = يعيد تشكيل إلى",
+          "explanation": "Verb + Preposition p22: reshape (.) into = يعيد تشكيل إلى",
           "source": "p.26 · III / VOCABULARY STUDY | Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q7",
           "instruction": "Exercises On Vocabulary Study · 1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -9002,7 +9002,7 @@
           "correct": "to",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p85: attribute .... to = ينسب ... إلى",
+          "explanation": "Verb + Preposition p85: attribute . to = ينسب . إلى",
           "source": "p.88 · Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q1",
           "instruction": "1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -9032,7 +9032,7 @@
           "correct": "into",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p85: build ... into = يدمج ... في",
+          "explanation": "Verb + Preposition p85: build . into = يدمج . في",
           "source": "p.88 · Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q3",
           "instruction": "1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -9092,7 +9092,7 @@
           "correct": "to",
           "type": "mcq",
           "passage": "",
-          "explanation": "Verb + Preposition p85: restrict ... to = يقيد ... بـ",
+          "explanation": "Verb + Preposition p85: restrict . to = يقيد . بـ",
           "source": "p.88 · Exercises On Vocabulary Study | 1 Collocations, Expressions, Idioms & Prepositions · Q7",
           "instruction": "1 Collocations, Expressions, Idioms & Prepositions"
         },
@@ -12045,7 +12045,7 @@
           "correct": "who",
           "type": "mcq",
           "passage": "",
-          "explanation": "subject relative for a person: who + verb; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q1",
           "instruction": "1 Getting Started"
         },
@@ -12060,7 +12060,7 @@
           "correct": "where",
           "type": "mcq",
           "passage": "",
-          "explanation": "place noun 'the café' takes where; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q10",
           "instruction": "1 Getting Started"
         },
@@ -12075,7 +12075,7 @@
           "correct": "when",
           "type": "mcq",
           "passage": "",
-          "explanation": "time noun 'the month' takes when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q11",
           "instruction": "1 Getting Started"
         },
@@ -12090,7 +12090,7 @@
           "correct": "what",
           "type": "mcq",
           "passage": "",
-          "explanation": "what = the thing(s) that, with no noun before it; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q12",
           "instruction": "1 Getting Started"
         },
@@ -12105,7 +12105,7 @@
           "correct": "whose",
           "type": "mcq",
           "passage": "",
-          "explanation": "whose + noun (whose father); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q13",
           "instruction": "1 Getting Started"
         },
@@ -12120,7 +12120,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "thing as object of the clause: which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q14",
           "instruction": "1 Getting Started"
         },
@@ -12135,7 +12135,7 @@
           "correct": "who",
           "type": "mcq",
           "passage": "",
-          "explanation": "person as subject of the clause: who; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q15",
           "instruction": "1 Getting Started"
         },
@@ -12150,7 +12150,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "thing as object of the relative clause: which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q2",
           "instruction": "1 Getting Started"
         },
@@ -12165,7 +12165,7 @@
           "correct": "whose",
           "type": "mcq",
           "passage": "",
-          "explanation": "whose + noun shows possession (whose project); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q3",
           "instruction": "1 Getting Started"
         },
@@ -12180,7 +12180,7 @@
           "correct": "when",
           "type": "mcq",
           "passage": "",
-          "explanation": "time noun 'the day' takes when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q4",
           "instruction": "1 Getting Started"
         },
@@ -12195,7 +12195,7 @@
           "correct": "where",
           "type": "mcq",
           "passage": "",
-          "explanation": "place noun 'the city' takes where; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q5",
           "instruction": "1 Getting Started"
         },
@@ -12210,7 +12210,7 @@
           "correct": "why",
           "type": "mcq",
           "passage": "",
-          "explanation": "reason noun 'the reason' takes why; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q6",
           "instruction": "1 Getting Started"
         },
@@ -12225,7 +12225,7 @@
           "correct": "whom",
           "type": "mcq",
           "passage": "",
-          "explanation": "person as object of the clause, formal whom; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q7",
           "instruction": "1 Getting Started"
         },
@@ -12240,7 +12240,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "thing as subject of the clause: which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q8",
           "instruction": "1 Getting Started"
         },
@@ -12255,7 +12255,7 @@
           "correct": "that",
           "type": "mcq",
           "passage": "",
-          "explanation": "that replaces who/which in a defining clause with a person subject; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 1 Getting Started · Q9",
           "instruction": "1 Getting Started"
         },
@@ -12270,7 +12270,7 @@
           "correct": "no pronoun",
           "type": "mcq",
           "passage": "",
-          "explanation": "object relative with a defining clause: the relative pronoun can be left out ('the car my father wants to buy'); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 2 Special Cases · Q16",
           "instruction": "2 Special Cases"
         },
@@ -12285,7 +12285,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "thing as subject of the clause, so the pronoun cannot be dropped: which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 2 Special Cases · Q17",
           "instruction": "2 Special Cases"
         },
@@ -12300,7 +12300,7 @@
           "correct": "who",
           "type": "mcq",
           "passage": "",
-          "explanation": "person as object but the preposition 'to' stays at the end, so who is used (not whom); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 2 Special Cases · Q18",
           "instruction": "2 Special Cases"
         },
@@ -12315,7 +12315,7 @@
           "correct": "no pronoun",
           "type": "mcq",
           "passage": "",
-          "explanation": "reduced relative with a present participle: 'the car running on electricity', no pronoun; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.33 · Exercises On Relative Clauses | 2 Special Cases · Q19",
           "instruction": "2 Special Cases"
         },
@@ -12330,7 +12330,7 @@
           "correct": "whom",
           "type": "mcq",
           "passage": "",
-          "explanation": "after a preposition (to whom) the form is whom; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q20",
           "instruction": "1 Getting Started"
         },
@@ -12345,7 +12345,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "thing as object of the clause: which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q21",
           "instruction": "1 Getting Started"
         },
@@ -12360,7 +12360,7 @@
           "correct": "where",
           "type": "mcq",
           "passage": "",
-          "explanation": "place noun 'the house' with the verb 'lived' (no object): where; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q22",
           "instruction": "1 Getting Started"
         },
@@ -12375,7 +12375,7 @@
           "correct": "when",
           "type": "mcq",
           "passage": "",
-          "explanation": "time noun 'the day' takes when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q23",
           "instruction": "1 Getting Started"
         },
@@ -12390,7 +12390,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "'wait for' leaves a preposition at the end, so the object pronoun is which (not when); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q24",
           "instruction": "1 Getting Started"
         },
@@ -12405,7 +12405,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "non-defining clause after a comma cannot use that: which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q25",
           "instruction": "1 Getting Started"
         },
@@ -12420,7 +12420,7 @@
           "correct": "whose",
           "type": "mcq",
           "passage": "",
-          "explanation": "whose + noun (whose answer); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q26",
           "instruction": "1 Getting Started"
         },
@@ -12435,7 +12435,7 @@
           "correct": "who",
           "type": "mcq",
           "passage": "",
-          "explanation": "person as subject of the clause: who; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q27",
           "instruction": "1 Getting Started"
         },
@@ -12450,7 +12450,7 @@
           "correct": "which",
           "type": "mcq",
           "passage": "",
-          "explanation": "which refers to the whole previous clause after a comma; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q28",
           "instruction": "1 Getting Started"
         },
@@ -12465,7 +12465,7 @@
           "correct": "whose",
           "type": "mcq",
           "passage": "",
-          "explanation": "about whose health: whose after a preposition; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 1 Getting Started · Q29",
           "instruction": "1 Getting Started"
         },
@@ -12480,7 +12480,7 @@
           "correct": "The students studying hard usually get high marks.",
           "type": "mcq",
           "passage": "",
-          "explanation": "active relative reduced to a present participle (who study -> studying); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 3 Check Your Understanding · Q30",
           "instruction": "3 Check Your Understanding"
         },
@@ -12495,7 +12495,7 @@
           "correct": "The advice given by the nutritionist was useful.",
           "type": "mcq",
           "passage": "",
-          "explanation": "passive relative reduced to a past participle (which was given -> given); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 3 Check Your Understanding · Q31",
           "instruction": "3 Check Your Understanding"
         },
@@ -12510,7 +12510,7 @@
           "correct": "the student's visits to Luxor are regular",
           "type": "mcq",
           "passage": "",
-          "explanation": "whose visits = the student's visits (possession); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 3 Check Your Understanding · Q32",
           "instruction": "3 Check Your Understanding"
         },
@@ -12525,7 +12525,7 @@
           "correct": "the object of the verb spent",
           "type": "mcq",
           "passage": "",
-          "explanation": "'the week which I spent' - which is the object of 'spent', so which not when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 3 Check Your Understanding · Q33",
           "instruction": "3 Check Your Understanding"
         },
@@ -12540,7 +12540,7 @@
           "correct": "on which",
           "type": "mcq",
           "passage": "",
-          "explanation": "when in a time clause = on which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.34 · Exercises On Relative Clauses | 3 Check Your Understanding · Q34",
           "instruction": "3 Check Your Understanding"
         },
@@ -12550,7 +12550,7 @@
           "correct": "who",
           "type": "typed",
           "passage": "",
-          "explanation": "(she) -> who, person subject of 'runs'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA1",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12560,7 +12560,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(it) -> which, thing subject in a non-defining clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA2",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12570,7 +12570,7 @@
           "correct": "whose",
           "type": "typed",
           "passage": "",
-          "explanation": "(her) -> whose + noun 'teenage son'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA3",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12580,7 +12580,7 @@
           "correct": "whom",
           "type": "typed",
           "passage": "",
-          "explanation": "(he) -> whom after the preposition 'to'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA4",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12590,7 +12590,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(it) -> which after the preposition 'with'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QA5",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12600,7 +12600,7 @@
           "correct": "when",
           "type": "typed",
           "passage": "",
-          "explanation": "(relative adverb) time noun 'the time' takes when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB1",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12610,7 +12610,7 @@
           "correct": "where",
           "type": "typed",
           "passage": "",
-          "explanation": "(relative adverb) place noun 'a place' takes where; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB2",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12620,7 +12620,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(it) -> which, object of 'spent'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB3",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12630,7 +12630,7 @@
           "correct": "whom",
           "type": "typed",
           "passage": "",
-          "explanation": "(they) -> whom after 'two of'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB4",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12640,7 +12640,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(whole idea) -> which referring to the whole clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QB5",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12650,7 +12650,7 @@
           "correct": "Walking",
           "type": "typed",
           "passage": "",
-          "explanation": "(walk) -> Walking, present participle replacing an active relative/adverbial clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC1",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12660,7 +12660,7 @@
           "correct": "Served",
           "type": "typed",
           "passage": "",
-          "explanation": "(serve) -> Served, past participle replacing a passive relative clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC2",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12670,7 +12670,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(it) -> which, object of 'tasted'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC3",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12680,7 +12680,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(it) -> which after the preposition 'in'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC4",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12690,7 +12690,7 @@
           "correct": "which",
           "type": "typed",
           "passage": "",
-          "explanation": "(whole idea) -> which referring to the whole clause; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 2 Complete the following texts with the appropriate structure · QC5",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -12705,7 +12705,7 @@
           "correct": "at which / in which",
           "type": "mcq",
           "passage": "",
-          "explanation": "where in a place clause = at/in which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 3 Check Your Understanding · Q35",
           "instruction": "3 Check Your Understanding"
         },
@@ -12720,7 +12720,7 @@
           "correct": "the subject of the verb won",
           "type": "mcq",
           "passage": "",
-          "explanation": "which stands as subject of 'won', which is why where is wrong; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 3 Check Your Understanding · Q36",
           "instruction": "3 Check Your Understanding"
         },
@@ -12735,7 +12735,7 @@
           "correct": "What you said was helpful.",
           "type": "mcq",
           "passage": "",
-          "explanation": "what is used only when there is no noun before it; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 3 Check Your Understanding · Q37",
           "instruction": "3 Check Your Understanding"
         },
@@ -12750,7 +12750,7 @@
           "correct": "Egypt, which has many historic places, attracts tourists.",
           "type": "mcq",
           "passage": "",
-          "explanation": "non-defining clause takes which with commas, not that or where; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.35 · Exercises On Relative Clauses | 3 Check Your Understanding · Q38",
           "instruction": "3 Check Your Understanding"
         },
@@ -12765,7 +12765,7 @@
           "correct": "Cairo, which is the capital of Egypt, is the biggest city in Africa.",
           "type": "mcq",
           "passage": "",
-          "explanation": "non-defining clause: commas + which; that is impossible after a comma; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q1",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12780,7 +12780,7 @@
           "correct": "This is the school which won the science prize.",
           "type": "mcq",
           "passage": "",
-          "explanation": "thing as subject of 'won' takes which; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q2",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12795,7 +12795,7 @@
           "correct": "The man to whom I talked was helpful.",
           "type": "mcq",
           "passage": "",
-          "explanation": "preposition + whom; 'to that' and 'where' are wrong; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q3",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12810,7 +12810,7 @@
           "correct": "A student studying hard will succeed.",
           "type": "mcq",
           "passage": "",
-          "explanation": "reduced relative (who studies -> studying); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q4",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12825,7 +12825,7 @@
           "correct": "This is the room which I sleep in.",
           "type": "mcq",
           "passage": "",
-          "explanation": "'sleep in' keeps its preposition, so which; where would need no 'in'; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q5",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12840,7 +12840,7 @@
           "correct": "The new sports centre opened last month, which attracted hundreds of visitors.",
           "type": "mcq",
           "passage": "",
-          "explanation": "which for the whole clause, not that or what; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q6",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12855,7 +12855,7 @@
           "correct": "We met four volunteers, two of whom had travelled from Alexandria.",
           "type": "mcq",
           "passage": "",
-          "explanation": "two of whom (preposition + whom); rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q7",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         },
@@ -12870,7 +12870,7 @@
           "correct": "I will never forget the week which we spent in Siwa last winter.",
           "type": "mcq",
           "passage": "",
-          "explanation": "'the week' is the object of 'spent', so which, not when; rule pages 27-32 are not in the file; answer rests on the standard relative-clause rule and the pattern printed in this exercise",
+          "explanation": "",
           "source": "p.36 · Exercises On Relative Clauses | 3 Only one sentence in each group is grammatically correct · Q8",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         }
@@ -12895,7 +12895,7 @@
           "correct": "forgot",
           "type": "mcq",
           "passage": "",
-          "explanation": "active participle 'Seeing her son' shares the subject 'she'; main verb in the past simple. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "active participle 'Seeing her son' shares the subject 'she'; main verb in the past simple.",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q1",
           "instruction": "1 Getting Started"
         },
@@ -12910,7 +12910,7 @@
           "correct": "Worried",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle for a passive state (he was worried). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle for a passive state (he was worried).",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q2",
           "instruction": "1 Getting Started"
         },
@@ -12925,7 +12925,7 @@
           "correct": "Being",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle 'Being vegetarians' gives the reason. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle 'Being vegetarians' gives the reason.",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q3",
           "instruction": "1 Getting Started"
         },
@@ -12940,7 +12940,7 @@
           "correct": "found",
           "type": "mcq",
           "passage": "",
-          "explanation": "the participle clause does not carry the tense; main verb past simple. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "the participle clause does not carry the tense; main verb past simple.",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q4",
           "instruction": "1 Getting Started"
         },
@@ -12955,7 +12955,7 @@
           "correct": "Being",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle for reason ('because she was a good daughter'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle for reason ('because she was a good daughter').",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q5",
           "instruction": "1 Getting Started"
         },
@@ -12970,7 +12970,7 @@
           "correct": "reading",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle after the verb of position ('was sitting ... reading'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle after the verb of position ('was sitting . reading').",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q6",
           "instruction": "1 Getting Started"
         },
@@ -12985,7 +12985,7 @@
           "correct": "Not feeling",
           "type": "mcq",
           "passage": "",
-          "explanation": "negative present participle 'Not feeling well'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "negative present participle 'Not feeling well'.",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q7",
           "instruction": "1 Getting Started"
         },
@@ -13015,7 +13015,7 @@
           "correct": "going",
           "type": "mcq",
           "passage": "",
-          "explanation": "after verbs of perception (saw) the -ing form shows the action in progress. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "after verbs of perception (saw) the -ing form shows the action in progress.",
           "source": "p.62 · Exercises On Participial Phrases | 1 Getting Started · Q9",
           "instruction": "1 Getting Started"
         },
@@ -13030,7 +13030,7 @@
           "correct": "doing",
           "type": "mcq",
           "passage": "",
-          "explanation": "'doing karate' - participle expressing how he hurt his leg. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'doing karate' - participle expressing how he hurt his leg.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q10",
           "instruction": "1 Getting Started"
         },
@@ -13045,7 +13045,7 @@
           "correct": "talking",
           "type": "mcq",
           "passage": "",
-          "explanation": "after 'heard' the -ing form shows an action in progress. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "after 'heard' the -ing form shows an action in progress.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q11",
           "instruction": "1 Getting Started"
         },
@@ -13060,7 +13060,7 @@
           "correct": "walking",
           "type": "mcq",
           "passage": "",
-          "explanation": "'saw many people walking' - object + present participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'saw many people walking' - object + present participle.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q12",
           "instruction": "1 Getting Started"
         },
@@ -13075,7 +13075,7 @@
           "correct": "stolen",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle before a noun = passive ('a car that had been stolen'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle before a noun = passive ('a car that had been stolen').",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q13",
           "instruction": "1 Getting Started"
         },
@@ -13090,7 +13090,7 @@
           "correct": "waiting",
           "type": "mcq",
           "passage": "",
-          "explanation": "'kept you waiting' - object + present participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'kept you waiting' - object + present participle.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q14",
           "instruction": "1 Getting Started"
         },
@@ -13105,7 +13105,7 @@
           "correct": "disturbing",
           "type": "mcq",
           "passage": "",
-          "explanation": "-ing adjective describes the thing that causes the feeling. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "-ing adjective describes the thing that causes the feeling.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q15",
           "instruction": "1 Getting Started"
         },
@@ -13120,7 +13120,7 @@
           "correct": "disappointing",
           "type": "mcq",
           "passage": "",
-          "explanation": "-ing adjective describes the party (the cause), not the speaker. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "-ing adjective describes the party (the cause), not the speaker.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q16",
           "instruction": "1 Getting Started"
         },
@@ -13135,7 +13135,7 @@
           "correct": "exhausted",
           "type": "mcq",
           "passage": "",
-          "explanation": "-ed adjective describes the person who feels it (the worker). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "-ed adjective describes the person who feels it (the worker).",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q17",
           "instruction": "1 Getting Started"
         },
@@ -13150,7 +13150,7 @@
           "correct": "decorated",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle after 'well-' = passive ('which has been decorated'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle after 'well-' = passive ('which has been decorated').",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q18",
           "instruction": "1 Getting Started"
         },
@@ -13165,7 +13165,7 @@
           "correct": "wounded",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle before the noun = passive ('the deer that had been wounded'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle before the noun = passive ('the deer that had been wounded').",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q19",
           "instruction": "1 Getting Started"
         },
@@ -13180,7 +13180,7 @@
           "correct": "Knocking",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle 'Knocking hard on the wall' shares the subject 'the workers'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle 'Knocking hard on the wall' shares the subject 'the workers'.",
           "source": "p.63 · Exercises On Participial Phrases | 1 Getting Started · Q20",
           "instruction": "1 Getting Started"
         },
@@ -13195,7 +13195,7 @@
           "correct": "parked",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle after the noun = passive ('her car which was parked'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle after the noun = passive ('her car which was parked').",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q21",
           "instruction": "2 Special Cases"
         },
@@ -13210,7 +13210,7 @@
           "correct": "exhibited",
           "type": "mcq",
           "passage": "",
-          "explanation": "'see my works exhibited' - object + past participle (passive). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'see my works exhibited' - object + past participle (passive).",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q22",
           "instruction": "2 Special Cases"
         },
@@ -13225,7 +13225,7 @@
           "correct": "Pushed",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle for the passive ('he was pushed by the crowd'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle for the passive ('he was pushed by the crowd').",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q23",
           "instruction": "2 Special Cases"
         },
@@ -13240,7 +13240,7 @@
           "correct": "burning",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle before the noun = active ('the candle that was burning'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle before the noun = active ('the candle that was burning').",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q24",
           "instruction": "2 Special Cases"
         },
@@ -13255,7 +13255,7 @@
           "correct": "worried",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle in a non-defining phrase ('who was worried by the report'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle in a non-defining phrase ('who was worried by the report').",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q25",
           "instruction": "2 Special Cases"
         },
@@ -13270,7 +13270,7 @@
           "correct": "sitting",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle after the noun ('Nada who is sitting'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle after the noun ('Nada who is sitting').",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q26",
           "instruction": "2 Special Cases"
         },
@@ -13285,7 +13285,7 @@
           "correct": "driving",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle after the noun = active ('the car that was driving down the hill'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle after the noun = active ('the car that was driving down the hill').",
           "source": "p.63 · Exercises On Participial Phrases | 2 Special Cases · Q27",
           "instruction": "2 Special Cases"
         },
@@ -13300,7 +13300,7 @@
           "correct": "found",
           "type": "mcq",
           "passage": "",
-          "explanation": "past participle after the noun = passive ('the handbag that was found'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "past participle after the noun = passive ('the handbag that was found').",
           "source": "p.64 · Exercises On Participial Phrases | 2 Special Cases · Q28",
           "instruction": "2 Special Cases"
         },
@@ -13330,7 +13330,7 @@
           "correct": "Tom nodded his head and left the room.",
           "type": "mcq",
           "passage": "",
-          "explanation": "the participle clause must share the subject of the main clause; only option d supplies a subject that 'asked' can describe. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "the participle clause must share the subject of the main clause; only option d supplies a subject that 'asked' can describe.",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q30",
           "instruction": "3 Check Your Understanding"
         },
@@ -13345,7 +13345,7 @@
           "correct": "I met several groups of fishermen",
           "type": "mcq",
           "passage": "",
-          "explanation": "'Walking along the Nile bank' must have 'I' as its subject. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'Walking along the Nile bank' must have 'I' as its subject.",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q31",
           "instruction": "3 Check Your Understanding"
         },
@@ -13360,7 +13360,7 @@
           "correct": "a few seats left",
           "type": "mcq",
           "passage": "",
-          "explanation": "'left' = past participle used after the noun ('seats that are left'); 'a few' keeps the positive sense the sentence needs. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'left' = past participle used after the noun ('seats that are left'); 'a few' keeps the positive sense the sentence needs.",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q32",
           "instruction": "3 Check Your Understanding"
         },
@@ -13375,7 +13375,7 @@
           "correct": "As I was",
           "type": "mcq",
           "passage": "",
-          "explanation": "'Being ill' = 'As I was ill' - a full clause with the same subject. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'Being ill' = 'As I was ill' - a full clause with the same subject.",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q33",
           "instruction": "3 Check Your Understanding"
         },
@@ -13405,7 +13405,7 @@
           "correct": "I ate the sandwich made by mom.",
           "type": "mcq",
           "passage": "",
-          "explanation": "'Mom had made it' becomes the past participle phrase 'made by mom'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'Mom had made it' becomes the past participle phrase 'made by mom'.",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q35",
           "instruction": "3 Check Your Understanding"
         },
@@ -13420,7 +13420,7 @@
           "correct": "Walking along the beach, Mariam found a beautiful shell.",
           "type": "mcq",
           "passage": "",
-          "explanation": "same action, same subject, present participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "same action, same subject, present participle.",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q36",
           "instruction": "3 Check Your Understanding"
         },
@@ -13435,7 +13435,7 @@
           "correct": "Not invited to the family dinner, Karim stayed at home.",
           "type": "mcq",
           "passage": "",
-          "explanation": "negative past participle for the passive reason ('because he was not invited'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "negative past participle for the passive reason ('because he was not invited').",
           "source": "p.64 · Exercises On Participial Phrases | 3 Check Your Understanding · Q37",
           "instruction": "3 Check Your Understanding"
         },
@@ -13480,7 +13480,7 @@
           "correct": "The woman carrying the red bag is my aunt.",
           "type": "mcq",
           "passage": "",
-          "explanation": "active relative reduced to the present participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "active relative reduced to the present participle.",
           "source": "p.65 · Exercises On Participial Phrases | 3 Check Your Understanding · Q40",
           "instruction": "3 Check Your Understanding"
         },
@@ -13495,7 +13495,7 @@
           "correct": "Disappointed",
           "type": "mcq",
           "passage": "",
-          "explanation": "-ed participle for the person who feels it. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "-ed participle for the person who feels it.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q1",
           "instruction": "4 Advanced"
         },
@@ -13510,7 +13510,7 @@
           "correct": "washed",
           "type": "mcq",
           "passage": "",
-          "explanation": "'got their car washed' - causative get + object + past participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'got their car washed' - causative get + object + past participle.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q2",
           "instruction": "4 Advanced"
         },
@@ -13540,7 +13540,7 @@
           "correct": "as it was",
           "type": "mcq",
           "passage": "",
-          "explanation": "fixed phrase 'standing, as it was, on a hill'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "fixed phrase 'standing, as it was, on a hill'.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q4",
           "instruction": "4 Advanced"
         },
@@ -13555,7 +13555,7 @@
           "correct": "as it was",
           "type": "mcq",
           "passage": "",
-          "explanation": "fixed phrase 'hidden as it was by a big tree'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "fixed phrase 'hidden as it was by a big tree'.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q5",
           "instruction": "4 Advanced"
         },
@@ -13570,7 +13570,7 @@
           "correct": "permitting",
           "type": "mcq",
           "passage": "",
-          "explanation": "absolute construction 'weather permitting' = if the weather permits. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "absolute construction 'weather permitting' = if the weather permits.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q6",
           "instruction": "4 Advanced"
         },
@@ -13600,7 +13600,7 @@
           "correct": "is",
           "type": "mcq",
           "passage": "",
-          "explanation": "'worth' is followed by a noun phrase, so the verb is 'is'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "'worth' is followed by a noun phrase, so the verb is 'is'.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q8",
           "instruction": "4 Advanced"
         },
@@ -13615,7 +13615,7 @@
           "correct": "Thinking",
           "type": "mcq",
           "passage": "",
-          "explanation": "present participle 'Thinking herself alone' shares the subject 'Rodayna'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "present participle 'Thinking herself alone' shares the subject 'Rodayna'.",
           "source": "p.65 · Exercises On Participial Phrases | 4 Advanced · Q9",
           "instruction": "4 Advanced"
         },
@@ -13625,7 +13625,7 @@
           "correct": "Walking",
           "type": "typed",
           "passage": "",
-          "explanation": "(walk) -> Walking: present participle in 'While walking along the path'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(walk) -> Walking: present participle in 'While walking along the path'.",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA1",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13635,7 +13635,7 @@
           "correct": "selling",
           "type": "typed",
           "passage": "",
-          "explanation": "(sell) -> selling: 'A man selling fresh juice' - active participle after the noun. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(sell) -> selling: 'A man selling fresh juice' - active participle after the noun.",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA2",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13645,7 +13645,7 @@
           "correct": "feeling",
           "type": "typed",
           "passage": "",
-          "explanation": "(feel) -> feeling: negative participle 'not feeling tired'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(feel) -> feeling: negative participle 'not feeling tired'.",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA3",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13655,7 +13655,7 @@
           "correct": "Being",
           "type": "typed",
           "passage": "",
-          "explanation": "(be) -> Being: 'Being curious about some music' gives the reason. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(be) -> Being: 'Being curious about some music' gives the reason.",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QA4",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13665,7 +13665,7 @@
           "correct": "Displayed",
           "type": "typed",
           "passage": "",
-          "explanation": "(display) -> Displayed: passive participle ('which were displayed behind glass'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(display) -> Displayed: passive participle ('which were displayed behind glass').",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB1",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13675,7 +13675,7 @@
           "correct": "Repaired",
           "type": "typed",
           "passage": "",
-          "explanation": "(repair) -> Repaired: passive participle ('after they had been repaired'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(repair) -> Repaired: passive participle ('after they had been repaired').",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB2",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13685,7 +13685,7 @@
           "correct": "Surrounded",
           "type": "typed",
           "passage": "",
-          "explanation": "(surround) -> Surrounded: passive participle ('because it was surrounded by thick walls'). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(surround) -> Surrounded: passive participle ('because it was surrounded by thick walls').",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB3",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13695,7 +13695,7 @@
           "correct": "altered",
           "type": "typed",
           "passage": "",
-          "explanation": "(alter) -> altered: 'Not altered during the repairs' - negative past participle. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "(alter) -> altered: 'Not altered during the repairs' - negative past participle.",
           "source": "p.66 · Exercises On Participial Phrases | 2 Complete the following texts with the appropriate structure · QB4",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -13720,7 +13720,7 @@
           "correct": "Walking to school, Ahmed found a wallet",
           "type": "mcq",
           "passage": "",
-          "explanation": "the participle must share the subject of the main clause (Ahmed). participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "the participle must share the subject of the main clause (Ahmed).",
           "source": "p.66 · Exercises On Participial Phrases | 3 Only one sentence in each group is grammatically correct. Choose the correct answer. · Q1",
           "instruction": "3 Only one sentence in each group is grammatically correct. Choose the correct answer."
         },
@@ -13735,7 +13735,7 @@
           "correct": "Repaired by the mechanic, the car ran smoothly",
           "type": "mcq",
           "passage": "",
-          "explanation": "passive past participle with the car as subject. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "passive past participle with the car as subject.",
           "source": "p.66 · Exercises On Participial Phrases | 3 Only one sentence in each group is grammatically correct. Choose the correct answer. · Q2",
           "instruction": "3 Only one sentence in each group is grammatically correct. Choose the correct answer."
         },
@@ -13750,7 +13750,7 @@
           "correct": "Not understanding the map, we asked a guide for help",
           "type": "mcq",
           "passage": "",
-          "explanation": "negative present participle, same subject 'we'. participle clause rule (present/past participle); the teaching pages 60-61 are not in the file, so this rests on the standard rule",
+          "explanation": "negative present participle, same subject 'we'.",
           "source": "p.66 · Exercises On Participial Phrases | 3 Only one sentence in each group is grammatically correct. Choose the correct answer. · Q3",
           "instruction": "3 Only one sentence in each group is grammatically correct. Choose the correct answer."
         },
@@ -13880,7 +13880,7 @@
           "correct": "shouldn't have talked",
           "type": "mcq",
           "passage": "",
-          "explanation": "past regret: should / shouldn't + have + p.p. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "past regret: should / shouldn't + have + p.p.",
           "source": "p.111 · Exercises On Grammar Focus | 1 Getting started · Q11",
           "instruction": "1 Getting started"
         },
@@ -13895,7 +13895,7 @@
           "correct": "had studied",
           "type": "mcq",
           "passage": "",
-          "explanation": "'wish' + past perfect for regret about the past. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "'wish' + past perfect for regret about the past.",
           "source": "p.111 · Exercises On Grammar Focus | 1 Getting started · Q12",
           "instruction": "1 Getting started"
         },
@@ -14075,7 +14075,7 @@
           "correct": "Should",
           "type": "mcq",
           "passage": "",
-          "explanation": "book p110 item 6: If + present = Should + subj. + inf. - 'he have enough money ... he will buy'.",
+          "explanation": "book p110 item 6: If + present = Should + subj. + inf. - 'he have enough money . he will buy'.",
           "source": "p.111 · Exercises On Grammar Focus | 2 Special Cases · Q19",
           "instruction": "2 Special Cases"
         },
@@ -14105,7 +14105,7 @@
           "correct": "in case",
           "type": "mcq",
           "passage": "",
-          "explanation": "'in case' + present simple for a precaution; 'in case of' takes a noun. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "'in case' + present simple for a precaution; 'in case of' takes a noun.",
           "source": "p.111 · Exercises On Grammar Focus | 2 Special Cases · Q21",
           "instruction": "2 Special Cases"
         },
@@ -14295,7 +14295,7 @@
           "correct": "continue",
           "type": "typed",
           "passage": "",
-          "explanation": "(continued) -> continue: after 'do not' the bare infinitive is used. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "(continued) -> continue: after 'do not' the bare infinitive is used.",
           "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA4",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -14305,7 +14305,7 @@
           "correct": "in case",
           "type": "typed",
           "passage": "",
-          "explanation": "(case) -> in case: 'in case the weather turns cold'. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "(case) -> in case: 'in case the weather turns cold'.",
           "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QA5",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -14325,7 +14325,7 @@
           "correct": "is",
           "type": "typed",
           "passage": "",
-          "explanation": "(be) -> is: 'as long as an adult is with them'. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "(be) -> is: 'as long as an adult is with them'.",
           "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB2",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -14335,7 +14335,7 @@
           "correct": "Had",
           "type": "typed",
           "passage": "",
-          "explanation": "(have) -> Had: inversion 'Had the site a water tap, caring ... would be easier' = if it had. book p110 item 8 (Had + subj. + noun)",
+          "explanation": "(have) -> Had: inversion 'Had the site a water tap, caring . would be easier' = if it had. book p110 item 8 (Had + subj. + noun)",
           "source": "p.113 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QB3",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -14425,7 +14425,7 @@
           "correct": "taken",
           "type": "typed",
           "passage": "",
-          "explanation": "(take) -> taken: 'Had they taken one minute ... they would not have missed'. book p110 item 9: If + had + p.p. = Had + subj. + p.p.",
+          "explanation": "(take) -> taken: 'Had they taken one minute . they would not have missed'. book p110 item 9: If + had + p.p. = Had + subj. + p.p.",
           "source": "p.114 · Exercises On Grammar Focus | 2 Complete the following texts with the appropriate structure · QC1",
           "instruction": "2 Complete the following texts with the appropriate structure"
         },
@@ -14585,7 +14585,7 @@
           "correct": "Keep this number in case you need help.",
           "type": "mcq",
           "passage": "",
-          "explanation": "'in case' + present simple; 'in case of' would need a noun. the conditional teaching on book p106-109 is partly missing (item 2 and part of item 3 are not in the file)",
+          "explanation": "'in case' + present simple; 'in case of' would need a noun.",
           "source": "p.114 · Exercises On Grammar Focus | 3 Only one sentence in each group is grammatically correct · Q8",
           "instruction": "3 Only one sentence in each group is grammatically correct"
         }

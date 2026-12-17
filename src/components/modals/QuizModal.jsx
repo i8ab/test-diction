@@ -986,6 +986,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           correct answer, the page and exercise, then the basis. */}
                       {q.type === "elmoasser_typed" ? (
                         <>
+                          {/* One line each, same labels every time. */}
                           <div>
                             {tr(isAr, `You wrote: ${currentAnswer?.selected || typedAnswer || "—"}`, `كتبت: ${currentAnswer?.selected || typedAnswer || "—"}`)}
                           </div>
@@ -1000,7 +1001,7 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       )}
                       {q.type === "elmoasser_typed" && q.source && (
                         <div style={{ marginTop: 2, color: "var(--muted-strong)", fontWeight: 400 }}>
-                          {tr(isAr, `Book: ${q.source}`, `الكتاب: ${q.source}`)}
+                          {tr(isAr, `Where: ${q.source}`, `المصدر: ${q.source}`)}
                         </div>
                       )}
                       {/* The basis line is drawn once, by the correction
@@ -1126,7 +1127,9 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                   border: "1px solid rgba(var(--border-rgb),0.14)",
                   fontSize: 13.5, lineHeight: 1.55, color: "var(--muted-strong)",
                 }}>
-                  {q.explanation}
+                  {q.type === "elmoasser" || q.type === "elmoasser_complete" || q.type === "elmoasser_passage" || q.type === "elmoasser_typed"
+                    ? tr(isAr, `Why: ${q.explanation}`, `السبب: ${q.explanation}`)
+                    : q.explanation}
                 </div>
               ) : null}
 

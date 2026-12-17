@@ -1,4 +1,5 @@
 import { getEntrySenses, posLabel } from "./wordTypes";
+import { familyMembers } from "./wordFamily";
 import { entryHasMeaning } from "./wordQuality";
 // SRS + quiz helpers shared across Quiz, Stats, MainView, App.
 
@@ -263,6 +264,48 @@ function buildSingleOptions(correct, distractorPool, excludeSet) {
 }
 
 /**
+ * Emit word-family questions for one entry: given one member, pick another.
+ *
+ * The prompt is the word he is studying and the right answer is one of its
+ * family; the wrong answers are words from other entries, never another
+ * member of the same family. Needs three distractors, so a thin dictionary
+ * simply produces no family question instead of a two-option one.
+ */
+function pushFamilyQuestions(questions, { entry, allPool, wordDir, wordFont, mode }) {
+  if (mode !== "mcq") return;
+  const members = familyMembers(entry);
+  if (!members.length) return;
+  const familyKeys = new Set([String(entry.word || "").trim().toLowerCase(), ...members.map((m) => m.word.toLowerCase())]);
+  const pool = uniqueStrings(allPool).filter((w) => !familyKeys.has(String(w).toLowerCase()));
+  if (pool.length < 3) return;
+  const asked = members.slice(0, 2);
+  for (const member of asked) {
+    const options = buildSingleOptions(member.word, pool, familyKeys);
+    if (options.length < 4) continue;
+    questions.push({
+      id: `${entry.id}:family-${member.id || member.word}`,
+      entryId: entry.id,
+      word: entry.word,
+      type: "family",
+      mode: "mcq",
+      pos: "",
+      promptText: entry.word,
+      promptDir: wordDir,
+      promptFont: wordFont,
+      optionDir: wordDir,
+      optionFont: wordFont,
+      options,
+      correct: member.word,
+      correctAnswers: [member.word],
+      correctAnswer: member.word,
+      selectCount: 1,
+      multi: false,
+      familyWord: member.word,
+    });
+  }
+}
+
+/**
  * Emit synonym / antonym questions for one entry.
  * - 1 pair word  → single-choice (only if ≥2 options; never one-option MCQ)
  * - 2+ pair words → multi-select pairs (pick both). Odd leftover is paired
@@ -371,6 +414,14 @@ export function buildQuiz(matchingEntries, allEntries, mode) {
   const allMeanings = [];
   const allSynonyms = [];
   const allAntonyms = [];
+  // Every word the pool holds, plus every family member it names, so a family
+  // question can be answered against a real choice of words.
+  const allWords = [];
+  for (const e of pool) {
+    const w = String((e && e.word) || "").trim();
+    if (w) allWords.push(w);
+    for (const m of familyMembers(e)) allWords.push(m.word);
+  }
   for (const e of pool) {
     for (const s of getEntrySenses(e)) {
       if (s.meaning) allMeanings.push(s.meaning);
@@ -534,6 +585,14 @@ export function buildQuiz(matchingEntries, allEntries, mode) {
       wordDir, wordFont, mode,
     });
 
+    // ——— Word family ———
+    // Only a word that actually carries a family produces this question, so
+    // the type can never fill a session with empty prompts. Two members are
+    // asked at most, so a word with a big family does not take over the quiz.
+    pushFamilyQuestions(group, {
+      entry, allPool: allWords, wordDir, wordFont, mode,
+    });
+
     if (group.length) entryGroups.push(group);
   }
 
@@ -633,6 +692,8 @@ export function quizQuestionLabel(modeOrType, isAr, pos, multi = false) {
     base = multi
       ? (isAr ? "اختر مرادفين صحيحين" : "Choose two correct synonyms")
       : (isAr ? "اختر المرادف الصحيح" : "Choose the correct synonym");
+  } else if (t === "family") {
+    base = isAr ? "اختر الكلمة اللي من نفس عائلة الكلمة" : "Choose the word from the same family";
   } else if (t === "antonym") {
     base = multi
       ? (isAr ? "اختر مضادين صحيحين" : "Choose two correct antonyms")

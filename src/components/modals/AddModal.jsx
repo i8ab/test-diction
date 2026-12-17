@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useKeyboardAware, keyboardAwareBodyStyle } from "../../lib/utils/useKeyboardAware";
 import { tr } from "../../lib/config/i18n";
 import { normalizePairs } from "../../lib/utils/pairUtils";
+import { cleanFamily, familySuggestions } from "../../lib/utils/wordFamily";
 import { fetchDictionarySuggestion, DictionaryLookupError } from "../../lib/utils/dictionaryApi";
 import { uid } from "../../lib/utils/quizHelpers";
 import { WORD_TYPES, getEntrySenses } from "../../lib/utils/wordTypes";
@@ -12,7 +13,7 @@ import { PlusIcon, XIcon, CheckIcon, LoaderIcon, WandIcon } from "../common/Icon
 import { BodyScrollLock } from "../../lib/utils/useBodyScrollLock";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
 
-function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findExisting, category = null }) {
+function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findExisting, category = null, allEntries = [], section = null }) {
   const isAr = cfg.dir === "rtl";
   const isEdit = !!initialEntry;
   const activeCategoryId = isEdit ? (initialEntry.categoryId || null) : category;
@@ -56,6 +57,9 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
   const [notes, setNotes] = useState(isEdit ? (initialEntry.notes || "") : "");
   const [synonyms, setSynonyms] = useState(isEdit ? normalizePairs(initialEntry.synonyms, cfg) : []);
   const [antonyms, setAntonyms] = useState(isEdit ? normalizePairs(initialEntry.antonyms, cfg) : []);
+  // The word's family: other forms built from the same root. Optional, and a
+  // word with none stores nothing at all.
+  const [family, setFamily] = useState(() => (isEdit ? cleanFamily(initialEntry.family) : []));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [dupEntry, setDupEntry] = useState(null);
@@ -207,6 +211,7 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
         notes: payloadNotes,
         synonyms: cleanPairs(synonyms),
         antonyms: cleanPairs(antonyms),
+        family: cleanFamily(family),
       });
       if (result && result.duplicate) {
         setDupEntry(result.duplicate);
@@ -579,6 +584,71 @@ function AddModal({ cfg, onClose, onSubmit, initialEntry, onGoToExisting, findEx
             {rules.antonyms && (
               <PairListEditor cfg={cfg} label={tr(isAr, "Antonyms (optional)", "مضادات (اختياري)")} pairs={antonyms} onChange={setAntonyms} isAr={isAr} />
             )}
+
+            {/* ——— Word family: the other forms built from the same root ——— */}
+            <div className="addm-senses" style={{ marginTop: 4 }}>
+              <p className="addm-hint" style={{ marginBottom: 4 }}>
+                {tr(isAr,
+                  "Word family (optional): other forms of the same word — resilience, resilient, resiliently.",
+                  "عائلة الكلمة (اختياري): صيغ تانية لنفس الكلمة — resilience و resilient و resiliently.")}
+              </p>
+              {family.map((row, i) => (
+                <div key={row.id || i} className="addm-row">
+                  <input
+                    value={row.word}
+                    onChange={(e) => setFamily((list) => list.map((r, idx) => (idx === i ? { ...r, word: e.target.value } : r)))}
+                    placeholder={tr(isAr, "Family word", "كلمة من العائلة")}
+                    dir={cfg.wordDir}
+                    className="addm-input"
+                    style={{ flex: 1, margin: 0, fontFamily: cfg.wordFont }}
+                  />
+                  <select
+                    value={row.pos}
+                    onChange={(e) => setFamily((list) => list.map((r, idx) => (idx === i ? { ...r, pos: e.target.value } : r)))}
+                    className="addm-input addm-select"
+                    style={{ flex: 1, margin: 0 }}
+                    aria-label={tr(isAr, "Family word type", "نوع كلمة العائلة")}
+                  >
+                    <option value="">{tr(isAr, "Pick type…", "اختار النوع…")}</option>
+                    {WORD_TYPES.map((wt) => (
+                      <option key={wt.id} value={wt.id}>{tr(isAr, wt.en, wt.ar)}</option>
+                    ))}
+                  </select>
+                  <button type="button" className="addm-icon-btn" onClick={() => setFamily((list) => list.filter((_, idx) => idx !== i))}
+                    aria-label={tr(isAr, "Remove", "حذف")}>
+                    <XIcon size={16} />
+                  </button>
+                </div>
+              ))}
+              <button type="button" className="addm-link" onClick={() => setFamily((list) => [...list, { id: uid(), word: "", pos: "" }])}>
+                <PlusIcon size={13} /> {tr(isAr, "Add another form", "أضف صيغة تانية")}
+              </button>
+              {(() => {
+                const held = new Set([String(word || "").trim().toLowerCase(), ...family.map((f) => String(f.word || "").trim().toLowerCase())]);
+                const offers = familySuggestions(word, allEntries, { section }).filter((s) => !held.has(s.word.toLowerCase())).slice(0, 4);
+                if (!offers.length) return null;
+                return (
+                  <div>
+                    <p className="addm-hint" style={{ margin: "2px 0 4px" }}>
+                      {tr(isAr, "You already have these — tap to add:", "عندك الكلمات دي بالفعل — دوس تضيفها:")}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {offers.map((o) => (
+                        <button
+                          key={o.word}
+                          type="button"
+                          className="addm-link"
+                          style={{ margin: 0, padding: "6px 10px", border: "1px solid rgba(var(--border-rgb),0.22)", borderRadius: 999 }}
+                          onClick={() => setFamily((list) => [...list, { id: uid(), word: o.word, pos: o.pos || "" }])}
+                        >
+                          <PlusIcon size={12} /> {o.word}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
 
             {error && (
               <div className="addm-error" role="alert" aria-live="assertive">{error}</div>

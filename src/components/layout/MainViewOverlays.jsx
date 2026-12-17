@@ -204,6 +204,8 @@ export default function MainViewOverlays(p) {
             onClose={onCloseAdd}
             onSubmit={handleAdd}
             category={isAcademic ? p.activeCategoryId || null : null}
+            allEntries={sectionEntries}
+            section={section}
             findExisting={(w) => {
               const key = (w || "").trim().toLowerCase();
               if (!key) return null;
@@ -221,6 +223,8 @@ export default function MainViewOverlays(p) {
           <AddModal
             cfg={cfg}
             initialEntry={editingEntry}
+            allEntries={sectionEntries}
+            section={section}
             onClose={() => setEditingEntry(null)}
             onSubmit={(updates) => handleEdit(editingEntry.id, updates)}
           />

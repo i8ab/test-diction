@@ -4,6 +4,7 @@ import { INK, CARD, BRASS } from "../../lib/config/theme";
 import { cambridgeUrl, shareWordCard } from "../../lib/utils/wordCard";
 import { detectDir, detectFont } from "../../lib/utils/searchUtils";
 import { getEntrySenses, posLabelForWord } from "../../lib/utils/wordTypes";
+import { familyMembers } from "../../lib/utils/wordFamily";
 import { getSpeechRecognitionCtor, scorePronunciation, AR_DIALECTS, loadArDialect, saveArDialect, loadEnAccent, enAccentLang, startVoiceRecording, declineWhisperModel, hasWebSpeech, connectionProfile, createDownloadProgress, WHISPER_MODEL_MB, whisperPracticeGate, isWhisperCacheKept, resetWhisperFailure } from "../../lib/utils/speech";
 import SpeechModelPrompt from "../common/SpeechModelPrompt";
 import { LoaderIcon, ShareIcon, SpeakButton, XIcon, MicIcon, EyeIcon, EyeOffIcon, StarIcon, FlameIcon, EditIcon, TrashIcon, MoreIcon } from "../common/Icons";
@@ -609,6 +610,42 @@ export default function WordZoomModal({
             <PairListDisplay cfg={cfg} pairs={activeSense.synonyms} />
           </div>
         )}
+        {(() => {
+          const family = familyMembers(entry);
+          if (!family.length) return null;
+          return (
+            <div
+              style={{
+                fontSize: 14,
+                color: "var(--muted-strong)",
+                marginTop: 10,
+                textAlign: cfg.dir === "rtl" ? "right" : "left",
+              }}
+            >
+              <strong style={{ color: "var(--accent-1)" }}>
+                {tr(isAr, "Word family", "عائلة الكلمة")}
+              </strong>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+                {family.map((m) => (
+                  <span
+                    key={m.word}
+                    style={{
+                      padding: "4px 10px",
+                      borderRadius: 999,
+                      border: "1px solid rgba(var(--border-rgb),0.2)",
+                      background: "var(--input-bg)",
+                      fontFamily: cfg.wordFont,
+                    }}
+                  >
+                    {m.word}
+                    {m.pos ? ` · ${posLabelForWord(m.pos, entry.word) || m.pos}` : ""}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {!!(activeSense?.antonyms && activeSense.antonyms.length) && (
           <div
             style={{

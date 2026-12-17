@@ -1035,15 +1035,14 @@ export default function DictionaryApp() {
   // code. Only what is missing is written, and an id is remembered once it has
   // been written, so a word he edits keeps his edit and a word he deletes does
   // not come back on the next load.
-  const bookSeededRef = useRef(0);
+  const bookSeedRunningRef = useRef(false);
   useEffect(() => {
-    const version = bookVersion();
-    if (bookSeededRef.current === version) return;
+    if (bookSeedRunningRef.current) return;
     if (!entriesLoaded) return;
     if (!Array.isArray(academicUnits) || !academicUnits.length) return;
     if (!accountCode || accountCode === "guest") return;
-    bookSeededRef.current = version;
     try {
+      const version = bookVersion();
       const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
       const { desired, add, update, remove, state } = planBookSeed({
         entries: entriesRef.current,
@@ -1053,33 +1052,38 @@ export default function DictionaryApp() {
       });
       markBookSeeded({ accountCode, desired, version, state });
       if (!add.length && !update.length && !remove.length) return;
+      bookSeedRunningRef.current = true;
       const byId = new Map(desired.map((e) => [e.id, e]));
       const refreshIds = new Set([...add, ...update].map((e) => e.id));
-      persistEntries(
-        (cur) => {
-          const gone = new Set(remove);
-          const next = [];
-          const have = new Set();
-          for (const e of cur || []) {
-            if (gone.has(e.id)) continue;
-            const want = byId.get(e.id);
-            if (want && e.addedBy === "book" && refreshIds.has(e.id)) {
-              next.push({ ...want, addedAt: e.addedAt || want.addedAt });
-              have.add(e.id);
-            } else {
-              next.push(e);
-              have.add(e.id);
+      Promise.resolve(
+        persistEntries(
+          (cur) => {
+            const gone = new Set(remove);
+            const next = [];
+            const have = new Set();
+            for (const e of cur || []) {
+              if (gone.has(e.id)) continue;
+              const want = byId.get(e.id);
+              if (want && e.addedBy === "book" && refreshIds.has(e.id)) {
+                next.push({ ...want, addedAt: e.addedAt || want.addedAt });
+                have.add(e.id);
+              } else {
+                next.push(e);
+                have.add(e.id);
+              }
             }
-          }
-          for (const a of add) if (!have.has(a.id)) next.push(a);
-          return next;
-        },
-        () => null
-      );
+            for (const a of add) if (!have.has(a.id)) next.push(a);
+            return next;
+          },
+          () => null
+        )
+      ).finally(() => {
+        bookSeedRunningRef.current = false;
+      });
     } catch (_) {
-      /* a seed that cannot run now runs on the next load */
+      bookSeedRunningRef.current = false;
     }
-  }, [entriesLoaded, academicUnits, accountCode, persistEntries]);
+  }, [entries, entriesLoaded, academicUnits, accountCode, persistEntries]);
 
   // Handing the to-do list to the account save. It lives here, after the save
   // hook, because a useCallback's dependency array is read while the component

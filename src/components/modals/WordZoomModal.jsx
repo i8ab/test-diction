@@ -355,8 +355,28 @@ export default function WordZoomModal({
           </div>
         )}
 
-        {/* Active sense meaning */}
-        {activeSense && (
+        {activeSense && senses.length > 1 && uniformPosLabel !== null && activeSense.pos && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", margin: "0 0 16px" }}>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: "2px 8px",
+                borderRadius: 999,
+                background: "color-mix(in srgb, var(--accent-1) 14%, transparent)",
+                color: "var(--accent-1)",
+                letterSpacing: "0.02em",
+              }}
+            >
+              {posLabelForWord(activeSense.pos, entry.word)}
+            </span>
+          </div>
+        )}
+
+        {/* Active sense meaning. With one part of speech the chips above already
+            carry the meanings, so this line carries the label alone instead of
+            printing the selected meaning a second time. */}
+        {activeSense && (senses.length === 1 || uniformPosLabel === null) && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
             {activeSense.pos && (senses.length === 1 || uniformPosLabel !== null) && (
               <span

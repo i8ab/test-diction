@@ -145,7 +145,9 @@ export default function GoalsPage({
   return (
     <div role="dialog" aria-modal="true" style={{
       position: "fixed", inset: 0, zIndex: 6000, background: "var(--paper)",
-      display: "flex", flexDirection: "column", overflow: "hidden",
+      display: "flex", flexDirection: "column",
+      paddingTop: "env(safe-area-inset-top, 0px)",
+      overflow: "hidden",
     }}>
       <header style={{
         display: "flex", alignItems: "center", gap: 10, padding: "12px 16px",

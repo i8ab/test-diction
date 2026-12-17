@@ -165,6 +165,7 @@ export default function LanguageNotesPage({
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
+        paddingTop: "env(safe-area-inset-top, 0px)",
       }}
     >
       <BodyScrollLock />

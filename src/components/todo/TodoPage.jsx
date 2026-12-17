@@ -671,6 +671,7 @@ export default function TodoPage({
         background: "var(--paper)",
         display: "flex",
         flexDirection: "column",
+        paddingTop: "env(safe-area-inset-top, 0px)",
         overflow: "hidden",
       }}
     >

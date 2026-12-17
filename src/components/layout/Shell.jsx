@@ -214,9 +214,13 @@ function Shell({ children }) {
           "radial-gradient(circle at 1px 1px, rgba(var(--border-rgb),0.045) 1px, transparent 0)",
         backgroundSize: "22px 22px",
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "clamp(12px, 3vw, 28px)",
+        // No align-items: centre here. A card taller than the viewport gets
+        // pushed up past the top edge, where nothing can scroll it back — the
+        // first line of the request sheet sat under the status bar because of
+        // it. The card below centres itself with auto margins, which collapse
+        // to zero when there is not enough room, so the top stays reachable.
+        padding:
+          "max(clamp(12px, 3vw, 28px), env(safe-area-inset-top, 0px)) max(clamp(12px, 3vw, 28px), env(safe-area-inset-right, 0px)) max(clamp(12px, 3vw, 28px), env(safe-area-inset-bottom, 0px)) max(clamp(12px, 3vw, 28px), env(safe-area-inset-left, 0px))",
         overflowX: "clip",
         overflowY: "auto",
       }}
@@ -258,6 +262,7 @@ function Shell({ children }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          margin: "auto",
         }}
       >
         {children}

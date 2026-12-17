@@ -942,7 +942,7 @@ function AdminModal({
                 autoCorrect="off"
                 spellCheck={false}
                 dir="ltr"
-                placeholder={tr(isAr, "e.g. omar_23", "مثال: omar_23")}
+                placeholder={tr(isAr, "e.g. 7amy_23", "مثال: 7amy_23")}
               />
               <label style={labelStyle} htmlFor="acct-form-role">
                 {tr(isAr, "Role", "الدور")}

@@ -179,6 +179,16 @@ function AuthScreens({
     if (loginAuthPhase !== "idle") setLampOn(true);
   }, [loginAuthPhase]);
 
+  // A validation message belongs to an attempt. The error lives above this
+  // screen, so it used to survive a closed form and greet the next visit with
+  // "Enter a username." on a form nobody had touched. Opening the request
+  // screen starts a fresh attempt, so it starts with no message.
+  useEffect(() => {
+    if (authStage !== "signup") return undefined;
+    if (typeof setSignupError === "function") setSignupError("");
+    return undefined;
+  }, [authStage]);
+
   // Keyboard focus lands in the username field as soon as the login screen shows.
   useEffect(() => {
     if (authStage !== "login") return undefined;
@@ -292,7 +302,7 @@ function AuthScreens({
         <div className="auth-orb auth-orb-static" style={{ width: 460, height: 460, top: "-16%", insetInlineStart: "-12%", filter: "blur(60px)", opacity: 0.35, background: "radial-gradient(circle, color-mix(in srgb, var(--accent-1) 40%, transparent) 0%, transparent 72%)" }} />
         <div className="auth-orb auth-orb-static" style={{ width: 360, height: 360, top: "22%", insetInlineEnd: "-14%", filter: "blur(60px)", opacity: 0.28, background: "radial-gradient(circle, color-mix(in srgb, var(--accent-2) 35%, transparent) 0%, transparent 72%)" }} />
 
-        <div className="auth-intro-inner" style={{ position: "relative", zIndex: 1, maxWidth: "min(960px, 100%)", margin: "0 auto", padding: "clamp(16px, 3vw, 28px) clamp(14px, 4vw, 32px) clamp(40px, 6vw, 64px)" }}>
+        <div className="auth-intro-inner" style={{ position: "relative", zIndex: 1, maxWidth: "min(960px, 100%)", margin: "0 auto", padding: "max(clamp(16px, 3vw, 28px), env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 32px) clamp(40px, 6vw, 64px)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "clamp(24px, 5vw, 56px)", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
               <BrandMark size="sm" />
@@ -552,7 +562,7 @@ function AuthScreens({
               <input
                 id="cp-username"
                 value={signupUsername}
-                onChange={(e) => { const v = e.target.value.replace(/\s/g, "").toLowerCase(); setSignupUsername(v); if (typeof setName === "function") setName(v); }}
+                onChange={(e) => { const v = e.target.value.replace(/\s/g, "").toLowerCase(); setSignupUsername(v); if (typeof setName === "function") setName(v); if (typeof setSignupError === "function") setSignupError(""); }}
                 style={{ ...authInputStyle, fontFamily: "ui-monospace, monospace" }}
                 dir="ltr"
                 autoCapitalize="off"
@@ -941,7 +951,7 @@ function AuthScreens({
 
             <div className="auth-field-2">
               <label style={labelStyle} htmlFor="signup-username"><UserIcon size={13} style={{ marginInlineEnd: 5, verticalAlign: -2 }} />{atr("Username", "اسم المستخدم")}</label>
-              <input id="signup-username" value={signupUsername} onChange={(e) => { const v = e.target.value.replace(/\s/g, "").toLowerCase(); setSignupUsername(v); if (typeof setName === "function") setName(v); }} placeholder={atr("e.g. omar_23", "مثال: omar_23")} style={{ ...authInputStyle, fontFamily: "ui-monospace, monospace", letterSpacing: "0.02em" }} autoCapitalize="off" autoCorrect="off" autoComplete="username" spellCheck={false} dir="ltr" />
+              <input id="signup-username" value={signupUsername} onChange={(e) => { const v = e.target.value.replace(/\s/g, "").toLowerCase(); setSignupUsername(v); if (typeof setName === "function") setName(v); if (typeof setSignupError === "function") setSignupError(""); }} placeholder={atr("e.g. 7amy_23", "مثال: 7amy_23")} style={{ ...authInputStyle, fontFamily: "ui-monospace, monospace", letterSpacing: "0.02em" }} autoCapitalize="off" autoCorrect="off" autoComplete="username" spellCheck={false} dir="ltr" />
             </div>
             {!isSocialSignup && (
               <>

@@ -356,6 +356,9 @@ export default function CalendarPage({
         background: "var(--paper)",
         display: "flex",
         flexDirection: "column",
+        // The header is the first thing on the screen, so it has to clear the
+        // phone's status bar.
+        paddingTop: "env(safe-area-inset-top, 0px)",
         overflow: "hidden",
       }}
     >

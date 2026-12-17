@@ -1000,11 +1000,8 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                           {tr(isAr, `Book: ${q.source}`, `الكتاب: ${q.source}`)}
                         </div>
                       )}
-                      {q.type === "elmoasser_typed" && q.explanation && (
-                        <div style={{ marginTop: 4, color: "var(--muted-strong)", fontWeight: 400 }}>
-                          {q.explanation}
-                        </div>
-                      )}
+                      {/* The basis line is drawn once, by the correction
+                          block every question already has. */}
                       {!currentAnswer?.correct && (q.type === "open_define" || q.mode === "open") && (
                         <button
                           type="button"

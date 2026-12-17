@@ -14,6 +14,7 @@ import { useMemo, useState } from "react";
 import { tr } from "../../lib/config/i18n";
 import { INK, labelStyle, primaryBtnStyle, secondaryBtnStyle } from "../../lib/config/theme";
 import {
+  lessonSlot,
   BRANCHES,
   UNIT_IDS,
   lessonsFor,
@@ -89,7 +90,8 @@ function ElMoasserModal({ isAr, state, accountCode, onStateChange, onClose, onSt
     // Show the lesson he just imported.
     setBranch(parsed.payload.branch);
     setUnit(parsed.payload.unit);
-    setSelectedLessons([String(parsed.payload.slot ? `lesson-${parsed.payload.slot}` : "lesson-1")]);
+    // Select the lesson that was just imported, not the first slot.
+    setSelectedLessons([lessonSlot(parsed.payload)]);
   }
 
   function start() {

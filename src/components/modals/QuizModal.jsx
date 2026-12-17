@@ -982,18 +982,21 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                       border: `1px solid ${currentAnswer?.correct ? "var(--success)" : "var(--danger-border)"}`,
                       fontSize: 13, color: currentAnswer?.correct ? "var(--success)" : "var(--danger)",
                     }}>
-                      {currentAnswer?.correct
-                        ? tr(isAr, "Correct.", "صح.")
-                        : tr(isAr, `Model answer: ${q.correctAnswer || q.correct || "—"}`, `الإجابة النموذجية: ${q.correctAnswer || q.correct || "—"}`)}
-                      {q.type === "elmoasser_typed" && !currentAnswer?.correct && (
-                        <div style={{ marginTop: 4 }}>
-                          {tr(isAr, `You wrote: ${currentAnswer?.selected || typedAnswer || "—"}`, `كتبت: ${currentAnswer?.selected || typedAnswer || "—"}`)}
-                        </div>
-                      )}
-                      {q.type === "elmoasser_typed" && q.correctAnswer && (
-                        <div style={{ marginTop: 6, fontWeight: 700 }}>
-                          {tr(isAr, `Correct answer: ${q.correctAnswer}`, `الإجابة الصحيحة: ${q.correctAnswer}`)}
-                        </div>
+                      {/* A book answer reads in one order: what he wrote, the
+                          correct answer, the page and exercise, then the basis. */}
+                      {q.type === "elmoasser_typed" ? (
+                        <>
+                          <div>
+                            {tr(isAr, `You wrote: ${currentAnswer?.selected || typedAnswer || "—"}`, `كتبت: ${currentAnswer?.selected || typedAnswer || "—"}`)}
+                          </div>
+                          <div style={{ marginTop: 4, fontWeight: 700 }}>
+                            {tr(isAr, `Correct answer: ${q.correctAnswer || q.correct || "—"}`, `الإجابة الصحيحة: ${q.correctAnswer || q.correct || "—"}`)}
+                          </div>
+                        </>
+                      ) : (
+                        currentAnswer?.correct
+                          ? tr(isAr, "Correct.", "صح.")
+                          : tr(isAr, `Model answer: ${q.correctAnswer || q.correct || "—"}`, `الإجابة النموذجية: ${q.correctAnswer || q.correct || "—"}`)
                       )}
                       {q.type === "elmoasser_typed" && q.source && (
                         <div style={{ marginTop: 2, color: "var(--muted-strong)", fontWeight: 400 }}>

@@ -83,6 +83,13 @@ function wordSource(row) {
   return row.set ? `${page} · ${row.set}` : page;
 }
 
+/** The heading the book prints above an exercise: "Exercise On Vocabulary · 1 Key vocabulary". */
+function bookInstruction(row) {
+  const parts = String(row.section || "").split("|").map((x) => x.trim()).filter(Boolean);
+  if (parts.length > 1) return parts.slice(1).join(" · ");
+  return parts[0] || "";
+}
+
 function questionSource(row) {
   const page = row.book_page ? `p.${row.book_page}` : row.pdf_page ? `PDF ${row.pdf_page}` : "no page";
   const section = row.section ? ` · ${row.section}` : "";
@@ -284,6 +291,7 @@ if (keyPath) {
         passage: String(extractionRow.text_to_search || "").trim(),
         explanation: String(row.basis || "").trim(),
         source: questionSource(row),
+        instruction: bookInstruction(row),
       });
       loadedQuestions.set(`${branch}:${slot}`, typedList);
       typedLoaded += 1;
@@ -315,6 +323,7 @@ if (keyPath) {
       // it having been contested, and nothing that calls the other option wrong.
       explanation: settledAnswer ? "" : String(row.basis || row.print_note || "").trim(),
       source: questionSource(row),
+      instruction: bookInstruction(row),
     });
     loadedQuestions.set(`${branch}:${slot}`, list);
   }
@@ -344,6 +353,7 @@ for (let i = 0; i < lessons.length; i += 1) {
     slot,
     title: `Lesson ${slot} — ${lessons[i].name}`,
     source_lesson: lessons[i].key,
+    lesson_label: lessons[i].key,
     words,
     questions,
   });

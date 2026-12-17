@@ -108,6 +108,7 @@ export function cleanQuestion(q, index = 0) {
         passage: String(row.passage || "").trim(),
         explanation: String(row.explanation || "").trim(),
         source: String(row.source || "").trim(),
+        instruction: String(row.instruction || "").trim(),
       },
     };
   }
@@ -137,6 +138,7 @@ export function cleanQuestion(q, index = 0) {
       passage: String(row.passage || "").trim(),
       explanation: String(row.explanation || "").trim(),
       source: String(row.source || "").trim(),
+      instruction: String(row.instruction || "").trim(),
     },
   };
 }
@@ -361,6 +363,7 @@ export function toQuizQuestion(q, index = 0) {
       multi: false,
       source: q.source || "",
       lessonTitle: q.lessonTitle || "",
+      typeLabel: q.instruction ? { en: q.instruction, ar: q.instruction } : undefined,
     };
   }
   return {
@@ -387,5 +390,8 @@ export function toQuizQuestion(q, index = 0) {
     multi: false,
     source: q.source || "",
     lessonTitle: q.lessonTitle || "",
+    // The book's own heading for this exercise, in place of the app's generic
+    // "choose the correct answer" line.
+    typeLabel: q.instruction ? { en: q.instruction, ar: q.instruction } : undefined,
   };
 }

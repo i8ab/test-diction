@@ -1,0 +1,246 @@
+/**
+ * El-Moasser exercises: the questions from his school book, organised the way
+ * the book is.
+ *
+ * Two branches, Vocabulary and Grammar, each with five units, each unit with
+ * lessons, each lesson with questions. A question belongs to exactly one
+ * lesson, which keeps the import simple and the selection predictable.
+ *
+ * The questions live on this device, per account. They are his own revision
+ * set, not the shared dictionary, so they are stored beside the app's other
+ * local state rather than in the word table.
+ */
+
+export const BRANCHES = [
+  { id: "vocabulary", en: "Vocabulary", ar: "المفردات" },
+  { id: "grammar", en: "Grammar", ar: "القواعد" },
+];
+
+export const UNIT_IDS = [1, 2, 3, 4, 5];
+
+const STORAGE_PREFIX = "twoTongues.elMoasser.v1";
+
+function storageKey(accountCode) {
+  return `${STORAGE_PREFIX}.${accountCode || "local"}`;
+}
+
+function emptyState() {
+  const state = {};
+  for (const b of BRANCHES) state[b.id] = {};
+  return state;
+}
+
+/** Read the stored set. Anything unreadable reads as empty rather than throwing. */
+export function loadElMoasser(accountCode) {
+  const base = emptyState();
+  try {
+    const raw = localStorage.getItem(storageKey(accountCode));
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return base;
+    for (const b of BRANCHES) {
+      const units = parsed[b.id];
+      if (!units || typeof units !== "object") continue;
+      for (const [unitId, lessons] of Object.entries(units)) {
+        if (!lessons || typeof lessons !== "object") continue;
+        base[b.id][unitId] = {};
+        for (const [lessonId, lesson] of Object.entries(lessons)) {
+          const questions = Array.isArray(lesson && lesson.questions) ? lesson.questions : [];
+          base[b.id][unitId][lessonId] = {
+            title: String((lesson && lesson.title) || lessonId),
+            questions: questions.filter(Boolean),
+          };
+        }
+      }
+    }
+  } catch (_) {
+    return emptyState();
+  }
+  return base;
+}
+
+export function saveElMoasser(accountCode, state) {
+  try {
+    localStorage.setItem(storageKey(accountCode), JSON.stringify(state));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** A stable key for one question, so importing the same question twice is a no-op. */
+export function questionKey(q) {
+  const stem = String((q && q.stem) || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const options = (Array.isArray(q && q.options) ? q.options : [])
+    .map((o) => String(o || "").trim().toLowerCase())
+    .join("|");
+  const correct = String((q && q.correct) || "").trim().toLowerCase();
+  return `${stem}::${options}::${correct}`;
+}
+
+/**
+ * Validate what came in from the import box.
+ *
+ * Everything is checked before anything is written: a file that is half right
+ * would otherwise leave a lesson with questions that cannot be asked.
+ */
+export function parseImport(text) {
+  let payload;
+  try {
+    payload = JSON.parse(String(text || ""));
+  } catch (_) {
+    return { ok: false, error: "That is not valid JSON." };
+  }
+  if (!payload || typeof payload !== "object") return { ok: false, error: "The file is empty." };
+  const branch = String(payload.branch || "").toLowerCase();
+  if (!BRANCHES.some((b) => b.id === branch)) {
+    return { ok: false, error: "branch must be vocabulary or grammar." };
+  }
+  const unit = Number(payload.unit);
+  if (!UNIT_IDS.includes(unit)) return { ok: false, error: "unit must be a number from 1 to 5." };
+  const lesson = String(payload.lesson || "").trim();
+  if (!lesson) return { ok: false, error: "lesson is required." };
+  const questions = Array.isArray(payload.questions) ? payload.questions : [];
+  if (!questions.length) return { ok: false, error: "There are no questions in this file." };
+  const cleaned = [];
+  for (let i = 0; i < questions.length; i += 1) {
+    const q = questions[i] || {};
+    const stem = String(q.stem || "").trim();
+    const options = (Array.isArray(q.options) ? q.options : []).map((o) => String(o || "").trim());
+    if (!stem) return { ok: false, error: `Question ${i + 1} has no stem.` };
+    if (options.length !== 4 || options.some((o) => !o)) {
+      return { ok: false, error: `Question ${i + 1} needs exactly four filled options.` };
+    }
+    const correctText = String(q.correct || "").trim();
+    const correctIndex = Number(q.correctIndex);
+    const hasIndex = Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < 4;
+    // Either the answer is written out and must match an option, or it is given
+    // as a position. Anything else is refused, because a question whose answer
+    // is not among its options cannot be asked.
+    const match = correctText ? options.find((o) => o.toLowerCase() === correctText.toLowerCase()) : null;
+    if (!match && !hasIndex) {
+      return { ok: false, error: `Question ${i + 1}: the correct answer must be one of the options.` };
+    }
+    cleaned.push({
+      stem,
+      options,
+      correct: match || options[correctIndex],
+      explanation: String(q.explanation || "").trim(),
+      source: String(q.source || "").trim(),
+    });
+  }
+  return { ok: true, payload: { branch, unit, lesson, questions: cleaned } };
+}
+
+/**
+ * Merge one lesson's questions into the stored set.
+ *
+ * Idempotent per question: a question already stored (same stem, options and
+ * answer) is updated in place rather than added again. Other lessons, other
+ * units and the other branch are not touched at all.
+ */
+export function importLesson(state, payload) {
+  const next = { ...(state || emptyState()) };
+  const branch = payload.branch;
+  const unitId = String(payload.unit);
+  const lessonId = String(payload.lesson);
+  const branchState = { ...(next[branch] || {}) };
+  const unitState = { ...(branchState[unitId] || {}) };
+  const existing = unitState[lessonId] && Array.isArray(unitState[lessonId].questions)
+    ? unitState[lessonId].questions
+    : [];
+  const byKey = new Map(existing.map((q) => [q.key || questionKey(q), q]));
+  let added = 0;
+  let updated = 0;
+  for (const q of payload.questions) {
+    const key = questionKey(q);
+    const row = {
+      id: key,
+      key,
+      stem: q.stem,
+      options: q.options,
+      correct: q.correct,
+      explanation: q.explanation || "",
+      source: q.source || "",
+      addedAt: Date.now(),
+    };
+    if (byKey.has(key)) {
+      byKey.set(key, { ...byKey.get(key), ...row });
+      updated += 1;
+    } else {
+      byKey.set(key, row);
+      added += 1;
+    }
+  }
+  unitState[lessonId] = {
+    title: payload.lesson,
+    questions: [...byKey.values()],
+  };
+  branchState[unitId] = unitState;
+  next[branch] = branchState;
+  return { state: next, added, updated, total: unitState[lessonId].questions.length };
+}
+
+/** Every lesson of one unit, with its question count, for the picker. */
+export function lessonsFor(state, branch, unit) {
+  const unitState = (state && state[branch] && state[branch][String(unit)]) || {};
+  return Object.entries(unitState)
+    .map(([id, lesson]) => ({
+      id,
+      title: lesson.title || id,
+      count: (lesson.questions || []).length,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
+export function countFor(state, branch, unit) {
+  return lessonsFor(state, branch, unit).reduce((sum, l) => sum + l.count, 0);
+}
+
+/**
+ * Draw a session: the chosen lessons, shuffled, cut to the count he asked for.
+ * A lesson with no questions contributes nothing, which is what the picker
+ * says on the screen rather than starting an empty session.
+ */
+export function pickQuestions(state, { branch, unit, lessonIds, count = 10 }) {
+  const unitState = (state && state[branch] && state[branch][String(unit)]) || {};
+  const wanted = Array.isArray(lessonIds) && lessonIds.length ? new Set(lessonIds) : null;
+  const pool = [];
+  for (const [lessonId, lesson] of Object.entries(unitState)) {
+    if (wanted && !wanted.has(lessonId)) continue;
+    for (const q of lesson.questions || []) pool.push({ ...q, lessonId, lessonTitle: lesson.title });
+  }
+  const shuffled = [...pool];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const take = Math.max(0, Math.min(Number(count) || 0, shuffled.length));
+  return shuffled.slice(0, take);
+}
+
+/** One stored question as a question the quiz runner can ask. */
+export function toQuizQuestion(q, index = 0) {
+  return {
+    id: `elmoasser:${q.key || q.id || index}`,
+    entryId: null,
+    word: q.stem,
+    type: "elmoasser",
+    mode: "mcq",
+    pos: "",
+    promptText: q.stem,
+    promptDir: "ltr",
+    promptFont: "'Fraunces', serif",
+    promptMeaning: q.explanation || "",
+    optionDir: "ltr",
+    optionFont: "'Fraunces', serif",
+    options: [...q.options],
+    correct: q.correct,
+    correctAnswers: [q.correct],
+    correctAnswer: q.correct,
+    selectCount: 1,
+    multi: false,
+    source: q.source || "",
+    lessonTitle: q.lessonTitle || "",
+  };
+}

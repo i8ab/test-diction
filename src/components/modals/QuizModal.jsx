@@ -7,6 +7,8 @@ import {
   quizQuestionLabel, isSrsDue, quizResultCategory, QUIZ_RESULT_CATEGORIES, formatQuizDuration,
 } from "../../lib/utils/quizHelpers";
 import { familyMembers } from "../../lib/utils/wordFamily";
+import { loadElMoasser, saveElMoasser } from "../../lib/state/elMoasser";
+import ElMoasserModal from "./ElMoasserModal";
 import { SpeakButton, XIcon, CheckIcon, EyeIcon, QuizIcon } from "../common/Icons";
 import HowItWorksButton from "../common/HowItWorksButton";
 import InlineHowItWorks from "../common/InlineHowItWorks";
@@ -43,7 +45,7 @@ function ReviewRow({ item, isAr }) {
   );
 }
 
-function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, sessionStart, isAr, onClose, onRecordSrsAnswer, onSaveQuizResult, initialDueOnly, academicUnits = null, activeUnitId = null, unitStructure = null }) {
+function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, sessionStart, isAr, onClose, onRecordSrsAnswer, onSaveQuizResult, initialDueOnly, academicUnits = null, activeUnitId = null, unitStructure = null, accountCode = "" }) {
   // "Daily review" entry points (the reminder banner's "Review now", the
   // due-count stat) jump straight into a due-only quiz spanning every
   // studied word, not just whatever the last-used time range happened to
@@ -74,6 +76,9 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
   const [quizMode, setQuizMode] = useState(() => restored?.quizMode || "practice");
   const [stage, setStage] = useState(() => (restored?.stage === "running" || restored?.stage === "done" ? restored.stage : "setup"));
   const [startError, setStartError] = useState("");
+  // El-Moasser: his school book's questions, kept on this device per account.
+  const [showElMoasser, setShowElMoasser] = useState(false);
+  const [elMoasserState, setElMoasserState] = useState(() => loadElMoasser(accountCode));
   const [questions, setQuestions] = useState(() => restored?.questions || []);
   const [index, setIndex] = useState(() => restored?.index || 0);
   // answers[i] = { selected, correct, ... } | null if not yet answered
@@ -207,6 +212,20 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
   function clearPickerWords() {
     setSelectedWordIds(new Set());
     setStartError("");
+  }
+
+  /** A session drawn from the El-Moasser questions he picked. */
+  function startElMoasser(questions) {
+    if (!questions || !questions.length) return;
+    setShowElMoasser(false);
+    setStartError("");
+    setQuestions(questions);
+    setIndex(0);
+    setAnswers(new Array(questions.length).fill(null));
+    setStartedAt(Date.now());
+    setFinishedAt(null);
+    setTypedAnswer("");
+    setStage("running");
   }
 
   function startQuiz() {
@@ -506,6 +525,17 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
         >
 
 
+        {showElMoasser && (
+          <ElMoasserModal
+            isAr={isAr}
+            state={elMoasserState}
+            accountCode={accountCode}
+            onStateChange={(next) => { setElMoasserState(next); saveElMoasser(accountCode, next); }}
+            onClose={() => setShowElMoasser(false)}
+            onStart={startElMoasser}
+          />
+        )}
+
         {stage === "setup" && (
           <div style={{ marginTop: 14 }}>
             <p style={{ fontFamily: "'Source Sans 3', sans-serif", color: "var(--muted-strong)", fontSize: 14, margin: "0 0 14px" }}>
@@ -528,6 +558,25 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 </p>
               );
             })()}
+
+            <button
+              type="button"
+              onClick={() => setShowElMoasser(true)}
+              style={{
+                width: "100%", textAlign: "start", marginBottom: 14, padding: "12px 14px",
+                borderRadius: 12, cursor: "pointer",
+                border: "1px solid rgba(var(--border-rgb),0.2)", background: "var(--input-bg)", color: INK,
+              }}
+            >
+              <div style={{ fontSize: 14, fontWeight: 800 }}>
+                {tr(isAr, "El-Moasser exercises", "تمارين المعاصر")}
+              </div>
+              <div style={{ fontSize: 12.5, color: "var(--muted-strong)", marginTop: 2 }}>
+                {tr(isAr,
+                  "Vocabulary and Grammar, by unit and lesson, from the book.",
+                  "المفردات والقواعد، بالوحدة والدرس، من الكتاب.")}
+              </div>
+            </button>
 
             <UnitScopePicker
               isAr={isAr}

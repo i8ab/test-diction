@@ -288,7 +288,6 @@ function pushFamilyQuestions(questions, { entry, allPool, allDerivatives, wordDi
     seen.add(key);
     derivatives.push({ word: String(d.word).trim(), pos: String((d && d.pos) || "") });
   }
-  if (!derivatives.length) return; // no forms to choose between: no question
 
   const asked = members.slice(0, 2);
   for (const member of asked) {
@@ -296,15 +295,33 @@ function pushFamilyQuestions(questions, { entry, allPool, allDerivatives, wordDi
     // The question names the form it wants, so a member with no type stored
     // cannot be asked for; it still shows in the zoom view.
     if (!type) continue;
-    const sameType = derivatives.filter((d) => d.pos === type);
-    const otherType = derivatives.filter((d) => d.pos !== type);
-    // Enough of the same type, or as many as there are plus the rest; below
-    // three wrong answers the question would be trivial, so it is skipped
-    // rather than asked with ordinary words in it.
-    const pool = sameType.length >= 3 ? sameType : [...sameType, ...otherType];
-    if (pool.length < 3) continue;
-    const distractors = shuffle(pool).slice(0, 3).map((d) => d.word);
-    const options = shuffle([member.word, ...distractors]);
+
+    // The options are mostly other forms of the same word: that is the skill
+    // being tested — knowing which form is the adjective — and shape alone
+    // cannot settle it, because the wrong answers come from the same stem.
+    const siblingForms = members
+      .filter((m) => m.word !== member.word && m.word)
+      .map((m) => m.word)
+      .slice(0, 2);
+    const chosen = new Set([member.word.toLowerCase(), ...siblingForms.map((w) => w.toLowerCase())]);
+    // Fill the rest from other families' forms first, so the options still look
+    // like derivatives, then from ordinary words. Never a valid answer: every
+    // word of this family is excluded from the fill.
+    const otherForms = shuffle(derivatives.filter((d) => !familyKeys.has(d.word.toLowerCase())))
+      .map((d) => d.word)
+      .filter((w) => !chosen.has(w.toLowerCase()));
+    const ordinary = uniqueStrings(allPool)
+      .filter((w) => {
+        const key = String(w).trim().toLowerCase();
+        return key && !familyKeys.has(key) && !chosen.has(key);
+      })
+      .filter((w) => !otherForms.some((f) => f.toLowerCase() === w.toLowerCase()));
+    const fill = [...otherForms, ...ordinary].filter((w) => !chosen.has(w.toLowerCase()));
+    const need = Math.max(0, 3 - siblingForms.length);
+    const distractors = fill.slice(0, need);
+    if (distractors.length < need) continue; // cannot fill the row: skip the question
+    const options = shuffle([member.word, ...siblingForms, ...distractors]);
+
     const typeEn = posLabel(type, false);
     const typeAr = posLabel(type, true);
     questions.push({

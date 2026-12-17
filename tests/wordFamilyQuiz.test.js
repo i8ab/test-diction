@@ -37,6 +37,7 @@ const dictionary = [
     family: [
       { id: "f5", word: "creation", pos: "noun", meaning: "خَلق" },
       { id: "f6", word: "creative", pos: "adjective", meaning: "مبدع" },
+      { id: "f6b", word: "creatively", pos: "adverb", meaning: "بإبداع" },
     ],
   },
   {
@@ -93,35 +94,34 @@ describe("the word-family question", () => {
     expect(q.familyPos).toBe("adjective");
   });
 
-  it("offers forms of other words, never ordinary words", () => {
-    const q = forEntry(buildQuiz(dictionary, dictionary, "mcq"), "1");
-    for (const option of q.options) {
-      expect(allDerivatives.has(option)).toBe(true);
-    }
-    expect(q.options).not.toContain("window");
-    expect(q.options).not.toContain("river");
+  it("puts other forms of the same word beside the answer", () => {
+    // create has three forms: creation (noun), creative (adjective),
+    // creatively (adverb). Asked for the adjective, the two siblings are the
+    // wrong answers, so the choice is between forms of one word.
+    const q = familyQuestions(buildQuiz(dictionary, dictionary, "mcq")).find((x) => x.entryId === "3" && x.familyPos === "adjective");
+    const wrong = q.options.filter((o) => o !== q.correct);
+    expect(q.correct).toBe("creative");
+    expect(wrong).toEqual(expect.arrayContaining(["creation", "creatively"]));
+    expect(wrong).toHaveLength(3);
   });
 
-  it("prefers forms of the same type as the answer", () => {
-    // Three adjectives exist outside this family: creative, attentive, careful.
+  it("fills the rest from elsewhere when the family is small", () => {
+    // resilience has one sibling form (resiliently), so two slots come from
+    // other words; the options still look like derivatives.
     const q = forEntry(buildQuiz(dictionary, dictionary, "mcq"), "1");
     const wrong = q.options.filter((o) => o !== q.correct);
-    const posOf = (word) => {
-      for (const e of dictionary) {
-        const m = (e.family || []).find((f) => f.word === word);
-        if (m) return m.pos;
-      }
-      return null;
-    };
-    expect(wrong.every((w) => posOf(w) === "adjective")).toBe(true);
+    expect(wrong).toContain("resiliently");
+    expect(wrong).toHaveLength(3);
+    expect(wrong.filter((w) => allDerivatives.has(w)).length).toBeGreaterThanOrEqual(1);
   });
 
-  it("never offers another member of the same family", () => {
+  it("offers exactly one valid answer", () => {
     for (const q of familyQuestions(buildQuiz(dictionary, dictionary, "mcq"))) {
       const entry = dictionary.find((e) => e.id === q.entryId);
-      const family = new Set([entry.word, ...(entry.family || []).map((m) => m.word)]);
-      const wrong = q.options.filter((o) => o !== q.correct);
-      for (const w of wrong) expect(family.has(w)).toBe(false);
+      const sameType = (entry.family || []).filter((m) => m.pos === q.familyPos).map((m) => m.word);
+      const optionsThatFit = q.options.filter((o) => sameType.includes(o));
+      expect(optionsThatFit).toEqual([q.correct]);
+      expect(q.options.filter((o) => o === q.correct)).toHaveLength(1);
     }
   });
 
@@ -137,7 +137,7 @@ describe("the word-family question", () => {
 
   it("asks nothing when there are no other forms to choose between", () => {
     // One word with a family and nothing else: every option would be a guess.
-    const lonely = [dictionary[0], dictionary[4]];
+    const lonely = [dictionary[0], dictionary.find((e) => e.word === "window")];
     expect(familyQuestions(buildQuiz(lonely, lonely, "mcq"))).toEqual([]);
   });
 
@@ -195,7 +195,9 @@ describe("a quiz built from one word that carries a family", () => {
     expect(fam.length).toBeGreaterThan(0);
     expect(fam[0].correct).toBe("resilient");
     expect(fam[0].options.length).toBe(4);
-    for (const option of fam[0].options) expect(allDerivatives.has(option)).toBe(true);
+    expect(fam[0].correct).toBe("resilient");
+    expect(fam[0].options).toContain("resiliently");
+    expect(fam[0].options).toHaveLength(4);
   });
 
   it("still builds the written question beside it", () => {

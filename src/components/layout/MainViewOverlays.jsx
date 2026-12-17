@@ -255,6 +255,7 @@ export default function MainViewOverlays(p) {
         )}
         {showQuiz && (
           <QuizModal
+            accountCode={accountCode}
             entries={coachIds ? practiceEntries.filter((e) => coachIds.includes(e.id)) : practiceEntries}
             sectionLabel={cfg.shortLabel}
             studiedIds={studiedIds}

@@ -1,5 +1,6 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
+import { planBookSeed, markBookSeeded } from "./lib/state/bookSeed";
 import {
   loadDayAchievements,
   loadDayAchievementNotifsEnabled,
@@ -1028,6 +1029,40 @@ export default function DictionaryApp() {
     showToast,
     appIsAr,
   });
+
+  // The book's words are written into his store once, as his own words are:
+  // same entries, same list, same edit and delete path, counted by the same
+  // code. Only what is missing is written, and an id is remembered once it has
+  // been written, so a word he edits keeps his edit and a word he deletes does
+  // not come back on the next load.
+  const bookSeededRef = useRef(false);
+  useEffect(() => {
+    if (bookSeededRef.current) return;
+    if (!entriesLoaded) return;
+    if (!Array.isArray(academicUnits) || !academicUnits.length) return;
+    if (!accountCode || accountCode === "guest") return;
+    bookSeededRef.current = true;
+    try {
+      const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
+      const { missing } = planBookSeed({
+        entries: entriesRef.current,
+        unitIdByNumber,
+        accountCode,
+      });
+      if (!missing.length) return;
+      markBookSeeded({ accountCode, ids: missing.map((e) => e.id) });
+      persistEntries(
+        (cur) => {
+          const have = new Set((cur || []).map((e) => e.id));
+          const add = missing.filter((e) => !have.has(e.id));
+          return add.length ? [...cur, ...add] : cur;
+        },
+        () => null
+      );
+    } catch (_) {
+      /* a seed that cannot run now runs on the next load */
+    }
+  }, [entriesLoaded, academicUnits, accountCode, persistEntries]);
 
   // Handing the to-do list to the account save. It lives here, after the save
   // hook, because a useCallback's dependency array is read while the component

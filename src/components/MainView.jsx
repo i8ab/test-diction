@@ -60,20 +60,7 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
-import {
-  bookEntriesFor,
-  bookKeyFromId,
-  bookWordCount,
-  isBookEntryId,
-} from "../lib/state/bookEntries";
-import {
-  loadBookProgress,
-  isBookWordStudied,
-  isBookWordFavorite,
-  toggleBookWordStudied,
-  toggleBookWordFavorite,
-  subscribeBookProgress,
-} from "../lib/state/bookProgress";
+import { bookLessonPlan } from "../lib/state/bookSeed";
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -628,85 +615,65 @@ export default function MainView({
   // later.
   const filterQuery = useDebouncedValue(query, 120);
 
-  // The book's words are this section's words too: same list, same card, same
-  // zoom card, same letter grouping. Their ids carry a "book:" prefix, so their
-  // study state stays in the book's own store and his counts, his studied list
-  // and his SRS never see them.
-  const bookUnitNumber = useMemo(
-    () => Math.max(1, (academicUnits || []).findIndex((u) => u.id === resolvedUnitId) + 1),
-    [academicUnits, resolvedUnitId]
+  // The book divides by unit, then lesson, and nothing in between. A book word
+  // carries the book's lesson and no section, so a unit that holds book words
+  // shows its lessons directly; his own words keep their sections wherever they
+  // actually have one.
+  const bookUnitNumber = Math.max(
+    1,
+    (academicUnits || []).findIndex((u) => u.id === resolvedUnitId) + 1
   );
-  const [bookProgressState, setBookProgressState] = useState(() => loadBookProgress());
-  useEffect(() => subscribeBookProgress(() => setBookProgressState(loadBookProgress())), []);
-  // His section ids are the book's letters (A, B), so the book follows the
-  // section selection too: choosing Section A shows the book's Section A words.
-  const bookSectionLetter = isAcademic && activeSectionId ? String(activeSectionId) : "";
-  const bookEntries = useMemo(
-    () => (isAcademic ? bookEntriesFor({ unit: bookUnitNumber, sectionLetter: bookSectionLetter }) : []),
-    [isAcademic, bookUnitNumber, bookSectionLetter]
+  const unitHasSectionedWords = useMemo(
+    () => (allAcademicEntries || []).some(
+      (e) => (e.unitId || null) === resolvedUnitId && (e.sectionId || null)
+    ),
+    [allAcademicEntries, resolvedUnitId]
   );
-  const bookEntryById = useMemo(
-    () => new Map(bookEntries.map((e) => [e.id, e])),
-    [bookEntries]
-  );
-  const bookStudiedIds = useMemo(
-    () => new Set(bookEntries.filter((e) => isBookWordStudied(bookKeyFromId(e.id), bookProgressState)).map((e) => e.id)),
-    [bookEntries, bookProgressState]
-  );
-  const bookFavoriteIds = useMemo(
-    () => new Set(bookEntries.filter((e) => isBookWordFavorite(bookKeyFromId(e.id), bookProgressState)).map((e) => e.id)),
-    [bookEntries, bookProgressState]
-  );
-  const listStudiedIds = useMemo(() => {
-    if (!bookStudiedIds.size) return studiedIds;
-    const merged = new Set(studiedIds || []);
-    bookStudiedIds.forEach((id) => merged.add(id));
-    return merged;
-  }, [studiedIds, bookStudiedIds]);
-  const listFavoriteIds = useMemo(() => {
-    if (!bookFavoriteIds.size) return favoriteIds;
-    const merged = new Set(favoriteIds || []);
-    bookFavoriteIds.forEach((id) => merged.add(id));
-    return merged;
-  }, [favoriteIds, bookFavoriteIds]);
+  const showSectionRow = !isAcademic ? false : unitHasSectionedWords;
+  const unitLessonRows = useMemo(() => {
+    if (!isAcademic) return [];
+    const rows = [];
+    const seen = new Set();
+    for (const l of bookLessonPlan()) {
+      if (l.unit !== bookUnitNumber) continue;
+      const count = (allAcademicEntries || []).filter(
+        (e) => (e.unitId || null) === resolvedUnitId && e.lessonId === l.lessonId
+      ).length;
+      if (!count) continue;
+      seen.add(l.lessonId);
+      rows.push({ id: l.lessonId, label: l.title, count });
+    }
+    for (const sec of normalizedUnitStructure.sections || []) {
+      for (const l of sec.lessons || []) {
+        if (seen.has(l.id)) continue;
+        const count = (allAcademicEntries || []).filter(
+          (e) => (e.unitId || null) === resolvedUnitId && (e.lessonId || null) === l.id
+        ).length;
+        if (!count) continue;
+        seen.add(l.id);
+        rows.push({ id: l.id, label: lessonDisplayName(l), count });
+      }
+    }
+    return rows;
+  }, [isAcademic, bookUnitNumber, allAcademicEntries, resolvedUnitId, normalizedUnitStructure]);
 
-  // The count line above the list describes what the list is actually showing:
-  // his own words plus the book's words in the selected unit and section. His
-  // studied list, his SRS and every personal number are untouched.
-  const listTotalCount = (sectionEntries || []).length + bookEntries.length;
-  const listStudiedCount = studiedCount + bookStudiedIds.size;
-  const listNotStudiedCount = Math.max(0, listTotalCount - listStudiedCount);
-  const listStudiedPct = listTotalCount ? (listStudiedCount / listTotalCount) * 100 : 0;
-  const listNotStudiedPct = 100 - listStudiedPct;
-
-  const filtered = useMemo(() => {
-    const own = filterSectionEntries({
-      sectionEntries,
-      query: filterQuery,
-      studyFilter,
-      studiedIds: listStudiedIds,
-      favoriteIds: listFavoriteIds,
-      srsDueAt,
-      srsBox,
-      posFilter,
-      dateFilter,
-      sortKey,
-      wordPriorities,
-    });
-    if (!bookEntries.length) return own;
-    const needle = String(filterQuery || "").trim().toLowerCase();
-    const bookShown = bookEntries.filter((e) => {
-      if (studyFilter === "studied") return bookStudiedIds.has(e.id);
-      if (studyFilter === "not-studied") return !bookStudiedIds.has(e.id);
-      if (studyFilter === "favorites") return bookFavoriteIds.has(e.id);
-      if (studyFilter === "due" || studyFilter === "weak" || studyFilter === "priority" || studyFilter === "priority-high") return false;
-      if (posFilter !== "all" && String(e.pos || "") !== String(posFilter)) return false;
-      if (!needle) return true;
-      const hay = [e.word, e.meaning, ...(e.senses || []).map((sn) => sn.meaning)].join(" ").toLowerCase();
-      return hay.includes(needle);
-    });
-    return [...own, ...bookShown];
-  }, [sectionEntries, filterQuery, studyFilter, listStudiedIds, listFavoriteIds, srsDueAt, srsBox, posFilter, dateFilter, sortKey, wordPriorities, bookEntries, bookStudiedIds, bookFavoriteIds]);
+  const filtered = useMemo(
+    () =>
+      filterSectionEntries({
+        sectionEntries,
+        query: filterQuery,
+        studyFilter,
+        studiedIds,
+        favoriteIds,
+        srsDueAt,
+        srsBox,
+        posFilter,
+        dateFilter,
+        sortKey,
+        wordPriorities,
+      }),
+    [sectionEntries, filterQuery, studyFilter, studiedIds, favoriteIds, srsDueAt, srsBox, posFilter, dateFilter, sortKey, wordPriorities]
+  );
 
   // Full grouping (all matching entries) — used for the A-Z sidebar so it
   // always shows every letter that has words, even ones not rendered yet.
@@ -865,12 +832,12 @@ export default function MainView({
   }, [entries]);
 
   const handleZoomRequest = useCallback((id) => {
-    const target = entries.find((e) => e.id === id) || bookEntryById.get(id);
+    const target = entries.find((e) => e.id === id);
     if (target) {
       setZoomAlreadyExists(false);
       setZoomEntry(target);
     }
-  }, [entries, bookEntryById]);
+  }, [entries]);
 
   // When user picks a search suggestion → open that word (zoom) + scroll list to it
   onSelectEntryRef.current = (entry) => {
@@ -893,15 +860,8 @@ export default function MainView({
     setTimeout(() => tryScroll(0), 80);
   };
 
-  const handleToggleStudiedById = useCallback((id) => {
-    haptic(12);
-    if (isBookEntryId(id)) { toggleBookWordStudied(bookKeyFromId(id)); return; }
-    onToggleStudied(id);
-  }, [onToggleStudied]);
-  const handleToggleFavoriteById = useCallback((id) => {
-    if (isBookEntryId(id)) { toggleBookWordFavorite(bookKeyFromId(id)); return; }
-    onToggleFavorite(id);
-  }, [onToggleFavorite]);
+  const handleToggleStudiedById = useCallback((id) => { haptic(12); onToggleStudied(id); }, [onToggleStudied]);
+  const handleToggleFavoriteById = useCallback((id) => { onToggleFavorite(id); }, [onToggleFavorite]);
   const handleCyclePriority = useCallback((id) => {
     if (typeof onSetWordPriority === "function") onSetWordPriority(id);
   }, [onSetWordPriority]);
@@ -1146,9 +1106,7 @@ export default function MainView({
             </span>
             {(academicUnits || []).map((u) => {
               const active = u.id === resolvedUnitId;
-              const ownCount = allAcademicEntries.filter((e) => (e.unitId || null) === u.id).length;
-              // The badge counts what the unit holds, the book's words included.
-              const count = ownCount + (isAcademic ? bookWordCount({ unit: (academicUnits || []).findIndex((x) => x.id === u.id) + 1 }) : 0);
+              const count = allAcademicEntries.filter((e) => (e.unitId || null) === u.id).length;
               return (
                 <button
                   key={u.id}
@@ -1241,7 +1199,60 @@ export default function MainView({
             )}
           </div>
         )}
-        {isAcademic && normalizedUnitStructure.sections.length > 0 && (
+        {isAcademic && !showSectionRow && unitLessonRows.length > 0 && (
+          <div
+            className="unit-structure-bar unit-lesson-bar"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 8,
+              alignItems: "center",
+              marginBottom: 14,
+              padding: "10px 12px",
+              background: CARD,
+              border: "1px solid rgba(var(--border-rgb),0.15)",
+              borderRadius: 12,
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted-strong)", letterSpacing: "0.04em", textTransform: "uppercase", marginInlineEnd: 4 }}>
+              {tr(appIsAr, "Lesson", "الدرس")}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveLessonId(null)}
+              style={{
+                padding: "6px 12px", fontSize: 12, fontWeight: 600, borderRadius: 999,
+                border: !activeLessonId ? `1.5px solid ${cfg.accent}` : "1px solid rgba(var(--border-rgb),0.2)",
+                background: !activeLessonId ? cfg.accentSoft : "transparent",
+                color: !activeLessonId ? cfg.accent : "var(--icon-muted)",
+                cursor: "pointer",
+              }}
+            >
+              {tr(appIsAr, "Whole unit", "الوحدة كلها")}
+            </button>
+            {unitLessonRows.map((l) => {
+              const active = l.id === activeLessonId;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setActiveLessonId(active ? null : l.id)}
+                  style={{
+                    padding: "6px 12px", fontSize: 12, fontWeight: 600, borderRadius: 999,
+                    border: active ? `1.5px solid ${cfg.accent}` : "1px solid rgba(var(--border-rgb),0.2)",
+                    background: active ? cfg.accentSoft : "transparent",
+                    color: active ? cfg.accent : "var(--icon-muted)",
+                    cursor: "pointer",
+                  }}
+                >
+                  {l.label}
+                  <span style={{ marginInlineStart: 5, opacity: 0.75, fontSize: 11 }}>{l.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {isAcademic && showSectionRow && normalizedUnitStructure.sections.length > 0 && (
           <div
             className="unit-structure-bar"
             style={{
@@ -1274,12 +1285,9 @@ export default function MainView({
               </button>
               {normalizedUnitStructure.sections.map((s) => {
                 const active = s.id === activeSectionId;
-                const ownCount = allAcademicEntries.filter(
+                const count = allAcademicEntries.filter(
                   (e) => (e.unitId || null) === resolvedUnitId && (e.sectionId || null) === s.id
                 ).length;
-                // Same rule as the unit badges: the section's own words plus the
-                // book's words for that section.
-                const count = ownCount + (isAcademic ? bookWordCount({ unit: bookUnitNumber, sectionLetter: String(s.id) }) : 0);
                 return (
                   <button
                     key={s.id}
@@ -1684,24 +1692,24 @@ export default function MainView({
               <BookIcon size={14} color={cfg.accent} />
               {tr(
                 isAr,
-                `${listTotalCount} ${listTotalCount === 1 ? "word" : "words"}`,
-                listTotalCount === 1 ? "كلمة واحدة" : `${listTotalCount} الكلمات`
+                `${sectionEntries.length} ${sectionEntries.length === 1 ? "word" : "words"}`,
+                sectionEntries.length === 1 ? "كلمة واحدة" : `${sectionEntries.length} الكلمات`
               )}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: cfg.onAccent || "var(--on-accent, #fff)", background: cfg.accent, borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
-                {tr(isAr, `${listNotStudiedCount} to learn`, `${listNotStudiedCount} تعلم`)}
+                {tr(isAr, `${notStudiedCount} to learn`, `${notStudiedCount} تعلم`)}
               </span>
               <span style={{ fontSize: 12, fontWeight: 700, color: "var(--on-success, #fff)", background: "var(--success)", borderRadius: 20, padding: "5px 12px", whiteSpace: "nowrap" }}>
                 {tr(
                   isAr,
-                  `${listStudiedCount} ${listStudiedCount === 1 ? "known" : "know"}`,
-                  `${listStudiedCount} أعرف`
+                  `${studiedCount} ${studiedCount === 1 ? "known" : "know"}`,
+                  `${studiedCount} أعرف`
                 )}
               </span>
             </div>
           </div>
-          {listTotalCount > 0 && (
+          {sectionEntries.length > 0 && (
             <div dir={isAr ? "rtl" : "ltr"} className="app-stats-progress" style={{ marginTop: 10, height: 8, borderRadius: 20, overflow: "hidden", display: "flex", background: "color-mix(in srgb, var(--ink) 14%, transparent)" }}>
               {/* The "not studied" part of the bar used to be painted in the
                   accent colour. With a green accent that is the same colour as
@@ -1709,13 +1717,13 @@ export default function MainView({
                   studied read as a full, finished bar next to "0 know". The
                   neutral track keeps the two segments distinguishable
                   whatever accent the person picks. */}
-              <div style={{ width: `${listNotStudiedPct}%`, background: "color-mix(in srgb, var(--ink) 22%, transparent)", transition: "width 0.3s" }} />
-              <div style={{ width: `${listStudiedPct}%`, background: "var(--success)", transition: "width 0.3s" }} />
+              <div style={{ width: `${notStudiedPct}%`, background: "color-mix(in srgb, var(--ink) 22%, transparent)", transition: "width 0.3s" }} />
+              <div style={{ width: `${studiedPct}%`, background: "var(--success)", transition: "width 0.3s" }} />
             </div>
           )}
           {(query.trim() || studyFilter !== "all") && (
             <div dir={isAr ? "rtl" : "ltr"} style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}>
-              {tr(isAr, `${filtered.length} of ${listTotalCount} word${listTotalCount === 1 ? "" : "s"} shown`, `عرض ${filtered.length} من ${listTotalCount} كلمة`)}
+              {tr(isAr, `${filtered.length} of ${sectionEntries.length} word${sectionEntries.length === 1 ? "" : "s"} shown`, `عرض ${filtered.length} من ${sectionEntries.length} كلمة`)}
             </div>
           )}
         </div>
@@ -1808,8 +1816,8 @@ export default function MainView({
         isAdmin={isAdmin}
         accountCode={accountCode}
         deviceMode={deviceMode}
-        studiedIds={listStudiedIds}
-        favoriteIds={listFavoriteIds}
+        studiedIds={studiedIds}
+        favoriteIds={favoriteIds}
         accountNameByCode={accountNameByCode}
         onDelete={handleDelete}
         onEdit={handleEditRequest}

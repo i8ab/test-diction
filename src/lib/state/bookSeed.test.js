@@ -76,3 +76,15 @@ describe("the book as his own entries", () => {
     }
   });
 });
+
+describe("meanings with printed glosses", () => {
+  it("keeps the headword's Arabic once and the glosses beside it, never the same gloss twice", () => {
+    for (const e of entries) {
+      for (const s of e.senses || []) {
+        const glosses = Array.isArray(s.glosses) ? s.glosses : [];
+        expect(glosses.includes(s.meaning)).toBe(false);
+        expect(new Set(glosses).size).toBe(glosses.length);
+      }
+    }
+  });
+});

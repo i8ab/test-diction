@@ -28,15 +28,23 @@ function lessonWords(words) {
   return (words || []).map((w) => ({
     word: text(w.word),
     part_of_speech: text(w.part_of_speech || w.pos),
+    // A meaning carries the headword's Arabic alone plus the glosses the book
+    // printed for it. The card prints the headword once and the glosses with
+    // it, so nothing is repeated.
     meanings: (w.meanings || []).map((m) => ({
       arabic: text(m.arabic),
+      arabic_glosses: (Array.isArray(m.arabic_glosses) ? m.arabic_glosses : []).map(text).filter(Boolean),
       definition: text(m.definition),
       synonyms: text(m.synonyms),
       antonyms: text(m.antonyms),
       antonyms_arabic: text(m.antonyms_arabic),
+      collocations: (m.collocations || []).map((c) =>
+        typeof c === "string" ? c : [text(c.collocation), text(c.arabic)].filter(Boolean).join(" — ")
+      ).filter(Boolean),
       book_pages: Array.isArray(m.book_pages) ? m.book_pages : [],
-      printed_tables: Array.isArray(m.printed_tables) ? m.printed_tables : (Array.isArray(m.sets) ? m.sets : []),
+      printed_tables: Array.isArray(m.printed_tables) ? m.printed_tables : [],
     })),
+    sets: (w.sets || []).map(text).filter(Boolean),
     derivatives: (w.derivatives || []).map((d) => ({
       word: text(d.word),
       part_of_speech: text(d.part_of_speech || d.pos),

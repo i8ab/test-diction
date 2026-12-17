@@ -236,6 +236,17 @@ function EntryCard({
             <span className="entry-meaning-text" style={{ color: "#22c55e", fontWeight: 700 }}>
               {s.meaning}
             </span>
+            {/* The printed glosses for this meaning, printed once each beside the
+                headword's own Arabic. A gloss that repeats the headword, or
+                another gloss, is dropped where the entry is built. */}
+            {Array.isArray(s.glosses) && s.glosses.length
+              ? s.glosses.map((g, gi) => (
+                  <span key={`g${gi}`} style={{ color: "var(--muted-strong)", fontWeight: 600 }}>
+                    {" · "}
+                    {g}
+                  </span>
+                ))
+              : null}
             {list.length > 1 && mixedPos && s.pos ? (
               // Each sense carries its own part of speech when the entry has
               // more than one, so it is shown next to the sense it belongs to

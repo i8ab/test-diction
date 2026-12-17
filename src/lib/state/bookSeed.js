@@ -74,6 +74,12 @@ function normalizeWord(raw) {
   const senses = meaningsIn.map((m) => ({
     pos: firstText(m.pos, pos),
     meaning: firstText(m.arabic, m.meaning, m.ar),
+    // The printed glosses for this meaning, minus the headword's own Arabic so
+    // the card can print the headword once and the glosses beside it.
+    glosses: (Array.isArray(m.arabic_glosses) ? m.arabic_glosses : [])
+      .map((g) => String(g || "").trim())
+      .filter((g) => g && g !== firstText(m.arabic, m.meaning, m.ar))
+      .filter((g, i, all) => all.indexOf(g) === i),
     definition: firstText(m.definition, m.english),
     synonyms: asList(m.synonyms),
     antonyms: asList(m.antonyms),
@@ -158,6 +164,7 @@ export function buildBookEntries({ unitIdByNumber } = {}) {
           antonyms: sense.antonyms || [],
           family: w.derivatives,
           examples: w.examples,
+          bookSets: Array.isArray(raw.sets) ? raw.sets : [],
           section: "academic",
           unitId,
           // The book's division is unit then lesson. A book word carries no

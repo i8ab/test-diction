@@ -30,7 +30,7 @@ function WordCard({ isAr, word }) {
         {word.word}
         {senses.some((s) => s.pos) ? (
           <span style={{ marginInlineStart: 6, fontSize: 12.5, fontWeight: 600, color: "var(--muted-strong)" }}>
-            ({senses.map((s) => s.pos).filter(Boolean).join(", ")})
+            ({[...new Set(senses.map((s) => s.pos).filter(Boolean))].join(", ")})
           </span>
         ) : null}
       </div>

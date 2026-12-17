@@ -10,7 +10,7 @@
  * Synonyms, Language Notes, …), in the book's order, and inside a group in the
  * order the book prints them.
  */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { tr } from "../lib/config/i18n";
 import { INK, labelStyle } from "../lib/config/theme";
 import book from "../data/elMoasser/book.json";
@@ -86,10 +86,19 @@ function WordCard({ isAr, word }) {
 }
 
 export default function BookWords({ isAr, unitNumber, accent, accentSoft }) {
-  const unit = Number(unitNumber) || 0;
+  // The book's units are the book's own. His account may hold fewer units than
+  // the book has, so the block carries its own unit choice and starts on the
+  // unit he is looking at in the section.
+  const bookUnits = useMemo(() => {
+    const nums = new Set();
+    for (const l of book.lessons || []) if ((l.words || []).length) nums.add(Number(l.unit));
+    return [...nums].sort((a, b) => a - b);
+  }, []);
+  const [unit, setUnit] = useState(Number(unitNumber) || bookUnits[0] || 0);
+  const shown = bookUnits.includes(unit) ? unit : bookUnits[0] || 0;
   const lessons = useMemo(
-    () => (book.lessons || []).filter((l) => Number(l.unit) === unit && (l.words || []).length > 0),
-    [unit]
+    () => (book.lessons || []).filter((l) => Number(l.unit) === shown && (l.words || []).length > 0),
+    [shown]
   );
   const sections = useMemo(() => {
     const out = [];
@@ -105,7 +114,7 @@ export default function BookWords({ isAr, unitNumber, accent, accentSoft }) {
     return out;
   }, [lessons]);
 
-  if (!unit || !lessons.length) return null;
+  if (!shown || !lessons.length) return null;
 
   return (
     <div
@@ -117,12 +126,33 @@ export default function BookWords({ isAr, unitNumber, accent, accentSoft }) {
         borderRadius: 14,
       }}
     >
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
         <span style={{ ...labelStyle, margin: 0, color: accent }}>
-          {tr(isAr, `El-Moasser book · Unit ${unit}`, `كتاب المعاصر · الوحدة ${unit}`)}
+          {tr(isAr, "El-Moasser book", "كتاب المعاصر")}
         </span>
         <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
           {tr(isAr, "from the book, read-only", "من الكتاب، للقراءة فقط")}
+        </span>
+        <span style={{ display: "flex", gap: 6, marginInlineStart: "auto" }}>
+          {bookUnits.map((u) => (
+            <button
+              key={u}
+              type="button"
+              onClick={() => setUnit(u)}
+              style={{
+                padding: "4px 10px",
+                fontSize: 12,
+                fontWeight: 700,
+                borderRadius: 999,
+                border: u === shown ? `1.5px solid ${accent}` : "1px solid rgba(var(--border-rgb),0.22)",
+                background: u === shown ? accentSoft : "transparent",
+                color: u === shown ? accent : "var(--icon-muted)",
+                cursor: "pointer",
+              }}
+            >
+              {tr(isAr, `Unit ${u}`, `الوحدة ${u}`)}
+            </button>
+          ))}
         </span>
       </div>
       {sections.map((section) => (

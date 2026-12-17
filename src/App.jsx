@@ -64,6 +64,7 @@ import { computeStudyStreak } from "./lib/state/streak";
 import { unlockAchievements } from "./lib/state/achievements";
 import { grantDailyOpen, loadXp, hydrateXpFromCloud, attachXpToAccounts } from "./lib/state/xp";
 import { hydrateTodosFromCloud, attachTodosToAccounts, todosDifferFromCloud } from "./lib/state/todosSync";
+import { hydrateElMoasserFromCloud, attachElMoasserToAccounts, elMoasserDiffersFromCloud } from "./lib/state/elMoasserSync";
 import { studiedIdSet } from "./lib/state/studiedIds";
 import { loadExamConfigCache, saveExamConfigCache, normalizeExamConfig, defaultExamConfig } from "./lib/state/exam";
 import {
@@ -555,6 +556,10 @@ export default function DictionaryApp() {
         if (todosDifferFromCloud(accountCode, acct && acct.todos, acct && acct.todosDeleted)) {
           persistAccounts((cur) => attachTodosToAccounts(cur, accountCode));
         }
+        hydrateElMoasserFromCloud(accountCode, acct && acct.elMoasser, acct && acct.elMoasserDeleted);
+        if (elMoasserDiffersFromCloud(accountCode, acct && acct.elMoasser, acct && acct.elMoasserDeleted)) {
+          persistAccounts((cur) => attachElMoasserToAccounts(cur, accountCode));
+        }
       } catch (_) {}
     };
     const id = typeof requestIdleCallback === "function"
@@ -1031,6 +1036,13 @@ export default function DictionaryApp() {
   const syncTodos = useCallback(() => {
     if (!accountCode || accountCode === "guest") return;
     Promise.resolve(persistAccounts((cur) => attachTodosToAccounts(cur, accountCode))).catch(() => {});
+  }, [accountCode, persistAccounts]);
+
+  // The same hand-off for the El-Moasser questions, so a lesson imported here
+  // reaches his other devices on the next account save.
+  const syncElMoasser = useCallback(() => {
+    if (!accountCode || accountCode === "guest") return;
+    Promise.resolve(persistAccounts((cur) => attachElMoasserToAccounts(cur, accountCode))).catch(() => {});
   }, [accountCode, persistAccounts]);
 
   // Auto-clearing stale log entries used to run once per app load, right
@@ -2110,6 +2122,7 @@ export default function DictionaryApp() {
     <Suspense fallback={<AppLoadingFallback />}>
     <MainView
       onTodosChange={syncTodos}
+      onElMoasserChange={syncElMoasser}
       name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} entriesLoaded={entriesLoaded} loadError={loadError}
       isOffline={isOffline} offlineCachedAt={offlineCachedAt}
       deviceMode={deviceMode} onChangeDeviceMode={setDeviceMode} uiScale={uiScale} onChangeUiScale={setUiScale}

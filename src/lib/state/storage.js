@@ -1298,6 +1298,9 @@ export const PROGRESS_KEYS = [
   // browser. Merged item by item (todosSync.js + lib/progressMerge.js), never
   // replaced wholesale.
   "todos", "todosDeleted",
+  // His school book's questions and words, merged item by item the same way
+  // (elMoasserSync.js), so filling a lesson on one device reaches the others.
+  "elMoasser", "elMoasserDeleted",
 ];
 
 /**

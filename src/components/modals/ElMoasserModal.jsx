@@ -27,13 +27,15 @@ import {
 } from "../../lib/state/elMoasser";
 import NumberStepper from "../common/NumberStepper";
 
-function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onStateChange = null, onClose, onStart }) {
+function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onStateChange = null, onClose, onStart, onChanged = null }) {
   const [ownState, setOwnState] = useState(() => loadElMoasser(accountCode));
   const state = stateProp || ownState;
   const setState = (next) => {
     setOwnState(next);
     saveElMoasser(accountCode, next);
     if (typeof onStateChange === "function") onStateChange(next);
+    // Hand it to the account record so the other devices get it.
+    if (typeof onChanged === "function") onChanged();
   };
   const [branch, setBranch] = useState("vocabulary");
   const [unit, setUnit] = useState(1);

@@ -87,6 +87,7 @@ export default function MainView({
   academicUnits = [], activeUnitId = null, onChangeActiveUnitId, onPersistAcademicUnits,
   unitStructure = null, onPersistUnitStructure, onRefreshUnitStructure,
   onTodosChange = null,
+  onElMoasserChange = null,
   showAdmin, onOpenAdmin, onCloseAdmin, onAdminAddAccount, onAdminEditAccount, onAdminDeleteAccount, onAdminResetPassword, onApproveRequest, onRejectRequest,
   toast, showToast, theme, onToggleTheme, onChangeTheme, accentTheme, onChangeAccent,
   skin = "classic", onChangeSkin = null,
@@ -1752,6 +1753,7 @@ export default function MainView({
           <ElMoasserModal
             isAr={appIsAr}
             accountCode={accountCode}
+            onChanged={onElMoasserChange}
             onClose={() => setShowElMoasser(false)}
             onStart={(questions) => {
               setElMoasserQuestions(questions);

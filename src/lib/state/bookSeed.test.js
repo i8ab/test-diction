@@ -1,0 +1,78 @@
+import { describe, it, expect } from "vitest";
+import book from "../../data/elMoasser/book.json";
+import { buildBookEntries, bookLessonPlan, bookEntryId } from "./bookSeed";
+
+const unitIdByNumber = new Map([[1, "u1"], [2, "u2"], [3, "u3"], [4, "u4"], [5, "u5"]]);
+const entries = buildBookEntries({ unitIdByNumber });
+
+describe("the book as his own entries", () => {
+  it("carries every word the book prints, one entry per headword per part of speech", () => {
+    const source = book.lessons.reduce((n, l) => n + (l.words || []).length, 0);
+    expect(entries.length).toBe(source);
+    const ids = new Set(entries.map((e) => e.id));
+    expect(ids.size).toBe(entries.length);
+  });
+
+  it("puts the same headword with the same part of speech in one entry, meanings inside it", () => {
+    for (const l of book.lessons) {
+      const seen = new Set();
+      for (const w of l.words || []) {
+        const key = `${w.word}|${w.part_of_speech}`;
+        expect(seen.has(key)).toBe(false);
+        seen.add(key);
+      }
+    }
+    const withSeveral = entries.filter((e) => (e.senses || []).length > 1);
+    expect(withSeveral.length).toBeGreaterThan(0);
+  });
+
+  it("gives every entry the book's unit and lesson and no section", () => {
+    for (const e of entries) {
+      expect(e.unitId).toMatch(/^u[1-5]$/);
+      expect(e.lessonId).toMatch(/^book:u[1-5]:l[1-4]$/);
+      expect(e.sectionId).toBeUndefined();
+      expect(e.section).toBe("academic");
+      expect(e.addedBy).toBe("book");
+    }
+  });
+
+  it("counts per unit what the dataset says", () => {
+    const per = {};
+    for (const e of entries) per[e.unitId] = (per[e.unitId] || 0) + 1;
+    expect(per).toEqual({ u1: 364, u2: 335, u3: 327, u4: 324, u5: 308 });
+  });
+
+  it("counts per lesson what the book prints", () => {
+    for (const lesson of book.lessons) {
+      const count = entries.filter((e) => e.lessonId === `book:u${lesson.unit}:l${lesson.slot}`).length;
+      expect(count).toBe((lesson.words || []).length);
+    }
+    const plan = bookLessonPlan();
+    expect(plan.length).toBe(20);
+    expect(plan[0].title).toBe("1.1 Social Media and Self-Image");
+  });
+
+  it("keeps each word's derivatives inside the entry", () => {
+    const withFamily = entries.filter((e) => (e.family || []).length);
+    expect(withFamily.length).toBeGreaterThan(100);
+    for (const e of withFamily) {
+      for (const d of e.family) expect(typeof d.word).toBe("string");
+    }
+  });
+
+  it("builds a stable id from where the word sits, so a re-run cannot duplicate it", () => {
+    expect(bookEntryId({ unit: 1, slot: 2, word: "Bias", pos: "n" })).toBe("book:u1:l2:bias:n");
+    const again = buildBookEntries({ unitIdByNumber });
+    expect(again.map((e) => e.id)).toEqual(entries.map((e) => e.id));
+  });
+
+  it("carries every question with an answer that is one of its options", () => {
+    const questions = book.lessons.flatMap((l) => l.questions || []);
+    expect(questions.length).toBe(2115);
+    for (const q of questions) {
+      if (q.type === "typed") expect(q.correct).toBeTruthy();
+      else expect(q.options.includes(q.correct)).toBe(true);
+      expect(q.instruction).toBeTruthy();
+    }
+  });
+});

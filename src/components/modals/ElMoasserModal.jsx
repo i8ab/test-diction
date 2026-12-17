@@ -313,11 +313,17 @@ function ElMoasserModal({ isAr, state: stateProp = null, accountCode = "", onSta
                         <span style={{ fontSize: 12, color: "var(--muted-strong)" }}>
                           {empty
                             ? (l.wordCount
-                                // The book's words are here, but nothing to ask
-                                // from them until the questions have answers.
                                 ? tr(isAr, `${l.wordCount} words · no questions yet`, `${l.wordCount} كلمة · مفيش أسئلة لسه`)
                                 : tr(isAr, "No questions yet", "مفيش أسئلة لسه"))
-                            : tr(isAr, `${l.count} question${l.count === 1 ? "" : "s"}`, `${l.count} سؤال`)}
+                            : (l.wordCount
+                                // What the lesson holds, both halves: the words
+                                // it teaches and the questions it can ask.
+                                ? tr(
+                                    isAr,
+                                    `${l.wordCount} words · ${l.count} question${l.count === 1 ? "" : "s"}`,
+                                    `${l.wordCount} كلمة · ${l.count} سؤال`
+                                  )
+                                : tr(isAr, `${l.count} question${l.count === 1 ? "" : "s"}`, `${l.count} سؤال`))}
                         </span>
                         </span>
                       </button>

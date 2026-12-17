@@ -60,9 +60,8 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
-import { bookLessonPlan, BOOK_ADDED_BY } from "../lib/state/bookSeed";
-import { readBookOverlay } from "../lib/state/bookOverlay";
-import { markBookWordEdited, markBookWordDeleted } from "../lib/state/bookOverlay";
+import { bookLessonPlan, BOOK_ADDED_BY, bookWordKey } from "../lib/state/bookSeed";
+import { markBookWordDeleted } from "../lib/state/bookOverlay";
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -81,7 +80,7 @@ import useDebouncedValue from "../lib/hooks/useDebouncedValue";
 const WelcomeOnboardingModal = lazy(() => import("./modals/WelcomeOnboardingModal"));
 
 export default function MainView({
-  name, isAdmin, isTeacher = false, entries: ownEntries, bookEntries = [], entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
+  name, isAdmin, isTeacher = false, entries: ownEntries, entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
   showAdd, onOpenAdd, onCloseAdd, persistEntries, saveError, onLogout,
   accounts, accountCode, logs, onClearLogs, studiedIds, studiedAt, onToggleStudied, favoriteIds, onToggleFavorite, showAccount, onOpenAccount, onCloseAccount, onUpdateOwnAccount, onSetLeaderboardSharing,
   srsBox, srsDueAt, srsStats = {}, wordPriorities = {}, onSetWordPriority, quizHistory, onRecordSrsAnswer, onSaveQuizResult, onDictationRoundFinished,
@@ -194,15 +193,9 @@ export default function MainView({
   });
   const isAr = typeof appIsAr === "boolean" ? appIsAr : sectionIsAr;
 
-  // His words and the book's, in one list: the book's entries are rebuilt from
-  // the book data on load, never stored in his payload, and an entry he already
-  // owns wins over the book's copy of the same id.
-  const entries = useMemo(() => {
-    const own = Array.isArray(ownEntries) ? ownEntries : [];
-    if (!Array.isArray(bookEntries) || !bookEntries.length) return own;
-    const ownIds = new Set(own.map((e) => e.id));
-    return [...own, ...bookEntries.filter((e) => !ownIds.has(e.id))];
-  }, [ownEntries, bookEntries]);
+  // The book's words are his words: they are entries like any other, so the
+  // list, the counts and the zoom read the same array they always did.
+  const entries = ownEntries;
 
   const studiedCount = useMemo(
     () => (sectionEntries || []).filter((e) => studiedIds && typeof studiedIds.has === "function" && studiedIds.has(e.id)).length,
@@ -755,7 +748,12 @@ export default function MainView({
     // A book word he deletes is his decision, and the book must not bring it
     // back on the next load.
     const target = (entries || []).find((e) => e.id === id);
-    if (target && target.addedBy === BOOK_ADDED_BY) markBookWordDeleted(id, accountCode);
+    if (target && target.addedBy === BOOK_ADDED_BY) {
+      // The seed guards on the word itself, so the word's key is what has to be
+      // remembered - otherwise the next load would add it straight back.
+      markBookWordDeleted(id, accountCode);
+      markBookWordDeleted(bookWordKey({ unit: target.bookUnit, lessonId: target.lessonId, word: target.word, pos: target.pos }), accountCode);
+    }
     await deleteEntry({
       id,
       entries,
@@ -909,8 +907,6 @@ export default function MainView({
   async function handleEdit(id, updates) {
     // An edit to a book word is his from then on: the overlay carries it, so a
     // later dataset never overwrites what he wrote.
-    const target = (entries || []).find((e) => e.id === id);
-    if (target && target.addedBy === BOOK_ADDED_BY) markBookWordEdited(id, updates, accountCode);
     await editEntry({
       id,
       updates,

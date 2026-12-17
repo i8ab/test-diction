@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import book from "../../data/elMoasser/book.json";
-import { buildBookEntries, bookLessonPlan, bookEntryId } from "./bookSeed";
+import { buildBookEntries, bookLessonPlan, bookEntryId, planBookSync, bookWordKey } from "./bookSeed";
 
 const unitIdByNumber = new Map([[1, "u1"], [2, "u2"], [3, "u3"], [4, "u4"], [5, "u5"]]);
 const entries = buildBookEntries({ unitIdByNumber });
@@ -87,5 +87,38 @@ describe("meanings with printed glosses", () => {
         expect(new Set(glosses).size).toBe(glosses.length);
       }
     }
+  });
+});
+
+describe("adding the book to his store without doubling it", () => {
+  const key = (e) => ({ unit: e.bookUnit, lessonId: e.lessonId, word: e.word, pos: e.pos });
+
+  it("offers every word once when his store is empty", () => {
+    const { add } = planBookSync({ entries: [], unitIdByNumber });
+    expect(add.length).toBe(1909);
+  });
+
+  it("offers nothing when the store already holds the book, whatever ids it gave them", () => {
+    const stored = buildBookEntries({ unitIdByNumber }).map((e) => ({ ...e, id: `legacy-${e.id}` }));
+    const { add } = planBookSync({ entries: stored, unitIdByNumber });
+    expect(add.length).toBe(0);
+  });
+
+  it("adds only what is missing from a partial store", () => {
+    const all = buildBookEntries({ unitIdByNumber });
+    const { add } = planBookSync({ entries: all.slice(0, 1500), unitIdByNumber });
+    expect(add.length).toBe(1909 - 1500);
+  });
+
+  it("never offers a word he deleted, by its id or by its key", () => {
+    const all = buildBookEntries({ unitIdByNumber });
+    const first = all[0];
+    const overlay = { deleted: { [first.id]: Date.now() }, edited: {} };
+    const { add } = planBookSync({ entries: [], unitIdByNumber, overlay });
+    expect(add.find((e) => e.id === first.id)).toBeUndefined();
+    expect(add.length).toBe(1908);
+    const byKey = { deleted: { [bookWordKey(key(all[1]))]: Date.now() }, edited: {} };
+    const second = planBookSync({ entries: [], unitIdByNumber, overlay: byKey });
+    expect(second.add.find((e) => e.word === all[1].word && e.pos === all[1].pos && e.lessonId === all[1].lessonId)).toBeUndefined();
   });
 });

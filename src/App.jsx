@@ -1,7 +1,6 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
-import { deriveBookEntries } from "./lib/state/bookSeed";
-import { pruneBookUpserts } from "./lib/state/opQueue";
+import { planBookSync, bookWordKey, entryBookKey } from "./lib/state/bookSeed";
 import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
@@ -1041,46 +1040,66 @@ export default function DictionaryApp() {
   // code. Only what is missing is written, and an id is remembered once it has
   // been written, so a word he edits keeps his edit and a word he deletes does
   // not come back on the next load.
-  // The book's words are his words, but they do not live in his account payload:
-  // they are rebuilt from the book data that ships with the app, with his own
-  // edits and deletes on top. That keeps his payload the size it was and makes a
-  // corrected dataset a rebuild instead of a rewrite.
-  const [bookOverlayVersion, setBookOverlayVersion] = useState(0);
+  // The book's words are ordinary words of his: they are written into his store
+  // through the same save path a word he types uses, in small batches, so no
+  // single request ever carries the whole book. The guard is the word itself -
+  // unit, lesson, headword and part of speech - so a re-run adds nothing twice
+  // and a word he edited is never overwritten.
+  const bookSeedingRef = useRef(false);
+  const [bookSeedTick, setBookSeedTick] = useState(0);
   useEffect(() => {
-    const bump = () => setBookOverlayVersion((v) => v + 1);
-    window.addEventListener("twoTongues:bookOverlayChanged", bump);
-    return () => window.removeEventListener("twoTongues:bookOverlayChanged", bump);
-  }, []);
-  // One-time cleanup: earlier builds wrote the book's entries into his store,
-  // which is what made the save time out. They are derived now, so any copy
-  // still in the store is a stale duplicate and is removed once. Only the ids
-  // are sent, so the request is small.
-  const bookCleanupRef = useRef(false);
-  useEffect(() => {
-    if (bookCleanupRef.current) return;
-    if (!entriesLoaded || !accountCode || accountCode === "guest") return;
-    // A queued write from an earlier build still carries the book's entries;
-    // drop those first so replaying the queue cannot push them at the server
-    // again and undo the cleanup.
-    pruneBookUpserts();
-    const stored = (entriesRef.current || []).filter((e) => e && e.addedBy === "book");
-    if (!stored.length) return;
-    bookCleanupRef.current = true;
-    try {
-      persistEntries(
-        (cur) => (cur || []).filter((e) => e && e.addedBy !== "book"),
-        () => null
-      );
-    } catch (_) {
-      bookCleanupRef.current = false;
-    }
-  }, [entriesLoaded, accountCode, persistEntries]);
+    if (bookSeedingRef.current) return;
+    if (!entriesLoaded) return;
+    if (!Array.isArray(academicUnits) || !academicUnits.length) return;
+    if (!accountCode || accountCode === "guest") return;
+    let cancelled = false;
+    const run = async () => {
+      try {
+        const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
+        const { add } = planBookSync({
+          entries: entriesRef.current,
+          unitIdByNumber,
+          overlay: readBookOverlay(accountCode),
+        });
+        if (!add.length) return;
+        bookSeedingRef.current = true;
+        const CHUNK = 40;
+        for (let i = 0; i < add.length; i += CHUNK) {
+          if (cancelled) break;
+          const batch = add.slice(i, i + CHUNK);
+          // One small write per batch: 40 words is a few kilobytes, far under
+          // anything a server would refuse.
+          await persistEntries(
+            (cur) => {
+              const keys = new Set(
+                (cur || []).filter((e) => e && e.addedBy === "book").map(entryBookKey)
+              );
+              const next = [...(cur || [])];
+              for (const e of batch) {
+                const key = bookWordKey({ unit: e.bookUnit, lessonId: e.lessonId, word: e.word, pos: e.pos });
+                if (keys.has(key)) continue;
+                keys.add(key);
+                next.push(e);
+              }
+              return next;
+            },
+            () => null
+          );
+          await new Promise((r) => setTimeout(r, 350));
+        }
+      } catch (_) {
+        /* whatever did not land is picked up on the next load */
+      } finally {
+        bookSeedingRef.current = false;
+        if (!cancelled) setBookSeedTick((t) => t + 1);
+      }
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [entriesLoaded, academicUnits, accountCode, persistEntries, bookSeedTick]);
 
-  const bookEntries = useMemo(() => {
-    if (!Array.isArray(academicUnits) || !academicUnits.length) return [];
-    const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
-    return deriveBookEntries({ unitIdByNumber, overlay: readBookOverlay(accountCode) });
-  }, [academicUnits, accountCode, bookOverlayVersion]);
 
   // Handing the to-do list to the account save. It lives here, after the save
   // hook, because a useCallback's dependency array is read while the component
@@ -2186,7 +2205,7 @@ export default function DictionaryApp() {
     <MainView
       onTodosChange={syncTodos}
       onElMoasserChange={syncElMoasser}
-      name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} bookEntries={bookEntries} entriesLoaded={entriesLoaded} loadError={loadError}
+      name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} entriesLoaded={entriesLoaded} loadError={loadError}
       isOffline={isOffline} offlineCachedAt={offlineCachedAt}
       deviceMode={deviceMode} onChangeDeviceMode={setDeviceMode} uiScale={uiScale} onChangeUiScale={setUiScale}
       section={section} onChangeSection={changeSection} query={query} setQuery={setQuery}

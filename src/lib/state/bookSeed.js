@@ -303,6 +303,51 @@ export function deriveBookEntries({ unitIdByNumber, overlay } = {}) {
   return out;
 }
 
+/** What makes two book words the same word: unit, lesson, headword, part of speech. */
+export function bookWordKey({ unit, lessonId, word, pos }) {
+  return [
+    String(unit),
+    String(lessonId || ""),
+    String(word || "").trim().toLowerCase(),
+    String(pos || "").trim().toLowerCase(),
+  ].join("|");
+}
+
+export function entryBookKey(entry) {
+  if (!entry) return "";
+  const unit = entry.bookUnit ?? (String(entry.lessonId || "").match(/^book:u(\d+):l(\d+)$/) || [])[1];
+  return bookWordKey({
+    unit: unit ?? "",
+    lessonId: entry.lessonId,
+    word: entry.word,
+    pos: entry.pos,
+  });
+}
+
+/**
+ * What has to be added so his store holds the book, decided by the word itself
+ * and not by an id: unit, lesson, headword and part of speech. A word already
+ * there - whatever id an earlier build gave it - is left exactly as it is, so a
+ * re-run adds nothing twice and his own edit is never overwritten. A word he
+ * deleted is remembered and not offered again.
+ */
+export function planBookSync({ entries, unitIdByNumber, overlay } = {}) {
+  const deleted = (overlay && overlay.deleted) || {};
+  const have = new Set();
+  for (const e of entries || []) {
+    if (e && e.addedBy === BOOK_ADDED_BY) have.add(entryBookKey(e));
+  }
+  const add = [];
+  const seen = new Set();
+  for (const want of buildBookEntries({ unitIdByNumber })) {
+    const key = bookWordKey({ unit: want.bookUnit, lessonId: want.lessonId, word: want.word, pos: want.pos });
+    if (have.has(key) || seen.has(key) || deleted[want.id] || deleted[key]) continue;
+    seen.add(key);
+    add.push(want);
+  }
+  return { add };
+}
+
 /** The dataset's own version, so a new file is recognised as a new run. */
 export function bookVersion() {
   return Number(book.version) || 0;

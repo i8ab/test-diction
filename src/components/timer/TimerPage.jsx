@@ -295,7 +295,10 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       }
     } catch (_) {}
     endAtRef.current = null;
-    stopSessionMedia();
+    // The counter writes 00:00 and holds it for a beat before it goes, so the
+    // number he is watching counts all the way down. The finished notification
+    // was posted just above, so the hold never delays it.
+    stopSessionMedia({ holdFinalFrameMs: 1500, isAr });
     setWakeHeld(false);
     setTimeout(() => setDoneFlash(false), 2500);
     broadcastState({ running: false, remainingMs: 0, display: "00:00" });
@@ -1339,6 +1342,9 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
         flexDirection: "column",
         background: bgCss,
         color: prefs.textColor,
+        // Full-screen tool page: its first row is a floating bar, so the inset
+        // is applied here and to that bar's offset, not to a header.
+        paddingTop: "env(safe-area-inset-top, 0px)",
         overflow: "auto",
         transition: "background 0.35s ease",
       }}
@@ -1347,7 +1353,7 @@ export default function TimerPage({ onClose, isAr, accountCode, onBubbleChange, 
       <div
         style={{
           position: "absolute",
-          top: 12,
+          top: "calc(12px + env(safe-area-inset-top, 0px))",
           insetInlineEnd: 12,
           zIndex: 5,
           display: "flex",

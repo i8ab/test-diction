@@ -58,6 +58,11 @@ let fallbackTag = "bacaloria-session";
  * flight when the session cleared it.
  */
 let fallbackGen = 0;
+/**
+ * While the last frame (00:00) is being held, a late update from the session
+ * that just ended must not close it. It is still closed when the hold ends.
+ */
+let finalHoldUntil = 0;
 
 export function getKeepAliveState() {
   return { ...keepAlive };
@@ -115,18 +120,35 @@ async function fallbackClose() {
  * session that is over.
  */
 export function clearSessionNotification() {
-  fallbackGen += 1;
-  fallbackClose();
+  clearSessionNotificationNow();
   // An update that was already in flight can land just after this, so close
   // again a moment later. Both calls are idempotent.
   safe(() => setTimeout(() => fallbackClose(), 1200));
   safe(() => setTimeout(() => fallbackClose(), 3500));
 }
 
+/**
+ * Clear the counter once, with no delayed re-closes.
+ *
+ * Used when a new session starts: the delayed closes are for the moment a
+ * session ends, and one of them firing a second into the next session took
+ * the new counter out of the shade.
+ */
+function clearSessionNotificationNow() {
+  fallbackGen += 1;
+  fallbackClose();
+}
+
 function startCountdownNotification() {
-  stopCountdownNotification();
-  if (notificationPermission() !== "granted") return false;
+  // Reset the previous run without scheduling the delayed re-closes that
+  // clearSessionNotification() sets up: those are meant for the moment a
+  // session ends, and firing them a second into a live session took the
+  // counter out of the shade twice before it settled.
+  stopCountdownTicker();
   const gen = ++fallbackGen;
+  // Nothing to close here: the first tick replaces the same tag, so a counter
+  // left by a dead session is overwritten rather than lingering.
+  if (notificationPermission() !== "granted") return false;
   let inFlight = false;
   const tick = () => {
     // One update at a time: if the browser is still digesting the last one,
@@ -165,8 +187,9 @@ function startCountdownNotification() {
       inFlight = false;
       if (gen !== fallbackGen) {
         // This update belongs to a session that has already ended: remove it
-        // rather than leaving a frozen counter behind.
-        if (!failure) fallbackClose();
+        // rather than leaving a frozen counter behind. Unless the last frame
+        // is on screen for its beat — then it stays until the hold is over.
+        if (!failure && Date.now() >= finalHoldUntil) fallbackClose();
         return;
       }
       // Say what the attempt did, from the code that made it: silence is the
@@ -184,11 +207,15 @@ function startCountdownNotification() {
   return true;
 }
 
-function stopCountdownNotification() {
+function stopCountdownTicker() {
   if (fallbackTimer) {
     clearInterval(fallbackTimer);
     fallbackTimer = null;
   }
+}
+
+function stopCountdownNotification() {
+  stopCountdownTicker();
   clearSessionNotification();
 }
 
@@ -277,6 +304,63 @@ export function sessionRemainingText(remainingMs, isAr) {
   const pad = (n) => String(n).padStart(2, "0");
   const clock = h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
   return isAr ? `باقي ${clock}` : `${clock} left`;
+}
+
+/**
+ * The counter's last frame: the session is at zero.
+ *
+ * sessionRemainingText() deliberately says "almost done" at zero because it
+ * is the live line; this is the frame written once, at the end, so the number
+ * he watched counts all the way down instead of disappearing at 0:01.
+ */
+export function sessionZeroText(isAr) {
+  return isAr ? "باقي 0:00" : "0:00 left";
+}
+
+/**
+ * End the countdown properly: write 00:00, hold it for a beat so it is
+ * actually seen, then take the counter out of the shade.
+ *
+ * The finished notification is posted by the caller before this runs, so
+ * holding the last frame never delays it. Exactly one notification is left
+ * when the hold ends.
+ */
+export function finishSessionCountdown({ isAr = false, holdMs = 1500 } = {}) {
+  const wasShowing = !!fallbackTimer;
+  stopCountdownTicker();
+  const gen = ++fallbackGen; // anything still in the air is now stale
+  if (!wasShowing) {
+    clearSessionNotification();
+    return;
+  }
+  const title = sessionTitleText(session.totalMin, session.isAr);
+  const body = sessionZeroText(session.isAr);
+  const options = {
+    body,
+    tag: fallbackTag,
+    renotify: false,
+    silent: true,
+    requireInteraction: true,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { url: "/", kind: "session" },
+  };
+  const hold = Math.max(0, Number(holdMs) || 0);
+  finalHoldUntil = Date.now() + hold;
+  const closeAfter = (ms) => {
+    safe(() =>
+      setTimeout(() => {
+        if (gen === fallbackGen) fallbackClose();
+      }, ms)
+    );
+  };
+  (async () => {
+    await fallbackShow(title, options);
+    if (gen !== fallbackGen) return; // a new session started meanwhile
+    closeAfter(hold);
+    // A late update can still land after the hold; one more close catches it.
+    closeAfter(hold + 2000);
+  })();
 }
 
 function setSessionMetadata({ title, artist }) {
@@ -381,7 +465,7 @@ function playKeepAlive(el) {
  * starts, so Android has something to show the moment the stream goes live.
  */
 export function startSessionMedia({ durationMs, isAr, album } = {}) {
-  stopSessionMedia();
+  stopSessionMedia({ delayedCloses: false });
   const total = Math.max(1, Number(durationMs) || 0);
   session = {
     totalMin: Math.max(1, Math.round(total / 60000)),
@@ -473,8 +557,22 @@ export function updateSessionMedia({ remainingMs, durationMs, force } = {}) {
   writeMetadata(left);
 }
 
-export function stopSessionMedia() {
-  stopCountdownNotification();
+/**
+ * Stop the session's media and its counter.
+ *
+ * A completed session passes holdFinalFrameMs so the counter can show 00:00
+ * for a beat before it goes; every other caller (reset, pause, close) clears
+ * it at once.
+ */
+export function stopSessionMedia({ holdFinalFrameMs = 0, isAr = false, delayedCloses = true } = {}) {
+  if (holdFinalFrameMs > 0) finishSessionCountdown({ isAr, holdMs: holdFinalFrameMs });
+  else if (delayedCloses) stopCountdownNotification();
+  else {
+    // Starting the next session: clear what is there now, and leave no timer
+    // behind that would close the counter it is about to create.
+    stopCountdownTicker();
+    clearSessionNotificationNow();
+  }
   setKeepAlive("off");
   clearShadeButtons();
   if (mediaEl) {

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   keepAliveToneBytes,
   sessionTitleText,
@@ -10,6 +10,8 @@ import {
   keepAliveLabel,
   getKeepAliveState,
   clearSessionNotification,
+  sessionZeroText,
+  finishSessionCountdown,
 } from "./timerKeepAwake.js";
 
 describe("the keep-alive tone", () => {
@@ -124,5 +126,75 @@ describe("the state line he reads off the screen", () => {
 describe("clearing the counter", () => {
   it("is safe to call with no service worker at all", () => {
     expect(() => clearSessionNotification()).not.toThrow();
+  });
+});
+
+describe("the last frame of a session", () => {
+  it("says 0:00, not 'almost done'", () => {
+    expect(sessionZeroText(false)).toBe("0:00 left");
+    expect(sessionZeroText(true)).toBe("باقي 0:00");
+  });
+
+  it("is safe to call with no service worker at all", () => {
+    expect(() => finishSessionCountdown({ isAr: false, holdMs: 1500 })).not.toThrow();
+  });
+});
+
+describe("the counter in the shade, end to end", () => {
+  /**
+   * A service worker with a real shade: one live notification per tag, shown
+   * when the page asks and gone once something closes it. A fake that always
+   * returns a notification would record closes for a shade that is empty.
+   */
+  function fakeWorker() {
+    const shown = [];
+    const closed = [];
+    let live = null;
+    const reg = {
+      showNotification: async (title, options) => {
+        shown.push({ title, body: options.body, tag: options.tag, at: Date.now() });
+        live = { tag: options.tag, close: () => { live = null; closed.push(Date.now()); } };
+      },
+      getNotifications: async (filter = {}) =>
+        live && (!filter.tag || live.tag === filter.tag) ? [live] : [],
+    };
+    Object.defineProperty(globalThis.navigator, "serviceWorker", {
+      configurable: true,
+      value: { getRegistration: async () => reg },
+    });
+    return { shown, closed };
+  }
+
+  it("holds 0:00 for a beat, then leaves the shade", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Notification", { permission: "granted" });
+    const { shown, closed } = fakeWorker();
+
+    startSessionMedia({ durationMs: 60000, isAr: false });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(shown[0].body).toBe("1:00 left");
+
+    // A running session is never cleared: the delayed re-closes belong to the
+    // end of a session, and firing one now would take the counter away.
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(closed.length).toBe(0);
+
+    stopSessionMedia({ holdFinalFrameMs: 1500, isAr: false });
+    await vi.advanceTimersByTimeAsync(50);
+    const last = shown[shown.length - 1];
+    expect(last.body).toBe("0:00 left");
+    expect(last.tag).toBe("bacaloria-session");
+
+    // Still on screen during the beat.
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(closed.length).toBe(0);
+
+    // Gone once the beat is over.
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(closed.length).toBeGreaterThan(0);
+
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    stopSessionMedia();
   });
 });

@@ -637,9 +637,12 @@ export default function MainView({
   );
   const [bookProgressState, setBookProgressState] = useState(() => loadBookProgress());
   useEffect(() => subscribeBookProgress(() => setBookProgressState(loadBookProgress())), []);
+  // His section ids are the book's letters (A, B), so the book follows the
+  // section selection too: choosing Section A shows the book's Section A words.
+  const bookSectionLetter = isAcademic && activeSectionId ? String(activeSectionId) : "";
   const bookEntries = useMemo(
-    () => (isAcademic ? bookEntriesFor({ unit: bookUnitNumber }) : []),
-    [isAcademic, bookUnitNumber]
+    () => (isAcademic ? bookEntriesFor({ unit: bookUnitNumber, sectionLetter: bookSectionLetter }) : []),
+    [isAcademic, bookUnitNumber, bookSectionLetter]
   );
   const bookEntryById = useMemo(
     () => new Map(bookEntries.map((e) => [e.id, e])),

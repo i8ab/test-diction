@@ -303,6 +303,12 @@ export function deriveBookEntries({ unitIdByNumber, overlay } = {}) {
   return out;
 }
 
+/** True for an entry that came from the book, whatever wrote it and whenever. */
+export function isBookEntry(entry) {
+  if (!entry) return false;
+  return entry.addedBy === BOOK_ADDED_BY || String(entry.id || "").startsWith("book:");
+}
+
 /** What makes two book words the same word: unit, lesson, headword, part of speech. */
 export function bookWordKey({ unit, lessonId, word, pos }) {
   return [

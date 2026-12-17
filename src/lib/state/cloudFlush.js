@@ -553,7 +553,11 @@ export function flushPendingEntries(ctx) {
 
         try {
           const baseForDiff = syncBase || curEntries;
-          const diffed = diffEntries(baseForDiff, nextEntries);
+          // The Baccalaureate section's words are fixed content that ships with
+          // the app, so they are never written to his account: what he changes
+          // travels in the overlay instead.
+          const onlyMine = (list) => (Array.isArray(list) ? list.filter((e) => e && e.addedBy !== "book") : list);
+          const diffed = diffEntries(onlyMine(baseForDiff), onlyMine(nextEntries));
           const added = diffed.added;
           const updated = diffed.updated;
           // A delete removes words from the live list before this flush runs, so

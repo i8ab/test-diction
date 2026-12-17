@@ -60,8 +60,8 @@ const AccountRequestsButton = lazy(() => import("./layout/AccountRequestsModal")
 // split them out so they don't add to MainView's unused-on-load JS.
 const MainViewOverlays = lazy(() => import("./layout/MainViewOverlays"));
 const ElMoasserModal = lazy(() => import("./modals/ElMoasserModal"));
-import { bookLessonPlan, BOOK_ADDED_BY, bookWordKey } from "../lib/state/bookSeed";
-import { markBookWordDeleted } from "../lib/state/bookOverlay";
+import { bookLessonPlan, BOOK_ADDED_BY, bookWordKey, isBookEntry } from "../lib/state/bookSeed";
+import { markBookWordEdited, markBookWordDeleted } from "../lib/state/bookOverlay";
 import ToolShell from "./layout/ToolShell";
 import { loadXp, snapshotProgress } from "../lib/state/xp";
 import { loadWordNotes } from "../lib/state/wordNotes";
@@ -80,7 +80,7 @@ import useDebouncedValue from "../lib/hooks/useDebouncedValue";
 const WelcomeOnboardingModal = lazy(() => import("./modals/WelcomeOnboardingModal"));
 
 export default function MainView({
-  name, isAdmin, isTeacher = false, entries: ownEntries, entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
+  name, isAdmin, isTeacher = false, entries: ownEntries, bookEntries = [], entriesLoaded, loadError, isOffline, offlineCachedAt, section, onChangeSection, query, setQuery,
   showAdd, onOpenAdd, onCloseAdd, persistEntries, saveError, onLogout,
   accounts, accountCode, logs, onClearLogs, studiedIds, studiedAt, onToggleStudied, favoriteIds, onToggleFavorite, showAccount, onOpenAccount, onCloseAccount, onUpdateOwnAccount, onSetLeaderboardSharing,
   srsBox, srsDueAt, srsStats = {}, wordPriorities = {}, onSetWordPriority, quizHistory, onRecordSrsAnswer, onSaveQuizResult, onDictationRoundFinished,
@@ -170,9 +170,29 @@ export default function MainView({
     () => normalizeUnitStructure(unitStructure),
     [unitStructure]
   );
-  // The book's words are his words: they are entries like any other, so the
-  // list, the counts and the zoom read the same array they always did.
-  const entries = ownEntries;
+  // His words and the book's, in one list. The book's entries come from the file
+  // that ships with the app, so they cost his account nothing; his own entries
+  // win on a shared id, and a word that appears in both is shown once.
+  const entries = useMemo(() => {
+    // Any copy of the book still sitting in his store is stale by definition now
+    // that the section is fixed content: it is ignored on screen and removed from
+    // the store by the cleanup, so a word can never be shown twice.
+    const own = (Array.isArray(ownEntries) ? ownEntries : []).filter((e) => e && !isBookEntry(e));
+    if (!Array.isArray(bookEntries) || !bookEntries.length) return own;
+    const seenIds = new Set(own.map((e) => e && e.id));
+    const seenWords = new Set(
+      own.filter((e) => e && e.addedBy === "book").map((e) => `${e.unitId || ""}|${e.lessonId || ""}|${String(e.word || "").toLowerCase()}|${String(e.pos || "").toLowerCase()}`)
+    );
+    const extra = [];
+    for (const e of bookEntries) {
+      if (!e || seenIds.has(e.id)) continue;
+      const key = `${e.unitId || ""}|${e.lessonId || ""}|${String(e.word || "").toLowerCase()}|${String(e.pos || "").toLowerCase()}`;
+      if (seenWords.has(key)) continue;
+      seenWords.add(key);
+      extra.push(e);
+    }
+    return extra.length ? [...own, ...extra] : own;
+  }, [ownEntries, bookEntries]);
 
   const {
     // The hook's `isAr` means "the current section is the Arabic-to-Arabic
@@ -748,7 +768,7 @@ export default function MainView({
     // A book word he deletes is his decision, and the book must not bring it
     // back on the next load.
     const target = (entries || []).find((e) => e.id === id);
-    if (target && target.addedBy === BOOK_ADDED_BY) {
+    if (target && isBookEntry(target)) {
       // The seed guards on the word itself, so the word's key is what has to be
       // remembered - otherwise the next load would add it straight back.
       markBookWordDeleted(id, accountCode);

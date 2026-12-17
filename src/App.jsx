@@ -1,7 +1,7 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
-import { planBookSync, bookWordKey, entryBookKey } from "./lib/state/bookSeed";
-import { entryOps } from "./lib/state/opQueue";
+import { deriveBookEntries, isBookEntry } from "./lib/state/bookSeed";
+import { pruneBookUpserts } from "./lib/state/opQueue";
 import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
@@ -1041,77 +1041,52 @@ export default function DictionaryApp() {
   // code. Only what is missing is written, and an id is remembered once it has
   // been written, so a word he edits keeps his edit and a word he deletes does
   // not come back on the next load.
-  // The book's words are ordinary words of his: they are written into his store
-  // through the same save path a word he types uses, in small batches, so no
-  // single request ever carries the whole book. The guard is the word itself -
-  // unit, lesson, headword and part of speech - so a re-run adds nothing twice
-  // and a word he edited is never overwritten.
-  const bookSeedingRef = useRef(false);
-  const [bookSeedTick, setBookSeedTick] = useState(0);
+  // The Baccalaureate section is fixed content: its words come from the book
+  // file that ships with the app, never from his account payload. His own words
+  // in that section still come from the account, and the two are merged into one
+  // list. What he changes travels - his edits and deletes live in the overlay
+  // that rides in his account row - and nothing else of the book does.
+  const [bookOverlayVersion, setBookOverlayVersion] = useState(0);
   useEffect(() => {
-    if (bookSeedingRef.current) return;
-    if (!entriesLoaded) return;
-    if (!Array.isArray(academicUnits) || !academicUnits.length) return;
-    if (!accountCode || accountCode === "guest") return;
+    const bump = () => setBookOverlayVersion((v) => v + 1);
+    window.addEventListener("twoTongues:bookOverlayChanged", bump);
+    return () => window.removeEventListener("twoTongues:bookOverlayChanged", bump);
+  }, []);
+  const bookEntries = useMemo(() => {
+    if (!Array.isArray(academicUnits) || !academicUnits.length) return [];
+    const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
+    return deriveBookEntries({ unitIdByNumber, overlay: readBookOverlay(accountCode) });
+  }, [academicUnits, accountCode, bookOverlayVersion]);
+
+  // Earlier builds wrote the book into his store. Those copies are stale now and
+  // would double every word, so they are removed once, by id, and a queued write
+  // from one of those builds is pruned first so it cannot put them back.
+  const bookCleanupRef = useRef(false);
+  useEffect(() => {
+    if (bookCleanupRef.current) return;
+    if (!entriesLoaded || !accountCode || accountCode === "guest") return;
+    bookCleanupRef.current = true;
     let cancelled = false;
     const run = async () => {
       try {
-        const unitIdByNumber = new Map(academicUnits.map((u, i) => [i + 1, u.id]));
-        const { add } = planBookSync({
-          entries: entriesRef.current,
-          unitIdByNumber,
-          overlay: readBookOverlay(accountCode),
-        });
-        if (!add.length) return;
-        // Never add to a queue that is still draining: the cap drops the oldest
-        // record, and a dropped word write is the one failure not worth risking.
-        if (entryOps().length > 0) return;
-        bookSeedingRef.current = true;
-        // 200 words a write is about 120 KB, far under any body limit, and ten
-        // writes for the whole book keeps the durable queue nowhere near its
-        // cap. The queue is also waited on before each batch: a write that is
-        // still pending means the last one has not landed, and stacking another
-        // on top is what fills the queue and drops the oldest record.
-        const CHUNK = 200;
-        for (let i = 0; i < add.length; i += CHUNK) {
-          if (cancelled) break;
-          for (let wait = 0; wait < 40; wait += 1) {
-            if (entryOps().length === 0) break;
-            await new Promise((r) => setTimeout(r, 500));
-          }
-          const batch = add.slice(i, i + CHUNK);
-          // One small write per batch: 40 words is a few kilobytes, far under
-          // anything a server would refuse.
-          await persistEntries(
-            (cur) => {
-              const keys = new Set(
-                (cur || []).filter((e) => e && e.addedBy === "book").map(entryBookKey)
-              );
-              const next = [...(cur || [])];
-              for (const e of batch) {
-                const key = bookWordKey({ unit: e.bookUnit, lessonId: e.lessonId, word: e.word, pos: e.pos });
-                if (keys.has(key)) continue;
-                keys.add(key);
-                next.push(e);
-              }
-              return next;
-            },
-            () => null
-          );
-          await new Promise((r) => setTimeout(r, 600));
+        pruneBookUpserts();
+        // A big delete is written in pieces, so one pass can leave copies behind.
+        // Repeat until his store holds none of them; each pass only sends ids.
+        for (let pass = 0; pass < 12 && !cancelled; pass += 1) {
+          const stored = (entriesRef.current || []).filter((e) => isBookEntry(e));
+          if (!stored.length) break;
+          await persistEntries((cur) => (cur || []).filter((e) => !isBookEntry(e)), () => null);
+          await new Promise((r) => setTimeout(r, 800));
         }
       } catch (_) {
-        /* whatever did not land is picked up on the next load */
-      } finally {
-        bookSeedingRef.current = false;
-        if (!cancelled) setBookSeedTick((t) => t + 1);
+        bookCleanupRef.current = false;
       }
     };
     run();
     return () => {
       cancelled = true;
     };
-  }, [entriesLoaded, academicUnits, accountCode, persistEntries, bookSeedTick]);
+  }, [entriesLoaded, accountCode, persistEntries]);
 
 
   // Handing the to-do list to the account save. It lives here, after the save
@@ -2218,7 +2193,7 @@ export default function DictionaryApp() {
     <MainView
       onTodosChange={syncTodos}
       onElMoasserChange={syncElMoasser}
-      name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} entriesLoaded={entriesLoaded} loadError={loadError}
+      name={name} isAdmin={isAdmin} isTeacher={isTeacher} entries={entries} bookEntries={bookEntries} entriesLoaded={entriesLoaded} loadError={loadError}
       isOffline={isOffline} offlineCachedAt={offlineCachedAt}
       deviceMode={deviceMode} onChangeDeviceMode={setDeviceMode} uiScale={uiScale} onChangeUiScale={setUiScale}
       section={section} onChangeSection={changeSection} query={query} setQuery={setQuery}

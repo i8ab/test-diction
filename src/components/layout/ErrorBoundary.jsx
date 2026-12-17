@@ -76,6 +76,22 @@ export default class ErrorBoundary extends Component {
     // eslint-disable-next-line no-console
     console.error("Unhandled UI error:", error, info && info.componentStack);
 
+    // Keep the last crash on the device. On a phone there is no console to
+    // read, and "Something went wrong" with no detail cannot be diagnosed;
+    // this records what broke and where, so the next report has the truth in
+    // it instead of a guess.
+    try {
+      localStorage.setItem(
+        "twoTongues.lastError",
+        JSON.stringify({
+          at: new Date().toISOString(),
+          message: String((error && error.message) || error || ""),
+          stack: String((error && error.stack) || "").slice(0, 4000),
+          componentStack: String((info && info.componentStack) || "").slice(0, 2000),
+        })
+      );
+    } catch (_) {}
+
     if (tryAutoReloadForChunkError(error)) {
       this.setState({ autoReloading: true });
     } else if (isChunkLoadError(error)) {

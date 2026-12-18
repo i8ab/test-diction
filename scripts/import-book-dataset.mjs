@@ -46,13 +46,24 @@ function lessonWords(words) {
       printed_tables: Array.isArray(m.printed_tables) ? m.printed_tables : [],
     })),
     sets: (w.sets || []).map(text).filter(Boolean),
-    derivatives: (w.derivatives || []).map((d) => ({
-      word: text(d.word),
-      part_of_speech: text(d.part_of_speech || d.pos),
-      arabic: text(d.arabic),
-      source: text(d.source),
-      book_page: d.book_page ?? null,
-    })).filter((d) => d.word),
+    // The family line: the derived forms that used to be cards of their own.
+    // Their Arabic arrives either as one string or as a list of them, and a
+    // form that only carries meanings still has Arabic in the first meaning -
+    // dropping that would print a family line with no Arabic beside a word.
+    derivatives: (w.derivatives || []).map((d) => {
+      const list = Array.isArray(d.arabic) ? d.arabic.map(text).filter(Boolean) : [];
+      const firstMeaning = (d.meanings || [])[0];
+      const arabic = list.length
+        ? list.join(" - ")
+        : text(d.arabic) || text(firstMeaning && firstMeaning.arabic);
+      return {
+        word: text(d.word),
+        part_of_speech: text(d.part_of_speech || d.pos),
+        arabic,
+        source: text(d.source),
+        book_page: d.book_page ?? null,
+      };
+    }).filter((d) => d.word),
     collocations: (w.collocations || []).map((c) =>
       typeof c === "string" ? c : [text(c.collocation), text(c.arabic)].filter(Boolean).join(" — ")
     ).filter(Boolean),
@@ -80,6 +91,12 @@ function toQuestion(q) {
     explanation: text(q.basis),
     source: q.basis_page ? `p.${q.basis_page}` : "",
     instruction: text(q.instruction) || text(q.exercise),
+    // The grammar name the picker shows, the banner the book prints over the
+    // exercise, and whether that name is printed in the book or read off the
+    // content. Vocabulary rows carry none of these.
+    grammar_topic: text(q.grammar_topic),
+    grammar_heading: text(q.grammar_heading),
+    grammar_topic_source: text(q.grammar_topic_source),
     branch: text(q.branch) || "vocabulary",
     book_page: q.book_page ?? null,
     number: q.number ?? null,

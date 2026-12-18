@@ -9,7 +9,7 @@ describe("the book as his own entries", () => {
   it("carries every word the book prints, one entry per headword per part of speech", () => {
     const source = book.lessons.reduce((n, l) => n + (l.words || []).length, 0);
     expect(entries.length).toBe(source);
-    expect(source).toBe(1909);
+    expect(source).toBe(1741);
     const ids = new Set(entries.map((e) => e.id));
     expect(ids.size).toBe(entries.length);
   });
@@ -40,7 +40,7 @@ describe("the book as his own entries", () => {
   it("counts per unit what the dataset says", () => {
     const per = {};
     for (const e of entries) per[e.unitId] = (per[e.unitId] || 0) + 1;
-    expect(per).toEqual({ u1: 420, u2: 373, u3: 381, u4: 378, u5: 357 });
+    expect(per).toEqual({ u1: 372, u2: 344, u3: 353, u4: 348, u5: 324 });
   });
 
   it("counts per lesson what the book prints", () => {
@@ -95,7 +95,7 @@ describe("adding the book to his store without doubling it", () => {
 
   it("offers every word once when his store is empty", () => {
     const { add } = planBookSync({ entries: [], unitIdByNumber });
-    expect(add.length).toBe(1909);
+    expect(add.length).toBe(1741);
   });
 
   it("offers nothing when the store already holds the book, whatever ids it gave them", () => {
@@ -107,7 +107,7 @@ describe("adding the book to his store without doubling it", () => {
   it("adds only what is missing from a partial store", () => {
     const all = buildBookEntries({ unitIdByNumber });
     const { add } = planBookSync({ entries: all.slice(0, 1500), unitIdByNumber });
-    expect(add.length).toBe(1909 - 1500);
+    expect(add.length).toBe(1741 - 1500);
   });
 
   it("never offers a word he deleted, by its id or by its key", () => {
@@ -116,7 +116,7 @@ describe("adding the book to his store without doubling it", () => {
     const overlay = { deleted: { [first.id]: Date.now() }, edited: {} };
     const { add } = planBookSync({ entries: [], unitIdByNumber, overlay });
     expect(add.find((e) => e.id === first.id)).toBeUndefined();
-    expect(add.length).toBe(1908);
+    expect(add.length).toBe(1740);
     const byKey = { deleted: { [bookWordKey(key(all[1]))]: Date.now() }, edited: {} };
     const second = planBookSync({ entries: [], unitIdByNumber, overlay: byKey });
     expect(second.add.find((e) => e.word === all[1].word && e.pos === all[1].pos && e.lessonId === all[1].lessonId)).toBeUndefined();
@@ -125,7 +125,7 @@ describe("adding the book to his store without doubling it", () => {
 
 describe("what he did to a book word", () => {
   it("shows his edit in place of the book's own gloss", () => {
-    const first = entries.find((e) => e.word === "absolutely");
+    const first = entries.find((e) => e.word === "absolute" && e.pos === "adj");
     const overlay = { edited: { [first.id]: { meaning: "بشكل بات — اختبار", __at: Date.now() } }, deleted: {} };
     const shown = deriveBookEntries({ unitIdByNumber, overlay });
     const got = shown.find((e) => e.id === first.id);
@@ -135,18 +135,18 @@ describe("what he did to a book word", () => {
   });
 
   it("drops a word he deleted and leaves every other word as the book prints it", () => {
-    const first = entries.find((e) => e.word === "absolutely");
+    const first = entries.find((e) => e.word === "absolute" && e.pos === "adj");
     const overlay = { edited: {}, deleted: { [first.id]: Date.now() } };
     const shown = deriveBookEntries({ unitIdByNumber, overlay });
     expect(shown.find((e) => e.id === first.id)).toBeUndefined();
     expect(shown.length).toBe(entries.length - 1);
-    const other = shown.find((e) => e.word === "absolute" && e.pos === "adj");
-    const bookOther = entries.find((e) => e.word === "absolute" && e.pos === "adj");
-    expect(other.meaning).toBe(bookOther.meaning);
+    const untouched = entries.find((e) => e.id !== first.id && e.word === "acquaintance");
+    const other = shown.find((e) => e.id === untouched.id);
+    expect(other.meaning).toBe(untouched.meaning);
   });
 
   it("keeps his edit even when a newer book file would say something else", () => {
-    const first = entries.find((e) => e.word === "absolutely");
+    const first = entries.find((e) => e.word === "absolute" && e.pos === "adj");
     const overlay = { edited: { [first.id]: { meaning: "معناي أنا" } }, deleted: {} };
     const { update, add } = planBookSeed({
       entries: entries.filter((e) => e.id !== first.id),

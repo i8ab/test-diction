@@ -139,6 +139,12 @@ export function cleanQuestion(q, index = 0) {
       explanation: String(row.explanation || "").trim(),
       source: String(row.source || "").trim(),
       instruction: String(row.instruction || "").trim(),
+      // The grammar name and the banner the book printed over the exercise.
+      // They ride with the question so the picker can name a grammar set by
+      // what it teaches instead of by the vocabulary lesson's title.
+      grammar_topic: String(row.grammar_topic || "").trim(),
+      grammar_heading: String(row.grammar_heading || "").trim(),
+      grammar_topic_source: String(row.grammar_topic_source || "").trim(),
     },
   };
 }
@@ -303,7 +309,7 @@ export function grammarSetLabel(questions) {
 /** Every lesson of one unit, with its question count, for the picker. */
 export function lessonsFor(state, branch, unit) {
   const unitState = (state && state[branch] && state[branch][String(unit)]) || {};
-  return LESSON_SLOTS.map((slot, i) => {
+  const rows = LESSON_SLOTS.map((slot, i) => {
     const lesson = unitState[slot];
     const questions = (lesson && lesson.questions) || [];
     const words = (lesson && lesson.words) || [];
@@ -321,6 +327,10 @@ export function lessonsFor(state, branch, unit) {
       wordCount: words.length,
     };
   });
+  // A grammar slot the book prints no grammar in is not a choice: it used to
+  // sit in the picker as "Grammar Lesson 3 — no questions yet", which says
+  // nothing about grammar and is a placeholder where a name should be.
+  return branch === "grammar" ? rows.filter((r) => r.count > 0) : rows;
 }
 
 export function countFor(state, branch, unit) {

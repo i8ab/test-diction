@@ -259,6 +259,45 @@ function EntryCard({
     );
   }
 
+  /**
+   * The word family, on the card itself.
+   *
+   * The derived forms used to be cards of their own; they now live inside the
+   * card of the word they come from, and a family nobody can see is the same as
+   * a word that disappeared. One quiet line under the meanings says which forms
+   * are in here, with their part of speech and their Arabic.
+   */
+  function renderFamily() {
+    const fam = Array.isArray(entry.family) ? entry.family.filter((f) => f && f.word) : [];
+    if (!fam.length) return null;
+    return (
+      <div
+        dir="rtl"
+        lang="ar"
+        style={{
+          marginTop: 6,
+          fontSize: 12.5,
+          lineHeight: 1.6,
+          color: "var(--muted-strong)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          gap: 4,
+        }}
+      >
+        <span style={{ fontWeight: 700 }}>{isAr ? "العائلة:" : "Family:"}</span>
+        {fam.map((f, i) => (
+          <span key={`${f.word}-${i}`} style={{ whiteSpace: "nowrap" }}>
+            {i > 0 ? <span style={{ margin: "0 4px", opacity: 0.6 }}>·</span> : null}
+            <span dir="ltr" style={{ fontWeight: 600 }}>{f.word}</span>
+            {f.pos ? <span style={{ fontSize: 11 }}> ({f.pos})</span> : null}
+            {f.meaning ? <span style={{ color: "#22c55e", fontWeight: 600 }}> — {f.meaning}</span> : null}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div
       className={
@@ -462,6 +501,7 @@ function EntryCard({
 
         {/* Meanings visible on every layout (phone / tablet / PC) — Arabic + green POS */}
         <div style={{ marginTop: 4 }}>{renderMeaning()}</div>
+        {renderFamily()}
 
         {/* A word added from the extract screen without a meaning. It is in the
             dictionary, but it cannot be asked about until someone writes one,

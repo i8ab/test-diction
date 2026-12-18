@@ -287,11 +287,18 @@ function EntryCard({
       >
         <span style={{ fontWeight: 700 }}>{isAr ? "العائلة:" : "Family:"}</span>
         {fam.map((f, i) => (
-          <span key={`${f.word}-${i}`} style={{ whiteSpace: "nowrap" }}>
-            {i > 0 ? <span style={{ margin: "0 4px", opacity: 0.6 }}>·</span> : null}
-            <span dir="ltr" style={{ fontWeight: 600 }}>{f.word}</span>
+          <span key={`${f.word}-${i}`} dir="ltr" style={{ whiteSpace: "nowrap", unicodeBidi: "isolate" }}>
+            {i > 0 ? <span style={{ margin: "0 6px", opacity: 0.6 }}>·</span> : null}
+            <span style={{ fontWeight: 600 }}>{f.word}</span>
             {f.pos ? <span style={{ fontSize: 11 }}> ({f.pos})</span> : null}
-            {f.meaning ? <span style={{ color: "#22c55e", fontWeight: 600 }}> — {f.meaning}</span> : null}
+            {f.meaning ? (
+              <>
+                <span style={{ margin: "0 4px" }}>—</span>
+                <span dir="rtl" lang="ar" style={{ color: "#22c55e", fontWeight: 600, unicodeBidi: "isolate" }}>
+                  {f.meaning}
+                </span>
+              </>
+            ) : null}
           </span>
         ))}
       </div>

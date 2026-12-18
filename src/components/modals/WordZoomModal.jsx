@@ -670,12 +670,7 @@ export default function WordZoomModal({
                     }}
                   >
                     <span style={{ fontWeight: 600 }}>{m.word}</span>
-                    {m.pos ? ` · ${posLabelForWord(m.pos, entry.word) || m.pos}` : ""}
-                    {m.meaning ? (
-                      <span dir={cfg.meaningDir} style={{ display: "block", fontFamily: cfg.meaningFont, color: "var(--meaning)", marginTop: 2 }}>
-                        {m.meaning}
-                      </span>
-                    ) : null}
+                    {m.pos ? ` · ${m.pos}` : ""}
                   </span>
                 ))}
               </div>

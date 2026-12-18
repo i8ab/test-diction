@@ -88,6 +88,16 @@ export function questionKey(q) {
  * source is held to the same rule: four filled options and an answer that is
  * one of them, or the question cannot be asked.
  */
+/** The grammar name a book question carries, kept with the question. */
+function grammarFields(row) {
+  const topic = String((row && row.grammar_topic) || "").trim();
+  const heading = String((row && row.grammar_heading) || "").trim();
+  const source = String((row && row.grammar_topic_source) || "").trim();
+  return topic || heading || source
+    ? { grammar_topic: topic, grammar_heading: heading, grammar_topic_source: source }
+    : {};
+}
+
 export function cleanQuestion(q, index = 0) {
   const row = q || {};
   const stem = String(row.stem || "").trim();
@@ -109,6 +119,7 @@ export function cleanQuestion(q, index = 0) {
         explanation: String(row.explanation || "").trim(),
         source: String(row.source || "").trim(),
         instruction: String(row.instruction || "").trim(),
+        ...grammarFields(row),
       },
     };
   }
@@ -139,6 +150,7 @@ export function cleanQuestion(q, index = 0) {
       explanation: String(row.explanation || "").trim(),
       source: String(row.source || "").trim(),
       instruction: String(row.instruction || "").trim(),
+      ...grammarFields(row),
       // The grammar name and the banner the book printed over the exercise.
       // They ride with the question so the picker can name a grammar set by
       // what it teaches instead of by the vocabulary lesson's title.
@@ -378,6 +390,9 @@ export function toQuizQuestion(q, index = 0) {
       entryId: null,
       word: q.stem,
       type: "elmoasser_typed",
+      // The grammar this question belongs to, so the quiz can name it.
+      grammar_topic: q.grammar_topic || "",
+      grammar_heading: q.grammar_heading || "",
       mode: "typing",
       passage: q.passage || "",
       pos: "",
@@ -408,6 +423,8 @@ export function toQuizQuestion(q, index = 0) {
     entryId: null,
     word: q.stem,
     type: q.type === "passage" ? "elmoasser_passage" : q.type === "complete" ? "elmoasser_complete" : "elmoasser",
+    grammar_topic: q.grammar_topic || "",
+    grammar_heading: q.grammar_heading || "",
     passage: q.passage || "",
     mode: "mcq",
     pos: "",

@@ -809,7 +809,11 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                 }} />
               </div>
 
-              {/* Baccalaureate part indicator */}
+              {/* Baccalaureate part indicator, with the grammar this question
+                  belongs to beside it: somebody answering a book exercise should
+                  see that they are in Relative Clauses, not only the banner the
+                  book printed over the page. */}
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 10 }}>
               {(q.mode === "open" || q.type === "open_define" || q.type === "sentence_completion" || q.mode === "mcq") && (
                 <div style={{
                   display: "inline-flex", alignItems: "center", gap: 6,
@@ -824,6 +828,19 @@ function QuizModal({ entries, sectionLabel, studiedIds, studiedAt, srsDueAt, ses
                     : tr(isAr, "Part A · Multiple choice", "الجزء أ · اختيار من متعدد")}
                 </div>
               )}
+              {q.grammar_topic ? (
+                <div style={{
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                  padding: "4px 10px", borderRadius: 999,
+                  background: "color-mix(in srgb, var(--accent-2) 14%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--accent-2) 34%, transparent)",
+                  fontSize: 11, fontWeight: 800, letterSpacing: "0.04em",
+                  color: "var(--accent-2)",
+                }}>
+                  {q.grammar_topic}
+                </div>
+              ) : null}
+              </div>
 
               {/* Question type label */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>

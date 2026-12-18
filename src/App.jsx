@@ -1,7 +1,7 @@
 import { resolveHistoryView } from "./lib/utils/historyView";
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import { deriveBookEntries, isBookEntry } from "./lib/state/bookSeed";
-import { pruneBookUpserts } from "./lib/state/opQueue";
+import { pruneBookUpserts, opsForCode } from "./lib/state/opQueue";
 import { readBookOverlay, hydrateBookOverlayFromCloud, bookOverlayDiffersFromCloud, attachBookOverlayToAccounts } from "./lib/state/bookOverlay";
 import {
   loadDayAchievements,
@@ -1089,6 +1089,27 @@ export default function DictionaryApp() {
   }, [entriesLoaded, accountCode, persistEntries]);
 
 
+  // A queued change has to be replayed even when this load changed nothing.
+  // The queue is what this device still owes the server, and a load that sits
+  // with ops in it and never sends them is a bar that cannot clear: the two
+  // big deletes an older build left behind sat there across every refresh.
+  const opReplayRef = useRef(false);
+  useEffect(() => {
+    if (opReplayRef.current) return;
+    if (!entriesLoaded || !accountCode || accountCode === "guest") return;
+    let queued = [];
+    try {
+      queued = opsForCode(accountCode) || [];
+    } catch (_) {
+      queued = [];
+    }
+    if (!queued.length) return;
+    opReplayRef.current = true;
+    Promise.resolve(persistEntries((cur) => cur, () => null)).catch(() => {
+      opReplayRef.current = false;
+    });
+  }, [entriesLoaded, accountCode, persistEntries]);
+
   // Handing the to-do list to the account save. It lives here, after the save
   // hook, because a useCallback's dependency array is read while the component
   // body is still running: naming persistAccounts before the hook has declared
@@ -1111,8 +1132,16 @@ export default function DictionaryApp() {
   // account, and the other device would show the book's own version.
   const syncBookOverlay = useCallback(() => {
     if (!accountCode || accountCode === "guest") return;
+    // Only when this device really holds something the account row does not.
+    // The overlay announces itself on every write, and the load itself writes
+    // when it merges the account's copy into the device: pushing on those made
+    // every load send an accounts save that changed nothing, which collided
+    // with the app's own patch and raised the "did not reach the server" bar on
+    // a screen where nothing had happened.
+    const acct = (accounts || []).find((a) => a && a.code === accountCode);
+    if (!bookOverlayDiffersFromCloud(accountCode, acct && acct.bookOverlay)) return;
     Promise.resolve(persistAccounts((cur) => attachBookOverlayToAccounts(cur, accountCode))).catch(() => {});
-  }, [accountCode, persistAccounts]);
+  }, [accountCode, accounts, persistAccounts]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;

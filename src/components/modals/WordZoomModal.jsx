@@ -40,18 +40,62 @@ export default function WordZoomModal({
   const [confirmDel, setConfirmDel] = useState(false);
   const moreMenuRef = useRef(null);
   const senses = useMemo(() => getEntrySenses(entry), [entry]);
-  // One part of speech for the whole entry is printed once, not once per meaning.
+  // One word is one card: its meanings share one line with a dash between them.
+  // They used to sit behind a tab each, which made one word look like two.
   const sensePosSet = new Set(senses.map((x) => String(x.pos || "").trim()).filter(Boolean));
   const uniformPosLabel = sensePosSet.size === 1 ? [...sensePosSet][0] : null;
-  const [selectedSenseIdx, setSelectedSenseIdx] = useState(0);
+  const mixedPos = sensePosSet.size > 1;
+  // The card and this sheet print the same line, in the same order.
+  const senseTexts = useMemo(() => {
+    const seen = new Set();
+    const out = [];
+    for (const s of senses) {
+      const text = [s.meaning, ...(Array.isArray(s.glosses) ? s.glosses : [])].filter(Boolean).join(" - ");
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      out.push({ sense: s, text });
+    }
+    return out;
+  }, [senses]);
+  const meaningLine = senseTexts.map((x) => x.text).join(" - ");
+  // Synonyms and antonyms belong to the word, so every sense's are listed once.
+  const mergedPairs = (key) => {
+    const seen = new Set();
+    const out = [];
+    for (const s of senses) {
+      const list = Array.isArray(s[key]) ? s[key] : [];
+      for (const p of list) {
+        const w = String((p && p.word) || p || "").trim();
+        if (!w || seen.has(w)) continue;
+        seen.add(w);
+        out.push(p);
+      }
+    }
+    return out;
+  };
+  const allSynonyms = mergedPairs("synonyms");
+  const allAntonyms = mergedPairs("antonyms");
+  const allDefinitions = senses.filter((s) => String(s.definition || "").trim());
+  const allExamples = (() => {
+    const seen = new Set();
+    const out = [];
+    for (const s of senses) {
+      for (const ex of Array.isArray(s.examples) ? s.examples : []) {
+        const text = String(ex || "").trim();
+        if (!text || seen.has(text)) continue;
+        seen.add(text);
+        out.push(text);
+      }
+    }
+    return out;
+  })();
 
   useEffect(() => {
     setNoteDraft(wordNote || "");
   }, [wordNote, entry?.id]);
 
-  // Reset selected sense when the opened entry changes
+  // Reset the menus when the opened entry changes
   useEffect(() => {
-    setSelectedSenseIdx(0);
     setMoreOpen(false);
     setConfirmDel(false);
   }, [entry?.id]);
@@ -64,8 +108,6 @@ export default function WordZoomModal({
     document.addEventListener("pointerdown", onDoc);
     return () => document.removeEventListener("pointerdown", onDoc);
   }, [moreOpen]);
-
-  const activeSense = senses[Math.min(selectedSenseIdx, Math.max(0, senses.length - 1))] || null;
 
   // Pronunciation practice via in-browser Whisper (see scorePronunciation).
   // Hidden when the device has no mic / AudioContext support.
@@ -296,89 +338,13 @@ export default function WordZoomModal({
           <SpeakButton text={entry.word} dir={cfg.wordDir} isAr={cfg.dir === "rtl"} size={22} style={{ color: cfg.accent, flexShrink: 0 }} showBoth={false} />
         </div>
         <div style={{ width: 40, height: 3, background: `linear-gradient(90deg, ${cfg.accent}, transparent)`, borderRadius: 2, margin: "16px auto 18px" }} />
-        {/* Multi-sense POS tabs — pick Noun / Verb / … then show that sense only */}
-        {senses.length > 1 && (
-          <div
-            role="tablist"
-            // The card lists the senses right-to-left for an Arabic headword;
-            // the sheet has to list them the same way or the first sense is on
-            // the other side in the two places.
-            dir={cfg.dir}
-            aria-label={tr(isAr, "Word senses", "معاني الكلمة")}
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 8,
-              justifyContent: "center",
-              margin: "0 auto 16px",
-              maxWidth: 420,
-            }}
-          >
-            {senses.map((s, i) => {
-              const active = i === selectedSenseIdx;
-              // One part of speech for the whole entry means the tabs cannot be
-              // labelled with it three times; they carry the meanings instead.
-              const uniformPos = uniformPosLabel !== null;
-              const label = uniformPos
-                ? (s.meaning || tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`))
-                : s.pos
-                  ? posLabelForWord(s.pos, entry.word)
-                  : tr(isAr, `Sense ${i + 1}`, `معنى ${i + 1}`);
-              return (
-                <button
-                  key={s.id || i}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedSenseIdx(i)}
-                  style={{
-                    border: active
-                      ? "1px solid color-mix(in srgb, var(--accent-1) 55%, transparent)"
-                      : "1px solid rgba(var(--border-rgb),0.18)",
-                    background: active
-                      ? "color-mix(in srgb, var(--accent-1) 16%, transparent)"
-                      : "var(--input-bg)",
-                    color: active ? "var(--accent-1)" : "var(--muted-strong)",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    padding: "8px 14px",
-                    borderRadius: 999,
-                    cursor: "pointer",
-                    letterSpacing: "0.02em",
-                    transition: "background 0.15s ease, border-color 0.15s ease, color 0.15s ease",
-                  }}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {activeSense && senses.length > 1 && uniformPosLabel !== null && activeSense.pos && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", margin: "0 0 16px" }}>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                padding: "2px 8px",
-                borderRadius: 999,
-                background: "color-mix(in srgb, var(--accent-1) 14%, transparent)",
-                color: "var(--accent-1)",
-                letterSpacing: "0.02em",
-              }}
-            >
-              {posLabelForWord(activeSense.pos, entry.word)}
-            </span>
-          </div>
-        )}
-
-        {/* Active sense meaning. With one part of speech the chips above already
-            carry the meanings, so this line carries the label alone instead of
-            printing the selected meaning a second time. */}
-        {activeSense && (senses.length === 1 || uniformPosLabel === null) && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
-            {activeSense.pos && (senses.length === 1 || uniformPosLabel !== null) && (
+        {/* One word, one meaning line. The senses used to sit behind a tab each
+            (Noun | Verb …), which split the same word into two cards on screen.
+            They now share the line with a dash between them, exactly like the
+            list card. */}
+        {!!senseTexts.length && (
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
+            {uniformPosLabel && (
               <span
                 style={{
                   fontSize: 11,
@@ -390,7 +356,7 @@ export default function WordZoomModal({
                   letterSpacing: "0.02em",
                 }}
               >
-                {posLabelForWord(activeSense.pos, entry.word)}
+                {posLabelForWord(uniformPosLabel, entry.word)}
               </span>
             )}
             <div
@@ -405,13 +371,21 @@ export default function WordZoomModal({
                 wordBreak: "break-word",
               }}
             >
-              {[activeSense.meaning, ...(Array.isArray(activeSense.glosses) ? activeSense.glosses : [])]
-                .filter(Boolean)
-                .join(" - ")}
+              {senseTexts.map(({ sense, text }, i) => (
+                <span key={sense.id || i}>
+                  {i > 0 ? " - " : ""}
+                  {text}
+                  {mixedPos && sense.pos ? (
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent-1)", marginInlineStart: 4 }}>
+                      {posLabelForWord(sense.pos, entry.word)}
+                    </span>
+                  ) : null}
+                </span>
+              ))}
             </div>
-            {!!activeSense.meaning && (
+            {!!meaningLine && (
               <SpeakButton
-                text={activeSense.meaning}
+                text={meaningLine}
                 dir={cfg.meaningDir}
                 isAr={cfg.dir === "rtl"}
                 size={18}
@@ -593,24 +567,30 @@ export default function WordZoomModal({
             </span>
           </a>
         )}
-        {/* Sense-specific definition / examples / synonyms / antonyms */}
-        {activeSense?.definition && (
+        {/* Definitions / examples / synonyms / antonyms belong to the word, so
+            every sense's are printed here instead of hiding behind a tab. */}
+        {allDefinitions.map((s, i) => (
           <p
-            dir={detectDir(activeSense.definition)}
+            key={`def-${s.id || i}`}
+            dir={detectDir(s.definition)}
             style={{
-              fontFamily: detectFont(activeSense.definition),
+              fontFamily: detectFont(s.definition),
               fontSize: 15,
               color: "var(--muted-strong)",
-              marginTop: 22,
+              marginTop: i === 0 ? 22 : 10,
               lineHeight: 1.7,
               textAlign: cfg.dir === "rtl" ? "right" : "left",
             }}
           >
-            {activeSense.definition}
+            {mixedPos && s.pos ? (
+              <span style={{ fontSize: 11, fontWeight: 700, color: "var(--accent-1)", marginInlineEnd: 6 }}>
+                {posLabelForWord(s.pos, entry.word)}
+              </span>
+            ) : null}
+            {s.definition}
           </p>
-        )}
-        {!!(activeSense?.examples && activeSense.examples.length) &&
-          activeSense.examples.map((ex, i) => (
+        ))}
+        {allExamples.map((ex, i) => (
             <p
               key={i}
               dir={cfg.wordDir}
@@ -627,7 +607,7 @@ export default function WordZoomModal({
               “{ex}”
             </p>
           ))}
-        {!!(activeSense?.synonyms && activeSense.synonyms.length) && (
+        {!!allSynonyms.length && (
           <div
             style={{
               fontSize: 14,
@@ -639,7 +619,7 @@ export default function WordZoomModal({
             <strong style={{ color: "var(--success)" }}>
               {tr(cfg.dir === "rtl", "Synonyms", "مرادفات")}
             </strong>
-            <PairListDisplay cfg={cfg} pairs={activeSense.synonyms} />
+            <PairListDisplay cfg={cfg} pairs={allSynonyms} />
           </div>
         )}
         {(() => {
@@ -678,7 +658,7 @@ export default function WordZoomModal({
           );
         })()}
 
-        {!!(activeSense?.antonyms && activeSense.antonyms.length) && (
+        {!!allAntonyms.length && (
           <div
             style={{
               fontSize: 14,
@@ -690,7 +670,7 @@ export default function WordZoomModal({
             <strong style={{ color: "var(--danger)" }}>
               {tr(cfg.dir === "rtl", "Antonyms", "مضادات")}
             </strong>
-            <PairListDisplay cfg={cfg} pairs={activeSense.antonyms} />
+            <PairListDisplay cfg={cfg} pairs={allAntonyms} />
           </div>
         )}
 

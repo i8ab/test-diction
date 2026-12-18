@@ -28,19 +28,26 @@ describe("the shipped book", () => {
     expect(lessons[0].count).toBe(1);
   });
 
-  it("keeps the book's own name for a grammar lesson", () => {
+  it("names a grammar set by the grammar it teaches, not by the lesson title", () => {
     const { state } = normalizeBookLessons([
-      row({ branch: "grammar", slot: 2, title: "Grammar Lesson 2 — Conditionals", questions: [q("If I ____ rich")] }),
+      row({
+        branch: "grammar",
+        slot: 2,
+        title: "Grammar Lesson 2 — Conditionals",
+        questions: [{ ...q("If I ____ rich"), grammar_topic: "Conditionals" }],
+      }),
     ]);
     const lessons = lessonsFor(state, "grammar", 1);
-    expect(lessons[1].title).toBe("Grammar Lesson 2 — Conditionals");
-    expect(lessons[1].count).toBe(1);
+    const hit = lessons.find((l) => l.title === "Conditionals");
+    expect(hit).toBeTruthy();
+    expect(hit.count).toBe(1);
+    expect(lessons.some((l) => /Grammar Lesson/.test(l.title))).toBe(false);
   });
 
-  it("names a grammar lesson as grammar when the book gives no name", () => {
-    const { state } = normalizeBookLessons([row({ branch: "grammar", slot: 3, title: "", questions: [q("x")] })]);
+  it("does not offer a grammar slot the book prints no grammar in", () => {
+    const { state } = normalizeBookLessons([row({ branch: "grammar", slot: 3, title: "", questions: [] })]);
     const lessons = lessonsFor(state, "grammar", 1);
-    expect(lessons[2].title).toBe("Grammar Lesson 3");
+    expect(lessons.some((l) => l.title === "Grammar Lesson 3")).toBe(false);
   });
 
   it("keeps the page a word was printed on, and its sense", () => {

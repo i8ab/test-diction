@@ -272,32 +272,39 @@ function EntryCard({
     if (!fam.length) return null;
     return (
       <div
-        dir="rtl"
-        lang="ar"
         style={{
           marginTop: 6,
-          fontSize: 12.5,
-          lineHeight: 1.6,
-          color: "var(--muted-strong)",
           display: "flex",
           flexWrap: "wrap",
-          alignItems: "baseline",
-          gap: 4,
+          alignItems: "center",
+          gap: 6,
+          maxWidth: "100%",
         }}
       >
-        <span style={{ fontWeight: 700 }}>{isAr ? "العائلة:" : "Family:"}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted-strong)" }}>
+          {isAr ? "العائلة:" : "Family:"}
+        </span>
         {fam.map((f, i) => (
-          <span key={`${f.word}-${i}`} dir="ltr" style={{ whiteSpace: "nowrap", unicodeBidi: "isolate" }}>
-            {i > 0 ? <span style={{ margin: "0 6px", opacity: 0.6 }}>·</span> : null}
-            <span style={{ fontWeight: 600 }}>{f.word}</span>
-            {f.pos ? <span style={{ fontSize: 11 }}> ({f.pos})</span> : null}
-            {f.meaning ? (
-              <>
-                <span style={{ margin: "0 4px" }}>—</span>
-                <span dir="rtl" lang="ar" style={{ color: "#22c55e", fontWeight: 600, unicodeBidi: "isolate" }}>
-                  {f.meaning}
-                </span>
-              </>
+          <span
+            key={`${f.word}-${i}`}
+            dir="ltr"
+            style={{
+              display: "inline-flex",
+              alignItems: "baseline",
+              gap: 4,
+              padding: "2px 8px",
+              borderRadius: 999,
+              border: "1px solid rgba(var(--border-rgb), 0.18)",
+              background: "color-mix(in srgb, var(--card, #fff) 88%, var(--accent, #0f6f6c) 12%)",
+              fontSize: 12.5,
+              lineHeight: 1.5,
+              whiteSpace: "nowrap",
+              maxWidth: "100%",
+            }}
+          >
+            <span style={{ fontWeight: 600, color: "var(--text, inherit)" }}>{f.word}</span>
+            {f.pos ? (
+              <span style={{ fontSize: 10.5, fontWeight: 600, color: "var(--muted-strong)" }}>{f.pos}</span>
             ) : null}
           </span>
         ))}

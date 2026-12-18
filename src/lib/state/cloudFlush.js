@@ -686,10 +686,9 @@ export function flushPendingEntries(ctx) {
               //     gone. Counting it as a failure put the word back and said
               //     "Delete didn't go through", which is how a delete came to
               //     look broken while the row it named did not exist at all.
-              const reported = [
-                ...(Array.isArray(del.missing) ? del.missing : []),
-                ...(Array.isArray(del.refusedNotMine) ? del.refusedNotMine : []),
-              ];
+              const missingIds = (Array.isArray(del.missing) ? del.missing : []).map(String);
+              const notMineIds = (Array.isArray(del.refusedNotMine) ? del.refusedNotMine : []).map(String);
+              const reported = [...missingIds, ...notMineIds];
               if (reported.length) {
                 let serverEntries = null;
                 try {
@@ -698,11 +697,16 @@ export function flushPendingEntries(ctx) {
                 const onServer = Array.isArray(serverEntries)
                   ? new Set(serverEntries.map((e) => String(e && e.id)))
                   : null;
-                // A failed read cannot tell the two apart, so it keeps the old,
-                // safe reading: treat them as still there.
+                // A row the server says it does not have is gone: that is the
+                // delete already done, not a failure, and no second read is
+                // needed to believe it. A failed read therefore keeps only the
+                // rows the server refused to remove - the ones it named itself.
+                // Treating a "missing" answer as "still there" is what put a
+                // thousand book rows back and raised the bar again whenever the
+                // whole-dictionary read was slow.
                 const stillOnServer = onServer
                   ? reported.filter((id) => onServer.has(String(id)))
-                  : reported;
+                  : notMineIds;
                 if (stillOnServer.length) {
                   // The screen must not claim a delete the server did not do.
                   // Put the surviving words back and say so plainly, instead of

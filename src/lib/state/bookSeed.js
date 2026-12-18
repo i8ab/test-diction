@@ -290,6 +290,30 @@ export function markBookSeeded({ accountCode, desired, version, state }) {
  * with the app, with his own edits and deletes laid on top. Nothing here is
  * written to his store, which is what keeps the book out of his account payload.
  */
+function withHisEdit(entry, patch) {
+  const merged = { ...entry, ...patch };
+  if (!patch) return merged;
+  // The card prints the senses, not the flat meaning, so an edited meaning has
+  // to land inside the first sense or the card keeps printing the book's own
+  // Arabic. His gloss replaces the book's for that sense; any further sense the
+  // book printed is left alone.
+  if (Array.isArray(patch.senses) && patch.senses.length) {
+    merged.senses = patch.senses.map((s, i) => ({
+      id: (entry.senses && entry.senses[i] && entry.senses[i].id) || `s${i + 1}`,
+      ...s,
+    }));
+    return merged;
+  }
+  const typed = typeof patch.meaning === "string" ? patch.meaning.trim() : "";
+  if (!typed || !Array.isArray(entry.senses) || !entry.senses.length) return merged;
+  merged.senses = entry.senses.map((s, i) =>
+    i === 0
+      ? { ...s, meaning: typed, pos: patch.pos || s.pos, glosses: [] }
+      : s
+  );
+  return merged;
+}
+
 export function deriveBookEntries({ unitIdByNumber, overlay } = {}) {
   const built = buildBookEntries({ unitIdByNumber });
   const edited = (overlay && overlay.edited) || {};
@@ -298,7 +322,7 @@ export function deriveBookEntries({ unitIdByNumber, overlay } = {}) {
   for (const e of built) {
     if (deleted[e.id]) continue;
     const patch = edited[e.id];
-    out.push(patch ? { ...e, ...patch } : e);
+    out.push(patch ? withHisEdit(e, patch) : e);
   }
   return out;
 }

@@ -925,8 +925,31 @@ export default function MainView({
     });
   }
   async function handleEdit(id, updates) {
-    // An edit to a book word is his from then on: the overlay carries it, so a
-    // later dataset never overwrites what he wrote.
+    // An edit to a book word is his from then on, and the overlay is the only
+    // place it can live: the book is rebuilt from the shipped file on every
+    // load and none of it is in his store, so an edit written to the store
+    // would both put the book into his account payload and be rebuilt over on
+    // the next load. It is remembered by id and by the word's own key, the same
+    // way a delete is.
+    const target = (entries || []).find((e) => e.id === id);
+    if (target && isBookEntry(target)) {
+      const patch = { ...updates };
+      delete patch.id;
+      markBookWordEdited(id, patch, accountCode);
+      markBookWordEdited(
+        bookWordKey({
+          unit: target.bookUnit,
+          lessonId: target.lessonId,
+          word: target.word,
+          pos: target.pos,
+        }),
+        patch,
+        accountCode
+      );
+      setEditingEntry(null);
+      showToast(tr(isAr, "Word updated.", "تم تعديل الكلمة."));
+      return;
+    }
     await editEntry({
       id,
       updates,

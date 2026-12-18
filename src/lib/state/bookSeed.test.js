@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import book from "../../data/elMoasser/book.json";
-import { buildBookEntries, bookLessonPlan, bookEntryId, planBookSync, bookWordKey } from "./bookSeed";
+import { buildBookEntries, bookLessonPlan, bookEntryId, planBookSync, bookWordKey, deriveBookEntries, planBookSeed } from "./bookSeed";
 
 const unitIdByNumber = new Map([[1, "u1"], [2, "u2"], [3, "u3"], [4, "u4"], [5, "u5"]]);
 const entries = buildBookEntries({ unitIdByNumber });
@@ -120,5 +120,40 @@ describe("adding the book to his store without doubling it", () => {
     const byKey = { deleted: { [bookWordKey(key(all[1]))]: Date.now() }, edited: {} };
     const second = planBookSync({ entries: [], unitIdByNumber, overlay: byKey });
     expect(second.add.find((e) => e.word === all[1].word && e.pos === all[1].pos && e.lessonId === all[1].lessonId)).toBeUndefined();
+  });
+});
+
+describe("what he did to a book word", () => {
+  it("shows his edit in place of the book's own gloss", () => {
+    const first = entries.find((e) => e.word === "absolutely");
+    const overlay = { edited: { [first.id]: { meaning: "بشكل بات — اختبار", __at: Date.now() } }, deleted: {} };
+    const shown = deriveBookEntries({ unitIdByNumber, overlay });
+    const got = shown.find((e) => e.id === first.id);
+    expect(got.meaning).toBe("بشكل بات — اختبار");
+    expect(got.word).toBe(first.word);
+    expect(shown.length).toBe(entries.length);
+  });
+
+  it("drops a word he deleted and leaves every other word as the book prints it", () => {
+    const first = entries.find((e) => e.word === "absolutely");
+    const overlay = { edited: {}, deleted: { [first.id]: Date.now() } };
+    const shown = deriveBookEntries({ unitIdByNumber, overlay });
+    expect(shown.find((e) => e.id === first.id)).toBeUndefined();
+    expect(shown.length).toBe(entries.length - 1);
+    const other = shown.find((e) => e.word === "absolute" && e.pos === "adj");
+    const bookOther = entries.find((e) => e.word === "absolute" && e.pos === "adj");
+    expect(other.meaning).toBe(bookOther.meaning);
+  });
+
+  it("keeps his edit even when a newer book file would say something else", () => {
+    const first = entries.find((e) => e.word === "absolutely");
+    const overlay = { edited: { [first.id]: { meaning: "معناي أنا" } }, deleted: {} };
+    const { update, add } = planBookSeed({
+      entries: entries.filter((e) => e.id !== first.id),
+      unitIdByNumber,
+      overlay,
+    });
+    expect(add.find((e) => e.id === first.id)).toBeUndefined();
+    expect(update.find((e) => e.id === first.id)).toBeUndefined();
   });
 });

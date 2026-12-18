@@ -1105,6 +1105,22 @@ export default function DictionaryApp() {
     Promise.resolve(persistAccounts((cur) => attachElMoasserToAccounts(cur, accountCode))).catch(() => {});
   }, [accountCode, persistAccounts]);
 
+  // What he did to a book word lives in the overlay, not in his entries, so an
+  // edit or a delete of one never asks the entries save to run. Without this
+  // the change would sit on the device that made it and never reach his
+  // account, and the other device would show the book's own version.
+  const syncBookOverlay = useCallback(() => {
+    if (!accountCode || accountCode === "guest") return;
+    Promise.resolve(persistAccounts((cur) => attachBookOverlayToAccounts(cur, accountCode))).catch(() => {});
+  }, [accountCode, persistAccounts]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onChange = () => { try { syncBookOverlay(); } catch (_) {} };
+    window.addEventListener("twoTongues:bookOverlayChanged", onChange);
+    return () => window.removeEventListener("twoTongues:bookOverlayChanged", onChange);
+  }, [syncBookOverlay]);
+
   // The El-Moasser screen raises this when it has saved something. Listening
   // here means the account save cannot be missed by a prop that was not
   // threaded through some render path.

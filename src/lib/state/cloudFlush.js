@@ -33,7 +33,7 @@ import { attachBookOverlayToAccounts } from "./bookOverlay";
 import { applyOps, MAX_SAVE_RETRIES } from "./cloudQueue";
 import { CONFLICT_ATTEMPTS, conflictDelayMs, nextFlushDelayMs } from "./writeBackoff";
 import { opsForCode, clearOps, entryOps, clearEntryOps } from "./opQueue";
-import { diffEntries, GRANULAR_ENTRY_LIMIT } from "./partialSave";
+import { GRANULAR_ENTRY_LIMIT, planEntriesDiff, isBookRowId } from "./partialSave";
 import { notePendingSave, noteSaveError, clearSaveError, entriesEverLoaded } from "./dataStatus";
 
 /** Skip extra version RTT when we fetched very recently (409 path still corrects). */
@@ -556,8 +556,7 @@ export function flushPendingEntries(ctx) {
           // The Baccalaureate section's words are fixed content that ships with
           // the app, so they are never written to his account: what he changes
           // travels in the overlay instead.
-          const onlyMine = (list) => (Array.isArray(list) ? list.filter((e) => e && e.addedBy !== "book") : list);
-          const diffed = diffEntries(onlyMine(baseForDiff), onlyMine(nextEntries));
+          const diffed = planEntriesDiff({ base: baseForDiff, next: nextEntries });
           const added = diffed.added;
           const updated = diffed.updated;
           // A delete removes words from the live list before this flush runs, so
@@ -597,7 +596,14 @@ export function flushPendingEntries(ctx) {
                 }
               }
             }
-            const explicitRemoveIds = plan.removed.filter((id) => explicitIds.has(String(id)));
+            // A book row is never one of his words, so removing one can never
+            // lose his data: it needs neither the load guard nor the size cap.
+            // Without this the cleanup of the leftovers an older build put on
+            // the server could never land, and the bar said "no response" on
+            // every refresh.
+            const explicitRemoveIds = plan.removed.filter(
+              (id) => explicitIds.has(String(id)) || isBookRowId(id)
+            );
             const diffedRemoveIds = plan.removed.filter((id) => !explicitIds.has(String(id)));
             const explicitPlan = planBulkDelete({
               loaded: true,
@@ -627,9 +633,27 @@ export function flushPendingEntries(ctx) {
               // request is marked explicit when any of it came from the person:
               // the diff half has already been capped above, so nothing reaches
               // the server unbounded except the delete they confirmed.
-              let del = await deleteEntriesBulk(deleteIds, newVersion, {
-                explicit: explicitPlan.ids.length > 0,
-              });
+              // The server refuses more than 500 ids in one request, and the
+              // thousand-row cleanup of an older build's book copies is exactly
+              // the delete most likely to time out. Pages of 200 with a small
+              // gap, so it finishes instead of half-finishing.
+              const DELETE_PAGE = 200;
+              let del = { version: newVersion, missing: [], refusedNotMine: [] };
+              for (let i = 0; i < deleteIds.length; i += DELETE_PAGE) {
+                const page = deleteIds.slice(i, i + DELETE_PAGE);
+                const one = await deleteEntriesBulk(page, del.version, {
+                  explicit: explicitPlan.ids.length > 0 || page.some(isBookRowId),
+                });
+                del = {
+                  ...one,
+                  version: one.version,
+                  missing: [...del.missing, ...(one.missing || [])],
+                  refusedNotMine: [...del.refusedNotMine, ...(one.refusedNotMine || [])],
+                };
+                if (i + DELETE_PAGE < deleteIds.length) {
+                  await new Promise((r) => setTimeout(r, 250));
+                }
+              }
               newVersion = del.version;
               // The person deleted words, not ids. A restore gives a row a new
               // id, so a phone that has not loaded since names the old one: the

@@ -49,6 +49,28 @@
  * =============================================================================
  */
 
+/**
+ * The book's rows are fixed content that ships with the app: they are never
+ * written to an account. But a row of the book that an older build put on the
+ * server has to be deleted there, or it comes back on every load and the shared
+ * entries table keeps carrying it. So book rows are filtered out of what is
+ * sent and kept in what is removed.
+ */
+export function planEntriesDiff({ base, next } = {}) {
+  const diffed = diffEntries(base, next);
+  const notBook = (e) => !e || e.addedBy !== "book";
+  return {
+    added: (diffed.added || []).filter(notBook),
+    updated: (diffed.updated || []).filter(notBook),
+    removed: diffed.removed || [],
+  };
+}
+
+/** A word id that belongs to the book rather than to a person. */
+export function isBookRowId(id) {
+  return String(id == null ? "" : id).startsWith("book:");
+}
+
 /** Prefer per-entry patches when fewer than this many rows change. */
 export const GRANULAR_ENTRY_LIMIT = 30;
 

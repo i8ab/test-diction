@@ -160,6 +160,17 @@ function rowBelongsTo(addedBy, actorCode) {
   }
 }
 
+/**
+ * A row of the book that ships with the app. Nobody owns it: it is not a
+ * person's word, so removing it can never lose anyone's data and any signed-in
+ * caller may remove it. An older build wrote these rows into the shared entries
+ * table, and until they can be deleted they come back on every load and make
+ * the whole-dictionary read heavier for everyone.
+ */
+function isBookRow(addedBy) {
+  return String(addedBy || "") === "book";
+}
+
 export default async function handler(req, res) {
   const rid = requestId(req);
   applyCors(req, res);
@@ -1171,7 +1182,7 @@ export default async function handler(req, res) {
               const staff = Boolean(body.__authz && body.__authz.staff);
               if (!staff) {
                 const { owners } = await loadEntryOwners();
-                if (!rowBelongsTo(owners.get(entryId), actor)) {
+                if (!rowBelongsTo(owners.get(entryId), actor) && !isBookRow(owners.get(entryId))) {
                   return res.status(403).json(
                     badRequestPayload(
                       "This word was added by another account, so it cannot be deleted here."
@@ -1337,7 +1348,7 @@ export default async function handler(req, res) {
             const mine = [];
             const refusedNotMine = [];
             for (const id of ids) {
-              if (staff || rowBelongsTo(owners.get(id), actor)) mine.push(id);
+              if (staff || rowBelongsTo(owners.get(id), actor) || isBookRow(owners.get(id))) mine.push(id);
               else refusedNotMine.push(id);
             }
             // The server is the last line of defence for the whole dictionary.

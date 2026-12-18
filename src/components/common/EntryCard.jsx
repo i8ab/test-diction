@@ -214,48 +214,57 @@ function EntryCard({
   };
 
   function renderMeaning() {
-    // Arabic meaning word in green (e.g. قلم). The word-type chip already sits
-    // next to the headword, so repeating it here printed "Noun" twice.
-    const list = senses.length ? senses : (entry.meaning ? [{ id: "main", pos: entry.pos || "", meaning: entry.meaning }] : []);
+    // One line per meaning. Joining them with a dot turned a card with five
+    // senses into a paragraph nobody can read: "جماعي / مؤمن بأهمية الجماعة .
+    // ذو نزعة جماعية . جماعي / مشترك …". The dash inside one meaning is the
+    // book's own and stays: "منضبط - خاضع للتحكم".
+    const source = senses.length ? senses : (entry.meaning ? [{ id: "main", pos: entry.pos || "", meaning: entry.meaning }] : []);
+    const seen = new Set();
+    const list = [];
+    for (const s of source) {
+      const text = [s.meaning, ...(Array.isArray(s.glosses) ? s.glosses : [])].filter(Boolean).join(" - ");
+      if (!text) continue;
+      // The same meaning twice is noise, not a second sense.
+      if (seen.has(text)) continue;
+      seen.add(text);
+      list.push({ sense: s, text });
+    }
     if (!list.length) return null;
     // A part of speech belongs to the entry, not to each meaning: when every
-    // meaning carries the same one it is printed once beside the headword, so a
-    // word with three noun meanings does not read "n · n · n" down the card.
-    const posSet = new Set(list.map((s) => String(s.pos || "").trim()).filter(Boolean));
+    // meaning carries the same one it is printed once beside the headword.
+    const posSet = new Set(source.map((s) => String(s.pos || "").trim()).filter(Boolean));
     const mixedPos = posSet.size > 1;
     return (
-      <span dir="rtl" lang="ar" style={{ fontFamily: cfg.meaningFont, fontSize: touchy ? 20 : 18, lineHeight: 1.55, unicodeBidi: "isolate", display: "inline-block", paddingBlock: 2 }}>
-        {list.map((s, i) => (
-          <span key={s.id || i} style={list.length > 1 ? { display: "inline-block", whiteSpace: "nowrap" } : undefined}>
-            {i > 0 ? (
-              // The separator used to be var(--muted) at 75% opacity, which on
-              // a dark theme is invisible: two senses read as one run of text
-              // ("يلعب مسرحية" instead of two meanings).
-              <span style={{ color: "var(--muted-strong)", fontWeight: 600, margin: "0 8px" }}>·</span>
-            ) : null}
-            {/* One meaning reads as the headword's Arabic followed by its
-                glosses, joined: "مطلق - بات - لا يقبل التأويل". The headword is
-                printed once and never in front of each gloss; the entry builder
-                has already dropped a gloss that repeats it. */}
+      <div
+        dir="rtl"
+        lang="ar"
+        style={{
+          fontFamily: cfg.meaningFont,
+          fontSize: touchy ? 20 : 18,
+          lineHeight: 1.55,
+          unicodeBidi: "isolate",
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+          paddingBlock: 2,
+        }}
+      >
+        {list.map(({ sense: s, text }, i) => (
+          <div key={s.id || i} style={{ display: "block", overflowWrap: "anywhere" }}>
             <span className="entry-meaning-text" style={{ color: "#22c55e", fontWeight: 700 }}>
-              {[s.meaning, ...(Array.isArray(s.glosses) ? s.glosses : [])].filter(Boolean).join(" - ")}
+              {text}
             </span>
             {list.length > 1 && mixedPos && s.pos ? (
-              // Each sense carries its own part of speech when the entry has
-              // more than one, so it is shown next to the sense it belongs to
-              // instead of only in the chips beside the headword. The space is
-              // a real one: on a mixed Arabic/Latin line the inline margin was
-              // swallowed and the label read "يلعبVerb".
               <>
                 {" "}
-                <span style={{ color: "var(--muted-strong)", fontSize: 11.5, fontWeight: 600, display: "inline-block" }}>
+                <span style={{ color: "var(--muted-strong)", fontSize: 11.5, fontWeight: 600 }}>
                   {posLabelForWord(s.pos, entry.word)}
                 </span>
               </>
             ) : null}
-          </span>
+          </div>
         ))}
-      </span>
+      </div>
     );
   }
 

@@ -65,26 +65,6 @@
         23
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "متحيز",
-       "arabic_glosses": [
-        "غير محايد"
-       ],
-       "definition": "",
-       "synonyms": "prejudiced, partial, one-sided",
-       "antonyms": "neutral, objective, balanced, fair",
-       "antonyms_arabic": "محايد - موضوعي - متوازن - عادل",
-       "collocations": [],
-       "printed_glosses": [
-        "متحيز - غير محايد"
-       ],
-       "book_pages": [
-        15,
-        18,
-        19
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -1804,7 +1784,7 @@
      "part_of_speech": "v",
      "meanings": [
       {
-       "arabic": "يقارن (...) بـ",
+       "arabic": "يقارن بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -1868,7 +1848,7 @@
      "part_of_speech": "prep",
      "meanings": [
       {
-       "arabic": "يقارن (...) بـ",
+       "arabic": "يقارن بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -1948,7 +1928,7 @@
      "part_of_speech": "v",
      "meanings": [
       {
-       "arabic": "يجذب ... إلى",
+       "arabic": "يجذب إلى",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -1962,7 +1942,7 @@
        "printed_tables": []
       },
       {
-       "arabic": "يجذب ... إلى الموضوع",
+       "arabic": "يجذب إلى الموضوع",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -2299,7 +2279,7 @@
      "part_of_speech": "n",
      "meanings": [
       {
-       "arabic": "يشكل طريقة تفكير ...",
+       "arabic": "يشكل طريقة تفكير",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -2467,7 +2447,7 @@
      "part_of_speech": "n",
      "meanings": [
       {
-       "arabic": "يتعامل مع ... كصورة كاملة",
+       "arabic": "يتعامل مع كصورة كاملة",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -2495,7 +2475,7 @@
      "part_of_speech": "n",
      "meanings": [
       {
-       "arabic": "يستيقظ - يوقظ ...",
+       "arabic": "يستيقظ - يوقظ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -2523,7 +2503,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يستدعي وضع إرشادات لـ.....",
+       "arabic": "يستدعي وضع إرشادات لـ ..",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -13844,7 +13824,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "ينسب ... إلى",
+       "arabic": "ينسب إلى",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -13956,7 +13936,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يدمج ... في - يرسخ ... في",
+       "arabic": "يدمج في - يرسخ في",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -14208,7 +14188,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يقيد ... بـ",
+       "arabic": "يقيد بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -16444,7 +16424,7 @@
        "printed_tables": []
       },
       {
-       "arabic": "دو نزعة جماعية",
+       "arabic": "ذو نزعة جماعية",
        "arabic_glosses": [],
        "definition": "giving priority to the interests and needs of the group rather than those of the individual",
        "synonyms": "group-oriented, communal",
@@ -16454,24 +16434,6 @@
        "printed_glosses": [],
        "book_pages": [
         96
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "ذو نزعة جماعية",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "individualistic, individual-centred",
-       "antonyms_arabic": "فردي النزعة - متمحور حول الفرد",
-       "collocations": [
-        "collectivist values — قيم ذات نزعة جماعية",
-        "collectivist culture — ثقافة ذات نزعة جماعية"
-       ],
-       "printed_glosses": [],
-       "book_pages": [
-        97,
-        101
        ],
        "printed_tables": []
       },
@@ -23710,7 +23672,7 @@
      "part_of_speech": "n",
      "meanings": [
       {
-       "arabic": "يقارن (...) بـ",
+       "arabic": "يقارن بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -23738,7 +23700,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يُعدّ / يُعتبر ... كـ",
+       "arabic": "يُعدّ / يُعتبر كـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -23870,7 +23832,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "تُنفق ... على",
+       "arabic": "تُنفق على",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -23908,26 +23870,6 @@
        "printed_glosses": [],
        "book_pages": [
         136
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "حد",
-       "arabic_glosses": [
-        "قاعدة"
-       ],
-       "definition": "",
-       "synonyms": "limit, rule, restriction",
-       "antonyms": "حرية - انفتاح : freedom, openness",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [
-        "حد - قاعدة",
-        "حد / قاعدة"
-       ],
-       "book_pages": [
-        127,
-        131
        ],
        "printed_tables": []
       },
@@ -25989,7 +25931,7 @@
        "printed_tables": []
       },
       {
-       "arabic": "يربط ... بـ",
+       "arabic": "يربط بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -26867,7 +26809,7 @@
        "printed_tables": []
       },
       {
-       "arabic": "يصنّف (...) ضمن",
+       "arabic": "يصنّف ضمن",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -32582,7 +32524,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يسمح لـ ... أن",
+       "arabic": "يسمح لـ أن",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -37628,7 +37570,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "ينضم إلى ... في",
+       "arabic": "ينضم إلى في",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -37908,7 +37850,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يمنع ... من",
+       "arabic": "يمنع من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -41453,7 +41395,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "ينحت ... من",
+       "arabic": "ينحت من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -41748,7 +41690,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "ينفق ... على",
+       "arabic": "ينفق على",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -41827,26 +41769,6 @@
        "collocations": [],
        "printed_glosses": [],
        "book_pages": [
-        222
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "متراكم",
-       "arabic_glosses": [
-        "متزاكم"
-       ],
-       "definition": "built up or collected over time",
-       "synonyms": "collected, amassed, piled up, gathered",
-       "antonyms": "scattered, dispersed",
-       "antonyms_arabic": "متفرق - منتشر",
-       "collocations": [],
-       "printed_glosses": [
-        "متراكم - متزاكم"
-       ],
-       "book_pages": [
-        215,
-        218,
         222
        ],
        "printed_tables": []
@@ -46023,7 +45945,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "رسخ مكانته كـ ...",
+       "arabic": "رسخ مكانته كـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -46214,7 +46136,7 @@
      "part_of_speech": "n",
      "meanings": [
       {
-       "arabic": "يتيح ... للجميع",
+       "arabic": "يتيح للجميع",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -46438,7 +46360,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يصون ... لـ",
+       "arabic": "يصون لـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -46466,7 +46388,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يعترف بـ ... بوصفه",
+       "arabic": "يعترف بـ بوصفه",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -50074,20 +49996,6 @@
         270
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "اولوية",
-       "arabic_glosses": [],
-       "definition": "what is most important",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        270
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -53383,21 +53291,6 @@
         283
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "موثق",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        276,
-        283
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -55489,7 +55382,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يحلل ... من خلال",
+       "arabic": "يحلل من خلال",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -55545,7 +55438,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يوثق ... من خلال",
+       "arabic": "يوثق من خلال",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -55601,7 +55494,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يحذف ... يستبعد",
+       "arabic": "يحذف يستبعد",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -55629,7 +55522,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يشارك ... مع",
+       "arabic": "يشارك مع",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -55657,7 +55550,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يوسم ... حسب",
+       "arabic": "يوسم حسب",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -55685,7 +55578,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يتحقق ... بواسطة",
+       "arabic": "يتحقق بواسطة",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -55820,20 +55713,6 @@
        "printed_glosses": [
         "مغمور / غارق تحت الماء"
        ],
-       "book_pages": [
-        285
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "غمر",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
        "book_pages": [
         285
        ],
@@ -59077,20 +58956,6 @@
         307
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "مربك",
-       "arabic_glosses": [],
-       "definition": "difficult to understand",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        307
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -59635,20 +59500,6 @@
        "arabic": "مخزن - متجر",
        "arabic_glosses": [],
        "definition": "to keep",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        309
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "مُخزَّن",
-       "arabic_glosses": [],
-       "definition": "kept",
        "synonyms": "",
        "antonyms": "",
        "antonyms_arabic": "",
@@ -62791,20 +62642,6 @@
         333
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "بولاء",
-       "arabic_glosses": [],
-       "definition": "faithfully",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        333
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -63042,20 +62879,6 @@
        "book_pages": [
         326,
         329
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "مقاوم",
-       "arabic_glosses": [],
-       "definition": "not easily affected",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        334
        ],
        "printed_tables": []
       }
@@ -63547,7 +63370,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يختار ......... بدلاً من",
+       "arabic": "يختار بدلاً من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -63575,7 +63398,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يختار ......... بدلاً من .........",
+       "arabic": "يختار بدلاً من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -63883,7 +63706,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "من ناحية أخرى،",
+       "arabic": "من ناحية أخرى",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -64023,7 +63846,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "ينفق ......... على",
+       "arabic": "ينفق على",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -66510,7 +66333,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "من السلبيات البارزة أن ...",
+       "arabic": "من السلبيات البارزة أن",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -66790,7 +66613,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "من الجدير بالذكر أن ...",
+       "arabic": "من الجدير بالذكر أن",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -66986,7 +66809,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يضع ... في",
+       "arabic": "يضع في",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -67425,20 +67248,6 @@
      "meanings": [
       {
        "arabic": "يركز",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        351
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "مركز",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -69905,20 +69714,6 @@
        "printed_tables": []
       },
       {
-       "arabic": "مشترٍ",
-       "arabic_glosses": [],
-       "definition": "buyer",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        372
-       ],
-       "printed_tables": []
-      },
-      {
        "arabic": "شراء",
        "arabic_glosses": [],
        "definition": "buying",
@@ -70918,7 +70713,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "ينقذ ... من",
+       "arabic": "ينقذ من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -76762,20 +76557,6 @@
        "printed_tables": []
       },
       {
-       "arabic": "بشدة",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        405
-       ],
-       "printed_tables": []
-      },
-      {
        "arabic": "شديد",
        "arabic_glosses": [],
        "definition": "",
@@ -77224,20 +77005,6 @@
       },
       {
        "arabic": "يُقيّم",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        405
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "مُقيّم",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -78528,7 +78295,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "المحرك أو العامل الرئيسي وراء ...",
+       "arabic": "المحرك أو العامل الرئيسي وراء",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -78584,7 +78351,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يهدد ... بـ",
+       "arabic": "يهدد بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -78832,20 +78599,6 @@
         402
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "تنوع",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        402
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -78874,20 +78627,6 @@
      "meanings": [
       {
        "arabic": "يبيض",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        403
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "مبيض",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -79058,22 +78797,6 @@
        "printed_glosses": [],
        "book_pages": [
         404
-       ],
-       "printed_tables": []
-      },
-      {
-       "arabic": "خصب",
-       "arabic_glosses": [],
-       "definition": "able to produce many plants or crops",
-       "synonyms": "productive, rich",
-       "antonyms": "dry, barren (جاف - قاحل)",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        394,
-        397,
-        398
        ],
        "printed_tables": []
       },
@@ -84006,7 +83729,7 @@
        "printed_tables": []
       },
       {
-       "arabic": "يدفع (...) إلى",
+       "arabic": "يدفع إلى",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -84218,7 +83941,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "حلول واعدة لـ ...",
+       "arabic": "حلول واعدة لـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -84246,7 +83969,7 @@
      "part_of_speech": "n",
      "meanings": [
       {
-       "arabic": "يوفر (...) لـ",
+       "arabic": "يوفر لـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -84394,7 +84117,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "حصة كبيرة من ...",
+       "arabic": "حصة كبيرة من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -84549,7 +84272,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يحول (...) إلى",
+       "arabic": "يحول إلى",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -89250,7 +88973,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يحمي ... من",
+       "arabic": "يحمي من",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -89390,7 +89113,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يدعم ... بـ",
+       "arabic": "يدعم بـ",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",
@@ -92980,20 +92703,6 @@
         494
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "يبتكر",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [],
-       "printed_glosses": [],
-       "book_pages": [
-        494
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -93563,22 +93272,6 @@
         488
        ],
        "printed_tables": []
-      },
-      {
-       "arabic": "في موضع مميز",
-       "arabic_glosses": [],
-       "definition": "",
-       "synonyms": "",
-       "antonyms": "",
-       "antonyms_arabic": "",
-       "collocations": [
-        "specially positioned to lead — في وضع مميز للقيادة"
-       ],
-       "printed_glosses": [],
-       "book_pages": [
-        495
-       ],
-       "printed_tables": []
       }
      ],
      "sets": [
@@ -93921,7 +93614,7 @@
      "part_of_speech": "phrase",
      "meanings": [
       {
-       "arabic": "يصمم ... من أجل",
+       "arabic": "يصمم من أجل",
        "arabic_glosses": [],
        "definition": "",
        "synonyms": "",

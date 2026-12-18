@@ -274,6 +274,32 @@ export function importLesson(state, payload) {
   return { state: next, added, updated, total: unitState[lessonId].questions.length };
 }
 
+/**
+ * The name a grammar set shows in the picker.
+ *
+ * The book prints a banner over each exercise (grammar_heading) and, on most
+ * pages, a grammar heading above it (grammar_topic). What he is picking is the
+ * grammar point, so the topic wins and the banner names a page the book prints
+ * no topic for. A lesson's own name is not used for a grammar set: "Social
+ * Media and Self-Image" is the vocabulary lesson's title and says nothing about
+ * the grammar in it. Two topics in one slot are both printed rather than one
+ * silently winning.
+ */
+export function grammarSetLabel(questions) {
+  const list = Array.isArray(questions) ? questions : [];
+  const topics = [];
+  const headings = [];
+  for (const q of list) {
+    const topic = String((q && q.grammar_topic) || "").trim();
+    const heading = String((q && q.grammar_heading) || "").trim();
+    if (topic && !topics.includes(topic)) topics.push(topic);
+    if (heading && !headings.includes(heading)) headings.push(heading);
+  }
+  if (topics.length) return topics.join(" · ");
+  if (headings.length) return headings.join(" · ");
+  return "";
+}
+
 /** Every lesson of one unit, with its question count, for the picker. */
 export function lessonsFor(state, branch, unit) {
   const unitState = (state && state[branch] && state[branch][String(unit)]) || {};
@@ -288,6 +314,7 @@ export function lessonsFor(state, branch, unit) {
       // Self-Image"). Without one, grammar says which kind of lesson it is,
       // because a bare "Lesson 1" does not say what he is picking.
       title:
+        (branch === "grammar" ? grammarSetLabel(questions) : "") ||
         (lesson && lesson.title) ||
         (branch === "grammar" ? `Grammar Lesson ${i + 1}` : `Lesson ${i + 1}`),
       count: questions.length,

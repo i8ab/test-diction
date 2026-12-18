@@ -97,6 +97,7 @@ import {
 // تحميل كسول للمكونات الكبيرة — يقلل حجم الحزمة الأولية ويسرّع First Paint
 const AuthScreens = lazy(() => import("./components/auth/AuthScreens"));
 const MainView = lazy(() => import("./components/MainView"));
+import UpdateChip from "./components/common/UpdateChip";
 
 /** Professional splash (Arabic slogan + progress bar) used as Suspense fallback and first paint. */
 function AppLoadingFallback() {
@@ -2235,6 +2236,7 @@ export default function DictionaryApp() {
 
   return (
     <Suspense fallback={<AppLoadingFallback />}>
+    <UpdateChip />
     <MainView
       onTodosChange={syncTodos}
       onElMoasserChange={syncElMoasser}

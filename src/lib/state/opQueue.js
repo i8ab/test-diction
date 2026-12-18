@@ -125,7 +125,23 @@ export function readOps() {
 }
 
 export function opsForCode(code) {
-  return readRaw().filter((o) => String(o.code) === String(code));
+  const mine = readRaw().filter((o) => String(o.code) === String(code));
+  // An operation queued before the queue recorded which account it belonged to
+  // has no code, so no account ever claimed it and it sat there across every
+  // refresh. A book-only one - nothing but ids of the book's own words to
+  // remove, and nothing to write - can only be the cleanup of an older build's
+  // copies, which is the same job for whoever is signed in, so it is handed to
+  // the account that is active now. Anything that would write a word, or that
+  // names a word of somebody's own, is left alone.
+  const legacy = readRaw().filter(
+    (o) =>
+      (o.code == null || String(o.code) === "") &&
+      !(Array.isArray(o.upserts) && o.upserts.length) &&
+      Array.isArray(o.removes) &&
+      o.removes.length > 0 &&
+      o.removes.every((id) => String(id).startsWith("book:"))
+  );
+  return mine.length ? mine.concat(legacy) : legacy;
 }
 
 /** The newest queued operation per account: the state the server should end in. */
